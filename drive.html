@@ -12,7 +12,7 @@ canvas{display:block;width:100vw;height:100vh}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="tip">왼쪽 ◀ ▶ 누르면 출발·핸들, 떼면 감속 · 오른쪽은 브레이크</div>
+<div id="tip">왼쪽을 누르고 있으면 출발, 좌우로 밀면 핸들 · 오른쪽은 브레이크</div>
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -49,24 +49,33 @@ const CARC=['#e8e8ee','#2e4a7a','#c8323a','#3d3d48','#e0b84a'];
 const cars=[];for(let i=0;i<22;i++){cars.push({z:Math.random()*TRACK,o:[-.66,0,.66][i%3],sp:3200+Math.random()*2400,c:CARC[i%CARC.length]});}
 
 // ---------- 상태 ----------
-let pos=0,px=0,speed=0;const MAX=SEG*62,ACC=MAX/5;let steer=0,score=0,time=60,bgx=0;
+let pos=0,px=0,speed=0;const MAX=SEG*30,ACC=MAX/7,KMH=110; // 실제 도심 속도감: 최고 110km/h, 0→최고 약 7초let steer=0,score=0,time=60,bgx=0;
 const keys={};addEventListener('keydown',e=>keys[e.key]=1);addEventListener('keyup',e=>keys[e.key]=0);
-// 조작: 왼쪽 아래 ◀ ▶ 버튼 = 핸들 + 엑셀(누르고 있는 동안 가속), 손을 떼면 엑셀에서 발 뗀 것처럼 감속, 오른쪽 아래 = 브레이크
-const touches=new Map();
-const tp=e=>{e.preventDefault();touches.clear();for(const t of e.touches)touches.set(t.identifier,t.clientX);};
-cv.addEventListener('touchstart',tp,{passive:false});cv.addEventListener('touchmove',tp,{passive:false});cv.addEventListener('touchend',tp,{passive:false});cv.addEventListener('touchcancel',tp,{passive:false});
-let mouseX=null;cv.addEventListener('mousedown',e=>mouseX=e.clientX);cv.addEventListener('mousemove',e=>{if(mouseX!==null)mouseX=e.clientX;});addEventListener('mouseup',()=>mouseX=null);
-function input(){let left=0,right=0,brake=0;const xs=[...touches.values()];if(mouseX!==null)xs.push(mouseX);
-  for(const x of xs){if(x<W*.25)left=1;else if(x<W*.5)right=1;else brake=1;}
-  if(keys.ArrowLeft)left=1;if(keys.ArrowRight)right=1;if(keys.ArrowDown||keys[' '])brake=1;
-  const gas=left||right||keys.ArrowUp?1:0;return {d:right-left,gas,brake};}
+// 조작: 화면 왼쪽 아무 데나 손을 대면 그 자리가 조이스틱 중심 — 대고 있으면 엑셀, 좌우로 밀면 핸들(민 만큼), 떼면 엑셀에서 발 뗀 것처럼 감속
+//       화면 오른쪽에 손을 대면 브레이크
+const JOY={id:null,ox:0,oy:0,x:0,y:0};let brakeIds=new Set();
+function joyR(){return Math.min(W,H)*.16;}
+function onTouch(e){e.preventDefault();
+  for(const t of e.changedTouches){
+    if(e.type==='touchstart'){if(t.clientX<W*.55&&JOY.id===null){JOY.id=t.identifier;JOY.ox=JOY.x=t.clientX;JOY.oy=JOY.y=t.clientY;}else if(t.clientX>=W*.55)brakeIds.add(t.identifier);}
+    else if(e.type==='touchmove'){if(t.identifier===JOY.id){JOY.x=t.clientX;JOY.y=t.clientY;}}
+    else{if(t.identifier===JOY.id)JOY.id=null;brakeIds.delete(t.identifier);}
+  }}
+for(const ev of ['touchstart','touchmove','touchend','touchcancel'])cv.addEventListener(ev,onTouch,{passive:false});
+let mouse=null;cv.addEventListener('mousedown',e=>{mouse={ox:e.clientX,x:e.clientX,brake:e.clientX>=W*.55};});cv.addEventListener('mousemove',e=>{if(mouse)mouse.x=e.clientX;});addEventListener('mouseup',()=>mouse=null);
+function input(){let d=0,gas=0,brake=brakeIds.size>0;
+  if(JOY.id!==null){gas=1;d=Math.max(-1,Math.min(1,(JOY.x-JOY.ox)/joyR()));}
+  if(mouse){if(mouse.brake)brake=true;else{gas=1;d=Math.max(-1,Math.min(1,(mouse.x-mouse.ox)/joyR()));}}
+  if(keys.ArrowLeft)d=-1;if(keys.ArrowRight)d=1;if(keys.ArrowUp||keys.ArrowLeft||keys.ArrowRight)gas=1;if(keys.ArrowDown||keys[' '])brake=true;
+  if(Math.abs(d)<.08)d=0;return {d,gas,brake};}
 const segAt=z=>segs[Math.floor(((z%TRACK)+TRACK)%TRACK/SEG)];
 
 function update(dt){
   const s=segAt(pos+300);const I=input();
-  if(I.brake)speed-=MAX*.9*dt;else if(I.gas)speed+=ACC*dt*(1-speed/MAX*.5);else speed-=MAX*.22*dt;
+  if(I.brake)speed-=MAX*.8*dt;else if(I.gas)speed+=ACC*dt*(1-speed/MAX*.6);else speed-=MAX*.18*dt;
+  speed-=speed*Math.abs(steer)*.45*dt; // 핸들을 꺾으면 속도가 줄어듦
   speed=Math.max(0,Math.min(MAX,speed));
-  steer+=(I.d-steer)*Math.min(1,dt*8);
+  steer+=(I.d-steer)*Math.min(1,dt*6);
   const sp=speed/MAX;
   px+=steer*dt*2.2*sp;px-=dt*sp*sp*s.curve*.32;
   if(Math.abs(px)>1.05)speed-=speed*dt*1.4;
@@ -117,7 +126,7 @@ const CAR={};for(const n of ['rear_0','rear_l1','rear_l2','rear_r1','rear_r2']){
 function carSprite(){const a=Math.abs(steer),k=a<.25?'rear_0':(steer<0?(a<.65?'rear_r1':'rear_r2'):(a<.65?'rear_l1':'rear_l2'));
   const im=CAR[k];return im.complete&&im.naturalWidth?im:null;}
 function drawPlayer(t){
-  const w=Math.min(W*.58,360),h=w*.5,x=W/2+steer*w*.04,y=H-24-Math.abs(Math.sin(t*18))*speed/MAX*2,tilt=steer*.015;
+  const w=Math.min(W*.58,360),h=w*.5,x=W/2+steer*w*.04,y=H*.84-Math.abs(Math.sin(t*18))*speed/MAX*2,tilt=steer*.015;
   ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,0,w*.58,h*.14,0,0,Math.PI*2);ctx.fill();
   const spr=carSprite();
@@ -141,16 +150,21 @@ function drawPlayer(t){
   ctx.restore();
 }
 
-function controls(){const I=input(),r=Math.min(W,H)*.09,y=H-r*1.6;
-  const btn=(x,label,on)=>{ctx.fillStyle=on?'rgba(255,207,90,.55)':'rgba(10,10,24,.38)';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.stroke();
-    ctx.fillStyle='#fff';ctx.font=`900 ${r*.62}px 'Noto Sans KR',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y+1);};
-  btn(W*.125,'◀',I.d<0);btn(W*.375,'▶',I.d>0);btn(W*.84,'■',I.brake);
-  ctx.fillStyle='rgba(255,255,255,.8)';ctx.font=`700 ${r*.3}px 'Noto Sans KR',sans-serif`;ctx.fillText('브레이크',W*.84,y+r*1.3);ctx.fillText('핸들 + 엑셀',W*.25,y+r*1.3);}
+function controls(){const I=input(),r=joyR();
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  if(JOY.id!==null||(mouse&&!mouse.brake)){const ox=JOY.id!==null?JOY.ox:mouse.ox,oy=JOY.id!==null?JOY.oy:H*.72,kx=ox+I.d*r;
+    ctx.fillStyle='rgba(10,10,24,.30)';ctx.beginPath();ctx.arc(ox,oy,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='rgba(255,207,90,.8)';ctx.beginPath();ctx.arc(kx,oy,r*.42,0,Math.PI*2);ctx.fill();}
+  else{ctx.globalAlpha=.55;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(W*.24,H*.72,r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#fff';ctx.font=`700 ${Math.max(12,r*.2)}px 'Noto Sans KR',sans-serif`;ctx.fillText('왼쪽 아무 데나 누르고',W*.24,H*.72-8);ctx.fillText('좌우로 밀기',W*.24,H*.72+12);ctx.globalAlpha=1;}
+  const bx=W*.82,by=H*.72,br=r*.7;ctx.fillStyle=I.brake?'rgba(255,90,70,.75)':'rgba(10,10,24,.35)';ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font=`900 ${Math.max(13,br*.32)}px 'Noto Sans KR',sans-serif`;ctx.fillText('브레이크',bx,by);
+  ctx.restore();}
 function hud(){
   ctx.textBaseline='top';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,10,W-20,62,12);ctx.fill();
   ctx.fillStyle='#ffcf5a';ctx.font="900 13px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText('남은 시간',22,18);ctx.textAlign='center';ctx.fillText('점수',W/2,18);ctx.textAlign='right';ctx.fillText('속도',W-22,18);
-  ctx.fillStyle='#fff';ctx.font="900 26px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText(Math.ceil(time),22,36);ctx.textAlign='center';ctx.fillText(score.toLocaleString(),W/2,36);ctx.textAlign='right';ctx.fillText(Math.round(speed/MAX*248)+' km/h',W-22,36);
-  ctx.textAlign='left';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,80,150,28,14);ctx.fill();ctx.fillStyle='#5ef2c9';ctx.font="700 13px 'Noto Sans KR',sans-serif";ctx.fillText('대구 · 신천대로',22,87);
+  ctx.fillStyle='#fff';ctx.font="900 26px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText(Math.ceil(time),22,36);ctx.textAlign='center';ctx.fillText(score.toLocaleString(),W/2,36);ctx.textAlign='right';ctx.fillText(Math.round(speed/MAX*KMH)+' km/h',W-22,36);
+  ctx.textAlign='left';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,80,150,28,14);ctx.fill();ctx.fillStyle='#5ef2c9';ctx.font="700 13px 'Noto Sans KR',sans-serif";ctx.fillText('대구 · 수성못',22,87);
 }
 
 function render(t){
