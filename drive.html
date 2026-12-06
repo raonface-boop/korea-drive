@@ -103,7 +103,7 @@ function input(){let d=0,gas=0,brake=brakeIds.size>0;
   if(JOY.id!==null){gas=1;d=Math.max(-1,Math.min(1,(JOY.x-JOY.ox)/joyR()));}
   if(mouse){if(mouse.brake)brake=true;else{gas=1;d=Math.max(-1,Math.min(1,(mouse.x-mouse.ox)/joyR()));}}
   if(keys.ArrowLeft)d=-1;if(keys.ArrowRight)d=1;if(keys.ArrowUp||keys.ArrowLeft||keys.ArrowRight)gas=1;if(keys.ArrowDown||keys[' '])brake=true;
-  if(Math.abs(d)<.08)d=0;if(cdT>0)gas=0;return {d,gas,brake};}
+  if(Math.abs(d)<.08)d=0;const raw=gas;if(cdT>0)gas=0;return {d,gas,brake,raw};}
 const segAt=z=>segs[Math.floor(((z%TRACK)+TRACK)%TRACK/SEG)];
 
 function update(dt){
@@ -207,13 +207,24 @@ function carSprite(){const a=Math.abs(steer),k=a<.25?'rear_0':(steer<0?(a<.65?'r
   let im=CAR[k];if(k==='rear_0'&&gfT>0&&okImg(CAR['rear_0_gf_'+gfFace]))im=CAR['rear_0_gf_'+gfFace];return im.complete&&im.naturalWidth?im:null;}
 // 출발할 때 뒷바퀴 연기
 const smoke=[];let skidPlayed=false;
-function updSmoke(dt,cx,cy,w){const I=input();
-  if(started&&I.gas&&speed<MAX*.35){for(let k=0;k<2;k++)for(const sx of [-.33,.33])smoke.push({x:cx+sx*w+(Math.random()-.5)*w*.06,y:cy-w*.04,vx:sx*w*(.3+Math.random()*.5),vy:-w*(.15+Math.random()*.25),r:w*.05,a:.7});
-    if(!skidPlayed&&speed<MAX*.1){skidPlayed=true;if(window.DriveMusic)DriveMusic.sfx('skid');}}
-  if(speed>MAX*.5)skidPlayed=false;
-  for(const p of smoke){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=w*.25*dt;p.a-=dt*1.1;}
-  while(smoke.length&&smoke[0].a<=0)smoke.shift();if(smoke.length>160)smoke.splice(0,smoke.length-160);}
-function drawSmoke(){for(const p of smoke){if(p.a<=0)continue;ctx.fillStyle=`rgba(235,235,240,${p.a*.55})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}}
+function puff(x,y,w,vx,vy,a,col){smoke.push({x,y,vx,vy,r:w*.05,a,col});}
+let skidSnd=0;
+function updSmoke(dt,cx,cy,w){const I=input();skidSnd-=dt;
+  // 출발: 저속에서 엑셀(카운트다운 중 공회전 포함)이면 뒷바퀴 연기 많이
+  const burn=started&&I.raw&&(speed<MAX*.35||cdT>0);
+  if(burn){for(let k=0;k<4;k++)for(const sx of [-.33,.33])puff(cx+sx*w+(Math.random()-.5)*w*.08,cy-w*.03,w,sx*w*(.4+Math.random()*.7),-w*(.1+Math.random()*.3),.85,'235,235,240');
+    if(skidSnd<=0){skidSnd=.55;if(window.DriveMusic)DriveMusic.sfx('skid');}}
+  // 커브: 핸들을 세게 꺾고 빠르면 연기 + 타이어 자국(도로에 남음)
+  const hard=Math.abs(steer)>.7&&speed>MAX*.55;
+  if(hard){const side=steer>0?-.33:.33;for(let k=0;k<2;k++)puff(cx+side*w+(Math.random()-.5)*w*.06,cy-w*.03,w,side*w*(.3+Math.random()*.4),-w*(.1+Math.random()*.2),.6,'210,210,215');
+    markSkid();if(skidSnd<=0){skidSnd=.4;if(window.DriveMusic)DriveMusic.sfx('skid');}}
+  for(const p of smoke){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=w*.32*dt;p.a-=dt*.9;}
+  while(smoke.length&&smoke[0].a<=0)smoke.shift();if(smoke.length>260)smoke.splice(0,smoke.length-260);}
+// 타이어 자국: 도로 세그먼트에 바퀴 위치(도로 좌표)를 기록해 두고 도로 그릴 때 검은 줄로
+const skidSegs=[];
+function markSkid(){const sg=segAt(pos+PLAYER_Z);if(!sg.skid){sg.skid=[];skidSegs.push(sg);if(skidSegs.length>500){skidSegs.shift().skid=null;}}
+  if(sg.skid.length<4)sg.skid.push(px-.17,px+.17);}
+function drawSmoke(){for(const p of smoke){if(p.a<=0)continue;ctx.fillStyle=`rgba(${p.col||'235,235,240'},${p.a*.55})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}}
 function drawPlayer(t){
   const w=Math.min(W*.4,H*.42,300),h=w*.5,x=W/2+steer*w*.04,y=H*.84-Math.abs(Math.sin(t*18))*speed/MAX*2,tilt=steer*.015;
   ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
@@ -279,6 +290,7 @@ function render(t){
     poly(0,b.y,W,b.y,W,a.y,0,a.y,alt?'#3e7a3a':'#467f3f');
     const edge=(s.i%8===0)?'#c8323a':'#f4f1e6',r1=a.w*1.04,r2=b.w*1.04;poly(a.x-r1,a.y,a.x-a.w,a.y,b.x-b.w,b.y,b.x-r2,b.y,edge);poly(a.x+a.w,a.y,a.x+r1,a.y,b.x+r2,b.y,b.x+b.w,b.y,edge);
     poly(a.x-a.w,a.y,a.x+a.w,a.y,b.x+b.w,b.y,b.x-b.w,b.y,alt?'#5c5c66':'#363640');
+    if(s.skid){const lw=a.w*.025,lw2=b.w*.025;for(const m of s.skid)poly(a.x+m*a.w-lw,a.y,a.x+m*a.w+lw,a.y,b.x+m*b.w+lw2,b.y,b.x+m*b.w-lw2,b.y,'rgba(15,15,18,.55)');}
     if(s.i%150>=146&&s.i%150<=148){const n=8;for(let k=0;k<n;k++){const f0=-1+(2*k+.3)/n,f1=-1+(2*k+1.3)/n;poly(a.x+a.w*f0,a.y,a.x+a.w*f1,a.y,b.x+b.w*f1,b.y,b.x+b.w*f0,b.y,'#f4f1e6');}}
     else if(s.i%150===144){poly(a.x-a.w,a.y,a.x+a.w,a.y,b.x+b.w,b.y,b.x-b.w,b.y,'#f4f1e6');}
     else if(alt){const lw=a.w/48,lw2=b.w/48;for(let l=1;l<LANES;l++){const la=a.x-a.w+2*a.w*l/LANES,lb=b.x-b.w+2*b.w*l/LANES;poly(la-lw,a.y,la+lw,a.y,lb+lw2,b.y,lb-lw2,b.y,'#f4f1e6');}}
