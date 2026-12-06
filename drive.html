@@ -50,7 +50,9 @@ const CARC=['#e8e8ee','#2e4a7a','#c8323a','#3d3d48','#e0b84a'];
 const cars=[];for(let i=0;i<22;i++){cars.push({z:Math.random()*TRACK,o:[-.66,0,.66][i%3],sp:3200+Math.random()*2400,c:CARC[i%CARC.length]});}
 
 // ---------- 상태 ----------
-let pos=0,px=0,speed=0;const MAX=SEG*30,ACC=MAX/7,KMH=110; // 실제 도심 속도감: 최고 110km/h, 0→최고 약 7초let steer=0,score=0,time=60,bgx=0;
+let pos=0,px=0,speed=0;const KMH=130,MAX=SEG*30*KMH/110,ACC=MAX/8; // 표시 최고 130km/h
+// 속도 상한: 평소 110km/h. 직선을 BOOST_SEC초 이상 핸들 거의 안 꺾고 달리면 130km/h까지 열림(사장님 기준, 숫자만 바꾸면 조정됨)
+const NORMAL_KMH=110,BOOST_KMH=130,BOOST_SEC=3,STRAIGHT_CURVE=.5,STRAIGHT_STEER=.2;let straightT=0,boost=false;let steer=0,score=0,time=60,bgx=0;
 const keys={};addEventListener('keydown',e=>keys[e.key]=1);addEventListener('keyup',e=>keys[e.key]=0);
 // 조작: 화면 왼쪽 아무 데나 손을 대면 그 자리가 조이스틱 중심 — 대고 있으면 엑셀, 좌우로 밀면 핸들(민 만큼), 떼면 엑셀에서 발 뗀 것처럼 감속
 //       화면 오른쪽에 손을 대면 브레이크
@@ -75,6 +77,10 @@ function update(dt){
   const s=segAt(pos+300);const I=input();
   if(I.brake)speed-=MAX*.6*dt;else if(I.gas)speed+=ACC*dt*(1-speed/MAX*.6);else speed-=MAX*.12*dt; // 브레이크 약 66km/h/초, 손 떼면 약 13km/h/초(발 뗀 느낌)
   speed-=speed*Math.abs(steer)*.45*dt; // 핸들을 꺾으면 속도가 줄어듦
+  const straight=Math.abs(s.curve)<STRAIGHT_CURVE&&Math.abs(steer)<STRAIGHT_STEER&&I.gas;
+  straightT=straight?straightT+dt:0;boost=straightT>=BOOST_SEC;
+  const cap=MAX*(boost?BOOST_KMH:NORMAL_KMH)/KMH;
+  if(speed>cap)speed=Math.max(cap,speed-MAX*.12*dt);  // 상한이 내려가면 발 뗀 것처럼 서서히
   speed=Math.max(0,Math.min(MAX,speed));
   steer+=(I.d-steer)*Math.min(1,dt*3.5);
   const sp=speed/MAX;
@@ -164,7 +170,7 @@ function controls(){const I=input(),r=joyR();
 function hud(){
   ctx.textBaseline='top';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,10,W-20,62,12);ctx.fill();
   ctx.fillStyle='#ffcf5a';ctx.font="900 13px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText('남은 시간',22,18);ctx.textAlign='center';ctx.fillText('점수',W/2,18);ctx.textAlign='right';ctx.fillText('속도',W-22,18);
-  ctx.fillStyle='#fff';ctx.font="900 26px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText(Math.ceil(time),22,36);ctx.textAlign='center';ctx.fillText(score.toLocaleString(),W/2,36);ctx.textAlign='right';ctx.fillText(Math.round(speed/MAX*KMH)+' km/h',W-22,36);
+  ctx.fillStyle='#fff';ctx.font="900 26px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText(Math.ceil(time),22,36);ctx.textAlign='center';ctx.fillText(score.toLocaleString(),W/2,36);ctx.textAlign='right';ctx.fillText(Math.round(speed/MAX*KMH)+' km/h',W-22,36);if(boost){ctx.fillStyle='#ffcf5a';ctx.font="900 12px 'Noto Sans KR',sans-serif";ctx.fillText('직선 가속',W-22,60);}
   ctx.textAlign='left';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,80,150,28,14);ctx.fill();ctx.fillStyle='#5ef2c9';ctx.font="700 13px 'Noto Sans KR',sans-serif";ctx.fillText('대구 · 수성못',22,87);
 }
 
