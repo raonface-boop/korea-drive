@@ -7,12 +7,17 @@
 <style>
 html,body{margin:0;height:100%;background:#120d22;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{display:block;width:100vw;height:100vh}
+#radio{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,8,30,.72);z-index:5}#radio .panel{background:#1b1f3a;border:3px solid #ff7a3d;border-radius:18px;padding:22px 18px;width:min(86vw,360px);display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px #000a}#radio .ttl{color:#ffcf5a;font:900 18px 'Noto Sans KR',sans-serif;text-align:center;margin-bottom:6px}#radio button{font:800 17px 'Noto Sans KR',sans-serif;padding:14px;border-radius:12px;border:0;background:#5ef2c9;color:#12142a}#radio button.mute{background:#3a3f66;color:#fff}
 #tip{position:fixed;left:0;right:0;top:118px;text-align:center;color:#fff;font:700 14px 'Noto Sans KR',sans-serif;text-shadow:0 1px 3px #000;opacity:.85;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="radio"><div class="panel"><div class="ttl">🎵 라디오를 골라 출발하세요</div>
+<button data-i="0">1. 시티팝 드라이브</button><button data-i="1">2. 아케이드 질주</button><button data-i="2">3. 스케이터스 왈츠</button>
+<button data-i="-1" class="mute">음악 없이 출발</button></div></div>
 <div id="tip">왼쪽을 누르고 있으면 출발, 좌우로 밀면 핸들 · 오른쪽은 브레이크</div>
+<script src="drive-music.js"></script>
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -50,6 +55,8 @@ const CARC=['#e8e8ee','#2e4a7a','#c8323a','#3d3d48','#e0b84a'];
 const cars=[];for(let i=0;i<22;i++){cars.push({z:Math.random()*TRACK,o:[-.66,0,.66][i%3],sp:3200+Math.random()*2400,c:CARC[i%CARC.length]});}
 
 // ---------- 상태 ----------
+let started=false,startT=0;
+document.querySelectorAll('#radio button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;if(i>=0&&window.DriveMusic)DriveMusic.play(i);document.getElementById('radio').style.display='none';started=true;startT=performance.now()/1000;}));
 let pos=0,px=0,speed=0;const KMH=130,MAX=SEG*30*KMH/110,ACC=MAX/8; // 표시 최고 130km/h
 // 속도 상한: 평소 110km/h. 직선을 BOOST_SEC초 이상 핸들 거의 안 꺾고 달리면 130km/h까지 열림(사장님 기준, 숫자만 바꾸면 조정됨)
 const NORMAL_KMH=110,BOOST_KMH=130,BOOST_SEC=3,STRAIGHT_CURVE=.5,STRAIGHT_STEER=.2;let straightT=0,boost=false;let steer=0,score=0,time=60,bgx=0;
@@ -74,6 +81,7 @@ function input(){let d=0,gas=0,brake=brakeIds.size>0;
 const segAt=z=>segs[Math.floor(((z%TRACK)+TRACK)%TRACK/SEG)];
 
 function update(dt){
+  if(!started)return;
   const s=segAt(pos+300);const I=input();
   if(I.brake)speed-=MAX*.6*dt;else if(I.gas)speed+=ACC*dt*(1-speed/MAX*.6);else speed-=MAX*.12*dt; // 브레이크 약 66km/h/초, 손 떼면 약 13km/h/초(발 뗀 느낌)
   speed-=speed*Math.abs(steer)*.45*dt; // 핸들을 꺾으면 속도가 줄어듦
@@ -132,8 +140,17 @@ function drawCarBack(x,y,w,col){const h=w*.55;ctx.fillStyle='rgba(0,0,0,.3)';ctx
 const CAR={};for(const n of ['rear_0','rear_l1','rear_l2','rear_r1','rear_r2']){const im=new Image();im.src='art/pickle/car/'+n+'.png';CAR[n]=im;}
 function carSprite(){const a=Math.abs(steer),k=a<.25?'rear_0':(steer<0?(a<.65?'rear_r1':'rear_r2'):(a<.65?'rear_l1':'rear_l2'));
   const im=CAR[k];return im.complete&&im.naturalWidth?im:null;}
+// 출발할 때 뒷바퀴 연기
+const smoke=[];let skidPlayed=false;
+function updSmoke(dt,cx,cy,w){const I=input();
+  if(started&&I.gas&&speed<MAX*.35){for(let k=0;k<2;k++)for(const sx of [-.33,.33])smoke.push({x:cx+sx*w+(Math.random()-.5)*w*.06,y:cy-w*.04,vx:sx*w*(.3+Math.random()*.5),vy:-w*(.15+Math.random()*.25),r:w*.05,a:.7});
+    if(!skidPlayed&&speed<MAX*.1){skidPlayed=true;if(window.DriveMusic)DriveMusic.sfx('skid');}}
+  if(speed>MAX*.5)skidPlayed=false;
+  for(const p of smoke){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=w*.25*dt;p.a-=dt*1.1;}
+  while(smoke.length&&smoke[0].a<=0)smoke.shift();if(smoke.length>160)smoke.splice(0,smoke.length-160);}
+function drawSmoke(){for(const p of smoke){if(p.a<=0)continue;ctx.fillStyle=`rgba(235,235,240,${p.a*.55})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}}
 function drawPlayer(t){
-  const w=Math.min(W*.58,360),h=w*.5,x=W/2+steer*w*.04,y=H*.84-Math.abs(Math.sin(t*18))*speed/MAX*2,tilt=steer*.015;
+  const w=Math.min(W*.4,H*.42,300),h=w*.5,x=W/2+steer*w*.04,y=H*.84-Math.abs(Math.sin(t*18))*speed/MAX*2,tilt=steer*.015;
   ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,0,w*.58,h*.14,0,0,Math.PI*2);ctx.fill();
   const spr=carSprite();
@@ -155,6 +172,7 @@ function drawPlayer(t){
   ctx.fillStyle='#f4f1e6';ctx.beginPath();ctx.roundRect(-w*.12,-h*.42,w*.24,h*.12,h*.02);ctx.fill();ctx.fillStyle='#14151f';ctx.font=`900 ${h*.09}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('대구 83',0,-h*.36);
   }
   ctx.restore();
+  updSmoke(1/60,x,y,w);drawSmoke();
 }
 
 function controls(){const I=input(),r=joyR();
