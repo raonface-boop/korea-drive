@@ -123,7 +123,16 @@ function update(dt){
 function project(p,camX,camY,camZ){const dz=p.z-camZ,sc=DEPTH/dz;return {x:Math.round(W/2+sc*(p.x-camX)*W/2),y:Math.round(H/2-sc*(p.y-camY)*H/2),w:Math.round(sc*ROADW*W/2),sc};}
 function poly(x1,y1,x2,y2,x3,y3,x4,y4,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.lineTo(x4,y4);ctx.closePath();ctx.fill();}
 
+// 1스테이지 수성못 배경 층 (피클 005): 하늘 → 먼 산 → 아파트 스카이라인, 커브 따라 서로 다른 속도로 흐름
+const BG={};for(const k of ['sky','far_mountains','city']){const im=new Image();im.src='art/pickle/stage1/'+k+'.png';BG[k]=im;}
+function tile(im,par,bottom,sc){const w=im.naturalWidth*sc,h=im.naturalHeight*sc;let off=((-bgx*par*W)%w+w)%w-w;for(let x=off;x<W;x+=w)ctx.drawImage(im,Math.floor(x),Math.round(bottom-h),Math.ceil(w)+1,h);}
 function sky(t){
+  if(okImg(BG.sky)&&okImg(BG.far_mountains)&&okImg(BG.city)){const sc=H/900,hz=H*.5;
+    ctx.fillStyle='#7fb8ea';ctx.fillRect(0,0,W,H);
+    tile(BG.sky,.05,hz+20*sc,sc);
+    tile(BG.far_mountains,.15,hz+(400-340)*sc+2,sc);
+    tile(BG.city,.35,hz+(400-360)*sc+4,sc);
+    return;}
   const g=ctx.createLinearGradient(0,0,0,H*.6);g.addColorStop(0,'#2a2356');g.addColorStop(.45,'#8a3e6a');g.addColorStop(.8,'#ff8248');g.addColorStop(1,'#ffc46e');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.fillStyle='rgba(255,230,170,.9)';ctx.beginPath();ctx.arc(W*.62,H*.42,Math.min(W,H)*.09,0,Math.PI*2);ctx.fill();
