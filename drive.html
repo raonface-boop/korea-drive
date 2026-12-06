@@ -147,12 +147,14 @@ function poly(x1,y1,x2,y2,x3,y3,x4,y4,c){ctx.fillStyle=c;ctx.beginPath();ctx.mov
 
 // 1스테이지 수성못 배경 층 (피클 005): 하늘 → 먼 산 → 아파트 스카이라인, 커브 따라 서로 다른 속도로 흐름
 const BG={};for(const k of ['sky','far_mountains','city']){const im=new Image();im.src='art/pickle/stage1/'+k+'.png';BG[k]=im;}
+{const im=new Image();im.onerror=()=>{};im.src='art/pickle/stage1/far_mountains_v2.png';BG.far_mountains_v2=im;}
 function tile(im,par,bottom,sc){const w=im.naturalWidth*sc,h=im.naturalHeight*sc;let off=((-bgx*par*W)%w+w)%w-w;for(let x=off;x<W;x+=w)ctx.drawImage(im,Math.floor(x),Math.round(bottom-h),Math.ceil(w)+1,h);}
 function sky(t){
   if(okImg(BG.sky)&&okImg(BG.far_mountains)&&okImg(BG.city)){const sc=H/900,hz=H*.5;
     ctx.fillStyle='#7fb8ea';ctx.fillRect(0,0,W,H);
     tile(BG.sky,.05,hz+20*sc,sc);
-    tile(BG.far_mountains,.15,hz+(400-340)*sc+2,sc);
+    // 먼 산(v1)은 후지산·알프스처럼 보여 사장님 지적으로 숨김 — 피클 008의 대구 능선 v2 오면 교체
+    if(okImg(BG.far_mountains_v2))tile(BG.far_mountains_v2,.15,hz+(400-340)*sc+2,sc);
     tile(BG.city,.35,hz+(400-360)*sc+4,sc);
     return;}
   const g=ctx.createLinearGradient(0,0,0,H*.6);g.addColorStop(0,'#2a2356');g.addColorStop(.45,'#8a3e6a');g.addColorStop(.8,'#ff8248');g.addColorStop(1,'#ffc46e');
