@@ -1,4 +1,4 @@
-상태: 대기
+상태: 완료 (2026-12-07 06:19 KST) — 처리: `docs/pickle/design-03-quickfix-girlfriend.md`, `art/pickle/car/rear_0_gf_{normal,surprised,angry}.png`, 영상 대조는 `docs/pickle/outrun-dos-review.md`. 06:01 추가분(Road Rash·상가 타일) 판단은 design-03 5장
 
 # 요청 007 — 아웃런 영상 보고 '바로 고칠 것' + 부딪혔을 때 여자친구 반응
 
