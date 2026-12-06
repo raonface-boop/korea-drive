@@ -48,7 +48,7 @@ for(let n=10;n<segs.length;n++){
   // 왼쪽 = 중앙분리대(히말라야시다 + 하늘열차 교각), 오른쪽 = 느티나무·가로등 (동대구로 남단)
   if(n%6===0)s.sprites.push({k:'tree',o:1.35+Math.random()*.25});
   if(n%18===9)s.sprites.push({k:'lamp',o:1.12});
-  if(n>=44&&n%5===0)s.sprites.push({k:'cedar',o:-1.55-Math.random()*.15});
+  if(n>=44&&n%5===0)s.sprites.push({k:'cedar',o:-1.12-Math.random()*.12});
   if(n%30===0)s.sprites.push({k:'pier',o:MONO_O});
   // 광고판은 사장님 지시로 일단 뺌(05:40) — 다시 넣을 때 아래 줄 복구
   // if(n%120===60)s.sprites.push({k:'board',o:(n%240===60?-1.9:1.9),t:ADS[(n/120|0)%ADS.length]});
@@ -135,7 +135,7 @@ function update(dt){
   const pz=pos+PLAYER_Z,kmh=MAX/KMH;
   for(const c of cars){let dz=c.z-pz;if(dz<-TRACK/2)dz+=TRACK;if(dz>TRACK/2)dz-=TRACK;
     if(dz>-SEG*.6&&dz<SEG*1.2&&Math.abs(px-c.o)<.36&&speed>c.sp){hit(35,.25);c.z=(c.z+SEG*4)%TRACK;px+=(px>=c.o?.18:-.18);break;}}
-  if(Math.abs(px)>1.0&&hitCool<=0){const sg=segAt(pz);for(const o of sg.sprites){if(o.k!=='board'&&o.k!=='crowd'&&o.k!=='banner'&&Math.abs(px-o.o)<.28){hit(45,.55);px*=.85;break;}}}
+  if(Math.abs(px)>1.0&&hitCool<=0){const sg=segAt(pz);for(const o of sg.sprites){if(o.k!=='board'&&o.k!=='crowd'&&o.k!=='banner'&&o.k!=='pier'&&Math.abs(px-o.o)<.28){hit(45,.55);px*=.85;break;}}}
   if(hitCool>0)hitCool-=dt;
   // 여자친구 상황 판정: 아슬아슬 회피·급브레이크·직선 가속·지루함
   if(speed>MAX*.5)for(const c of cars){let dz=c.z-pz;if(dz<-TRACK/2)dz+=TRACK;if(Math.abs(dz)<SEG*2.5){const d=Math.abs(px-c.o);if(d>=.36&&d<.6){say('C','surprised',1.6,1.5);break;}}}
@@ -157,10 +157,10 @@ function tile(im,par,bottom,sc){const w=im.naturalWidth*sc,h=im.naturalHeight*sc
 function sky(t){
   if(okImg(BG.sky)&&okImg(BG.far_mountains)&&okImg(BG.city)){const sc=H/900,hz=H*.5;
     ctx.fillStyle='#7fb8ea';ctx.fillRect(0,0,W,H);
-    tile(BG.sky,.05,hz+20*sc,sc);
+    tile(BG.sky,.05,hz-2,sc);
     // 먼 산(v1)은 후지산·알프스처럼 보여 사장님 지적으로 숨김 — 피클 008의 대구 능선 v2 오면 교체
-    if(okImg(BG.far_mountains_v2))tile(BG.far_mountains_v2,.15,hz+(400-340)*sc+2,sc);
-    tile(BG.city,.35,hz+(400-360)*sc+4,sc);
+    if(okImg(BG.far_mountains_v2))tile(BG.far_mountains_v2,.15,hz+(400-340)*sc*.6-6,sc*.6);
+    tile(BG.city,.35,hz+(400-360)*sc*.6-2,sc*.6);
     return;}
   const g=ctx.createLinearGradient(0,0,0,H*.6);g.addColorStop(0,'#2a2356');g.addColorStop(.45,'#8a3e6a');g.addColorStop(.8,'#ff8248');g.addColorStop(1,'#ffc46e');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -182,20 +182,20 @@ for(const k of ['monorail_pier_front','monorail_train_front','monorail_train_rea
 // 하늘열차 1대: 빔 위를 같은 방향(뒷모습)/마주 오는 방향(앞모습)으로 운행
 const train={z:SEG*300,dir:1};function resetTrain(){train.dir=Math.random()<.5?1:-1;train.z=(pos+SEG*(train.dir>0?260:420))%TRACK;}
 const okImg=im=>im&&im.complete&&im.naturalWidth;
-function drawImg(im,x,y,hgt,flip){const wd=hgt*im.naturalWidth/im.naturalHeight;ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-wd/2,-hgt,wd,hgt);ctx.restore();return wd;}
+function drawImg(im,x,y,hgt,flip,ws=1){const wd=hgt*im.naturalWidth/im.naturalHeight*ws;ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-wd/2,-hgt,wd,hgt);ctx.restore();return wd;}
 function drawSprite(sp,x,y,sc,clip){
   ctx.save();if(clip<y){ctx.beginPath();ctx.rect(0,0,W,clip);ctx.clip();}
   const u=sc*W/2;
-  if(sp.k==='cedar'&&okImg(PROP.tree_cedar)){drawImg(PROP.tree_cedar,x,y,1500*u,false);}
-  else if(sp.k==='pier'&&okImg(PROP.monorail_pier_front)){drawImg(PROP.monorail_pier_front,x,y,BEAM_H*u*1.05,false);}
+  if(sp.k==='cedar'&&okImg(PROP.tree_cedar)){drawImg(PROP.tree_cedar,x,y,2400*u,false);}
+  else if(sp.k==='pier'&&okImg(PROP.monorail_pier_front)){drawImg(PROP.monorail_pier_front,x,y,BEAM_H*u*1.05,false,.45);}
   else if(sp.k==='crowd'){const cols=['#e84a5f','#2a9df4','#ffcf5a','#5ef2c9','#f4f1e6','#9b59b6','#ff8c42'];for(let k=0;k<4;k++){const c=cols[(sp.seed*3+k)%cols.length],hx=x+(k-1.5)*110*u*(sp.o<0?1:-1),hh=(330+((sp.seed+k)%3)*40)*u,bob=Math.abs(Math.sin(performance.now()/180+k+sp.seed))*20*u;ctx.fillStyle=c;ctx.fillRect(hx-35*u,y-hh*.75-bob,70*u,hh*.75);ctx.fillStyle='#f1c9a5';ctx.beginPath();ctx.arc(hx,y-hh-bob,28*u,0,Math.PI*2);ctx.fill();if(k%2){ctx.strokeStyle=c;ctx.lineWidth=Math.max(1,14*u);ctx.beginPath();ctx.moveTo(hx,y-hh*.7-bob);ctx.lineTo(hx+40*u,y-hh*1.15-bob);ctx.stroke();}}}
   else if(sp.k==='light'){const ph=900*u;ctx.fillStyle='#3a3a46';ctx.fillRect(x-18*u,y-ph,36*u,ph);ctx.fillStyle='#14151f';ctx.fillRect(x-70*u,y-ph-330*u,140*u,330*u);const st=cdT>2.1?0:cdT>1?1:cdT>0?2:3;
     [['#ff3030',st<=1&&st<3],['#ffcf30',st===2],['#30ff60',st===3]].forEach(([c,on],k)=>{ctx.fillStyle=on?c:'#2a2a33';ctx.beginPath();ctx.arc(x,y-ph-275*u+k*105*u,40*u,0,Math.PI*2);ctx.fill();});}
   else if(sp.k==='banner'){const half=ROADW*u*1.2,top=y-1700*u,bh=330*u;ctx.fillStyle='#d9d9e0';ctx.fillRect(x-half-20*u,top,40*u,1700*u);ctx.fillRect(x+half-20*u,top,40*u,1700*u);
     ctx.fillStyle='#fff';ctx.fillRect(x-half,top,half*2,bh);for(let k=0;k<8;k++){ctx.fillStyle=k%2?'#111':'#fff';ctx.fillRect(x-half+k*half*.06,top,half*.06,bh/2);ctx.fillStyle=k%2?'#fff':'#111';ctx.fillRect(x-half+k*half*.06,top+bh/2,half*.06,bh/2);ctx.fillStyle=k%2?'#111':'#fff';ctx.fillRect(x+half-(k+1)*half*.06,top,half*.06,bh/2);ctx.fillStyle=k%2?'#fff':'#111';ctx.fillRect(x+half-(k+1)*half*.06,top+bh/2,half*.06,bh/2);}
     if(half>30){ctx.fillStyle='#e0202a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`900 ${bh*.62}px 'Noto Sans KR',sans-serif`;ctx.fillText('START',x,top+bh*.52,half*1.3);ctx.font=`900 ${bh*.2}px 'Noto Sans KR',sans-serif`;ctx.fillStyle='#1b1f3a';ctx.fillText('수성못역 출발',x,top+bh*1.18,half*1.2);}}
-  else if(sp.k==='tree'&&okImg(PROP.tree_zelkova_autumn)){drawImg(PROP.tree_zelkova_autumn,x,y,1000*u,sp.o>0);}
-  else if(sp.k==='lamp'&&okImg(PROP.lamp)){drawImg(PROP.lamp,x,y,1350*u,sp.o>0);}
+  else if(sp.k==='tree'&&okImg(PROP.tree_zelkova_autumn)){drawImg(PROP.tree_zelkova_autumn,x,y,1600*u,sp.o>0);}
+  else if(sp.k==='lamp'&&okImg(PROP.lamp)){drawImg(PROP.lamp,x,y,1800*u,sp.o>0);}
   else if(sp.k==='sign'&&okImg(PROP.sign_green)){const hg=1300*u,wd=drawImg(PROP.sign_green,x,y,hg,false);if(wd>40){const top=y-hg;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${hg*.12}px 'Noto Sans KR',sans-serif`;ctx.fillText(sp.t,x,top+hg*(47/237),wd*.85);}}
   else if(sp.k==='tree'){const w=520*u,h=900*u;ctx.fillStyle='#5a3a24';ctx.fillRect(x-w*.06,y-h*.4,w*.12,h*.4);ctx.fillStyle='#f2b82e';ctx.beginPath();ctx.ellipse(x,y-h*.62,w*.42,h*.36,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d9921c';ctx.beginPath();ctx.ellipse(x+w*.1,y-h*.55,w*.25,h*.22,0,0,Math.PI*2);ctx.fill();}
   else if(sp.k==='lamp'){const h=1300*u,w=60*u;ctx.fillStyle='#4a4a58';ctx.fillRect(x-w/2,y-h,w,h);const dir=sp.o<0?1:-1;ctx.fillRect(x,y-h,dir*260*u,w);ctx.fillStyle='rgba(255,236,170,.95)';ctx.beginPath();ctx.arc(x+dir*260*u,y-h+w*1.4,w*1.3,0,Math.PI*2);ctx.fill();}
@@ -297,9 +297,16 @@ function render(t){
     if(a.sc<=0||b.y>=maxy||b.y>=a.y){vis.push(s);continue;}
     const alt=(s.i/3|0)%2,far=Math.min(1,n/DRAW);
     const shade=c=>c;
-    poly(0,b.y,W,b.y,W,a.y,0,a.y,alt?'#3e7a3a':'#467f3f');
+    poly(0,b.y,W,b.y,W,a.y,0,a.y,'#565349'); // 도시 바닥 (피클 design-04 4-1)
+    if(n<160){const band=(k1,k2,c)=>poly(a.x+a.w*k1,a.y,a.x+a.w*k2,a.y,b.x+b.w*k2,b.y,b.x+b.w*k1,b.y,c);
+      band(1.02,1.46,alt?'#b3ada0':'#a9a396');band(1.46,1.5,'#d8d3c6');           // 오른쪽 인도·연석
+      band(-1.42,-1.02,'#6e6a60');                                                  // 왼쪽 중앙분리대
+      band(-3.42,-1.42,alt?'#4a4a53':'#40404a');                                   // 반대 차로
+      if(alt)for(const k of [-2.09,-2.75]){const lw=a.w/60;band(k-lw/a.w,k+lw/a.w,'#e8e4d8');}
+      band(-3.86,-3.42,'#7c776c');}                                                 // 먼 인도
     const edge=(s.i%8===0)?'#c8323a':'#f4f1e6',r1=a.w*1.04,r2=b.w*1.04;poly(a.x-r1,a.y,a.x-a.w,a.y,b.x-b.w,b.y,b.x-r2,b.y,edge);poly(a.x+a.w,a.y,a.x+r1,a.y,b.x+r2,b.y,b.x+b.w,b.y,edge);
     poly(a.x-a.w,a.y,a.x+a.w,a.y,b.x+b.w,b.y,b.x-b.w,b.y,alt?'#5c5c66':'#363640');
+    if(s.i%4===0)poly(a.x-a.w,a.y,a.x+a.w,a.y,a.x+a.w,a.y-1,a.x-a.w,a.y-1,'rgba(255,255,255,.07)');
     if(s.skid){const lw=a.w*.025,lw2=b.w*.025;for(const m of s.skid)poly(a.x+m*a.w-lw,a.y,a.x+m*a.w+lw,a.y,b.x+m*b.w+lw2,b.y,b.x+m*b.w-lw2,b.y,'rgba(15,15,18,.55)');}
     if(s.i%150>=146&&s.i%150<=148){const n=8;for(let k=0;k<n;k++){const f0=-1+(2*k+.3)/n,f1=-1+(2*k+1.3)/n;poly(a.x+a.w*f0,a.y,a.x+a.w*f1,a.y,b.x+b.w*f1,b.y,b.x+b.w*f0,b.y,'#f4f1e6');}}
     else if(s.i%150===144){poly(a.x-a.w,a.y,a.x+a.w,a.y,b.x+b.w,b.y,b.x-b.w,b.y,'#f4f1e6');}
@@ -307,10 +314,10 @@ function render(t){
     maxy=b.y;vis.push(s);
   }
   for(let n=vis.length-1;n>0;n--){const s=vis[n],a=s._a;if(!a||a.sc<=0)continue;
-    {const nb=vis[n-1]._a;if(nb&&nb.sc>0&&s.i>=6){const ua=a.sc*W/2,ub=nb.sc*W/2;for(const g of [-BEAM_GAP,BEAM_GAP]){const xa=a.x+(MONO_O+g)*a.w,xb=nb.x+(MONO_O+g)*nb.w,ya=a.y-BEAM_H*ua,yb=nb.y-BEAM_H*ub,ta=110*ua,tb=110*ub,ha=150*ua,hb=150*ub;
+    {const nb=vis[n-1]._a;if(nb&&nb.sc>0&&s.i>=6&&n>=10){const ua=a.sc*W/2,ub=nb.sc*W/2;for(const g of [-BEAM_GAP,BEAM_GAP]){const xa=a.x+(MONO_O+g)*a.w,xb=nb.x+(MONO_O+g)*nb.w,ya=a.y-BEAM_H*ua,yb=nb.y-BEAM_H*ub,ta=Math.min(110*ua,30),tb=Math.min(110*ub,30),ha=Math.min(150*ua,40),hb=Math.min(150*ub,40);
       poly(xa-ta,ya,xa+ta,ya,xb+tb,yb,xb-tb,yb,'#cfc6b8');poly(xa-ta,ya+ha,xa+ta,ya+ha,xb+tb,yb+hb,xb-tb,yb+hb,'#8e877c');poly(xa+ta,ya,xa+ta,ya+ha,xb+tb,yb+hb,xb+tb,yb,'#a9a196');}}}
-    if(segAt(train.z)===s){const im=train.dir>0?PROP.monorail_train_rear:PROP.monorail_train_front;if(okImg(im)){const u=a.sc*W/2;drawImg(im,a.x+(MONO_O+(train.dir>0?BEAM_GAP:-BEAM_GAP))*a.w,a.y-BEAM_H*u+60*u,900*u,false);}}
-    for(const sp of s.sprites)drawSprite(sp,a.x+sp.o*a.w,a.y,a.sc,s._clip);
+    if(n>=10&&segAt(train.z)===s){const im=train.dir>0?PROP.monorail_train_rear:PROP.monorail_train_front;if(okImg(im)){const u=a.sc*W/2;drawImg(im,a.x+(MONO_O+(train.dir>0?BEAM_GAP:-BEAM_GAP))*a.w,a.y-BEAM_H*u+60*u,900*u,false);}}
+    for(const sp of s.sprites){if(sp.k==='pier'&&n<10)continue;drawSprite(sp,a.x+sp.o*a.w,a.y,a.sc,s._clip);}
     for(const c of cars){if(segAt(c.z)!==s)continue;const w=a.w*.42;if(a.y<s._clip+w)drawCarBack(a.x+c.o*a.w,a.y,w,c.c);}
   }
   drawPlayer(t);ctx.restore();hud();progressBar();controls();
