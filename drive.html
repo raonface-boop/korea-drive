@@ -41,7 +41,8 @@ for(let n=10;n<segs.length;n++){
   const s=segs[n];
   if(n%6===0)s.sprites.push({k:'tree',o:-1.35-Math.random()*.25},{k:'tree',o:1.35+Math.random()*.25});
   if(n%18===9)s.sprites.push({k:'lamp',o:-1.12},{k:'lamp',o:1.12});
-  if(n%120===60)s.sprites.push({k:'board',o:(n%240===60?-1.9:1.9),t:ADS[(n/120|0)%ADS.length]});
+  // 광고판은 사장님 지시로 일단 뺌(05:40) — 다시 넣을 때 아래 줄 복구
+  // if(n%120===60)s.sprites.push({k:'board',o:(n%240===60?-1.9:1.9),t:ADS[(n/120|0)%ADS.length]});
   if(n%200===130)s.sprites.push({k:'sign',o:1.25,t:SIGNS[(n/200|0)%SIGNS.length]});
 }
 // 다른 차
@@ -54,7 +55,7 @@ const keys={};addEventListener('keydown',e=>keys[e.key]=1);addEventListener('key
 // 조작: 화면 왼쪽 아무 데나 손을 대면 그 자리가 조이스틱 중심 — 대고 있으면 엑셀, 좌우로 밀면 핸들(민 만큼), 떼면 엑셀에서 발 뗀 것처럼 감속
 //       화면 오른쪽에 손을 대면 브레이크
 const JOY={id:null,ox:0,oy:0,x:0,y:0};let brakeIds=new Set();
-function joyR(){return Math.min(W,H)*.16;}
+function joyR(){return Math.min(W,H)*.24;} // 클수록 핸들이 둔해짐(민감도 낮춤)
 function onTouch(e){e.preventDefault();
   for(const t of e.changedTouches){
     if(e.type==='touchstart'){if(t.clientX<W*.55&&JOY.id===null){JOY.id=t.identifier;JOY.ox=JOY.x=t.clientX;JOY.oy=JOY.y=t.clientY;}else if(t.clientX>=W*.55)brakeIds.add(t.identifier);}
@@ -75,9 +76,9 @@ function update(dt){
   if(I.brake)speed-=MAX*.8*dt;else if(I.gas)speed+=ACC*dt*(1-speed/MAX*.6);else speed-=MAX*.18*dt;
   speed-=speed*Math.abs(steer)*.45*dt; // 핸들을 꺾으면 속도가 줄어듦
   speed=Math.max(0,Math.min(MAX,speed));
-  steer+=(I.d-steer)*Math.min(1,dt*6);
+  steer+=(I.d-steer)*Math.min(1,dt*3.5);
   const sp=speed/MAX;
-  px+=steer*dt*2.2*sp;px-=dt*sp*sp*s.curve*.32;
+  px+=steer*dt*1.5*sp;px-=dt*sp*sp*s.curve*.32;
   if(Math.abs(px)>1.05)speed-=speed*dt*1.4;
   px=Math.max(-2,Math.min(2,px));
   pos=(pos+speed*dt)%TRACK;bgx+=s.curve*sp*dt*.02;
