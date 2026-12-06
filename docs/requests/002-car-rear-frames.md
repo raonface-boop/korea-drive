@@ -1,4 +1,6 @@
-상태: 대기
+상태: 완료 (2026-12-07 05:29 KST)
+
+> 처리 결과: `art/pickle/car/` 에 rear_0·rear_l1·rear_l2·rear_r1·rear_r2.png (각 400×300, 투명 PNG) 생성. 자가검토는 `art/pickle/car/rear-check.md` 에 있음. 001은 다른 작업자가 처리 중이어서 002를 먼저 마쳤음.
 
 # 요청 002 — 내 차(오픈카) 뒷모습 그림 5장 + 두 사람
 
