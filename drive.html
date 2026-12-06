@@ -12,7 +12,7 @@ canvas{display:block;width:100vw;height:100vh}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="tip">화면 왼쪽·오른쪽을 누르면 핸들을 돌려요 (화면 시안)</div>
+<div id="tip">왼쪽 ◀ ▶ 누르면 출발·핸들, 떼면 감속 · 오른쪽은 브레이크</div>
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -51,17 +51,22 @@ const cars=[];for(let i=0;i<22;i++){cars.push({z:Math.random()*TRACK,o:[-.66,0,.
 // ---------- 상태 ----------
 let pos=0,px=0,speed=0;const MAX=SEG*62,ACC=MAX/5;let steer=0,score=0,time=60,bgx=0;
 const keys={};addEventListener('keydown',e=>keys[e.key]=1);addEventListener('keyup',e=>keys[e.key]=0);
-let touchX=null;const tp=e=>{touchX=e.touches.length?e.touches[0].clientX:null;e.preventDefault();};
-cv.addEventListener('touchstart',tp,{passive:false});cv.addEventListener('touchmove',tp,{passive:false});cv.addEventListener('touchend',tp,{passive:false});
-cv.addEventListener('mousedown',e=>touchX=e.clientX);addEventListener('mouseup',()=>touchX=null);
+// 조작: 왼쪽 아래 ◀ ▶ 버튼 = 핸들 + 엑셀(누르고 있는 동안 가속), 손을 떼면 엑셀에서 발 뗀 것처럼 감속, 오른쪽 아래 = 브레이크
+const touches=new Map();
+const tp=e=>{e.preventDefault();touches.clear();for(const t of e.touches)touches.set(t.identifier,t.clientX);};
+cv.addEventListener('touchstart',tp,{passive:false});cv.addEventListener('touchmove',tp,{passive:false});cv.addEventListener('touchend',tp,{passive:false});cv.addEventListener('touchcancel',tp,{passive:false});
+let mouseX=null;cv.addEventListener('mousedown',e=>mouseX=e.clientX);cv.addEventListener('mousemove',e=>{if(mouseX!==null)mouseX=e.clientX;});addEventListener('mouseup',()=>mouseX=null);
+function input(){let left=0,right=0,brake=0;const xs=[...touches.values()];if(mouseX!==null)xs.push(mouseX);
+  for(const x of xs){if(x<W*.25)left=1;else if(x<W*.5)right=1;else brake=1;}
+  if(keys.ArrowLeft)left=1;if(keys.ArrowRight)right=1;if(keys.ArrowDown||keys[' '])brake=1;
+  const gas=left||right||keys.ArrowUp?1:0;return {d:right-left,gas,brake};}
 const segAt=z=>segs[Math.floor(((z%TRACK)+TRACK)%TRACK/SEG)];
 
 function update(dt){
-  const s=segAt(pos+CAMH*DEPTH*0+300);
-  speed=Math.min(MAX,speed+ACC*dt);
-  let d=0;if(keys.ArrowLeft||(touchX!==null&&touchX<W/2))d=-1;if(keys.ArrowRight||(touchX!==null&&touchX>=W/2))d=1;
-  if(!d){const ahead=segAt(pos+SEG*8);const want=(ahead.curve*.12*(speed/MAX))-px*.9;d=Math.max(-1,Math.min(1,want*3));}
-  steer+=(d-steer)*Math.min(1,dt*8);
+  const s=segAt(pos+300);const I=input();
+  if(I.brake)speed-=MAX*.9*dt;else if(I.gas)speed+=ACC*dt*(1-speed/MAX*.5);else speed-=MAX*.22*dt;
+  speed=Math.max(0,Math.min(MAX,speed));
+  steer+=(I.d-steer)*Math.min(1,dt*8);
   const sp=speed/MAX;
   px+=steer*dt*2.2*sp;px-=dt*sp*sp*s.curve*.32;
   if(Math.abs(px)>1.05)speed-=speed*dt*1.4;
@@ -134,6 +139,11 @@ function drawPlayer(t){
   ctx.restore();
 }
 
+function controls(){const I=input(),r=Math.min(W,H)*.09,y=H-r*1.6;
+  const btn=(x,label,on)=>{ctx.fillStyle=on?'rgba(255,207,90,.55)':'rgba(10,10,24,.38)';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font=`900 ${r*.62}px 'Noto Sans KR',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y+1);};
+  btn(W*.125,'◀',I.d<0);btn(W*.375,'▶',I.d>0);btn(W*.84,'■',I.brake);
+  ctx.fillStyle='rgba(255,255,255,.8)';ctx.font=`700 ${r*.3}px 'Noto Sans KR',sans-serif`;ctx.fillText('브레이크',W*.84,y+r*1.3);ctx.fillText('핸들 + 엑셀',W*.25,y+r*1.3);}
 function hud(){
   ctx.textBaseline='top';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,10,W-20,62,12);ctx.fill();
   ctx.fillStyle='#ffcf5a';ctx.font="900 13px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText('남은 시간',22,18);ctx.textAlign='center';ctx.fillText('점수',W/2,18);ctx.textAlign='right';ctx.fillText('속도',W-22,18);
@@ -162,7 +172,7 @@ function render(t){
     for(const sp of s.sprites)drawSprite(sp,a.x+sp.o*a.w,a.y,a.sc,s._clip);
     for(const c of cars){if(segAt(c.z)!==s)continue;const w=a.w*.42;if(a.y<s._clip+w)drawCarBack(a.x+c.o*a.w,a.y,w,c.c);}
   }
-  drawPlayer(t);hud();
+  drawPlayer(t);hud();controls();
 }
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render(now/1000);requestAnimationFrame(loop);}
