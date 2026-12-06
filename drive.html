@@ -106,28 +106,26 @@ function drawCarBack(x,y,w,col){const h=w*.55;ctx.fillStyle='rgba(0,0,0,.3)';ctx
   ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x-w/2,y-h*.75,w,h*.62,w*.08);ctx.fill();ctx.fillStyle='rgba(20,24,40,.85)';ctx.beginPath();ctx.roundRect(x-w*.36,y-h*1.08,w*.72,h*.4,w*.08);ctx.fill();
   ctx.fillStyle='#ff4040';ctx.fillRect(x-w*.46,y-h*.6,w*.16,h*.12);ctx.fillRect(x+w*.3,y-h*.6,w*.16,h*.12);ctx.fillStyle='#111';ctx.fillRect(x-w*.45,y-h*.14,w*.16,h*.16);ctx.fillRect(x+w*.29,y-h*.14,w*.16,h*.16);}
 
-// 스프라이트 스태킹으로 구운 플레이어 오픈카 (15도 내려다보기): 정후면, 좌·우 22.5도, 좌·우 45도
-const CAR_IMG={};
-for(const n of ['rear_0','rear_l1','rear_r1','rear_l2','rear_r2']){const im=new Image();im.src='art/sprites/car/'+n+'.png';CAR_IMG[n]=im;}
-function carSprite(){const a=Math.abs(steer),side=steer<0?'l':'r';
-  const im=CAR_IMG[a<.25?'rear_0':a<.65?'rear_'+side+'1':'rear_'+side+'2'];
-  return im.complete&&im.naturalWidth?im:null;}
+// 내 차: GPT 4면도의 후면 그림(고해상도). 좌우 각도 그림은 추가 예정 — 그 전까지는 같은 그림을 기울여 씀
+const CAR_BACK=new Image();CAR_BACK.src='art/sprites/car/back_hd.png';
+function carSprite(){return CAR_BACK.complete&&CAR_BACK.naturalWidth?CAR_BACK:null;}
 function drawPlayer(t){
   const w=Math.min(W*.58,360),h=w*.5,x=W/2+steer*w*.04,y=H-24-Math.abs(Math.sin(t*18))*speed/MAX*2,tilt=steer*.04;
   ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,0,w*.58,h*.14,0,0,Math.PI*2);ctx.fill();
   const spr=carSprite();
-  // 그림 칸(103px) 안에서 정후면 차체 폭은 53px — 차체 폭이 w가 되도록 확대 (칸 전체를 w로 맞추면 차가 절반 크기로 작아짐)
-  if(spr){const k=w/53,iw=spr.naturalWidth*k,ih=spr.naturalHeight*k;ctx.imageSmoothingEnabled=false;ctx.drawImage(spr,-iw/2,h*.04-ih,iw,ih);}
+  if(spr){const ih=w*spr.naturalHeight/spr.naturalWidth;ctx.imageSmoothingEnabled=w<spr.naturalWidth;ctx.drawImage(spr,-w/2,h*.04-ih,w,ih);ctx.imageSmoothingEnabled=true;}
   else{
   ctx.fillStyle='#16161c';ctx.beginPath();ctx.roundRect(-w*.5,-h*.34,w*.2,h*.36,h*.08);ctx.roundRect(w*.3,-h*.34,w*.2,h*.36,h*.08);ctx.fill();
   const g=ctx.createLinearGradient(0,-h*.9,0,-h*.1);g.addColorStop(0,'#5ef2c9');g.addColorStop(1,'#1f9c86');
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-w*.5,-h*.25);ctx.lineTo(-w*.47,-h*.62);ctx.quadraticCurveTo(0,-h*.78,w*.47,-h*.62);ctx.lineTo(w*.5,-h*.25);ctx.quadraticCurveTo(0,-h*.12,-w*.5,-h*.25);ctx.fill();
   }
-  // 운전석·조수석 (오픈카: 머리가 보임)
+  // 운전석·조수석 (오픈카: 머리가 보임) — 그림 차에는 사람 포함 그림이 오면 넣음
+  if(!spr){
   ctx.fillStyle='#2b1d14';ctx.beginPath();ctx.arc(-w*.17,-h*.93,h*.16,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#e8b04a';ctx.beginPath();ctx.arc(w*.17,-h*.94,h*.16,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#e8b04a';ctx.beginPath();const hair=Math.sin(t*9)*h*.05;ctx.moveTo(w*.26,-h*1.0);ctx.quadraticCurveTo(w*.42,-h*.95+hair,w*.5,-h*.86+hair);ctx.quadraticCurveTo(w*.38,-h*.88,w*.27,-h*.86);ctx.fill();
+  }
   if(!spr){
   ctx.fillStyle='#0f3d36';ctx.fillRect(-w*.44,-h*.7,w*.88,h*.08);
   ctx.fillStyle='#ff4a3a';ctx.beginPath();ctx.roundRect(-w*.47,-h*.5,w*.17,h*.1,h*.03);ctx.roundRect(w*.3,-h*.5,w*.17,h*.1,h*.03);ctx.fill();
