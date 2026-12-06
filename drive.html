@@ -52,10 +52,21 @@ for(let n=10;n<segs.length;n++){
 }
 // 다른 차
 const CARC=['#e8e8ee','#2e4a7a','#c8323a','#3d3d48','#e0b84a'];
-const cars=[];for(let i=0;i<22;i++){cars.push({z:Math.random()*TRACK,o:[-.66,0,.66][i%3],sp:3200+Math.random()*2400,c:CARC[i%CARC.length]});}
+const cars=[];for(let i=0;i<28;i++){cars.push({z:SEG*150+Math.random()*(TRACK-SEG*150),o:[-.66,0,.66][i%3],sp:3200+Math.random()*2400,c:CARC[i%CARC.length]});}
 
 // ---------- 상태 ----------
 let started=false,startT=0;
+const PLAYER_Z=840;let lockT=0,shakeT=0,hitCool=0,lastHit=0,hitCount=0;
+// 여자친구 말풍선 (임시 대사 — 피클 요청 007의 대구 사투리 대사로 교체 예정)
+const GF_LINES=['아이고 깜짝이야!','살살 좀 몰아라!','차 다 긁힌다 진짜!'];let gfMsg='',gfT=0;
+window.onCarHit=()=>{gfMsg=GF_LINES[Math.floor(Math.random()*GF_LINES.length)];gfT=1.8;};
+function drawBubble(cx,cy,w){if(gfT<=0)return;gfT-=1/60;const a=Math.min(1,gfT*3);ctx.save();ctx.globalAlpha=a;
+  ctx.font=`900 ${Math.max(14,w*.075)}px 'Noto Sans KR',sans-serif`;const tw=ctx.measureText(gfMsg).width,pad=10,bw=tw+pad*2,bh=Math.max(14,w*.075)+pad*1.4;
+  const bx=Math.min(W-bw-8,Math.max(8,cx+w*.15-bw/2)),by=cy-w*.95-bh;
+  ctx.fillStyle='#fff';ctx.strokeStyle='#ff4a6a';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,12);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx+w*.12,by+bh);ctx.lineTo(cx+w*.2,by+bh+12);ctx.lineTo(cx+w*.22,by+bh);ctx.fill();
+  ctx.fillStyle='#d6203f';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(gfMsg,bx+bw/2,by+bh/2+1);ctx.restore();}
+function hit(kmhLoss,lock){speed=Math.max(0,speed-kmhLoss*MAX/KMH);lockT=lock;shakeT=.35;hitCool=.8;lastHit=performance.now()/1000;hitCount++;if(window.DriveMusic)DriveMusic.sfx('crash');if(window.onCarHit)window.onCarHit(kmhLoss);}
 document.querySelectorAll('#radio button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;if(i>=0&&window.DriveMusic)DriveMusic.play(i);document.getElementById('radio').style.display='none';started=true;startT=performance.now()/1000;}));
 let pos=0,px=0,speed=0;const KMH=130,MAX=SEG*30*KMH/110,ACC=MAX/8; // 표시 최고 130km/h
 // 속도 상한: 평소 110km/h. 직선을 BOOST_SEC초 이상 핸들 거의 안 꺾고 달리면 130km/h까지 열림(사장님 기준, 숫자만 바꾸면 조정됨)
@@ -90,6 +101,7 @@ function update(dt){
   const cap=MAX*(boost?BOOST_KMH:NORMAL_KMH)/KMH;
   if(speed>cap)speed=Math.max(cap,speed-MAX*.12*dt);  // 상한이 내려가면 발 뗀 것처럼 서서히
   speed=Math.max(0,Math.min(MAX,speed));
+  if(lockT>0){lockT-=dt;I.d=0;}
   steer+=(I.d-steer)*Math.min(1,dt*3.5);
   const sp=speed/MAX;
   px+=steer*dt*1.5*sp;px-=dt*sp*sp*s.curve*.22;
@@ -97,6 +109,13 @@ function update(dt){
   px=Math.max(-2,Math.min(2,px));
   pos=(pos+speed*dt)%TRACK;bgx+=s.curve*sp*dt*.02;
   for(const c of cars)c.z=(c.z+c.sp*dt)%TRACK;
+  // 충돌 (피클 design-02): 차 −35km/h·0.25초 조향 잠금, 길가 물건 −45km/h·0.55초, 전복 없음, 첫 150m는 차 없음
+  if(shakeT>0)shakeT-=dt;
+  const pz=pos+PLAYER_Z,kmh=MAX/KMH;
+  for(const c of cars){let dz=c.z-pz;if(dz<-TRACK/2)dz+=TRACK;if(dz>TRACK/2)dz-=TRACK;
+    if(dz>-SEG*.6&&dz<SEG*1.2&&Math.abs(px-c.o)<.36&&speed>c.sp){hit(35,.25);c.z=(c.z+SEG*4)%TRACK;px+=(px>=c.o?.18:-.18);break;}}
+  if(Math.abs(px)>1.0&&hitCool<=0){const sg=segAt(pz);for(const o of sg.sprites){if(o.k!=='board'&&Math.abs(px-o.o)<.28){hit(45,.55);px*=.85;break;}}}
+  if(hitCool>0)hitCool-=dt;
   score+=speed*dt/100|0;time=Math.max(0,time-dt);if(time<=0)time=60;
 }
 
@@ -172,7 +191,7 @@ function drawPlayer(t){
   ctx.fillStyle='#f4f1e6';ctx.beginPath();ctx.roundRect(-w*.12,-h*.42,w*.24,h*.12,h*.02);ctx.fill();ctx.fillStyle='#14151f';ctx.font=`900 ${h*.09}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('대구 83',0,-h*.36);
   }
   ctx.restore();
-  updSmoke(1/60,x,y,w);drawSmoke();
+  updSmoke(1/60,x,y,w);drawSmoke();drawBubble(x,y,w);
 }
 
 function controls(){const I=input(),r=joyR();
@@ -193,6 +212,7 @@ function hud(){
 }
 
 function render(t){
+  ctx.save();if(shakeT>0){ctx.translate((Math.random()-.5)*12*shakeT/.35,(Math.random()-.5)*8*shakeT/.35);}
   sky(t);
   const base=segAt(pos),bp=(pos%SEG)/SEG,camY=CAMH+ease(base.p1.y,base.p2.y,bp);
   let x=0,dx=-(base.curve*bp),maxy=H;const vis=[];
@@ -213,7 +233,7 @@ function render(t){
     for(const sp of s.sprites)drawSprite(sp,a.x+sp.o*a.w,a.y,a.sc,s._clip);
     for(const c of cars){if(segAt(c.z)!==s)continue;const w=a.w*.42;if(a.y<s._clip+w)drawCarBack(a.x+c.o*a.w,a.y,w,c.c);}
   }
-  drawPlayer(t);hud();controls();
+  drawPlayer(t);ctx.restore();hud();controls();
 }
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render(now/1000);requestAnimationFrame(loop);}
