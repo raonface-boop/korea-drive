@@ -21,7 +21,7 @@ function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=inne
 addEventListener('resize',resize);resize();
 
 // ---------- 도로 만들기 (아웃런식 의사 3D) ----------
-const SEG=200,ROADW=2000,LANES=3,CAMH=1000,DRAW=180,FOV=100,DEPTH=1/Math.tan(FOV/2*Math.PI/180);
+const SEG=200,ROADW=2000,LANES=3,CAMH=1000,DRAW=300,FOV=100,DEPTH=1/Math.tan(FOV/2*Math.PI/180);
 const segs=[];
 const ease=(a,b,p)=>a+(b-a)*((-Math.cos(p*Math.PI)/2)+.5);
 function lastY(){return segs.length?segs[segs.length-1].p2.y:0;}
@@ -58,12 +58,12 @@ const JOY={id:null,ox:0,oy:0,x:0,y:0};let brakeIds=new Set();
 function joyR(){return Math.min(W,H)*.24;} // 클수록 핸들이 둔해짐(민감도 낮춤)
 function onTouch(e){e.preventDefault();
   for(const t of e.changedTouches){
-    if(e.type==='touchstart'){if(t.clientX<W*.55&&JOY.id===null){JOY.id=t.identifier;JOY.ox=JOY.x=t.clientX;JOY.oy=JOY.y=t.clientY;}else if(t.clientX>=W*.55)brakeIds.add(t.identifier);}
+    if(e.type==='touchstart'){if(t.clientX<W*.55&&JOY.id===null){JOY.id=t.identifier;JOY.ox=JOY.x=t.clientX;JOY.oy=JOY.y=t.clientY;}else if(t.clientX>=W*.62&&t.clientY>=H*.55)brakeIds.add(t.identifier);}
     else if(e.type==='touchmove'){if(t.identifier===JOY.id){JOY.x=t.clientX;JOY.y=t.clientY;}}
     else{if(t.identifier===JOY.id)JOY.id=null;brakeIds.delete(t.identifier);}
   }}
 for(const ev of ['touchstart','touchmove','touchend','touchcancel'])cv.addEventListener(ev,onTouch,{passive:false});
-let mouse=null;cv.addEventListener('mousedown',e=>{mouse={ox:e.clientX,x:e.clientX,brake:e.clientX>=W*.55};});cv.addEventListener('mousemove',e=>{if(mouse)mouse.x=e.clientX;});addEventListener('mouseup',()=>mouse=null);
+let mouse=null;cv.addEventListener('mousedown',e=>{mouse={ox:e.clientX,x:e.clientX,brake:e.clientX>=W*.62&&e.clientY>=H*.55};});cv.addEventListener('mousemove',e=>{if(mouse)mouse.x=e.clientX;});addEventListener('mouseup',()=>mouse=null);
 function input(){let d=0,gas=0,brake=brakeIds.size>0;
   if(JOY.id!==null){gas=1;d=Math.max(-1,Math.min(1,(JOY.x-JOY.ox)/joyR()));}
   if(mouse){if(mouse.brake)brake=true;else{gas=1;d=Math.max(-1,Math.min(1,(mouse.x-mouse.ox)/joyR()));}}
@@ -73,12 +73,12 @@ const segAt=z=>segs[Math.floor(((z%TRACK)+TRACK)%TRACK/SEG)];
 
 function update(dt){
   const s=segAt(pos+300);const I=input();
-  if(I.brake)speed-=MAX*.8*dt;else if(I.gas)speed+=ACC*dt*(1-speed/MAX*.6);else speed-=MAX*.18*dt;
+  if(I.brake)speed-=MAX*.6*dt;else if(I.gas)speed+=ACC*dt*(1-speed/MAX*.6);else speed-=MAX*.12*dt; // 브레이크 약 66km/h/초, 손 떼면 약 13km/h/초(발 뗀 느낌)
   speed-=speed*Math.abs(steer)*.45*dt; // 핸들을 꺾으면 속도가 줄어듦
   speed=Math.max(0,Math.min(MAX,speed));
   steer+=(I.d-steer)*Math.min(1,dt*3.5);
   const sp=speed/MAX;
-  px+=steer*dt*1.5*sp;px-=dt*sp*sp*s.curve*.32;
+  px+=steer*dt*1.5*sp;px-=dt*sp*sp*s.curve*.22;
   if(Math.abs(px)>1.05)speed-=speed*dt*1.4;
   px=Math.max(-2,Math.min(2,px));
   pos=(pos+speed*dt)%TRACK;bgx+=s.curve*sp*dt*.02;
