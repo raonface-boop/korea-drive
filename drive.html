@@ -138,10 +138,17 @@ function sky(t){
   ridge('#2a1d3c',.03,.57,.6,4);
 }
 
+// 길가 소품 그림 (피클 003)
+const PROP={};for(const k of ['tree_zelkova_autumn','lamp','sign_green']){const im=new Image();im.src='art/pickle/props/'+k+'.png';PROP[k]=im;}
+const okImg=im=>im&&im.complete&&im.naturalWidth;
+function drawImg(im,x,y,hgt,flip){const wd=hgt*im.naturalWidth/im.naturalHeight;ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-wd/2,-hgt,wd,hgt);ctx.restore();return wd;}
 function drawSprite(sp,x,y,sc,clip){
   ctx.save();if(clip<y){ctx.beginPath();ctx.rect(0,0,W,clip);ctx.clip();}
   const u=sc*W/2;
-  if(sp.k==='tree'){const w=520*u,h=900*u;ctx.fillStyle='#5a3a24';ctx.fillRect(x-w*.06,y-h*.4,w*.12,h*.4);ctx.fillStyle='#f2b82e';ctx.beginPath();ctx.ellipse(x,y-h*.62,w*.42,h*.36,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d9921c';ctx.beginPath();ctx.ellipse(x+w*.1,y-h*.55,w*.25,h*.22,0,0,Math.PI*2);ctx.fill();}
+  if(sp.k==='tree'&&okImg(PROP.tree_zelkova_autumn)){drawImg(PROP.tree_zelkova_autumn,x,y,1000*u,sp.o>0);}
+  else if(sp.k==='lamp'&&okImg(PROP.lamp)){drawImg(PROP.lamp,x,y,1350*u,sp.o>0);}
+  else if(sp.k==='sign'&&okImg(PROP.sign_green)){const hg=1300*u,wd=drawImg(PROP.sign_green,x,y,hg,false);if(wd>40){const top=y-hg;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${hg*.12}px 'Noto Sans KR',sans-serif`;ctx.fillText(sp.t,x,top+hg*(47/237),wd*.85);}}
+  else if(sp.k==='tree'){const w=520*u,h=900*u;ctx.fillStyle='#5a3a24';ctx.fillRect(x-w*.06,y-h*.4,w*.12,h*.4);ctx.fillStyle='#f2b82e';ctx.beginPath();ctx.ellipse(x,y-h*.62,w*.42,h*.36,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d9921c';ctx.beginPath();ctx.ellipse(x+w*.1,y-h*.55,w*.25,h*.22,0,0,Math.PI*2);ctx.fill();}
   else if(sp.k==='lamp'){const h=1300*u,w=60*u;ctx.fillStyle='#4a4a58';ctx.fillRect(x-w/2,y-h,w,h);const dir=sp.o<0?1:-1;ctx.fillRect(x,y-h,dir*260*u,w);ctx.fillStyle='rgba(255,236,170,.95)';ctx.beginPath();ctx.arc(x+dir*260*u,y-h+w*1.4,w*1.3,0,Math.PI*2);ctx.fill();}
   else if(sp.k==='board'){const w=1700*u,h=900*u,top=y-h-700*u;ctx.fillStyle='#3a3a46';ctx.fillRect(x-w*.32,top+h,w*.06,700*u);ctx.fillRect(x+w*.26,top+h,w*.06,700*u);
     ctx.fillStyle='#14151f';ctx.fillRect(x-w/2,top,w,h);ctx.fillStyle='#ffcf5a';ctx.fillRect(x-w/2+w*.03,top+h*.06,w*.94,h*.88);
