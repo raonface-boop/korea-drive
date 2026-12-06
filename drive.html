@@ -55,11 +55,22 @@ const CARC=['#e8e8ee','#2e4a7a','#c8323a','#3d3d48','#e0b84a'];
 const cars=[];for(let i=0;i<28;i++){cars.push({z:SEG*150+Math.random()*(TRACK-SEG*150),o:[-.66,0,.66][i%3],sp:3200+Math.random()*2400,c:CARC[i%CARC.length]});}
 
 // ---------- 상태 ----------
-let started=false,startT=0;
+let started=false,startT=0,brakeT=0,wasBoost=false,lapT=0,topSpeed=0;
 const PLAYER_Z=840;let lockT=0,shakeT=0,hitCool=0,lastHit=0,hitCount=0;
 // 여자친구 말풍선 (임시 대사 — 피클 요청 007의 대구 사투리 대사로 교체 예정)
-const GF_LINES=['아이고 깜짝이야!','살살 좀 몰아라!','차 다 긁힌다 진짜!'];let gfMsg='',gfT=0;
-window.onCarHit=()=>{gfMsg=GF_LINES[Math.floor(Math.random()*GF_LINES.length)];gfT=1.8;};
+// 여자친구 대사 (피클 design-03, 대구 사투리 — 전라도 말로 보이는 '아따·쪼까'는 Claude가 바꿈)
+const GF={
+ A:['아이고 마! 앞 좀 봐라!','니 어데 봤노? 차 댕기고 있네','와 이래 박노! 정신 차려라','하모, 니가 좀 단디 해라','깜짝이야, 심장 떨어질 뻔했네'],
+ B:['아이고! 차를 길바닥에 밀어뿟네!','니 지금 잔디로 가는 거 모르나?','퍼떡 도로로 올라와라!','옆자리 사람 죽이려 카나!'],
+ C:['아이고, 쪼매만 더 했으면 박았다','손이 좋네, 손이','하모, 그렇게 빠져나와야지','심장이 벌렁벌렁한다, 아이고','이 정도면 선수다, 선수'],
+ D:['아이고, 내 머리 앞으로 퀑 갔네','브레이크 그렇게 밟으면 나 죽는다','와 급하게 밟노? 앞에 뭐 있나?','니 브레이크 좀 살살 밟아라'],
+ E:['와, 시원하다! 이 맛에 타는 기라','이 길은 쭉 뻗었네, 더 밟아봐라','바람 좋다, 아이고~','이 속도면 수성못 금방이네'],
+ G:['니 자나? 계속 이 속도면 내가 운전한다','라디오 좀 돌려봐라, 심심하다','수성못은 언제 나오노','니 운전은 참 안전운전이네, 하모']};
+let gfMsg='',gfT=0,gfFace='normal',gfLastSay=0;const gfRecent=[],gfCool={};
+function say(g,face,dur,cool){const now=performance.now()/1000;if(gfT>0||(gfCool[g]||0)>now)return;
+  const pool=GF[g].filter(x=>!gfRecent.includes(x));gfMsg=pool[Math.floor(Math.random()*pool.length)];gfRecent.push(gfMsg);if(gfRecent.length>2)gfRecent.shift();
+  gfFace=face;gfT=dur;gfCool[g]=now+cool;gfLastSay=now;}
+window.onCarHit=k=>say(k>=45?'B':'A','angry',2.2,.8);
 function drawBubble(cx,cy,w){if(gfT<=0)return;gfT-=1/60;const a=Math.min(1,gfT*3);ctx.save();ctx.globalAlpha=a;
   ctx.font=`900 ${Math.max(14,w*.075)}px 'Noto Sans KR',sans-serif`;const tw=ctx.measureText(gfMsg).width,pad=10,bw=tw+pad*2,bh=Math.max(14,w*.075)+pad*1.4;
   const bx=Math.min(W-bw-8,Math.max(8,cx+w*.15-bw/2)),by=cy-w*.95-bh;
@@ -116,6 +127,12 @@ function update(dt){
     if(dz>-SEG*.6&&dz<SEG*1.2&&Math.abs(px-c.o)<.36&&speed>c.sp){hit(35,.25);c.z=(c.z+SEG*4)%TRACK;px+=(px>=c.o?.18:-.18);break;}}
   if(Math.abs(px)>1.0&&hitCool<=0){const sg=segAt(pz);for(const o of sg.sprites){if(o.k!=='board'&&Math.abs(px-o.o)<.28){hit(45,.55);px*=.85;break;}}}
   if(hitCool>0)hitCool-=dt;
+  // 여자친구 상황 판정: 아슬아슬 회피·급브레이크·직선 가속·지루함
+  if(speed>MAX*.5)for(const c of cars){let dz=c.z-pz;if(dz<-TRACK/2)dz+=TRACK;if(Math.abs(dz)<SEG*2.5){const d=Math.abs(px-c.o);if(d>=.36&&d<.6){say('C','surprised',1.6,1.5);break;}}}
+  brakeT=I.brake?brakeT+dt:0;if(brakeT>.4&&speed>MAX*.5)say('D','surprised',1.6,2);
+  if(boost&&!wasBoost)say('E','normal',2,6);wasBoost=boost;
+  if(performance.now()/1000-gfLastSay>25&&speed>MAX*.3)say('G','normal',2,40);
+  lapT+=dt;if(speed>topSpeed)topSpeed=speed;
   score+=speed*dt/100|0;time=Math.max(0,time-dt);if(time<=0)time=60;
 }
 
@@ -172,9 +189,9 @@ function drawCarBack(x,y,w,col){const h=w*.55;ctx.fillStyle='rgba(0,0,0,.3)';ctx
 
 // 내 차: 피클이 그린 뒷모습 5장(400×300 칸, 차 바닥 중심 x=200·y=287, 정후면 차폭 295px)
 // 주의: 피클의 l*는 차의 왼쪽 옆구리가 보이는 그림 = 차가 오른쪽으로 꺾인 모습 → 오른쪽 핸들에 l*, 왼쪽 핸들에 r*
-const CAR={};for(const n of ['rear_0','rear_l1','rear_l2','rear_r1','rear_r2']){const im=new Image();im.src='art/pickle/car/'+n+'.png';CAR[n]=im;}
+const CAR={};for(const n of ['rear_0','rear_l1','rear_l2','rear_r1','rear_r2','rear_0_gf_normal','rear_0_gf_surprised','rear_0_gf_angry']){const im=new Image();im.src='art/pickle/car/'+n+'.png';CAR[n]=im;}
 function carSprite(){const a=Math.abs(steer),k=a<.25?'rear_0':(steer<0?(a<.65?'rear_r1':'rear_r2'):(a<.65?'rear_l1':'rear_l2'));
-  const im=CAR[k];return im.complete&&im.naturalWidth?im:null;}
+  let im=CAR[k];if(k==='rear_0'&&gfT>0&&okImg(CAR['rear_0_gf_'+gfFace]))im=CAR['rear_0_gf_'+gfFace];return im.complete&&im.naturalWidth?im:null;}
 // 출발할 때 뒷바퀴 연기
 const smoke=[];let skidPlayed=false;
 function updSmoke(dt,cx,cy,w){const I=input();
@@ -222,8 +239,8 @@ function controls(){const I=input(),r=joyR();
   ctx.restore();}
 function hud(){
   ctx.textBaseline='top';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,10,W-20,62,12);ctx.fill();
-  ctx.fillStyle='#ffcf5a';ctx.font="900 13px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText('남은 시간',22,18);ctx.textAlign='center';ctx.fillText('점수',W/2,18);ctx.textAlign='right';ctx.fillText('속도',W-22,18);
-  ctx.fillStyle='#fff';ctx.font="900 26px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText(Math.ceil(time),22,36);ctx.textAlign='center';ctx.fillText(score.toLocaleString(),W/2,36);ctx.textAlign='right';ctx.fillText(Math.round(speed/MAX*KMH)+' km/h',W-22,36);if(boost){ctx.fillStyle='#ffcf5a';ctx.font="900 12px 'Noto Sans KR',sans-serif";ctx.fillText('직선 가속',W-22,60);}
+  ctx.fillStyle='#ffcf5a';ctx.font="900 13px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText('주행 시간',22,18);ctx.textAlign='center';ctx.fillText('점수',W/2,18);ctx.textAlign='right';ctx.fillText('속도',W-22,18);
+  ctx.fillStyle='#fff';ctx.font="900 26px 'Noto Sans KR',sans-serif";ctx.textAlign='left';const lm=Math.floor(lapT/60),ls=Math.floor(lapT%60),lc=Math.floor(lapT*100%100);ctx.font="900 22px 'Noto Sans KR',sans-serif";ctx.fillText(lm+"'"+String(ls).padStart(2,'0')+'"'+String(lc).padStart(2,'0'),22,38);ctx.font="900 26px 'Noto Sans KR',sans-serif";ctx.textAlign='center';ctx.fillText(score.toLocaleString(),W/2,36);ctx.textAlign='right';ctx.fillText(Math.round(speed/MAX*KMH)+' km/h',W-22,36);if(boost){ctx.fillStyle='#ffcf5a';ctx.font="900 12px 'Noto Sans KR',sans-serif";ctx.fillText('직선 가속',W-22,60);}
   ctx.textAlign='left';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,80,150,28,14);ctx.fill();ctx.fillStyle='#5ef2c9';ctx.font="700 13px 'Noto Sans KR',sans-serif";ctx.fillText('대구 · 수성못',22,87);
 }
 
@@ -240,9 +257,9 @@ function render(t){
     const alt=(s.i/3|0)%2,far=Math.min(1,n/DRAW);
     const shade=c=>c;
     poly(0,b.y,W,b.y,W,a.y,0,a.y,alt?'#3e7a3a':'#467f3f');
-    const r1=a.w*1.18,r2=b.w*1.18;poly(a.x-r1,a.y,a.x-a.w,a.y,b.x-b.w,b.y,b.x-r2,b.y,alt?'#f2f2f2':'#c8323a');poly(a.x+a.w,a.y,a.x+r1,a.y,b.x+r2,b.y,b.x+b.w,b.y,alt?'#f2f2f2':'#c8323a');
-    poly(a.x-a.w,a.y,a.x+a.w,a.y,b.x+b.w,b.y,b.x-b.w,b.y,alt?'#4a4a55':'#50505c');
-    if(alt){const lw=a.w/32,lw2=b.w/32;for(let l=1;l<LANES;l++){const la=a.x-a.w+2*a.w*l/LANES,lb=b.x-b.w+2*b.w*l/LANES;poly(la-lw,a.y,la+lw,a.y,lb+lw2,b.y,lb-lw2,b.y,'#f4f1e6');}}
+    const edge=(s.i%8===0)?'#c8323a':'#f4f1e6',r1=a.w*1.04,r2=b.w*1.04;poly(a.x-r1,a.y,a.x-a.w,a.y,b.x-b.w,b.y,b.x-r2,b.y,edge);poly(a.x+a.w,a.y,a.x+r1,a.y,b.x+r2,b.y,b.x+b.w,b.y,edge);
+    poly(a.x-a.w,a.y,a.x+a.w,a.y,b.x+b.w,b.y,b.x-b.w,b.y,alt?'#5c5c66':'#363640');
+    if(alt){const lw=a.w/48,lw2=b.w/48;for(let l=1;l<LANES;l++){const la=a.x-a.w+2*a.w*l/LANES,lb=b.x-b.w+2*b.w*l/LANES;poly(la-lw,a.y,la+lw,a.y,lb+lw2,b.y,lb-lw2,b.y,'#f4f1e6');}}
     maxy=b.y;vis.push(s);
   }
   for(let n=vis.length-1;n>0;n--){const s=vis[n],a=s._a;if(!a||a.sc<=0)continue;
