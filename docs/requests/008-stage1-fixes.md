@@ -1,4 +1,4 @@
-상태: 대기
+상태: 완료 (2026-12-07 06:42 KST) — 교각 정면 `art/pickle/stage1/monorail_pier_front.png`, 열차 앞·뒤 `monorail_train_front.png`·`monorail_train_rear.png`, 대구 능선 `far_mountains_v2.png`. 자가검토는 `art/pickle/stage1/stage1-check.md` 9절
 
 # 요청 008 — 1스테이지 그림 고칠 것 3가지 (005 판정 결과)
 
