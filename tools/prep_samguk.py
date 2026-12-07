@@ -1,0 +1,45 @@
+import sys; sys.path.insert(0,'/home/claude/korea-drive/tools')
+from cut import sprites
+from PIL import Image
+import numpy as np
+b='art/gpt/samguk-run/'; o='game/samguk/a/'
+def save(im,name,h=None,w=None):
+    if w: im=im.resize((w,max(1,int(im.height*w/im.width))),Image.LANCZOS)
+    elif h: im=im.resize((max(1,int(im.width*h/im.height)),h),Image.LANCZOS)
+    im.save(o+name+'.png',optimize=True)
+S=lambda f:[t[2] for t in sprites(b+f+'.png')]
+GU=S('guanyu_ride_back_v4'); [save(GU[i],f'gy{i}',h=240) for i in range(3)]
+MU=S('guanyu_musou_v2'); [save(MU[i],f'mu{i}',h=360) for i in range(3)]
+ZC=S('zhoucang_back_v1'); [save(ZC[i],f'zc{i-1}',h=180) for i in (1,2,3)]; save(ZC[0],'knife',h=70)
+YT=S('yellowturban_elite_v1')
+for n,i in [('shield',0),('shieldX',1),('brute',2),('bruteX',4),('cav',5),('cavX',6),('flag',7),('flagX',9),('boss1',10),('boss1X',11)]: save(YT[i],n,w=300 if 'boss' in n else 200)
+Y6=S('yellowturban6_v1')
+for n,i in [('spear',0),('club',1),('cav2',3)]: save(Y6[i],n,h=220)
+PR=S('props_catapult_fx_v1')
+for n,i in [('cat',0),('catF',1),('stone',5),('crash',6),('burst',9)]: save(PR[i],n,w=260)
+IT=S('items12_v1')
+for n,i in [('coin',0),('coinbag',1),('gourd',2),('magnet',14),('armor',8)]: save(IT[i],n,w=120)
+HT=S('huatuo_revive_v1')
+for n,i in [('down',0),('hua',1),('needle',2),('heal',4),('rise',5),('ring',6)]: save(HT[i],n,h=300)
+SP=S('guanyu_special_v1'); save(SP[1],'slash',w=560); save(SP[2],'dragon',w=520)
+UI=S('ui_hud_v1')
+for n,i in [('bar',0),('coinbox',1),('frame',2),('pause',3),('gEmpty',4),('gFull',5),('knots',6)]: save(UI[i],n,w=600 if n=='bar' else 380)
+k=UI[6]; w=k.width//3; save(k.crop((0,0,w,k.height)),'knot',h=90)
+# shot from dark bg
+A=np.array(Image.open(b+'shots6_v1.png').convert('RGB')).astype(float)[20:480,100:420]
+d=np.clip((A-np.array([2,10,50.])).max(axis=2)/200,0,1)
+save(Image.fromarray(np.dstack([A.clip(0,255),d*255]).astype('uint8'),'RGBA'),'orb',h=90)
+for n,f in [('road1','road_tile_yellowturban_v1'),('road2','road_tile_sishui_v1'),('gate','bg_sishuiguan_gate_v1')]:
+    im=Image.open(b+f+'.png').convert('RGB'); im=im.resize((540,int(im.height*540/im.width)),Image.LANCZOS); im.save(o+n+'.jpg',quality=85)
+from PIL import ImageDraw
+im=Image.open(b+'road_tile_sishui_v1.png').convert('RGB'); d=ImageDraw.Draw(im)
+for x0,y0,x1,y1,side in [(12,218,140,376,'L'),(12,1104,140,1259,'L'),(834,708,941,860,'R')]:
+    if side=='L': d.rectangle([x0,y0,87,y1],fill=(255,200,94)); d.rectangle([88,y0,90,y1],fill=(70,35,2)); d.rectangle([91,y0,x1,y1],fill=(250,171,52))
+    else: d.rectangle([x0,y0,849,y1],fill=(250,171,52)); d.rectangle([850,y0,852,y1],fill=(150,88,30)); d.rectangle([853,y0,x1,y1],fill=(253,195,84))
+im.resize((540,int(im.height*540/im.width)),Image.LANCZOS).save(o+'road2.jpg',quality=85)
+BH=S('boss_huaxiong_lubu_v1'); save(BH[0],'boss2',w=300); save(BH[1],'lubu',w=300)
+# gate: purple enemy flags -> dark red
+hsv=np.array(Image.open(o+'gate.jpg').convert('HSV')).astype(int)
+h=hsv[...,0];m=(h>170)&(h<225)&(hsv[...,1]>60)
+hsv[...,0]=np.where(m,0,h); hsv[...,1]=np.where(m,np.minimum(255,hsv[...,1]+20),hsv[...,1])
+Image.fromarray(hsv.astype('uint8'),'HSV').convert('RGB').save(o+'gate.jpg',quality=85)
