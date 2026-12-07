@@ -82,12 +82,12 @@ function say(g,face,dur,cool){const now=performance.now()/1000;if(gfT>0||(gfCool
 window.onCarHit=k=>say(k>=45?'B':'A','angry',2.2,.8);
 function drawBubble(cx,cy,w){if(gfT<=0)return;gfT-=1/60;const a=Math.min(1,gfT*3);ctx.save();ctx.globalAlpha=a;
   ctx.font=`900 ${Math.max(14,w*.075)}px 'Noto Sans KR',sans-serif`;const tw=ctx.measureText(gfMsg).width,pad=10,bw=tw+pad*2,bh=Math.max(14,w*.075)+pad*1.4;
-  const bx=Math.min(W-bw-8,Math.max(8,cx+w*.15-bw/2)),by=cy-w*.95-bh;
+  const bx=Math.min(W-bw-8,Math.max(8,cx+w*.15-bw/2)),by=cy-w*(LAND?.72:.95)-bh;
   ctx.fillStyle='#fff';ctx.strokeStyle='#ff4a6a';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,12);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(cx+w*.12,by+bh);ctx.lineTo(cx+w*.2,by+bh+12);ctx.lineTo(cx+w*.22,by+bh);ctx.fill();
   ctx.fillStyle='#d6203f';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(gfMsg,bx+bw/2,by+bh/2+1);ctx.restore();}
 function hit(kmhLoss,lock){speed=Math.max(0,speed-kmhLoss*MAX/KMH);lockT=lock;shakeT=.35;hitCool=.8;lastHit=performance.now()/1000;hitCount++;if(window.DriveMusic)DriveMusic.sfx('crash');if(window.onCarHit)window.onCarHit(kmhLoss);}
-document.querySelectorAll('#radio button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;if(i>=0&&window.DriveMusic)DriveMusic.play(i);document.getElementById('radio').style.display='none';try{const de=document.documentElement;if(de.requestFullscreen&&matchMedia('(pointer:coarse)').matches)de.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}started=true;startT=performance.now()/1000;cdT=3.2;}));
+document.querySelectorAll('#radio button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;if(i>=0&&window.DriveMusic)DriveMusic.play(i);document.getElementById('radio').style.display='none';started=true;startT=performance.now()/1000;cdT=3.2;}));
 let pos=0,px=0,speed=0;const KMH=130,MAX=SEG*30*KMH/110,ACC=MAX/8; // 표시 최고 130km/h
 // 속도 상한: 평소 110km/h. 직선을 BOOST_SEC초 이상 핸들 거의 안 꺾고 달리면 130km/h까지 열림(사장님 기준, 숫자만 바꾸면 조정됨)
 const NORMAL_KMH=110,BOOST_KMH=130,BOOST_SEC=3,STRAIGHT_CURVE=.5,STRAIGHT_STEER=.2;let straightT=0,boost=false;let steer=0,score=0,time=60,bgx=0;
@@ -99,7 +99,7 @@ function inBrake(x,y){return LAND?(x>=W*.7&&y>=H*.35):(x>=W*.62&&y>=H*.55);}
 function joyR(){return Math.min(W,H)*.24;} // 클수록 핸들이 둔해짐(민감도 낮춤)
 function onTouch(e){e.preventDefault();
   for(const t of e.changedTouches){
-    if(e.type==='touchstart'){if(t.clientX<W*.55&&JOY.id===null){JOY.id=t.identifier;JOY.ox=JOY.x=t.clientX;JOY.oy=JOY.y=t.clientY;}else if(inBrake(t.clientX,t.clientY))brakeIds.add(t.identifier);}
+    if(e.type==='touchstart'){if(t.clientX<W*(LAND?.6:.55)&&t.clientY>H*.3&&JOY.id===null){JOY.id=t.identifier;JOY.ox=JOY.x=t.clientX;JOY.oy=JOY.y=t.clientY;}else if(inBrake(t.clientX,t.clientY))brakeIds.add(t.identifier);}
     else if(e.type==='touchmove'){if(t.identifier===JOY.id){JOY.x=t.clientX;JOY.y=t.clientY;}}
     else{if(t.identifier===JOY.id)JOY.id=null;brakeIds.delete(t.identifier);}
   }}
@@ -238,7 +238,7 @@ function markSkid(){const sg=segAt(pos+PLAYER_Z);if(!sg.skid){sg.skid=[];skidSeg
   if(sg.skid.length<4)sg.skid.push(px-.17,px+.17);}
 function drawSmoke(){for(const p of smoke){if(p.a<=0)continue;ctx.fillStyle=`rgba(${p.col||'235,235,240'},${p.a*.55})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}}
 function drawPlayer(t){
-  const w=LAND?Math.min(PW*.32,H*.46,260):Math.min(W*.4,H*.42,300),h=w*.5,x=W/2+steer*w*.04,y=H*(LAND?.88:.84)-Math.abs(Math.sin(t*18))*speed/MAX*2,tilt=steer*.015;
+  const w=LAND?Math.min(PW*.32,H*.42,260):Math.min(W*.4,H*.42,300),h=w*.5,x=W/2+steer*w*.04,y=H*(LAND?.88:.84)-Math.abs(Math.sin(t*18))*speed/MAX*2,tilt=steer*.015;
   ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,0,w*.58,h*.14,0,0,Math.PI*2);ctx.fill();
   const spr=carSprite();
@@ -263,7 +263,7 @@ function drawPlayer(t){
   updSmoke(1/60,x,y,w);drawSmoke();drawBubble(x,y,w);
 }
 
-const JX=()=>W*(LAND?.13:.24),CY=()=>H*(LAND?.68:.72);
+const JX=()=>W*(LAND?.11:.24),CY=()=>H*(LAND?.80:.72);
 function controls(){const I=input(),r=joyR();
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
   if(JOY.id!==null||(mouse&&!mouse.brake)){const ox=JOY.id!==null?JOY.ox:mouse.ox,oy=JOY.id!==null?JOY.oy:CY(),kx=ox+I.d*r;
@@ -271,28 +271,29 @@ function controls(){const I=input(),r=joyR();
     ctx.fillStyle='rgba(255,207,90,.8)';ctx.beginPath();ctx.arc(kx,oy,r*.42,0,Math.PI*2);ctx.fill();}
   else{ctx.globalAlpha=.55;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(JX(),CY(),r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle='#fff';ctx.font=`700 ${Math.max(12,r*.2)}px 'Noto Sans KR',sans-serif`;ctx.fillText('왼쪽 아무 데나 누르고',JX(),CY()-8);ctx.fillText('좌우로 밀기',JX(),CY()+12);ctx.globalAlpha=1;}
-  const bx=W*(LAND?.88:.82),by=CY(),br=r*.7;ctx.fillStyle=I.brake?'rgba(255,90,70,.75)':'rgba(10,10,24,.35)';ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.stroke();
+  const bx=W*(LAND?.90:.82),by=CY(),br=r*(LAND?.64:.7);ctx.fillStyle=I.brake?'rgba(255,90,70,.75)':'rgba(10,10,24,.35)';ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.stroke();
   ctx.fillStyle='#fff';ctx.font=`900 ${Math.max(13,br*.32)}px 'Noto Sans KR',sans-serif`;ctx.fillText('브레이크',bx,by);
   ctx.restore();}
-function progressBar(){const y0=LAND?64:118,x0=LAND?W*.3:20,x1=LAND?W*.7:W-20,p=((pos%TRACK)+TRACK)%TRACK/TRACK;
-  ctx.save();ctx.fillStyle='rgba(10,10,24,.5)';ctx.beginPath();ctx.roundRect(x0-8,y0-14,x1-x0+16,40,10);ctx.fill();
+function progressBar(){const y0=LAND?38:118,x0=LAND?W*.3:20,x1=LAND?W*.7:W-20,p=((pos%TRACK)+TRACK)%TRACK/TRACK;
+  ctx.save();if(LAND){ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x0+26,y0+4,x1-x0-52,3);ctx.fillStyle='#5ef2c9';ctx.fillRect(x0+26,y0+4,(x1-x0-52)*p,3);ctx.font="900 10px 'Noto Sans KR',sans-serif";ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText('출발',x0,y0+6);ctx.textAlign='right';ctx.fillText('수성못',x1,y0+6);ctx.fillStyle='#ffcf5a';ctx.beginPath();ctx.arc(x0+26+(x1-x0-52)*p,y0+5,4,0,Math.PI*2);ctx.fill();}else{ctx.fillStyle='rgba(10,10,24,.5)';ctx.beginPath();ctx.roundRect(x0-8,y0-14,x1-x0+16,40,10);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x0+28,y0+4,x1-x0-56,4);ctx.fillStyle='#5ef2c9';ctx.fillRect(x0+28,y0+4,(x1-x0-56)*p,4);
   ctx.font="900 12px 'Noto Sans KR',sans-serif";ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText('출발',x0,y0+6);ctx.textAlign='right';ctx.fillText('수성못',x1,y0+6);
-  ctx.fillStyle='#ffcf5a';ctx.beginPath();ctx.arc(x0+28+(x1-x0-56)*p,y0+6,6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffcf5a';ctx.beginPath();ctx.arc(x0+28+(x1-x0-56)*p,y0+6,6,0,Math.PI*2);ctx.fill();}
   if(cdT>-.8&&started){const txt=cdT>2.1?'3':cdT>1?'2':cdT>0?'1':'출발!';ctx.textAlign='center';ctx.font=`900 ${Math.min(W,H)*.22}px 'Noto Sans KR',sans-serif`;ctx.fillStyle=cdT>0?'#ffcf5a':'#5ef2c9';ctx.strokeStyle='#1b1f3a';ctx.lineWidth=8;ctx.strokeText(txt,W/2,H*.38);ctx.fillText(txt,W/2,H*.38);}
   ctx.restore();}
 function hud(){
-  if(LAND){ // 가로 화면: 위쪽 한 줄로 얇게 (도로·풍경을 가리지 않게)
-    ctx.textBaseline='middle';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,8,W-20,40,10);ctx.fill();
-    const lm=Math.floor(lapT/60),ls=Math.floor(lapT%60),lc=Math.floor(lapT*100%100);
-    ctx.font="900 12px 'Noto Sans KR',sans-serif";ctx.fillStyle='#ffcf5a';ctx.textAlign='left';ctx.fillText('시간',22,28);ctx.fillStyle='#5ef2c9';ctx.fillText('대구 · 수성못',W*.3,28);
-    ctx.fillStyle='#fff';ctx.font="900 19px 'Noto Sans KR',sans-serif";ctx.fillText(lm+"'"+String(ls).padStart(2,'0')+'"'+String(lc).padStart(2,'0'),56,29);
-    ctx.textAlign='center';ctx.fillText(score.toLocaleString(),W*.58,29);
-    ctx.textAlign='right';ctx.fillText(Math.round(speed/MAX*KMH)+' km/h',W-22,29);if(boost){ctx.fillStyle='#ffcf5a';ctx.font="900 11px 'Noto Sans KR',sans-serif";ctx.fillText('직선 가속',W-22,58);}
+  if(LAND){ // 가로 화면: 위쪽 한 줄로 얇게 (피클 design-05: 82px→54px)
+    ctx.textBaseline='middle';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,6,W-20,28,9);ctx.fill();
+    const lm=Math.floor(lapT/60),ls=Math.floor(lapT%60),lc=Math.floor(lapT*100%100),yy=20;
+    ctx.font="900 10px 'Noto Sans KR',sans-serif";ctx.fillStyle='#ffcf5a';ctx.textAlign='left';ctx.fillText('시간',22,yy);ctx.fillStyle='#5ef2c9';ctx.fillText('대구 · 수성못',W*.3,yy);
+    ctx.fillStyle='#fff';ctx.font="900 15px 'Noto Sans KR',sans-serif";ctx.fillText(lm+"'"+String(ls).padStart(2,'0')+'"'+String(lc).padStart(2,'0'),48,yy+1);
+    ctx.textAlign='center';ctx.fillText(score.toLocaleString()+'점',W*.58,yy+1);
+    ctx.textAlign='right';const sp=Math.round(speed/MAX*KMH)+' km/h';ctx.fillText(sp,W-22,yy+1);
+    if(boost){const sw=ctx.measureText(sp).width;ctx.fillStyle='#ffcf5a';ctx.font="900 10px 'Noto Sans KR',sans-serif";ctx.fillText('직선 가속',W-28-sw,yy);}
     return;}
   ctx.textBaseline='top';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,10,W-20,62,12);ctx.fill();
-  ctx.fillStyle='#ffcf5a';ctx.font="900 13px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText('주행 시간',22,18);ctx.textAlign='center';ctx.fillText('점수',W/2,18);ctx.textAlign='right';ctx.fillText('속도',W-22,18);
-  ctx.fillStyle='#fff';ctx.font="900 26px 'Noto Sans KR',sans-serif";ctx.textAlign='left';const lm=Math.floor(lapT/60),ls=Math.floor(lapT%60),lc=Math.floor(lapT*100%100);ctx.font="900 22px 'Noto Sans KR',sans-serif";ctx.fillText(lm+"'"+String(ls).padStart(2,'0')+'"'+String(lc).padStart(2,'0'),22,38);ctx.font="900 26px 'Noto Sans KR',sans-serif";ctx.textAlign='center';ctx.fillText(score.toLocaleString(),W/2,36);ctx.textAlign='right';ctx.fillText(Math.round(speed/MAX*KMH)+' km/h',W-22,36);if(boost){ctx.fillStyle='#ffcf5a';ctx.font="900 12px 'Noto Sans KR',sans-serif";ctx.fillText('직선 가속',W-22,60);}
+  ctx.fillStyle='#ffcf5a';ctx.font="900 13px 'Noto Sans KR',sans-serif";ctx.textAlign='left';ctx.fillText('주행 시간',22,18);ctx.textAlign='center';ctx.fillText('점수',W/2,18);ctx.textAlign='right';ctx.fillText(boost?'직선 가속':'속도',W-22,18);
+  ctx.fillStyle='#fff';ctx.font="900 26px 'Noto Sans KR',sans-serif";ctx.textAlign='left';const lm=Math.floor(lapT/60),ls=Math.floor(lapT%60),lc=Math.floor(lapT*100%100);ctx.font="900 22px 'Noto Sans KR',sans-serif";ctx.fillText(lm+"'"+String(ls).padStart(2,'0')+'"'+String(lc).padStart(2,'0'),22,38);ctx.font="900 26px 'Noto Sans KR',sans-serif";ctx.textAlign='center';ctx.fillText(score.toLocaleString(),W/2,36);ctx.textAlign='right';ctx.fillText(Math.round(speed/MAX*KMH)+' km/h',W-22,36);
   ctx.textAlign='left';ctx.fillStyle='rgba(10,10,24,.55)';ctx.beginPath();ctx.roundRect(10,80,150,28,14);ctx.fill();ctx.fillStyle='#5ef2c9';ctx.font="700 13px 'Noto Sans KR',sans-serif";ctx.fillText('대구 · 수성못',22,87);
 }
 
