@@ -55,19 +55,19 @@ let buttons=[];
 function onTap(p){for(const b of buttons)if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){b.f();return;}}
 // ===== 적 =====
 const ETYPE={
- spear:{img:'spear',dead:null,h:108,hp:3,sc:10},
- club:{img:'club',dead:null,h:106,hp:4,sc:12},
- shield:{img:'shield',dead:'shieldX',h:92,hp:8,sc:20},
- brute:{img:'brute',dead:'bruteX',h:120,hp:22,sc:50},
- cav:{img:'cav',dead:'cavX',h:104,hp:6,sc:25,vy:140},
- flag:{img:'flag',dead:'flagX',h:100,hp:5,sc:15,drop:1},
+ spear:{img:'spear',dead:null,h:108,hp:1,sc:10},
+ club:{img:'club',dead:null,h:106,hp:1,sc:12},
+ shield:{img:'shield',dead:'shieldX',h:92,hp:3,sc:20},
+ brute:{img:'brute',dead:'bruteX',h:120,hp:9,sc:50},
+ cav:{img:'cav',dead:'cavX',h:104,hp:2,sc:25,vy:140},
+ flag:{img:'flag',dead:'flagX',h:100,hp:1,sc:15,drop:1},
 };
-function hpScale(){return (1+G.stage*.45)*(1+G.secT/150);}
+function hpScale(){return (1+G.stage*.35)*(1+G.secT/240);}
 function spawnRow(){
  const s=G.stage,t=G.secT;const pool=['spear','club'];if(t>12||s)pool.push('shield');if(t>25||s)pool.push('shield','cav');
  const gaps=Math.random()<.45?1+(Math.random()<.3?1:0):0;const lanes=[0,1,2,3,4];
  for(let g=0;g<gaps;g++)lanes.splice(Math.floor(Math.random()*lanes.length),1);
- const fl=Math.random()<.35?pick(lanes):-1;
+ const fl=Math.random()<.5?pick(lanes):-1;
  if((t>20||s)&&Math.random()<.18){const l=pick(lanes);addEnemy('brute',l,-80);return;}
  lanes.forEach(l=>addEnemy(l===fl?'flag':pick(pool),l,-60));
 }
@@ -124,8 +124,9 @@ function update(dt){
 function updFx(dt){for(const f of G.fx){f.t+=dt;if(f.vy)f.y+=f.vy*dt;}G.fx=G.fx.filter(f=>f.t<f.dur);}
 function killEnemy(e,ram){if(e.dead)return;e.dead=1;e.dt=0;const T=ETYPE[e.k];G.kills++;G.combo++;G.score+=T.sc;
  fx('burst',e.x,e.y-T.h*.4,ram?110:80,.3);
- if(T.drop)G.pk.push({k:Math.random()<.65?'gourd':pick(['coinbag','magnet','armor']),x:e.x,y:e.y-40,vy:-160});
- else if(Math.random()<.4)G.pk.push({k:'coin',x:e.x,y:e.y-40,vy:-140});
+ if(T.drop){G.pk.push({k:'gourd',x:e.x,y:e.y-40,vy:-160});if(Math.random()<.35)G.pk.push({k:pick(['coinbag','magnet','armor']),x:e.x+30,y:e.y-40,vy:-200});}
+ else if(Math.random()<.05)G.pk.push({k:'gourd',x:e.x,y:e.y-40,vy:-160});
+ else if(Math.random()<.5)G.pk.push({k:'coin',x:e.x,y:e.y-40,vy:-140});
  if(e.k==='brute')for(let i=0;i<3;i++)G.pk.push({k:'coin',x:e.x+rnd(-30,30),y:e.y-40,vy:rnd(-260,-120)});
  if(G.combo>0&&G.combo%40===0&&G.musou<=0)startMusou();}
 function getItem(p){
