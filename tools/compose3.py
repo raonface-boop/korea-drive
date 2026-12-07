@@ -19,6 +19,11 @@ def halo(im):
 def sc(im,w): return im.resize((int(w),int(im.height*w/im.width)),Image.LANCZOS)
 road=Image.open(b+'road_tile_sishui_v1.png').convert('RGBA'); W,H=road.size
 C=road.copy(); d=ImageDraw.Draw(C,'RGBA')
+for x0,y0,x1,y1,side in [(12,218,140,376,'L'),(12,1104,140,1259,'L'),(834,708,941,860,'R')]:
+    if side=='L':
+        d.rectangle([x0,y0,87,y1],fill=(255,200,94)); d.rectangle([88,y0,90,y1],fill=(70,35,2)); d.rectangle([91,y0,x1,y1],fill=(250,171,52))
+    else:
+        d.rectangle([x0,y0,849,y1],fill=(250,171,52)); d.rectangle([850,y0,852,y1],fill=(150,88,30)); d.rectangle([853,y0,x1,y1],fill=(253,195,84))
 # subtle wheel ruts / pebbles so scrolling reads
 rng=np.random.default_rng(3)
 for _ in range(140):
@@ -33,21 +38,22 @@ def put(im,cx,bottom,w,shadow=True):
         d.ellipse([cx-w*.38,bottom-12,cx+w*.38,bottom+10],fill=(90,50,10,70))
     C.alpha_composite(im,(int(cx-im.width/2),int(bottom-im.height)))
 # catapult far back on right verge
-put(PR[0][2],815,340,120)
+cat=sc(PR[0][2],250); C.alpha_composite(cat,(W-150,170)); C.alpha_composite(cat.transpose(Image.FLIP_LEFT_RIGHT),(-100,560))
 # enemy formation
 row=[YT[0][2],YT[0][2],YT[7][2],YT[0][2],YT[0][2]]
 for cx,im in zip(L,row): put(im,cx,470,118)
 put(YT[2][2],L[1],760,150); put(YT[5][2],L[3],740,130)
 # kill burst + coin drop in lane 5
 put(PR[9][2],L[4]+10,640,120,False)
-ci=UI[1][2]; ci=ci.crop((0,0,ci.height,ci.height)); put(halo(sc(ci,60)),L[4],700,64,False)
-gf=UI[5][2]; gf=gf.crop((int(gf.width*.045),0,int(gf.width*.205),int(gf.height*.86))); put(halo(sc(gf,56)),L[3],980,60,False)
+put(halo(sc(IT[0][2],100)),L[4],730,120,False)
+put(halo(sc(IT[2][2],95)),L[3],1010,115,False)
 # stone shadow: vertical ellipse in lane 2, stone falling above
 sh=Image.new('RGBA',(W,H),(0,0,0,0)); sd=ImageDraw.Draw(sh)
-sd.ellipse([L[1]-55,1040,L[1]+55,1330],fill=(60,30,10,120))
-sd.ellipse([L[1]-36,1120,L[1]+36,1290],fill=(40,20,5,90))
+for lane,cy,hh,al in [(0,1250,300,130),(1,1010,230,90),(4,930,190,65)]:
+    cx=L[lane]; sd.ellipse([cx-62,cy-hh/2,cx+62,cy+hh/2],fill=(60,30,10,al)); sd.ellipse([cx-40,cy-hh/3,cx+40,cy+hh/3],fill=(40,20,5,int(al*.7)))
 C.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)))
-st=sc(PR[5][2],95); C.alpha_composite(st,(L[1]-30,930))
+for lane,y,w in [(0,1010,150),(1,820,125),(4,770,110)]:
+    st=sc(PR[5][2],w); C.alpha_composite(st,(int(L[lane]-w*.55),y))
 # shots
 for y in (1080,900,720): C.alpha_composite(sc(shot,64),(L[2]-32,y))
 # player + 부장
@@ -62,4 +68,4 @@ full=sc(UI[5][2],360); emp=sc(UI[4][2],360); g=emp.copy(); g.paste(full.crop((0,
 cb=sc(UI[1][2],250); C.alpha_composite(cb,(W-270,18+top.height+6))
 d.text((W-270+165,18+top.height+6+cb.height/2),'1,284',font=font(30),fill=(80,40,10),anchor='mm')
 kn=sc(UI[6][2],150); C.alpha_composite(kn,(22,160))
-C.convert('RGB').save('/home/claude/korea-drive/docs/claude/samguk-test-screen-v1.jpg',quality=88)
+C.convert('RGB').save('/home/claude/korea-drive/docs/claude/samguk-test-screen-v2.jpg',quality=88)
