@@ -123,7 +123,7 @@
 
 **확인한 것**
 - 가로 844×390·세로 390×844 캡처를 직접 열어 비교하고 픽셀로 측정(차 폭·높이, 정보창 82px, 진행 막대 40px, 말풍선이 차 지붕 위 60px에 뜸).
-- 새 코드(5024fcb)를 1920×945에서 실제로 띄워 출발·주행 화면 확인. 정보창·진행 막대·손잡이·브레이크·차·출발 인파 확인. Pages 빌드가 `5024fcb`에서 `building`으로 멈춰 있어 같은 커밋을 그대로 보여주는 주소를 썼다.
+- 새 코드(5024fcb)를 1920×945에서 실제로 띄워 출발·주행 화면 확인. 정보창·진행 막대·손잡이·브레이크·차·출발 인파 확인. 확인 중 Pages 빌드가 `5024fcb`에서 `building`으로 멈춰 있어 같은 커밋을 그대로 보여주는 주소를 썼고, 이 검토를 올린 뒤 빌드가 완료되어 **지금은 원래 주소에서도 가로 화면이 보인다**.
 - 코드: `resize/PW/LAND`(26행), `inBrake`(98행), `project`(152행), `drawPlayer`(240행), `controls`(266~276행), `progressBar`(277행), `hud`(284행), `drawBubble`(83행), `sky`(159~165행), 소품 배치(50~58행), 바닥 띠(311~317행).
 
 **확인 못 한 것**
@@ -149,6 +149,6 @@
 ## 7. 참고
 
 - 캡처: `docs/claude/landscape-01.png` · `portrait-01.png`
-- 확인한 화면: `https://raw.githack.com/raonface-boop/korea-drive/5024fcb/drive.html` (5024fcb 그대로). 원래 주소 `https://raonface-boop.github.io/korea-drive/drive.html?v=15`는 확인 시점에 아직 이전 빌드를 내려주고 있었다.
+- 확인한 화면: `https://raw.githack.com/raonface-boop/korea-drive/5024fcb/drive.html` (5024fcb 그대로). 원래 주소 `https://raonface-boop.github.io/korea-drive/drive.html?v=15`는 확인 시점에 아직 이전 빌드를 내려주고 있었고, 이 검토를 올린 뒤(16:55) 빌드가 완료되어 지금은 같은 가로 화면이 나온다. `[확인]`
 - 이전 판단: design-04 2-1·2-4·4-2·4-3, design-01 4-2(3층 규칙)
 - 010이 재개되면 문서 번호는 **06**으로 잡는다(05는 이 문서가 썼다).
