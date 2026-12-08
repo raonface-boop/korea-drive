@@ -398,7 +398,7 @@ function drawTitle(){img('ui_title_bg',0,0,VW,VH);
  label('삼국질주',VW/2,190,78,'#ffe08a','#5a1e08');label('테스트판',VW/2,250,20,'#fff6dc','#5a1e08');
  {const tt=performance.now()/1000;D(frontImg(SAVE.main,tt),VW/2-70,600,190);D(frontImg(SAVE.sub,tt+.5),VW/2+95,590,140);}
  label('엽전 '+SAVE.coins+'  ·  최고 '+SAVE.best.toLocaleString(),VW/2,640,20);
- btn('달리기',120,690,300,92,()=>newRun());btn('편성 · 강화',120,800,300,82,()=>{state='select';pickMode='main';},'#3a6a9a');
+ btn('출진',120,700,300,96,()=>{state='select';pickMode='main';});cx.font='bold 16px sans-serif';cx.fillStyle='#fff6dc';cx.textAlign='center';cx.fillText('출진을 누르면 장수·부장을 고르고 출발합니다',VW/2,830);
  label('화면을 좌우로 끌어서 이동 · 공격은 자동',VW/2,912,15);}
 let pickMode='main';
 function drawSelect(){img('ui_select_frame',0,0,VW,VH);
