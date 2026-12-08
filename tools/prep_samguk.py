@@ -56,3 +56,9 @@ for k in range(6):
 for key,f in [('aj','yuejin'),('cd','chendao'),('zh','caohong'),('df','dingfeng')]:
     B=S('bujang_'+f+'_v1')
     for k in range(4): save(B[k],f'bj_{key}{k}',h=180)
+# v0.7: 관문은 성벽 띠만 잘라 아래를 흐리게(길이 계속 흐르게)
+gi=Image.open(o+'gate.jpg').convert('RGBA'); W2,H2=gi.size; cut=int(H2*0.27)
+band=gi.crop((0,0,W2,cut)); al=np.array(band.split()[3]).astype(float)
+f=40
+for yy in range(cut-f,cut): al[yy,:]=255*(cut-yy)/f
+band.putalpha(Image.fromarray(al.astype('uint8'))); band.save(o+'gateband.png',optimize=True)
