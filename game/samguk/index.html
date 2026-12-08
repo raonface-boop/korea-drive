@@ -89,7 +89,8 @@ try{Object.assign(SAVE,JSON.parse(localStorage.getItem('samguk')||'{}'));}catch(
 SAVE.up=SAVE.up||{};['gy','zf','zl','xh','sc','tsc'].forEach(k=>{SAVE.up[k]=Object.assign({p:0,m:0,d:0},SAVE.up[k]||{});});
 if(!SAVE.wl){SAVE.wl={gy:SAVE.wlv||1,zf:1,zl:1,xh:1,sc:1,tsc:1};}
 function save(){try{localStorage.setItem('samguk',JSON.stringify(SAVE));}catch(e){}}
-const upCost=lv=>Math.min(1600,Math.round(40*Math.pow(1.15,lv-1)));
+// 피클 042: 5레벨 계단, 상한 50(누적 26,760냥)
+const UPSTEP=[40,70,120,200,320,480,680,900,1150,1400];const upCost=lv=>UPSTEP[Math.min(9,Math.floor(lv/5))];
 // ===== 상태 =====
 let state='load',G=null,last=performance.now();
 function newRun(){G={cur:SAVE.main,nat:GEN[SAVE.main].nat,swapped:false,fn:0,coinFrac:0,zcT:20,cdT:0,cdShield:SAVE.bj==='cd'?1:0,akCount:0,stop:0,cres:[],look:0,dust:[],dustT:0,slow:0,big:null,rock:null,bigUsed:false,sp:null,t:0,secT:0,stage:0,phase:'run',dist:0,score:0,coins:0,kills:0,combo:0,
@@ -554,11 +555,11 @@ const BLZ={gp:{ho:'아버지의 칼',l:['관우의 아들, 아버지 곁에서 �
  df:{ho:'눈보라',l:['눈보라 치는 밤, 갑옷 벗고 단병으로 위군을 깼다.','글은 못 써도 결단은 했고, 손침을 주살했다.']}};
 const SPTXT={gy:'반달 참격 2번',zf:'포효 3칸',zl:'3칸 내려찍기',xh:'회오리 원형',sc:'3칸 돌진',tsc:'3칸 화살비'};
 // 강화 4칸(피클 035 → 사장님: 4칸, 등갑 제외)
-const UPG=[{k:'w',name:'무기',ico:'ic_weapon',max:99,cost:lv=>upCost(lv),cur:(id)=>SAVE.wl[id],eff:l=>'피해 +'+Math.round((l-1)*15)+'%'+(l>=20?' · 무쌍 +'+(l>=50?2:1)+'초':'')},
+const UPG=[{k:'w',name:'무기',ico:'ic_weapon',max:50,cost:lv=>upCost(lv),cur:(id)=>SAVE.wl[id],eff:l=>'피해 +'+Math.round((l-1)*15)+'%'+(l>=20?' · 무쌍 +'+(l>=50?2:1)+'초':'')},
  {k:'p',name:'표주박',ico:'ic_gourd',max:10,cost:n=>Math.round(60*Math.pow(1.18,n)),cur:id=>SAVE.up[id].p,eff:l=>'기 '+(20+l)+'%'},
  {k:'m',name:'목우유마',ico:'ic_mokwoo',max:10,cost:n=>Math.round(80*Math.pow(1.18,n)),cur:id=>SAVE.up[id].m,eff:l=>'자석 '+(10+l)+'초'},
  {k:'d',name:'적토마',ico:'horse',max:5,cost:n=>Math.round(150*Math.pow(1.18,n)),cur:id=>SAVE.up[id].d,eff:l=>'질주 '+(6+.4*l).toFixed(1)+'초'}];
-function buyUp(u,id){const lv=u.cur(id);if(u.k!=='w'&&lv>=u.max)return;const c=u.cost(lv);if(SAVE.coins<c)return;SAVE.coins-=c;if(u.k==='w')SAVE.wl[id]++;else SAVE.up[id][u.k]++;save();sfx('coin');}
+function buyUp(u,id){const lv=u.cur(id);if(lv>=u.max)return;const c=u.cost(lv);if(SAVE.coins<c)return;SAVE.coins-=c;if(u.k==='w')SAVE.wl[id]++;else SAVE.up[id][u.k]++;save();sfx('coin');}
 let gIdx=0,selSlide=0,selLT=0,selDrag=null,bjView=null;
 function partner(id){const L=NAT_GENS[GEN[id].nat];return L.find(x=>x!==id)||id;}
 function setMain(id){SAVE.main=id;SAVE.sub=partner(id);save();}
@@ -588,11 +589,11 @@ function drawGens(){const now=performance.now()/1000;selSlide*=Math.pow(.0005,Ma
  // 아래: 강화 4칸
  cx.fillStyle='#7a4a22';cx.fillRect(0,524,VW,VH-524);paper(14,534,VW-28,300);
  label('강화',VW/2,560,20,'#5a1e08','#fff3d0');
- UPG.forEach((u,i)=>{const x=30+(i%2)*244,y=578+Math.floor(i/2)*124,w=236,h=116,lv=u.cur(id),mx=u.k!=='w'&&lv>=u.max,c=u.cost(lv),ok=!mx&&SAVE.coins>=c;
+ UPG.forEach((u,i)=>{const x=30+(i%2)*244,y=578+Math.floor(i/2)*124,w=236,h=116,lv=u.cur(id),mx=lv>=u.max,c=u.cost(lv),ok=!mx&&SAVE.coins>=c;
   cx.fillStyle='#fff6dc';cx.strokeStyle='#8a5a2a';cx.lineWidth=3;rr(x,y,w,h,10);cx.fill();cx.stroke();
   cx.fillStyle='#f2d9a0';cx.beginPath();cx.arc(x+40,y+40,28,0,7);cx.fill();D(u.ico,x+40,y+40,u.k==='d'?50:54,{mid:1});
   cx.textAlign='left';cx.fillStyle='#4a2a18';cx.font='900 18px sans-serif';cx.fillText(u.name,x+76,y+30);
-  cx.font='bold 13px sans-serif';cx.fillStyle='#7a4a22';cx.fillText(u.k==='w'?'Lv '+lv:'Lv '+lv+'/'+u.max,x+76,y+50);
+  cx.font='bold 13px sans-serif';cx.fillStyle='#7a4a22';cx.fillText(u.k==='w'?'Lv '+lv+'/50'+(lv>=50?' · MAX':''):'Lv '+lv+'/'+u.max,x+76,y+50);
   if(u.k!=='w'){for(let d=0;d<u.max;d++){cx.fillStyle=d<lv?'#e4a627':'#d8c8a8';cx.beginPath();cx.arc(x+82+d*14,y+66,5,0,7);cx.fill();}}
   cx.font='bold 13px sans-serif';cx.fillStyle='#4a2a18';cx.fillText(u.eff(lv)+(mx?'':' → '+u.eff(lv+1).replace(/^[^0-9+]*/,'')),x+14,y+92);
   if(mx){label('MAX',x+w-40,y+92,16,'#e4a627','#4a2a18');}else{nine('ui_btn_'+(ok?'green':'gray'),x+w-86,y+76,78,32);label(c+'냥',x+w-47,y+91,14);buttons.push({x:x+w-90,y:y+70,w:86,h:42,f:()=>buyUp(u,id)});}
