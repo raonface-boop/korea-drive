@@ -27,3 +27,10 @@ for n in ['gate_c','gate_m','gate_b']:
     for i,s in enumerate(sz):
         if s>150:a[...,3][lab==i+1]=0
     Image.fromarray(a).save(o+n+'.png',optimize=True)
+# 여포: 팔과 몸 사이에 갇힌 흰 바탕 지우기(눈·이빨 흰자는 작아서 남김)
+for n in ['lubu_up','lubu_hit']:
+    a=np.array(Image.open(o+n+'.png').convert('RGBA'));w=(a[...,:3].min(axis=2)>240)&(a[...,3]>0)
+    lab,k=ndimage.label(w);sz=ndimage.sum(w,lab,range(1,k+1))
+    for i,s_ in enumerate(sz):
+        if s_>350:a[...,3][lab==i+1]=0
+    Image.fromarray(a).save(o+n+'.png',optimize=True)
