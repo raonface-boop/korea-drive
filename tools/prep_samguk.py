@@ -62,3 +62,12 @@ band=gi.crop((0,0,W2,cut)); al=np.array(band.split()[3]).astype(float)
 f=40
 for yy in range(cut-f,cut): al[yy,:]=255*(cut-yy)/f
 band.putalpha(Image.fromarray(al.astype('uint8'))); band.save(o+'gateband.png',optimize=True)
+# v0.8: 관우 새 그림, 무쌍 새 그림, 정면 6명, 대장기
+GV=S('guanyu_ride_back_v5'); [save(GV[i],f'gy{i}',h=240) for i in range(3)]
+MV=S('guanyu_musou_v3'); [save(MV[i],f'mu{i}',h=360) for i in range(3)]
+FR=S('generals6_front_v1')
+for n,(a,b2) in {'gy':(0,1),'zf':(2,3),'zl':(5,4),'xh':(8,6),'sc':(9,7),'tsc':(10,11)}.items():
+    save(FR[a],f'f_{n}0',h=200); save(FR[b2],f'f_{n}1',h=200)
+FL=S('boss_flags_v1')
+for n,i in [('flagY_fly',0),('flagY',1),('flagR_fly',4),('flagR',5)]:
+    save(FL[i],n,h=240)
