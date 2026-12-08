@@ -1,3 +1,5 @@
+상태: 완료 (2026-12-09 03:06 KST)
+
 # 피클 요청 043 — 장기 시나리오(막 구조) 설계
 
 먼저 읽을 것: docs/claude/scenario-acts.md, docs/claude/decisions-1209.md
