@@ -105,3 +105,16 @@ unwhite('special_fx5_v1.png',(40,0,410,505),'fx_zf',400)
 unwhite('special_fx5_v1.png',(420,0,990,505),'fx_zl',360)
 unwhite('special_fx5_v1.png',(960,100,1536,505),'fx_xh',300)
 unwhite('special_fx5_v1.png',(140,500,690,1024),'fx_sc',300)
+
+# ---- v1.2: 피클 033 편성 화면 조각 (2배 해상도로 줄여 저장) ----
+def prep_033():
+    from PIL import Image
+    S='art/pickle/samguk-ui-033/';O='game/samguk/a/'
+    Image.open(S+'select_tabs_frame@2x.png').convert('RGB').save(O+'ui_sel2_frame.jpg',quality=86)
+    for n in ['wei','shu','wu']:
+        for s in ['','_active']:
+            Image.open(S+f'tab_{n}{s}.png').resize((272,124),Image.LANCZOS).save(O+f'ui_tab_{n}{s}.png',optimize=True)
+    Image.open(S+'general_big_card.png').save(O+'ui_bigcard.png',optimize=True)
+    for n in ['arrow_left','arrow_right']:Image.open(S+n+'.png').resize((160,160),Image.LANCZOS).save(O+'ui_'+n+'.png',optimize=True)
+    for n in ['dot_empty','dot_filled']:Image.open(S+n+'.png').resize((32,32),Image.LANCZOS).save(O+'ui_'+n+'.png',optimize=True)
+if __name__=='__main__' and 'v12' in __import__('sys').argv: prep_033()
