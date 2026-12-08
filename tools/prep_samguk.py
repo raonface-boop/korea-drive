@@ -71,3 +71,11 @@ for n,(a,b2) in {'gy':(0,1),'zf':(2,3),'zl':(5,4),'xh':(8,6),'sc':(9,7),'tsc':(1
 FL=S('boss_flags_v1')
 for n,i in [('flagY_fly',0),('flagY',1),('flagR_fly',4),('flagR',5)]:
     save(FL[i],n,h=240)
+# v1.0: 새 길 배경(입체감) — 이음매 섞기
+def seamless(path,outn,k=80):
+    a=np.asarray(Image.open(path).convert('RGB')).astype(float); H=a.shape[0]
+    w=np.linspace(0,1,k)[:,None,None]
+    top=a[H-k:H]*(1-w)+a[0:k]*w
+    out=np.concatenate([top,a[k:H-k]],0)
+    im=Image.fromarray(out.clip(0,255).astype('uint8')); im=im.resize((540,int(im.height*540/im.width)),Image.LANCZOS); im.save(o+outn+'.jpg',quality=85)
+seamless(b+'road_tile_yellowturban_v2.png','road1'); seamless(b+'road_tile_sishui_v2.png','road2')
