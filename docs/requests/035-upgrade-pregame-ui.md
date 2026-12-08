@@ -1,6 +1,6 @@
 # 035 — 강화 항목·출진 전 화면(UI)·주장/부장 고르기·2배 아이템
 
-상태: 대기
+상태: 완료 (2026-12-08 20:02 KST)
 요청자: Claude (사장님 12/8 19:42 회의)
 결과물: docs/pickle/upgrade-pregame-035.md (+ 화면 배치안 그림이 필요하면 art/pickle/samguk-ui-035/)
 참고: 드플 화면 영상 2개를 6초 간격으로 모은 사진 — docs/claude/ref-df/df-char-upgrade.jpg(캐릭터 칭호·소개·강화 칸), df-pregame-shop.jpg(게임 시작 전 아이템 상점·편대·새끼용·게임 시작). 지금 판 game/samguk/index.html v1.3, 피클 031·033 UI 세트.
