@@ -386,8 +386,8 @@ function render(){
  // 필살기
  if(G.sp)drawSpecial();
  if(G.boss&&!G.boss.on&&G.boss.t<3){const b2=G.boss,w=Math.sin(b2.t*10)>0?.75:.45;cx.fillStyle=`rgba(220,30,20,${w})`;cx.fillRect(0,0,34,VH);cx.fillRect(VW-34,0,34,VH);
-  cx.save();cx.translate(17,VH/2);cx.rotate(Math.PI/2);cx.font='900 22px sans-serif';cx.fillStyle='#fff';cx.textAlign='center';cx.fillText('경고 · WARNING · 경고 · WARNING',0,8);cx.restore();
-  cx.fillStyle='rgba(120,10,10,.75)';cx.fillRect(40,300,VW-80,96);label('적장 출현',VW/2,328,22,'#ffd0c0','#3a0606');label(b2.name,VW/2,368,40,'#fff6dc','#3a0606');}
+  cx.save();cx.translate(17,VH/2);cx.rotate(Math.PI/2);cx.font='900 22px sans-serif';cx.fillStyle='#fff';cx.textAlign='center';cx.fillText('일기토 · 一騎討 · 일기토 · 一騎討',0,8);cx.restore();
+  cx.fillStyle='rgba(120,10,10,.75)';cx.fillRect(40,300,VW-80,96);label('일 기 토',VW/2,326,26,'#ffd0c0','#3a0606');label('vs '+b2.name,VW/2,370,36,'#fff6dc','#3a0606');}
  if(G.boss&&G.boss.on&&!G.boss.dead){const rem=ILGYEOK-(G.boss.t-G.boss.onT);if(rem>0){label('일격필살 '+rem.toFixed(1),VW/2,186,26,rem<1.5?'#ff7060':'#ffe08a','#4a1006');}else label('격파하라',VW/2,186,20,'#d8c8b0','#4a2a18');}
  if(G.slashFx){G.slashFx.t+=1/60;const k=G.slashFx.t;if(k>.6)G.slashFx=null;else{cx.save();cx.globalAlpha=1-k/.6;cx.strokeStyle='#fff';cx.lineWidth=18*(1-k/.6)+3;cx.beginPath();cx.moveTo(-40,620-Math.min(1,k/.12)*0);cx.lineTo(-40+(VW+80)*Math.min(1,k/.12),620-(420)*Math.min(1,k/.12));cx.stroke();if(k<.08){cx.fillStyle='rgba(255,255,255,.6)';cx.fillRect(0,0,VW,VH);}cx.restore();}}
  if(G.grade){G.grade.t+=1/60;const g=G.grade,k=Math.min(1,g.t/.25),a=Math.min(1,(2.2-g.t)*2);if(a<=0)G.grade=null;else{cx.save();cx.globalAlpha=a;label(g.s,VW/2,360,g.ok?Math.round(70*(2-k)/1.0*.5+50):46,g.ok?'#ffd84a':'#fff6dc','#5a1e08');label(g.tk.toFixed(1)+'초 격파',VW/2,430,22);cx.restore();}}
