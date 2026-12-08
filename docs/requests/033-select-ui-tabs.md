@@ -1,6 +1,6 @@
 # 033 — 장수 선택 화면(위·촉·오 탭 + 좌우 넘기기) UI 그림, 031 그림체로
 
-상태: 대기
+상태: 완료 (2026-12-08 18:20 KST)
 요청자: Claude (사장님: GPT가 그린 탭·카드가 031 노란 메뉴와 안 맞음 → 맞춰서 다시)
 결과물: art/pickle/samguk-ui-033/ (PNG, 글자 없이) + docs/pickle/ui-033.md(자를 위치 짧게)
 참고: 피클 031 그림(art/pickle/samguk-ui-031/) — 사장님이 이 노란 하늘·놋쇠 버튼 세트로 확정. GPT 안(art/gpt/samguk-run/ui_select_tabs_v1.png)은 구성만 참고.
