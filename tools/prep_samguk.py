@@ -43,3 +43,12 @@ hsv=np.array(Image.open(o+'gate.jpg').convert('HSV')).astype(int)
 h=hsv[...,0];m=(h>170)&(h<225)&(hsv[...,1]>60)
 hsv[...,0]=np.where(m,0,h); hsv[...,1]=np.where(m,np.minimum(255,hsv[...,1]+20),hsv[...,1])
 Image.fromarray(hsv.astype('uint8'),'HSV').convert('RGB').save(o+'gate.jpg',quality=85)
+# v0.5: 장수 6명 뒷모습 + 장풍 6종
+G6=S('generals6_riding_back_v3')
+for n,i in [('g_zf',1),('g_zl',2),('g_xh',3),('g_sc',4),('g_tsc',5)]: save(G6[i],n,h=240)
+A=np.array(Image.open(b+'shots6_v1.png').convert('RGB')).astype(float)
+for k in range(6):
+    r,c=divmod(k,3); cell=A[r*512:(r+1)*512, c*512:(c+1)*512]
+    bg=np.median(cell[:20,:20].reshape(-1,3),axis=0); d=np.clip(((cell-bg).max(axis=2)-25)/180,0,1)
+    im=Image.fromarray(np.dstack([cell.clip(0,255),d*255]).astype('uint8'),'RGBA'); bb=im.getbbox(); im=im.crop(bb)
+    save(im,f'sh{k}',h=90)
