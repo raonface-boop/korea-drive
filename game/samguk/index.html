@@ -293,7 +293,7 @@ function updBoss(dt){
  const b=G.boss;if(!b)return;b.t+=dt;
  if(!b.on){if(b.t>3.0){b.y+=(b.ty-b.y)*Math.min(1,dt*3);if(Math.abs(b.y-b.ty)<4){b.on=true;b.onT=b.t;b.atk=.6;G.banner={s:b.name+' 등장',t:0};}}return;}
  if(b.dead){b.dt+=dt;if(G.lookPending&&b.dt>.45){G.lookPending=0;G.look=1.3;}if(b.dt>1.5)stageClear();return;}
- if(G.quake){const Q=G.quake;Q.y+=520*dt;if(!Q.hit&&Math.abs(Q.y-(PY-20))<36&&Q.ls.includes(laneOf(G.px))){Q.hit=1;hurt();}if(Q.y>VH+80)G.quake=null;}
+ if(G.quake){const Q=G.quake;Q.y+=520*dt;if(!Q.hit&&Q.y>PY-70&&Q.y<PY+50&&Q.ls.includes(laneOf(G.px))){Q.hit=1;hurt();}if(Q.y>VH+80)G.quake=null;}
  b.hit=Math.max(0,(b.hit||0)-dt);if(b.charge){updCharge(b,dt);return;}
  b.mv-=dt;if(b.mv<=0){b.mv=rnd(1.2,2.2);b.tx=VW/2+rnd(-1,1)*LANE_W*.7;}
  b.x+=(b.tx-b.x)*Math.min(1,dt*2.5);
@@ -332,7 +332,7 @@ function updLubu(dt){const L=G.lub;L.t+=dt;const cxL=LANES[L.lanes[1]];
  if(L.t<1){L.y+=(390-L.y)*Math.min(1,dt*4);L.x+=(cxL-L.x)*Math.min(1,dt*4);}
  else if(L.t<1.9){} // 방천화극을 치켜든다(예고: 세 칸 바닥이 갈라짐)
  else if(!L.wave){L.wave={y:L.y+20};G.shake=.45;sfx('special');sfx('stone');sfx('lubu');}
- if(L.wave){L.wave.y+=380*dt;if(!L.wave.hit&&Math.abs(L.wave.y-PY)<30&&L.lanes.includes(laneOf(G.px))){L.wave.hit=1;hurt();}
+ if(L.wave){L.wave.y+=380*dt;if(!L.wave.hit&&L.wave.y>PY-40&&L.wave.y<PY+80&&L.lanes.includes(laneOf(G.px))){L.wave.hit=1;hurt();}
   for(const e of G.en)if(!e.dead&&Math.abs(e.y-L.wave.y)<30&&L.lanes.includes(laneOf(e.x))){e.dead=1;e.dt=0;}}
  if(L.t>2.6)L.y-=520*dt;
  if(L.t>4.2)G.lub=null;}
@@ -397,7 +397,7 @@ function render(){
  for(const e of G.eb){D('orb_b',e.x,e.y,e.big?92:36,{mid:1,r:e.r*2});}
  if(G.lub){const L=G.lub;if(L.t>1&&L.t<1.9){const k=(L.t-1)/.9;for(const l of L.lanes){const ch=IMG.crack,w=LANE_W*.9,h=ch.width?w*ch.height/ch.width:100;cx.save();cx.globalAlpha=.3+.7*k;for(let y=L.y+60;y<PY+40;y+=h*.9)D('crack',LANES[l],y+h,w);cx.restore();}}
   const pose=(L.t>1.7&&L.t<2.5)?'lubu_hit':'lubu_up';D(pose,L.x,L.y+Math.sin(G.frame*7)*3,220);
-  if(L.wave){D('lubu_wave',LANES[L.lanes[1]],L.wave.y+60,LANE_W*3.2*IMG.lubu_wave.height/Math.max(1,IMG.lubu_wave.width));}}
+  if(L.wave){D('lubu_wave',LANES[L.lanes[1]],L.wave.y+60,LANE_W*3*IMG.lubu_wave.height/Math.max(1,IMG.lubu_wave.width));}}
  // 탄
  for(const s of G.sh){const i=IMG[s.img||'orb'];if(i&&i.width){const h=s.w*i.height/i.width*1.0;D(s.img||'orb',s.x,s.y,Math.min(s.cap||66,h*1.2),{mid:1,r:s.r||0});}}
  for(const k of G.kn)D(k.img||'knife',k.x,k.y,k.h||34,{mid:1,r:k.r});
