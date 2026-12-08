@@ -52,3 +52,7 @@ for k in range(6):
     bg=np.median(cell[:20,:20].reshape(-1,3),axis=0); d=np.clip(((cell-bg).max(axis=2)-25)/180,0,1)
     im=Image.fromarray(np.dstack([cell.clip(0,255),d*255]).astype('uint8'),'RGBA'); bb=im.getbbox(); im=im.crop(bb)
     save(im,f'sh{k}',h=90)
+# 부장 4명 (달리기 2 + 공격 1, 대기 1)
+for key,f in [('aj','yuejin'),('cd','chendao'),('zh','caohong'),('df','dingfeng')]:
+    B=S('bujang_'+f+'_v1')
+    for k in range(4): save(B[k],f'bj_{key}{k}',h=180)
