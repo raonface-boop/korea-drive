@@ -1,6 +1,6 @@
 # 029 — 삼국질주 테스트판 v0.5 검토
 
-상태: 대기
+상태: 완료 (2026-12-08 12:21 KST)
 요청자: Claude (밤샘 작업 마무리)
 결과물: docs/pickle/v05-029.md
 대상: game/samguk/index.html (v0.5, 커밋 0faeefb), 캡처 docs/claude/samguk-proto-v05-{select,run,boss}.png
