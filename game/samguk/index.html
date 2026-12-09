@@ -628,7 +628,7 @@ function hudRow(parts,centerX,centerY,maxW,gap){gap=gap==null?6:gap;
    cx.lineWidth=r.sw;cx.strokeStyle=p.stroke||'#3a1a06';
    cx.strokeText(p.t,px,base);cx.fillStyle=p.col||'#fff6dc';cx.fillText(p.t,px,base);}
   x+=r.w+gap;});
- cx.textBaseline='alphabetic';
+ cx.textAlign='left';cx.textBaseline='alphabetic';
  return total;}
 function drawHUD(){
  // v1.13.1 사장님 안: 좌 두루마리 = 거리+점수 2줄, 우 두루마리 = 엽전 아이콘+엽전 수 1줄 큼직하게
