@@ -230,7 +230,7 @@ function update(dt){
  if(G.banner){G.banner.t+=dt;if(G.banner.t>2.2)G.banner=null;}
 }
 function updFx(dt){for(const f of G.fx){f.t+=dt;if(f.vy)f.y+=f.vy*dt;}G.fx=G.fx.filter(f=>f.t<f.dur);}
-function killEnemy(e,ram){if(e.dead)return;e.dead=1;e.dt=0;if(e.row&&G.rows&&G.rows[e.row]){const R=G.rows[e.row];R.left--;if(R.left===0&&R.n>=4){const bonus=100*(G.stage+1)*R.n;addScore(bonus);G.allkill={s:'전멸! +'+bonus,t:0};if(SAVE.bj==='zh'){G.akCount++;if(G.akCount%5===0){addCoins(3);txt('군량 +3',G.px,PY-100,'#ffe060');}}sfx('coin');delete G.rows[e.row];}}if(G._gold){G.pk.push({k:'coin',x:e.x+20,y:e.y-40,vy:-180});G._gold=0;}const T=ETYPE[e.k];G.kills++;G.combo++;G.ctimer=3;addScore(T.sc);sfx('kill');
+function killEnemy(e,ram){if(e.dead)return;e.dead=1;e.dt=0;if(e.row&&G.rows&&G.rows[e.row]){const R=G.rows[e.row];R.left--;if(R.left===0&&R.n>=4){const bonus=100*(G.stage+1)*R.n;addScore(bonus);G.allkill={s:'전멸! +'+bonus,t:0};if(bjOk('zh')){G.akCount++;if(G.akCount%5===0){addCoins(3);txt('군량 +3',G.px,PY-100,'#ffe060');}}sfx('coin');delete G.rows[e.row];}}if(G._gold){G.pk.push({k:'coin',x:e.x+20,y:e.y-40,vy:-180});G._gold=0;}const T=ETYPE[e.k];G.kills++;G.combo++;G.ctimer=3;addScore(T.sc);sfx('kill');
  if(G.musou>0){const nt=G.frame;if(nt-(G._vibT||-1)>.07){G._vibT=nt;try{navigator.vibrate&&navigator.vibrate(22);}catch(e){}G.shake=Math.max(G.shake,.09);sfx('mkill');}}
  fx('burst',e.x,e.y-T.h*.4,ram?110:80,.3);
  if(T.drop){if(Math.random()<.6)G.pk.push({k:'gourd',x:e.x,y:e.y-40,vy:-160});if(Math.random()<.04&&SAVE.unlock.partner&&partner(G.cur)!==G.cur)G.pk.push({k:'hobu',x:e.x-30,y:e.y-40,vy:-220});if(Math.random()<(bjOk('jh')?.4:.35))G.pk.push({k:pick(['coinbag','magnet','armor','seal','vault']),x:e.x+30,y:e.y-40,vy:-200});}
