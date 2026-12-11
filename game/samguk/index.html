@@ -202,7 +202,7 @@ function rollBoss(){RUNB=PBOSS.map(P=>{
 const stageInfo=s=>{const p=partOf(s),i=((s%5)+5)%5;
  const grp=(RUNB&&RUNB[p]&&RUNB[p][i])||[PBOSS[p].final];
  const bs=grp.map(k=>BOSS[k]),b=bs[0],m=bs[1]||null;
- return {road:ROADS[Math.floor(s/5)%4],gate:GATES[Math.floor(s/5)%4],boss:b.img,boss2:b.img2,atk:b.atk,bossName:b.n,title:b.t,ch:b.ch,cloth:b.cloth,col:b.col,sc:b.sc||1,part:p+1,hpMul:1+s*.55,mis:b.mis||'orb_b',mis2:b.mis2||null,flipMis:b.flipMis||0,sh:b.sh||0,say:b.say||'',mid:b.id||'',mate:m,mateName:m?m.n:'',mateImg:m?m.img:'',mateMis:m?m.mis:'',main:b,mateDef:m};};
+ return {road:ROADS[Math.floor(s/5)%4],gate:GATES[Math.floor(s/5)%4],boss:b.img,boss2:b.img2,atk:b.atk,bossName:b.n,title:b.t,ch:m&&m.ch?b.ch+m.ch:b.ch,cloth:b.cloth,col:b.col,sc:b.sc||1,part:p+1,hpMul:1+s*.55,mis:b.mis||'orb_b',mis2:b.mis2||null,flipMis:b.flipMis||0,sh:b.sh||0,say:b.say||'',mid:b.id||'',mate:m,mateName:m?m.n:'',mateImg:m?m.img:'',mateMis:m?m.mis:'',main:b,mateDef:m};};
 // ===== 입력 =====
 let drag=null;
 cv.addEventListener('pointerdown',e=>{audio();const p=pt(e);
@@ -499,6 +499,7 @@ function bossPattern(b){const s=G.stage;let seq=s===0?['fan','orb']:s===1?['fan'
  b.n=(b.n||0)+1;if(partOf(s)&&b.n%4===0){b.charge={t:0,l:laneOf(G.px),x0:b.x,y0:b.y};b.atk=99;return;}
  // 2명 콤비면 번갈아 쏜다
  b.sx=b.duo?(b.x+(b.n%2?66:-66)):b.x;
+ {const nk=seq[((b.pi??-1)+1)%seq.length];if(((nk==='beam'||nk==='wall')&&G.eb.some(e=>e.y>0&&e.y<PY-40))||(nk==='fan'&&b.beam)){b.n--;b.atk=.3;return;}} // v1.19: 피할 길 없는 겹침 방지
  const k=seq[(b.pi=(b.pi??-1)+1)%seq.length],Q=(t,f)=>b.q.push({t,f}),shot=(x,vx,vy,big)=>{b.pose=.35;const mi=(b.mis2&&b.n%2)?b.mis2:b.mis;G.eb.push({x,y:b.y-40,vx,vy,r:0,big,img:mi||'orb_b',rot:Math.atan2(vy,vx),flip:b.flipMis&&(b.n%2)});};
  if(k==='fan'){b.glow=.3;for(let v=0;v<3;v++)Q(.3+v*1.2,()=>{for(let i=0;i<5;i++){const a=Math.PI/2+(i-2)*.34;shot(b.sx||b.x,Math.cos(a)*235,Math.sin(a)*235);}});b.atk=.3+2.4+br;} // v1.16: 부채꼴은 느리고 넓게(5발)
  else if(k==='jump'){const l=clamp(laneOf(G.px),1,3);b.jump={t:0,l};b.tx=LANES[l];b.mv=2.4;b.atk=2.0+br;}
@@ -532,7 +533,7 @@ function updLubu(dt){const L=G.lub;L.t+=dt;const cxL=LANES[L.lanes[1]];
  else if(!L.wave){L.wave={y:L.y+20};L.w2t=.35;G.shake=.55;sfx('special');sfx('stone');sfx('lubu');}
  if(L.w2t>0){L.w2t-=dt;if(L.w2t<=0)L.wave2={y:L.y+20};} // v1.15: 두 번째 줄은 같은 지점에서 0.35초 늦게 출발(앞뒤 2줄)
  const wave=(W,base)=>{if(!W)return;W.y+=430*dt;const ls=base.map(l=>l+lubSh(L,W));
-  if(!W.hit&&W.y>PY-90&&W.y<PY+130&&ls.includes(laneOf(G.px))){W.hit=1;hurt();}
+  if(!W.hit&&W.y>PY-90&&W.y<PY+20&&ls.includes(laneOf(G.px))){W.hit=1;hurt();}
   for(const e of G.en)if(!e.dead&&Math.abs(e.y-W.y)<40&&ls.includes(laneOf(e.x))){e.dead=1;e.dt=0;}};
  wave(L.wave,L.lanes);wave(L.wave2,L.lanes2);
  if(L.t>2.6)L.y-=520*dt;
@@ -640,7 +641,7 @@ function render(){
  if(G.quake){const Q=G.quake,qi=IMG.quake,qh=qi&&qi.width?LANE_W*1.15*qi.height/qi.width:80;for(const l of Q.ls)if(l>=0&&l<5)D('quake',LANES[l],Q.y,qh,{mid:1});}
  for(const e of G.eb){const eh=shotSize(e);
   if(e.img&&e.img!=='orb_frag'&&e.img!=='fx_arrow'){const gc=MISCOLE[e.img]||'#ffb050';cx.save();cx.globalCompositeOperation='lighter';const R=eh*(e.small?.52:.72)*(1+.05*Math.sin(f*12));const gr=cx.createRadialGradient(e.x,e.y,eh*.12,e.x,e.y,R);gr.addColorStop(0,gc+'99');gr.addColorStop(.55,gc+'44');gr.addColorStop(1,gc+'00');cx.fillStyle=gr;cx.beginPath();cx.arc(e.x,e.y,R,0,7);cx.fill();cx.restore();}
-  D(e.img||'orb_b',e.x,e.y,eh,{mid:1,flip:e.flip,r:e.img==='orb_frag'?(Math.atan2(e.vy,e.vx)+Math.PI/2):(e.rot!=null?e.rot+Math.PI/2:e.r*2)});}
+  D(e.img||'orb_b',e.x,e.y,eh,{mid:1,flip:e.flip,r:MIS_SPIN[e.img]?((e.spin=(e.spin||0)+MIS_SPIN[e.img]/60)):e.img==='orb_frag'?(Math.atan2(e.vy,e.vx)+Math.PI/2):(e.rot!=null?e.rot+Math.PI/2+(MIS_DOWN[e.img]?Math.PI:0):e.r*2)});}
  if(G.lub){const L=G.lub;if(L.t>1&&L.t<2.3){const k=Math.min(1,(L.t-1)/.9);
    for(const set of [[L.lanes,1],[L.lanes2,L.t>1.35?Math.min(.85,(L.t-1.35)/.3*.85):0]]){if(!set[1])continue;
     for(const l of set[0]){const ch=IMG.crack,w=LANE_W*.9,h=ch.width?w*ch.height/ch.width:100;cx.save();cx.globalAlpha=(.22+.45*k)*set[1];for(let y=L.y+60;y<PY+40;y+=h*1.15)D('crack',LANES[l]+(L.dir||0)*Math.floor((y-L.y-20)/170)*LANE_W,y+h,w);cx.restore();}}}
@@ -724,6 +725,8 @@ function frontImg(id,f,fast){return 'f_'+id+(Math.floor(f*(fast?4:1.2))%2);}
 // v1.11: 무기 레벨 5단계 총알(티어 0~4) — 판정(hw)은 그대로, 그림 크기·발광·잔상만 키워 손맛을 낸다
 const WT_SC=[1,1.15,1.28,1.42,1.55];
 function wTier(){const lv=(G?SAVE.wl[G.cur]:0)||1;return lv>=50?4:lv>=35?3:lv>=20?2:lv>=10?1:0;}
+const MIS_DOWN={p_pj_dagger:1}; // v1.19: 원본 그림 칼끝이 아래인 탄 → 반 바퀴 더
+const MIS_SPIN={p_jms_axe:14}; // v1.19: 던진 도끼는 돌면서 날아옴(초당 라디안)
 function drawShot(s){const n=s.img||'orb',i=IMG[n];if(!i||!i.width)return;const t=wTier(),sc=WT_SC[t],col=GEN[G.cur].col,r=s.r||0;
  const h=Math.min(s.cap||66,s.w*i.height/i.width*1.2)*sc;
  const gh=t>=4?3:t>=2?2:t>=1?1:0;
@@ -784,7 +787,7 @@ function drawFlag(){const F=G.flagFx,t=F.t,tx=VW/2+130+(G.boss&&G.boss.sc>1?44:0
  const px=-w/2+w*ox,py=-H+H*oy+2,rg=H*.155;
  cx.globalAlpha=.30;cx.strokeStyle='rgba(58,20,8,.85)';cx.lineWidth=2.5;cx.beginPath();cx.arc(px,py,rg,0,7);cx.stroke();
  cx.globalAlpha=.92;cx.save();cx.translate(px,py);cx.rotate(-.035);cx.shadowColor='rgba(60,20,6,.45)';cx.shadowBlur=3;
- cx.fillStyle='rgba(46,17,8,.86)';cx.font='900 '+Math.round(H*.155)+'px serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(F.ch,0,0);cx.restore();
+ cx.fillStyle='rgba(46,17,8,.86)';cx.textAlign='center';cx.textBaseline='middle';if(F.ch.length>1){const fs=Math.round(H*.105);cx.font='900 '+fs+'px serif';cx.fillText(F.ch[0],0,-fs*.52);cx.fillText(F.ch[1],0,fs*.52);}else{cx.font='900 '+Math.round(H*.155)+'px serif';cx.fillText(F.ch,0,0);}cx.restore();
  cx.globalAlpha=1;cx.textBaseline='alphabetic';cx.restore();
  if(t>.7&&t<1.1){const p=(t-.7)/.4;cx.fillStyle=`rgba(200,150,80,${.6*(1-p)})`;cx.beginPath();cx.ellipse(tx,ty,30+60*p,10+12*p,0,0,7);cx.fill();}}
 function drawFallen(id,x,y){cx.save();cx.translate(x,y);cx.rotate(1.35);cx.globalAlpha=.85;D(genImg(id,0),0,40,100);cx.restore();
