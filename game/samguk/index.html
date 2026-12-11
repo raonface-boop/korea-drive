@@ -352,7 +352,9 @@ function update(dt){
  if(G.banner){G.banner.t+=dt;if(G.banner.t>2.2)G.banner=null;}
 }
 function updFx(dt){for(const f of G.fx){f.t+=dt;if(f.vy){f.y+=f.vy*dt;f.vy*=Math.pow(.2,dt);}if(f.vx){f.x+=f.vx*dt;f.vx*=Math.pow(.2,dt);}if(f.spin)f.r=(f.r||0)+f.spin*dt*8;}G.fx=G.fx.filter(f=>f.t<f.dur);}
-function killEnemy(e,ram){if(e.dead)return;e.dead=1;e.dt=0;if(e.row&&G.rows&&G.rows[e.row]){const R=G.rows[e.row];R.left--;if(R.left===0&&R.n>=5){const bonus=160*(G.stage+1)*R.n;addScore(bonus);G.allkill={bonus:bonus,t:0};if(bjOk('zh')){G.akCount++;if(G.akCount%5===0){addCoins(3);txt('엽전 +3',G.px,PY-100,'#ffe060');}}sfx('coin');delete G.rows[e.row];}}if(G._gold){G.pk.push({k:'coin',x:e.x+20,y:e.y-40,vy:-180});G._gold=0;}const T=ETYPE[e.k];G.kills++;G.combo++;G.ctimer=3;addScore(T.sc*1.5);sfx('kill'); // v1.17: 처치 점수 상향
+// 12/11 첫 판 안내(드플식: 판을 멈추지 않고, 그 순간에 한 줄씩, 한 번만)
+function tut(n,msg){SAVE.tut=SAVE.tut||0;if(SAVE.tut&(1<<n))return;SAVE.tut|=1<<n;save();G.tip={s:msg,t:0};}
+function killEnemy(e,ram){if(e.dead)return;e.dead=1;e.dt=0;if(!ram)tut(1,'공격은 저절로 나간다');if(e.row&&G.rows&&G.rows[e.row]){const R=G.rows[e.row];R.left--;if(R.left===0&&R.n>=5){const bonus=160*(G.stage+1)*R.n;addScore(bonus);G.allkill={bonus:bonus,t:0};if(bjOk('zh')){G.akCount++;if(G.akCount%5===0){addCoins(3);txt('엽전 +3',G.px,PY-100,'#ffe060');}}sfx('coin');delete G.rows[e.row];}}if(G._gold){G.pk.push({k:'coin',x:e.x+20,y:e.y-40,vy:-180});G._gold=0;}const T=ETYPE[e.k];G.kills++;G.combo++;G.ctimer=3;addScore(T.sc*1.5);sfx('kill'); // v1.17: 처치 점수 상향
  if(G.musou>0){const nt=G.frame;if(nt-(G._vibT||-1)>.07){G._vibT=nt;try{navigator.vibrate&&navigator.vibrate(22);}catch(e){}G.shake=Math.max(G.shake,.09);sfx('mkill');}}
  fx('burst',e.x,e.y-T.h*.4,ram?110:80,.3);
  if(T.drop){if(Math.random()<.6)G.pk.push({k:'gourd',x:e.x,y:e.y-40,vy:-160});if(Math.random()<.04&&SAVE.unlock.partner&&partner(G.cur)!==G.cur)G.pk.push({k:'hobu',x:e.x-30,y:e.y-40,vy:-220});if(Math.random()<(bjOk('jh')?.4:.35))G.pk.push({k:pick(['coinbag','magnet','armor','seal','vault']),x:e.x+30,y:e.y-40,vy:-200});}
@@ -372,8 +374,8 @@ function getItem(p){
  if(p.k==='coin'){addCoins(2);addScore(5);sfx('coin');}
  else if(p.k==='silver'){addCoins(5);addScore(20);sfx('coin');txt('엽전 +5',p.x,p.y,'#e8f0ff');}
  else if(p.k==='coinbag'){addCoins(20);sfx('coin');txt('엽전 +20',p.x,p.y,'#ffe060');}
- else if(p.k==='gourd'){{const v=20+SAVE.up[G.cur].p;txt('기 +'+Math.round(v*gMul())+'%',p.x,p.y,'#ffb040');addGauge(v);}}
- else if(p.k==='twin_sword'){G.twin=9;txt('자웅일대검 · 쌍검 9초',p.x,p.y,'#ffe060');sfx('gourd');try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}}
+ else if(p.k==='gourd'){tut(2,'표주박을 먹으면 기가 찬다');{const v=20+SAVE.up[G.cur].p;txt('기 +'+Math.round(v*gMul())+'%',p.x,p.y,'#ffb040');addGauge(v);}}
+ else if(p.k==='twin_sword'){tut(7,'쌍검! 9초 동안 두 줄로 벤다');G.twin=9;txt('자웅일대검 · 쌍검 9초',p.x,p.y,'#ffe060');sfx('gourd');try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}}
  else if(p.k==='magnet'){G.magnet=10+SAVE.up[G.cur].m+(bjOk('df')?2:0);txt('목우유마',p.x,p.y,'#ffe060');}
  else if(p.k==='hobu'){const q=partner(G.cur),c=SP[q];if(!G.sp)startSpecial();G.sp2={id:q,t:0,vis:c.vis,x:G.px,l:laneOf(G.px),nx:0};G.special=Math.max(G.special,c.inv,1.5);if(G.boss&&G.boss.on&&!G.boss.dead)bossHit(G.boss.max*c.boss);G.cutin={t:0,id:G.cur,id2:q};sfx('kiai');}
  else if(p.k==='seal'){G.x2s=8;G.atk2=8;txt('전국옥새 · 점수 2배 · 공격 +30%',p.x,p.y,'#ffe060');sfx('gourd');}
@@ -391,7 +393,7 @@ function canSwap(){return !!SAVE.unlock.partner&&!G.swapped&&SAVE.sub&&SAVE.sub!
 function musouT(){const l=SAVE.wl[G.cur]||1;return 6+(l>=20?1:0)+(l>=50?1:0);}
 function startMusou(){G.musou=musouT();G.mcd=40;sfx('musou');sfx('whoosh');G.banner={s:'무쌍!',t:0};G.shake=.35;SAVE.stat.musou=(SAVE.stat.musou||0)+1;try{navigator.vibrate&&navigator.vibrate([90,30,90,30,140]);}catch(e){}achCheck();}
 // ===== 필살기 =====
-function startSpecial(){SAVE.stat.dash=(SAVE.stat.dash||0)+1;achCheck();const id=G.cur,c=SP[id];G.sp={id,t:0,vis:c.vis,x:G.px,l:laneOf(G.px),nx:0};G.special=Math.max(1.5,c.inv);
+function startSpecial(){tut(3,'기가 가득 차면 필살기!');SAVE.stat.dash=(SAVE.stat.dash||0)+1;achCheck();const id=G.cur,c=SP[id];G.sp={id,t:0,vis:c.vis,x:G.px,l:laneOf(G.px),nx:0};G.special=Math.max(1.5,c.inv);
  G.pdash={t:0,dur:2.0};G.inv=Math.max(G.inv,2.1); // v1.16: 표주박 필살기에 짧은 질주(2초 돌파)를 함께
  sfx('special');sfx('kiai');G.shake=.7;G.kiai=.9;try{navigator.vibrate&&navigator.vibrate([130,45,130,45,240]);}catch(e){}
  G.banner=null;G.cutin={t:0,id};G.eb=[];
@@ -442,7 +444,7 @@ function updStones(dt){updBig(dt);for(const s of G.st){s.t+=dt;
 // ===== 보스 =====
 // v1.17 난이도 곡선: 1~2관문은 Lv1 기준 10~12초 안에 격파(96·117), 3관문부터 상승폭 확대(관문당 26%)
 function bossHp(s){return Math.round(96*Math.pow(1.22,Math.min(s,2))*Math.pow(1.26,Math.max(0,s-2)));}
-function startBoss(){G.phase='boss';G.stamp=null;G.grade=null;const si=stageInfo(G.stage);
+function startBoss(){G.phase='boss';tut(5,ILGYEOK+'초 안에 베면 일격필살');G.stamp=null;G.grade=null;const si=stageInfo(G.stage);
  
  G.flagFx={t:0,ch:si.ch,cloth:si.cloth,col:si.col};if(G.stage%2){G.gateY=-120;G.gateBroken=false;}
  G.cat=null;G.st=[];G.lub=null;sfx('boss');
@@ -520,7 +522,7 @@ function updCharge(b,dt){const c=b.charge;c.t+=dt;const tx=LANES[c.l];
  else if(c.t<1.15){b.y+=(PY-40-b.y)*Math.min(1,dt*9);if(!c.hit&&Math.abs(G.px-tx)<LANE_W*.55&&b.y>PY-160){c.hit=1;hurt();}if(!c.boom&&c.t>.95){c.boom=1;G.shake=.2;sfx('stone');}}
  else if(c.t<2){b.y+=(c.y0-b.y)*Math.min(1,dt*4);}
  else{b.charge=null;b.atk=.8;}}
-function startLubu(){const a=Math.floor(Math.random()*3);
+function startLubu(){tut(4,'갈라지는 칸을 피하라!');const a=Math.floor(Math.random()*3);
  G.lub={t:0,x:VW/2,y:-160,lanes:[a,a+1,a+2],lanes2:[a,a+1,a+2],wave:null,wave2:null,w2t:0,dir:0};G.lubDone=true;sfx('lubu');G.banner={s:'여포!',t:0};} // v1.16: 두 줄 모두 같은 3칸, 0.35초 간격
 function lubSh(L,W){W=W||L.wave;return W&&L.dir?L.dir*Math.floor((W.y-L.y-20)/170):0;}
 function updLubu(dt){const L=G.lub;L.t+=dt;const cxL=LANES[L.lanes[1]];
@@ -550,7 +552,7 @@ function afterDown(){G.inv=2;G.en.forEach(e=>e.dead||(e.y<PY+60&&(e.dead=1,e.dt=
  G.spawn=Math.max(G.spawn,1.2);}
 // 12/11 사장님: 첫 피격 → 화타가 와서 치료(같은 장수로 계속) → 3·2·1 → 재개. 두 번째 피격 → 화타 없이 바로 교대 → 3·2·1. 그다음 피격 → 끝
 function updDown(dt){const d=G.down;d.t+=dt;
- if(d.phase==='fall'&&d.t>1){if(!G.huaUsed){G.huaUsed=1;d.phase='heal';d.t=0;}else if(canSwap()){d.phase='ask';}else{G.down=null;endRun();}return;}
+ if(d.phase==='fall'&&d.t>1){if(!G.huaUsed){G.huaUsed=1;d.phase='heal';d.t=0;tut(6,'화타는 한 판에 한 번 살려준다');}else if(canSwap()){d.phase='ask';}else{G.down=null;endRun();}return;}
  if(d.phase==='heal'&&d.t>2.8){d.phase='count';d.t=0;return;}
  if(d.phase==='swap'&&d.t>.8){G.swapped=true;G.cur=SAVE.sub;d.phase='count';d.t=0;return;}
  if(d.phase==='count'&&d.t>2.1){G.down=null;afterDown();}}
@@ -696,6 +698,7 @@ function render(){
  if(G.tip){cx.globalAlpha=clamp((2.5-G.tip.t)*3,0,1);cx.fillStyle='rgba(30,15,4,.6)';rr(70,890,400,44,14);cx.fill();cx.fillStyle='#fff';cx.font='bold 20px sans-serif';cx.textAlign='center';cx.fillText(G.tip.s,VW/2,919);cx.globalAlpha=1;}
  drawIlgito(); // v1.17: HUD·버프 아이콘 위(맨 앞 레이어)
  if(G.chaos>0){cx.save();cx.globalAlpha=.16+.07*Math.sin(G.frame*9);cx.fillStyle='#7a2aff';cx.fillRect(0,0,VW,VH);cx.restore();label('혼란!',VW/2,300,44,'#e8c8ff','#2a0a4a');}
+ drawMoveHint();
  if(state==='pause')drawPause();
  if(state==='result')drawResult();
 }
@@ -1246,6 +1249,9 @@ function drawAch(){wood();paper(14,20,VW-28,920);
  });
  btn('닫기',170,866,200,58,()=>{state=achBack==='result'?'result':'title';},'#3a6a9a',26);
 }
+function drawMoveHint(){if(state!=='play'||!G||G.down||(SAVE.tut||0)&1)return;if(G.px0==null)G.px0=G.px;if(Math.abs(G.px-G.px0)>40){SAVE.tut=(SAVE.tut||0)|1;save();return;}
+ const t=performance.now()/1000,x=VW/2+Math.sin(t*2.6)*110,y=PY-150;cx.save();cx.globalAlpha=.9;cx.fillStyle='rgba(30,15,4,.45)';rr(VW/2-170,y-58,340,104,30);cx.fill();
+ cx.fillStyle='#fff3d0';cx.font='900 46px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('◀',VW/2-130,y-6);cx.fillText('▶',VW/2+130,y-6);cx.font='58px sans-serif';cx.fillText('👆',x,y+2);cx.textBaseline='alphabetic';cx.restore();}
 function drawPause(){dim();
  const W=452,H=372,X=(VW-W)/2,Y=Math.round((VH-H)/2)-30;
  paper(X,Y,W,H);
@@ -1261,6 +1267,7 @@ function drawPause(){dim();
  btn('계속하기',X+40,Y+214,W-80,62,()=>state='play','#c8462a',30);
  btn('배경음 '+(SAVE.bgm===0?'켜기':'끄기'),X+34,Y+290,186,56,()=>{SAVE.bgm=SAVE.bgm===0?1:0;save();},'#3a6a9a',23);
  btn('그만두기',X+W-34-186,Y+290,186,56,()=>endRun(),'#8a7a6a',23);
+ btn('조작 안내 다시 보기',X+90,Y+H+14,W-180,50,()=>{SAVE.tut=0;save();G.px0=null;state='play';},'#5a7a3a',20);
 }
 // 시안 5: 뒤 인게임 HUD를 완전히 덮고, 거리/처치 점수를 나눠 보여준다
 function drawResult(){
