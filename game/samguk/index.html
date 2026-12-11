@@ -28,7 +28,7 @@ function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const w=innerWidth,
  cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px';cv.width=VW*SC*DPR;cv.height=VH*SC*DPR;cv.style.marginTop=((h-VH*SC)/2)+'px';}
 addEventListener('resize',resize);resize();
 // ===== 그림 불러오기 =====
-const NAMES='bf_gp0 bf_gp1 bj_gp1 bj_gp2 bj_gp3 bf_jj0 bf_jj1 bj_jj1 bj_jj2 bj_jj3 bf_jh0 bf_jh1 bj_jh1 bj_jh2 bj_jh3 bf_hd0 bf_hd1 bj_hd1 bj_hd2 bj_hd3 wind0 wind1 shin_cheongryong shin_baekho shin_jujak shin_hyeonmu hud_plank hud_gauge hud_box hud_name orb_fire orb_crack orb_frag fx_aura silver cwj_jump cwj_land quake dash_gy0 dash_gy1 dash_zf0 dash_zf1 dash_zl0 dash_zl1 dash_xh0 dash_xh1 dash_sc0 dash_sc1 dash_tsc0 dash_tsc1 hw0 hw1 hw2 hw_atk cwj0 cwj1 cwj2 cwj_atk br_ilgito br_ilgyeok fx_clash warn orb_b beam ic_mokwoo ic_seal ic_vault ic_gourd ic_weapon full_gy full_zf full_zl full_xh full_sc full_tsc look_zf look_tsc look_xh look_zl look_sc gate_m horse ui_tab_wei ui_tab_wei_active ui_tab_shu ui_tab_shu_active ui_tab_wu ui_tab_wu_active ui_bigcard ui_arrow_left ui_arrow_right ui_dot_empty ui_dot_filled armor bar boss1 boss1X boss2 brute bruteX burst cat catF cav cavX cav2 club coin coinbag coinbox crash down dragon flag flagX frame gEmpty gFull gourd gy0 gy1 gy2 heal hua knife knot lubu magnet mu0 mu1 mu2 needle orb pause g_zf0 g_zf1 g_zf2 g_zl0 g_zl1 g_zl2 g_xh0 g_xh1 g_xh2 g_sc0 g_sc1 g_sc2 g_tsc0 g_tsc1 g_tsc2 hua_needle hua_herb hua_wave gy_look bf_zc0 bf_zc1 bf_aj0 bf_aj1 bf_cd0 bf_cd1 bf_zh0 bf_zh1 bf_df0 bf_df1 bigstone rock0 rock1 rock2 lubu_up lubu_hit lubu_wave crack gate_c gate_o gate_b fx_arrowfan fx_arrowrain fx_arrow fx_zf fx_zl fx_xh fx_sc ui_title_bg ui_select_frame ui_card_normal ui_card_main ui_card_standby ui_bujang_normal ui_bujang_selected ui_btn_red ui_btn_blue ui_btn_gray ui_btn_green ui_result_panel ui_popup_panel flagY flagY_fly flagR flagR_fly f_gy0 f_gy1 f_zf0 f_zf1 f_zl0 f_zl1 f_xh0 f_xh1 f_sc0 f_sc1 f_tsc0 f_tsc1 gateband bj_aj1 bj_aj2 bj_aj3 bj_cd1 bj_cd2 bj_cd3 bj_zh1 bj_zh2 bj_zh3 bj_df1 bj_df2 bj_df3 g_zf g_zl g_xh g_sc g_tsc sh0 sh1 sh2 sh3 sh4 sh5 ring rise shield shieldX slash spear stone zc0 zc1 zc2 b_jwz b_jwz_atk b_dm b_dm_atk b_jl b_jl_atk b_jb b_jb2 b_jb_atk b_jg b_jg2 b_jg_atk b_jms b_hw b_hw_atk b_hw2 b_seo b_seo_atk b_ig b_ig_atk b_gs b_gs_atk b_dd b_dd2 b_dd_atk e_hy0 e_hy1 e_hy2 e_hy3 e_hy4 e_hyX e_bd0 e_bd1 e_bd2 e_bd3 e_bd4 e_bdX0 e_bdX1 e_bdX2 e_bdX3 e_bdX4 e_gj0 e_gj1 e_gj2 e_gj3 e_gj4 e_gjX0 e_gjX1 e_gjX2 e_gjX3 e_gjX4 p_bolt p_dark p_dust p_talis p_arc p_poison gate2 gate3 twin_sword shield_fx b_dw b_gh b_pj b_jly b2_wb b2_ig b2_gs b2_dt b2_ly b3_js b3_sh b3_ws b3_hs b3_sr b3_gosun b3_jg b_jms_atk b_dw_atk b_gh_atk b_pj_atk b_jly_atk b2_wb_atk b2_ig_atk b2_gs_atk b2_dt_atk b2_ly_atk b3_js_atk b3_sh_atk b3_ws_atk b3_hs_atk b3_sr_atk b3_gosun_atk b3_jg_atk p_jwz_fire p_bws_mace p_jms_axe p_dm_quake p_gh_spear p_pj_dagger p_jl_beam p_jb_dark p_jg_bolt p_jg_talis p2_jwz p_dt_wave p_ly_poison p3_js p3_sh p3_ws p3_hs p3_sr p3_hm p3_gs p3_jg'.split(' ');
+const NAMES='bf_gp0 bf_gp1 bj_gp1 bj_gp2 bj_gp3 bf_jj0 bf_jj1 bj_jj1 bj_jj2 bj_jj3 bf_jh0 bf_jh1 bj_jh1 bj_jh2 bj_jh3 bf_hd0 bf_hd1 bj_hd1 bj_hd2 bj_hd3 wind0 wind1 shin_cheongryong shin_baekho shin_jujak shin_hyeonmu hud_plank hud_gauge hud_box hud_name orb_fire orb_crack orb_frag fx_aura silver cwj_jump cwj_land quake dash_gy0 dash_gy1 dash_zf0 dash_zf1 dash_zl0 dash_zl1 dash_xh0 dash_xh1 dash_sc0 dash_sc1 dash_tsc0 dash_tsc1 hw0 hw1 hw2 hw_atk cwj0 cwj1 cwj2 cwj_atk br_ilgito br_ilgyeok fx_clash warn orb_b beam ic_mokwoo ic_seal ic_vault ic_gourd ic_weapon full_gy full_zf full_zl full_xh full_sc full_tsc look_zf look_tsc look_xh look_zl look_sc gate_m horse ui_tab_wei ui_tab_wei_active ui_tab_shu ui_tab_shu_active ui_tab_wu ui_tab_wu_active ui_bigcard ui_arrow_left ui_arrow_right ui_dot_empty ui_dot_filled armor bar boss1 boss1X boss2 brute bruteX burst cat catF cav cavX cav2 club coin coinbag coinbox crash down dragon flag flagX frame gEmpty gFull gourd gy0 gy1 gy2 heal hua knife knot lubu magnet mu0 mu1 mu2 needle orb pause g_zf0 g_zf1 g_zf2 g_zl0 g_zl1 g_zl2 g_xh0 g_xh1 g_xh2 g_sc0 g_sc1 g_sc2 g_tsc0 g_tsc1 g_tsc2 hua_needle hua_herb hua_wave gy_look bf_zc0 bf_zc1 bf_aj0 bf_aj1 bf_cd0 bf_cd1 bf_zh0 bf_zh1 bf_df0 bf_df1 bigstone rock0 rock1 rock2 lubu_up lubu_hit lubu_wave crack gate_c gate_o gate_b fx_arrowfan fx_arrowrain fx_arrow fx_zf fx_zl fx_xh fx_sc ui_title_bg ui_select_frame ui_card_normal ui_card_main ui_card_standby ui_bujang_normal ui_bujang_selected ui_btn_red ui_btn_blue ui_btn_gray ui_btn_green ui_result_panel ui_popup_panel flagY flagY_fly flagR flagR_fly f_gy0 f_gy1 f_zf0 f_zf1 f_zl0 f_zl1 f_xh0 f_xh1 f_sc0 f_sc1 f_tsc0 f_tsc1 gateband bj_aj1 bj_aj2 bj_aj3 bj_cd1 bj_cd2 bj_cd3 bj_zh1 bj_zh2 bj_zh3 bj_df1 bj_df2 bj_df3 g_zf g_zl g_xh g_sc g_tsc sh0 sh1 sh2 sh3 sh4 sh5 ring rise shield shieldX slash spear stone zc0 zc1 zc2 b_jwz b_jwz_atk b_dm b_dm_atk b_jl b_jl_atk b_jb b_jb2 b_jb_atk b_jg b_jg2 b_jg_atk b_jms b_hw b_hw_atk b_hw2 b_seo b_seo_atk b_ig b_ig_atk b_gs b_gs_atk b_dd b_dd2 b_dd_atk e_hy0 e_hy1 e_hy2 e_hy3 e_hy4 e_hyX e_bd0 e_bd1 e_bd2 e_bd3 e_bd4 e_bdX0 e_bdX1 e_bdX2 e_bdX3 e_bdX4 e_gj0 e_gj1 e_gj2 e_gj3 e_gj4 e_gjX0 e_gjX1 e_gjX2 e_gjX3 e_gjX4 p_bolt p_dark p_dust p_talis p_arc p_poison gate2 gate3 twin_sword shield_fx b_dw b_gh b_pj b_jly b2_wb b2_ig b2_gs b2_dt b2_ly b3_js b3_sh b3_ws b3_hs b3_sr b3_gosun b3_jg b_jms_atk b_dw_atk b_gh_atk b_pj_atk b_jly_atk b2_wb_atk b2_ig_atk b2_gs_atk b2_dt_atk b2_ly_atk b3_js_atk b3_sh_atk b3_ws_atk b3_hs_atk b3_sr_atk b3_gosun_atk b3_jg_atk p_jwz_fire p_bws_mace p_jms_axe p_dm_quake p_gh_spear p_pj_dagger p_jl_beam p_jb_dark p_jg_bolt p_jg_talis p2_jwz p_dt_wave p_ly_poison p3_js p3_sh p3_ws p3_hs p3_sr p3_hm p3_gs p3_jg b_jms2 b_dm2 b_jl2 b_dw2 b_gh2 b_pj2 b_jly2 b2_wb2 b2_gs2 b2_ig2 b2_dt2 b2_ly2 b3_js2 b3_sh2 b3_ws2 b3_hs2 b3_sr2 b3_gosun2 b3_jg2'.split(' ');
 const IMG={};let loaded=0;const TOTAL=NAMES.length+7;
 function ld(n,src,alt){const i=new Image();let done=0;const ok=()=>{if(!done){done=1;loaded++;}};i.onload=ok;i.onerror=()=>{if(alt){const a=alt;alt=null;i.src=a;}else ok();};setTimeout(ok,8000);i.src=src;IMG[n]=i;}
 // 12/11: 그림은 WebP(화질 90, 글씨·UI는 95), 못 읽는 기기는 PNG로 다시 받는다
@@ -147,13 +147,13 @@ function newRun(){rollBoss();G={cur:SAVE.main,nat:GEN[SAVE.main].nat,swapped:fal
 // v1.14: 1부(1~5관문) 황건적 · 2부(6~10관문) 반동탁. 앞 관문 보스는 판마다 무작위, 막 보스는 고정
 const BOSS={
  // --- 1부 황건적 ---
- jw:{n:'정원지',ch:'程',t:'황건 선봉',img:'b_jms',atk:'b_jms_atk',cloth:'#e8b818',col:'Y',mis:'p_jwz_fire',say:'황건의 깃발 아래에서 죽어라!'},
- bws:{n:'배원소',ch:'裴',t:'황건 부장',img:'b_dm',atk:'b_dm_atk',cloth:'#e8b818',col:'Y',mis:'p_bws_mace',sh:1,say:'내 가시철퇴맛을 보아라!'},
- jms:{n:'장만성',ch:'曼',t:'황건 장수',img:'b_jl',atk:'b_jl_atk',cloth:'#e8b818',col:'Y',mis:'p_jms_axe',say:'이 몸을 얕보지 마라!'},
- dw:{n:'등무',ch:'鄧',t:'황건 부장',img:'b_dw',atk:'b_dw_atk',cloth:'#e8b818',col:'Y',mis:'p_dm_quake',say:'땅이 갈라져도 나를 막지 못한다!'},
- gh:{n:'관해',ch:'管',t:'황건 부장',img:'b_gh',atk:'b_gh_atk',cloth:'#e8b818',col:'Y',mis:'p_gh_spear',say:'붉은 창을 피할 수 있겠나!'},
- pj:{n:'파재',ch:'波',t:'황건 부장',img:'b_pj',atk:'b_pj_atk',cloth:'#e8b818',col:'Y',mis:'p_pj_dagger',say:'단검 한 자루면 충분하다.'},
- jly:{n:'장량',ch:'梁',t:'지공장군',img:'b_jly',atk:'b_jly_atk',cloth:'#e8b818',col:'Y',mis:'p_jl_beam',say:'부적 한 장이면 족하다.'},
+ jw:{n:'정원지',ch:'程',t:'황건 선봉',img:'b_jms',img2:'b_jms2',atk:'b_jms_atk',cloth:'#e8b818',col:'Y',mis:'p_jwz_fire',say:'황건의 깃발 아래에서 죽어라!'},
+ bws:{n:'배원소',ch:'裴',t:'황건 부장',img:'b_dm',img2:'b_dm2',atk:'b_dm_atk',cloth:'#e8b818',col:'Y',mis:'p_bws_mace',sh:1,say:'내 가시철퇴맛을 보아라!'},
+ jms:{n:'장만성',ch:'曼',t:'황건 장수',img:'b_jl',img2:'b_jl2',atk:'b_jl_atk',cloth:'#e8b818',col:'Y',mis:'p_jms_axe',say:'이 몸을 얕보지 마라!'},
+ dw:{n:'등무',ch:'鄧',t:'황건 부장',img:'b_dw',img2:'b_dw2',atk:'b_dw_atk',cloth:'#e8b818',col:'Y',mis:'p_dm_quake',say:'땅이 갈라져도 나를 막지 못한다!'},
+ gh:{n:'관해',ch:'管',t:'황건 부장',img:'b_gh',img2:'b_gh2',atk:'b_gh_atk',cloth:'#e8b818',col:'Y',mis:'p_gh_spear',say:'붉은 창을 피할 수 있겠나!'},
+ pj:{n:'파재',ch:'波',t:'황건 부장',img:'b_pj',img2:'b_pj2',atk:'b_pj_atk',cloth:'#e8b818',col:'Y',mis:'p_pj_dagger',say:'단검 한 자루면 충분하다.'},
+ jly:{n:'장량',ch:'梁',t:'지공장군',img:'b_jly',img2:'b_jly2',atk:'b_jly_atk',cloth:'#e8b818',col:'Y',mis:'p_jl_beam',say:'부적 한 장이면 족하다.'},
  jb:{n:'장보',ch:'寶',t:'인공장군',img:'b_jb',img2:'b_jb2',atk:'b_jb_atk',cloth:'#e8b818',col:'Y',mis:'p_jb_dark',say:'흑염에 삼켜져라!'},
  jg:{n:'장각',ch:'角',t:'천공장군',img:'b_jg',img2:'b_jg2',atk:'b_jg_atk',cloth:'#e8b818',col:'Y',mis:'p_jg_bolt',mis2:'p_jg_talis',sc:1.15,say:'천공의 벼락을 받아라!'},
  // --- 2부 반동탁 ---
@@ -161,20 +161,20 @@ const BOSS={
  ho:{n:'호진',ch:'胡',t:'동탁군 교위',img:'b_ig',atk:'b_ig_atk',cloth:'#b0202a',col:'R',mis:'p_bws_mace',say:'상국의 명이다. 물러나지 않는다.'},
  hwa:{n:'화웅',ch:'華',t:'동탁군 도독',img:'b_gs',atk:'b_gs_atk',cloth:'#b0202a',col:'R',mis:'p_gh_spear',say:'이 앞을 지나려거든 목을 두고 가라!'},
  ls:{n:'이숙',ch:'李',t:'동탁군 중랑장',img:'b_seo',atk:'b_seo_atk',cloth:'#b0202a',col:'R',mis:'p_pj_dagger',flipMis:1,say:'도망쳐도 소용없다!'},
- wb:{n:'우보',ch:'牛',t:'동탁군 교위',img:'b2_wb',atk:'b2_wb_atk',cloth:'#b0202a',col:'R',mis:'p_dm_quake',say:'내 도끼를 받아라!'},
- gs:{n:'곽사',ch:'郭',t:'동탁군 교위',img:'b2_gs',atk:'b2_gs_atk',cloth:'#b0202a',col:'R',mis:'p_jl_beam',flipMis:1,say:'천하를 베어 넘길 자다!'},
- ig:{n:'이각',ch:'李',t:'동탁군 교위',img:'b2_ig',atk:'b2_ig_atk',cloth:'#b0202a',col:'R',mis:'p_jwz_fire',say:'이 몸을 막아설 자 누구냐!'},
- dd:{n:'동탁',ch:'卓',t:'상국',img:'b2_dt',atk:'b2_dt_atk',cloth:'#b0202a',col:'R',mis:'p_dt_wave',sc:1.18,say:'천하를 손에 넣을 자가 나를 막는다고?'},
- ly:{n:'이유',ch:'李',t:'동탁군 참모',img:'b2_ly',atk:'b2_ly_atk',cloth:'#b0202a',col:'R',mis:'p_ly_poison',say:'독이 든 술이나 한 잔 하시지.'},
+ wb:{n:'우보',ch:'牛',t:'동탁군 교위',img:'b2_wb',img2:'b2_wb2',atk:'b2_wb_atk',cloth:'#b0202a',col:'R',mis:'p_dm_quake',say:'내 도끼를 받아라!'},
+ gs:{n:'곽사',ch:'郭',t:'동탁군 교위',img:'b2_gs',img2:'b2_gs2',atk:'b2_gs_atk',cloth:'#b0202a',col:'R',mis:'p_jl_beam',flipMis:1,say:'천하를 베어 넘길 자다!'},
+ ig:{n:'이각',ch:'李',t:'동탁군 교위',img:'b2_ig',img2:'b2_ig2',atk:'b2_ig_atk',cloth:'#b0202a',col:'R',mis:'p_jwz_fire',say:'이 몸을 막아설 자 누구냐!'},
+ dd:{n:'동탁',ch:'卓',t:'상국',img:'b2_dt',img2:'b2_dt2',atk:'b2_dt_atk',cloth:'#b0202a',col:'R',mis:'p_dt_wave',sc:1.18,say:'천하를 손에 넣을 자가 나를 막는다고?'},
+ ly:{n:'이유',ch:'李',t:'동탁군 참모',img:'b2_ly',img2:'b2_ly2',atk:'b2_ly_atk',cloth:'#b0202a',col:'R',mis:'p_ly_poison',say:'독이 든 술이나 한 잔 하시지.'},
  // --- 3부 여포전 ---
- js:{n:'조성',ch:'趙',t:'여포군 부장',img:'b3_js',atk:'b3_js_atk',cloth:'#b0202a',col:'R',mis:'p3_js',say:'여포님 앞길을 막지 마라!'},
- sh:{n:'송헌',ch:'宋',t:'여포군 부장',img:'b3_sh',atk:'b3_sh_atk',cloth:'#b0202a',col:'R',mis:'p3_sh',say:'함진영은 지나갈 수 없다!'},
- ws:{n:'위속',ch:'魏',t:'여포군 부장',img:'b3_ws',atk:'b3_ws_atk',cloth:'#b0202a',col:'R',mis:'p3_ws',say:'창을 세워라! 물러서지 마라!'},
- hs:{n:'후성',ch:'侯',t:'여포군 부장',img:'b3_hs',atk:'b3_hs_atk',cloth:'#b0202a',col:'R',mis:'p3_hs',say:'죽어서도 이 길을 지킨다.'},
- sr:{n:'성렴',ch:'成',t:'여포군 부장',img:'b3_sr',atk:'b3_sr_atk',cloth:'#b0202a',col:'R',mis:'p3_sr',say:'불길로 길을 막겠다!'},
+ js:{n:'조성',ch:'趙',t:'여포군 부장',img:'b3_js',img2:'b3_js2',atk:'b3_js_atk',cloth:'#b0202a',col:'R',mis:'p3_js',say:'여포님 앞길을 막지 마라!'},
+ sh:{n:'송헌',ch:'宋',t:'여포군 부장',img:'b3_sh',img2:'b3_sh2',atk:'b3_sh_atk',cloth:'#b0202a',col:'R',mis:'p3_sh',say:'함진영은 지나갈 수 없다!'},
+ ws:{n:'위속',ch:'魏',t:'여포군 부장',img:'b3_ws',img2:'b3_ws2',atk:'b3_ws_atk',cloth:'#b0202a',col:'R',mis:'p3_ws',say:'창을 세워라! 물러서지 마라!'},
+ hs:{n:'후성',ch:'侯',t:'여포군 부장',img:'b3_hs',img2:'b3_hs2',atk:'b3_hs_atk',cloth:'#b0202a',col:'R',mis:'p3_hs',say:'죽어서도 이 길을 지킨다.'},
+ sr:{n:'성렴',ch:'成',t:'여포군 부장',img:'b3_sr',img2:'b3_sr2',atk:'b3_sr_atk',cloth:'#b0202a',col:'R',mis:'p3_sr',say:'불길로 길을 막겠다!'},
  hm:{n:'학맹',ch:'郝',t:'하내명장',img:'b_jwz',atk:'b_jwz_atk',cloth:'#b0202a',col:'R',mis:'p3_hm',sh:1,say:'이 방패를 뚫어 보아라!'},
- gosun:{n:'고순',ch:'高',t:'함진영 대장',img:'b3_gosun',atk:'b3_gosun_atk',cloth:'#b0202a',col:'R',mis:'p3_gs',sh:1,say:'함진영이 무너지지 않는다!'},
- jg2:{n:'진궁',ch:'陳',t:'여포군 군사',img:'b3_jg',atk:'b3_jg_atk',cloth:'#b0202a',col:'R',mis:'p3_jg',say:'이 또한 천하를 위한 계책이니.'},
+ gosun:{n:'고순',ch:'高',t:'함진영 대장',img:'b3_gosun',img2:'b3_gosun2',atk:'b3_gosun_atk',cloth:'#b0202a',col:'R',mis:'p3_gs',sh:1,say:'함진영이 무너지지 않는다!'},
+ jg2:{n:'진궁',ch:'陳',t:'여포군 군사',img:'b3_jg',img2:'b3_jg2',atk:'b3_jg_atk',cloth:'#b0202a',col:'R',mis:'p3_jg',say:'이 또한 천하를 위한 계책이니.'},
  lb:{n:'여포',ch:'呂',t:'비장',img:'lubu_up',atk:'lubu_hit',cloth:'#b0202a',col:'R',mis:'orb_fire',sc:1.25,say:'천하에 적수는 없다!'},
 };
 // v1.17: 3부 15관문 — 1~3막 중 한 곳이 2명 콤비, 4막 고정, 5막 막 보스
