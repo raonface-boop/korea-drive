@@ -545,12 +545,16 @@ function bossHit(d){const b=G.boss;if(b.dead)return;b.hit=.08;sfx('hit');
  for(let i=0;i<12;i++)G.pk.push({k:'coin',x:b.x+rnd(-60,60),y:b.y,vy:rnd(-320,-120)});fx('burst',b.x,b.y-60,220,.6);}}
 function stageClear(){G.en=[];G.eb=[];G.st=[];G.quake=null;G.lub=null;G.lubDone=false;G.stage++;SAVE.stat.maxStage=Math.max(SAVE.stat.maxStage,G.stage);achCheck();G.secT=0;G.phase='run';G.boss=null;G.flagFx=null;G.gateOut=G.gateY;G.gateY=null;G.gateBroken2=G.gateBroken;G.gateBroken=false;G.roadFade={from:stageInfo(G.stage-1).road,t:0};G.catNext=12;{const s2=stageInfo(G.stage);G.banner={s:BOSSN(G.stage),t:0,sub:'보스 · '+s2.title+' '+s2.bossName,y:206,dur:1.5};}if(G.horseNext){G.horseNext=0;G.pk.push({k:'horse',x:VW/2,y:-70,vy:0});G.tip={s:'적토마를 잡으면 질주!',t:0};}}
 // ===== 화타 =====
-function updDown(dt){const d=G.down;d.t+=dt*(d.phase==='heal'?1.8:1); // v1.2: 치료 6.3초를 약 3.5초로
- if(d.phase==='fall'&&d.t>1){if(canSwap()){d.phase='ask';}else{G.down=null;endRun();}return;}
- if(d.phase==='heal'&&d.t>6.3){G.down=null;G.swapped=true;G.cur=SAVE.sub;G.inv=2;G.en.forEach(e=>e.dead||(e.y<PY+60&&(e.dead=1,e.dt=0)));G.st=[];G.eb=[];G.cat=null;
-  if(G.boss){G.boss.q=[];G.boss.atk=1.4;G.boss.beam=null;G.boss.aim=null;G.boss.gaps=[];G.boss.charge=null;G.boss.jump=null;G.boss.pose=0;} // v1.16: 교대 직후 보스가 몰아치지 않게
-  G.spawn=Math.max(G.spawn,1.2);}}
-function swapGo(){G.down={t:0,phase:'heal',who:G.down.who};}
+function afterDown(){G.inv=2;G.en.forEach(e=>e.dead||(e.y<PY+60&&(e.dead=1,e.dt=0)));G.st=[];G.eb=[];G.cat=null;
+ if(G.boss){G.boss.q=[];G.boss.atk=1.4;G.boss.beam=null;G.boss.aim=null;G.boss.gaps=[];G.boss.charge=null;G.boss.jump=null;G.boss.pose=0;} // 다시 시작할 때 보스가 몰아치지 않게
+ G.spawn=Math.max(G.spawn,1.2);}
+// 12/11 사장님: 첫 피격 → 화타가 와서 치료(같은 장수로 계속) → 3·2·1 → 재개. 두 번째 피격 → 화타 없이 바로 교대 → 3·2·1. 그다음 피격 → 끝
+function updDown(dt){const d=G.down;d.t+=dt;
+ if(d.phase==='fall'&&d.t>1){if(!G.huaUsed){G.huaUsed=1;d.phase='heal';d.t=0;}else if(canSwap()){d.phase='ask';}else{G.down=null;endRun();}return;}
+ if(d.phase==='heal'&&d.t>2.8){d.phase='count';d.t=0;return;}
+ if(d.phase==='swap'&&d.t>.8){G.swapped=true;G.cur=SAVE.sub;d.phase='count';d.t=0;return;}
+ if(d.phase==='count'&&d.t>2.1){G.down=null;afterDown();}}
+function swapGo(){G.down={t:0,phase:'swap',who:G.down.who};}
 function endRun(){state='result';G.dist=Math.floor(G.dist);SAVE.coins+=G.coins;G.newBest=G.score>SAVE.best;if(G.newBest)SAVE.best=G.score;
  SAVE.stat.runs=(SAVE.stat.runs||0)+1;SAVE.stat.maxStage=Math.max(SAVE.stat.maxStage,G.stage);achCheck();save();}
 // ===== 그리기 =====
@@ -782,19 +786,24 @@ function drawFlag(){const F=G.flagFx,t=F.t,tx=VW/2+130+(G.boss&&G.boss.sc>1?44:0
 function drawFallen(id,x,y){cx.save();cx.translate(x,y);cx.rotate(1.35);cx.globalAlpha=.85;D(genImg(id,0),0,40,100);cx.restore();
  cx.fillStyle='#ffe060';for(let i=0;i<3;i++){const a=G.frame*4+i*2.1;cx.beginPath();cx.arc(x+Math.cos(a)*30,y-50+Math.sin(a)*8,5,0,7);cx.fill();}}
 function drawDown(){const d=G.down,t=d.t;cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(0,0,VW,VH);
+ const msg=m=>{cx.fillStyle='#fff';cx.font='bold 26px sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#2a1204';cx.strokeText(m,VW/2,300);cx.fillText(m,VW/2,300);};
  if(d.phase==='fall'||d.phase==='ask'){drawFallen(d.who,G.px,PY);
   if(d.phase==='ask'){const s=GEN[SAVE.sub];popup(GEN[d.who].name+' 쓰러짐!');D('full_'+SAVE.sub,VW/2,520,150);
-   cx.fillStyle='#4a2a18';cx.textAlign='center';cx.font='bold 17px sans-serif';cx.textBaseline='middle';cx.fillText('화타가 구하고 '+s.name+josa(s.name)+' 이어 달립니다',VW/2,556);cx.textBaseline='alphabetic'; // v1.16: 두루마리 안쪽(y=350~)과 캐릭터(y=398~552) 사이
-   btn(s.name+' 교대',80,590,175,80,()=>swapGo());btn('끝내기',285,590,175,80,()=>{G.down=null;endRun();},'#8a7a6a');} // v1.16: 버튼 높이 62→80
+   cx.fillStyle='#4a2a18';cx.textAlign='center';cx.font='bold 17px sans-serif';cx.textBaseline='middle';cx.fillText(s.name+josa(s.name)+' 바로 이어 달립니다',VW/2,556);cx.textBaseline='alphabetic';
+   btn(s.name+' 교대',80,590,175,80,()=>swapGo());btn('끝내기',285,590,175,80,()=>{G.down=null;endRun();},'#8a7a6a');}
   return;}
- if(t<3.6)drawFallen(d.who,G.px+20,PY);
- if(t<1.4){const p=t/1.4;D('hua',-80+(G.px-70+80)*p,PY+40,130);}
- else if(t<2.8){D('hua_needle',G.px-70,PY+40,120);}
- else if(t<3.6){D('hua_herb',G.px-70,PY+40,125);cx.save();cx.globalCompositeOperation='lighter';D('heal',G.px+20,PY+60,260,{a:Math.sin((t-2.8)/.8*Math.PI)});cx.restore();}
- else{const p=Math.min(1,(t-3.6)/1.6);D('hua_wave',G.px-70-p*160,PY+40,125,{a:1-p});}
- if(t>2.8){const p=Math.min(1,(t-2.8)/.8);drawGen(SAVE.sub,G.px,PY+58+(1-p)*260,150,0,false,false);}
- if(t>3.3){const n=3-Math.floor((t-3.3)/1);if(n>=1){D('ring',VW/2,420,200,{mid:1});cx.fillStyle='#4a2108';cx.font='900 96px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(n,VW/2,424);cx.textBaseline='alphabetic';}}
- cx.fillStyle='#fff';cx.font='bold 26px sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#2a1204';const m=t<2.8?'화타가 달려옵니다!':GEN[SAVE.sub].name+' 출격!';cx.strokeText(m,VW/2,300);cx.fillText(m,VW/2,300);}
+ if(d.phase==='heal'){
+  if(t<2.1)drawFallen(d.who,G.px+20,PY);
+  if(t<.8){D('hua',-80+(G.px-70+80)*(t/.8),PY+40,130);}
+  else if(t<1.5){D('hua_needle',G.px-70,PY+40,120);}
+  else if(t<2.1){D('hua_herb',G.px-70,PY+40,125);cx.save();cx.globalCompositeOperation='lighter';D('heal',G.px+20,PY+60,260,{a:Math.sin((t-1.5)/.6*Math.PI)});cx.restore();}
+  else{const p=Math.min(1,(t-2.1)/.7);D('hua_wave',G.px-70-p*160,PY+40,125,{a:1-p});drawGen(d.who,G.px,PY+58,150,0,false,false);}
+  msg(t<1.5?'화타가 달려옵니다!':GEN[d.who].name+' 다시 일어선다!');return;}
+ if(d.phase==='swap'){const p=Math.min(1,t/.8);cx.save();cx.globalAlpha=1-p;drawFallen(d.who,G.px,PY);cx.restore();drawGen(SAVE.sub,G.px,PY+58+(1-p)*260,150,0,false,false);msg(GEN[SAVE.sub].name+' 출격!');return;}
+ // count: 3·2·1
+ drawGen(G.cur,G.px,PY+58,150,0,false,false);const n=3-Math.floor(t/.7);
+ if(n>=1){const k=(t%.7)/.7;D('ring',VW/2,420,200*(1.15-.15*k),{mid:1});cx.fillStyle='#4a2108';cx.font='900 96px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(n,VW/2,424);cx.textBaseline='alphabetic';}
+}
 let _de=null;function darkEmpty(){if(_de)return _de;const i=IMG.gEmpty;if(!i.width)return i;const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(70,55,40,.55)';x.fillRect(0,0,c.width,c.height);return _de=c;}
 // HUD(v1.6, 사장님 안): 위 양옆 가로 두루마리(거리·엽전 / 점수), 아래 양옆 세로(기 게이지 / 아이템), 아래 가운데 장수 이름
 function scrollH(x,y,w,h){const i=IMG.hud_plank;if(i&&i.width){const k=h/i.height,c=Math.min(i.height*.55,i.width/2);cx.drawImage(i,0,0,c,i.height,x,y,c*k,h);cx.drawImage(i,c,0,i.width-2*c,i.height,x+c*k,y,w-2*c*k,h);cx.drawImage(i,i.width-c,0,c,i.height,x+w-c*k,y,c*k,h);return;}cx.fillStyle='rgba(243,223,176,.94)';cx.strokeStyle='#5a3212';cx.lineWidth=3;rr(x+8,y,w-16,h,5);cx.fill();cx.stroke();
