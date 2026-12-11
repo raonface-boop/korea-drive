@@ -229,12 +229,12 @@ const ETYPE={
 };
 // v1.14: 부(1부 황건적 / 2부 반동탁)마다 잡병 그림 세트. X는 쓰러진(기절) 그림
 const ESK=[
- {spear:['e_hy0','e_hy1'],club:['e_hy2','e_hy3'],shield:['shield'],brute:['e_hy4'],cav:['cav'],flag:['flag'],
+ {spear:['e_hy0','e_hy1'],club:['e_hy2','e_hy3'],shield:['shield'],brute:['e_hy4'],cav:['cav'],flag:['flag'],arch:['e_hy0','e_hy1'],charger:['cav'],
   X:{spear:['e_hyX'],club:['e_hyX'],shield:['shieldX'],brute:['e_hyX'],cav:['cavX'],flag:['flagX']}},
- {spear:['e_bd1'],club:['e_bd2'],shield:['e_bd3'],brute:['e_bd2'],cav:['e_bd0'],flag:['e_bd4'],
-  X:{spear:['e_bdX0','e_gjX0','e_gjX1'],club:['e_bdX1','e_bdX2'],shield:['e_bdX3','e_gjX2'],brute:['e_bdX4','e_gjX3'],cav:['e_gjX4','cavX'],flag:['flagX','e_bdX0']}},
- {spear:['e_gj1'],club:['e_gj2'],shield:['e_bd3'],brute:['e_gj2'],cav:['e_gj4'],flag:['e_gj3'], // v1.17: 3부 여포전 잡병
-  X:{spear:['e_gjX0'],club:['e_gjX1'],shield:['e_gjX2'],brute:['e_gjX3'],cav:['e_gjX4'],flag:['flagX']}}];
+ {spear:['e_bd1'],club:['e_bd1'],shield:['e_bd3'],brute:['e_bd2'],cav:['e_bd0'],flag:['e_bd4'],arch:['e_bd1'],charger:['e_bd0'], // 2부 동탁군(그림 번호별 병종 맞춤 12/11)
+  X:{spear:['e_bdX4'],club:['e_bdX4'],shield:['e_bdX3'],brute:['e_bdX1'],cav:['e_bdX0'],flag:['e_bdX2'],arch:['e_bdX4'],charger:['e_bdX0']}},
+ {spear:['e_gj1'],club:['e_gj1'],shield:['e_gj2'],brute:['e_gj0'],cav:['e_gj4'],flag:['e_gj3'],arch:['e_gj1'],charger:['e_gj4'], // 3부 여포군(12/11: 방패 gj2·덩치 극병 gj0)
+  X:{spear:['e_gjX1'],club:['e_gjX1'],shield:['e_gjX2'],brute:['e_gjX0'],cav:['e_gjX4'],flag:['e_gjX3'],arch:['e_gjX1'],charger:['e_gjX4']}}];
 const eSk=()=>ESK[partOf(G.stage)];
 const eTint=e=>{const T=eSk().tint;return T&&T[e.k]||null;};
 function eImg(e){const a=eSk()[e.k]||ETYPE[e.k].img;return Array.isArray(a)?a[(e.v||0)%a.length]:a;}
