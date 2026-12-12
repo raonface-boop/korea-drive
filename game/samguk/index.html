@@ -28,7 +28,7 @@ function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const w=innerWidth,
  cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px';cv.width=VW*SC*DPR;cv.height=VH*SC*DPR;cv.style.marginTop=((h-VH*SC)/2)+'px';}
 addEventListener('resize',resize);resize();
 // ===== 그림 불러오기 =====
-const NAMES='bf_gp0 bf_gp1 bj_gp1 bj_gp2 bj_gp3 bf_jj0 bf_jj1 bj_jj1 bj_jj2 bj_jj3 bf_jh0 bf_jh1 bj_jh1 bj_jh2 bj_jh3 bf_hd0 bf_hd1 bj_hd1 bj_hd2 bj_hd3 wind0 wind1 shin_cheongryong shin_baekho shin_jujak shin_hyeonmu hud_plank hud_gauge hud_box hud_name orb_fire orb_crack orb_frag fx_aura silver cwj_jump cwj_land quake dash_gy0 dash_gy1 dash_zf0 dash_zf1 dash_zl0 dash_zl1 dash_xh0 dash_xh1 dash_sc0 dash_sc1 dash_tsc0 dash_tsc1 hw0 hw1 hw2 hw_atk cwj0 cwj1 cwj2 cwj_atk br_ilgito br_ilgyeok fx_clash warn orb_b beam ic_mokwoo ic_seal ic_vault ic_gourd ic_weapon full_gy full_zf full_zl full_xh full_sc full_tsc look_zf look_tsc look_xh look_zl look_sc gate_m horse ui_tab_wei ui_tab_wei_active ui_tab_shu ui_tab_shu_active ui_tab_wu ui_tab_wu_active ui_bigcard ui_arrow_left ui_arrow_right ui_dot_empty ui_dot_filled armor bar boss1 boss1X boss2 brute bruteX burst cat catF cav cavX cav2 club coin coinbag coinbox crash down dragon flag flagX frame gEmpty gFull gourd gy0 gy1 gy2 heal hua knife knot lubu magnet mu0 mu1 mu2 needle orb pause g_zf0 g_zf1 g_zf2 g_zl0 g_zl1 g_zl2 g_xh0 g_xh1 g_xh2 g_sc0 g_sc1 g_sc2 g_tsc0 g_tsc1 g_tsc2 hua_needle hua_herb hua_wave gy_look bf_zc0 bf_zc1 bf_aj0 bf_aj1 bf_cd0 bf_cd1 bf_zh0 bf_zh1 bf_df0 bf_df1 bigstone rock0 rock1 rock2 lubu_up lubu_hit lubu_wave crack gate_c gate_o gate_b fx_arrowfan fx_arrowrain fx_arrow fx_zf fx_zl fx_xh fx_sc ui_title_bg ui_select_frame ui_card_normal ui_card_main ui_card_standby ui_bujang_normal ui_bujang_selected ui_btn_red ui_btn_blue ui_btn_gray ui_btn_green ui_result_panel ui_popup_panel flagY flagY_fly flagR flagR_fly f_gy0 f_gy1 f_zf0 f_zf1 f_zl0 f_zl1 f_xh0 f_xh1 f_sc0 f_sc1 f_tsc0 f_tsc1 gateband bj_aj1 bj_aj2 bj_aj3 bj_cd1 bj_cd2 bj_cd3 bj_zh1 bj_zh2 bj_zh3 bj_df1 bj_df2 bj_df3 g_zf g_zl g_xh g_sc g_tsc sh0 sh1 sh2 sh3 sh4 sh5 ring rise shield shieldX slash spear stone zc0 zc1 zc2 b_jwz b_jwz_atk b_dm b_dm_atk b_jl b_jl_atk b_jb b_jb2 b_jb_atk b_jg b_jg2 b_jg_atk b_jms b_hw b_hw_atk b_hw2 b_seo b_seo_atk b_ig b_ig_atk b_gs b_gs_atk b_dd b_dd2 b_dd_atk e_hy0 e_hy1 e_hy2 e_hy3 e_hy4 e_hyX e_bd0 e_bd1 e_bd2 e_bd3 e_bd4 e_bdX0 e_bdX1 e_bdX2 e_bdX3 e_bdX4 e_gj0 e_gj1 e_gj2 e_gj3 e_gj4 e_gjX0 e_gjX1 e_gjX2 e_gjX3 e_gjX4 p_bolt p_dark p_dust p_talis p_arc p_poison gate2 gate3 twin_sword shield_fx b_dw b_gh b_pj b_jly b2_wb b2_ig b2_gs b2_dt b2_ly b3_js b3_sh b3_ws b3_hs b3_sr b3_gosun b3_jg b_jms_atk b_dw_atk b_gh_atk b_pj_atk b_jly_atk b2_wb_atk b2_ig_atk b2_gs_atk b2_dt_atk b2_ly_atk b3_js_atk b3_sh_atk b3_ws_atk b3_hs_atk b3_sr_atk b3_gosun_atk b3_jg_atk p_jwz_fire p_bws_mace p_jms_axe p_dm_quake p_gh_spear p_pj_dagger p_jl_beam p_jb_dark p_jg_bolt p_jg_talis p2_jwz p_dt_wave p_ly_poison p3_js p3_sh p3_ws p3_hs p3_sr p3_hm p3_gs p3_jg b_jms2 b_dm2 b_jl2 b_dw2 b_gh2 b_pj2 b_jly2 b2_wb2 b2_gs2 b2_ig2 b2_dt2 b2_ly2 b3_js2 b3_sh2 b3_ws2 b3_hs2 b3_sr2 b3_gosun2 b3_jg2 ui_skillplate bflagY bflagY_fly bflagR bflagP bflagP_fly bflagR_fly'.split(' ');
+const NAMES='bf_gp0 bf_gp1 bj_gp1 bj_gp2 bj_gp3 bf_jj0 bf_jj1 bj_jj1 bj_jj2 bj_jj3 bf_jh0 bf_jh1 bj_jh1 bj_jh2 bj_jh3 bf_hd0 bf_hd1 bj_hd1 bj_hd2 bj_hd3 wind0 wind1 shin_cheongryong shin_baekho shin_jujak shin_hyeonmu hud_plank hud_gauge hud_box hud_name orb_fire orb_crack orb_frag fx_aura silver cwj_jump cwj_land quake dash_gy0 dash_gy1 dash_zf0 dash_zf1 dash_zl0 dash_zl1 dash_xh0 dash_xh1 dash_sc0 dash_sc1 dash_tsc0 dash_tsc1 hw0 hw1 hw2 hw_atk cwj0 cwj1 cwj2 cwj_atk br_ilgito br_ilgyeok fx_clash warn orb_b beam ic_mokwoo ic_seal ic_vault ic_gourd ic_weapon full_gy full_zf full_zl full_xh full_sc full_tsc look_zf look_tsc look_xh look_zl look_sc gate_m horse ui_tab_wei ui_tab_wei_active ui_tab_shu ui_tab_shu_active ui_tab_wu ui_tab_wu_active ui_bigcard ui_arrow_left ui_arrow_right ui_dot_empty ui_dot_filled armor bar boss1 boss1X boss2 brute bruteX burst cat catF cav cavX cav2 club coin coinbag coinbox crash down dragon flag flagX frame gEmpty gFull gourd gy0 gy1 gy2 heal hua knife knot lubu magnet mu0 mu1 mu2 needle orb pause g_zf0 g_zf1 g_zf2 g_zl0 g_zl1 g_zl2 g_xh0 g_xh1 g_xh2 g_sc0 g_sc1 g_sc2 g_tsc0 g_tsc1 g_tsc2 hua_needle hua_herb hua_wave gy_look bf_zc0 bf_zc1 bf_aj0 bf_aj1 bf_cd0 bf_cd1 bf_zh0 bf_zh1 bf_df0 bf_df1 bigstone rock0 rock1 rock2 lubu_up lubu_hit lubu_wave crack gate_c gate_o gate_b fx_arrowfan fx_arrowrain fx_arrow fx_zf fx_zl fx_xh fx_sc ui_title_bg ui_select_frame ui_card_normal ui_card_main ui_card_standby ui_bujang_normal ui_bujang_selected ui_btn_red ui_btn_blue ui_btn_gray ui_btn_green ui_result_panel ui_popup_panel flagY flagY_fly flagR flagR_fly f_gy0 f_gy1 f_zf0 f_zf1 f_zl0 f_zl1 f_xh0 f_xh1 f_sc0 f_sc1 f_tsc0 f_tsc1 gateband bj_aj1 bj_aj2 bj_aj3 bj_cd1 bj_cd2 bj_cd3 bj_zh1 bj_zh2 bj_zh3 bj_df1 bj_df2 bj_df3 g_zf g_zl g_xh g_sc g_tsc sh0 sh1 sh2 sh3 sh4 sh5 ring rise shield shieldX slash spear stone zc0 zc1 zc2 b_jwz b_jwz_atk b_dm b_dm_atk b_jl b_jl_atk b_jb b_jb2 b_jb_atk b_jg b_jg2 b_jg_atk b_jms b_hw b_hw_atk b_hw2 b_seo b_seo_atk b_ig b_ig_atk b_gs b_gs_atk b_dd b_dd2 b_dd_atk e_hy0 e_hy1 e_hy2 e_hy3 e_hy4 e_hyX e_bd0 e_bd1 e_bd2 e_bd3 e_bd4 e_bdX0 e_bdX1 e_bdX2 e_bdX3 e_bdX4 e_gj0 e_gj1 e_gj2 e_gj3 e_gj4 e_gjX0 e_gjX1 e_gjX2 e_gjX3 e_gjX4 p_bolt p_dark p_dust p_talis p_arc p_poison gate2 gate3 twin_sword shield_fx b_dw b_gh b_pj b_jly b2_wb b2_ig b2_gs b2_dt b2_ly b3_js b3_sh b3_ws b3_hs b3_sr b3_gosun b3_jg b_jms_atk b_dw_atk b_gh_atk b_pj_atk b_jly_atk b2_wb_atk b2_ig_atk b2_gs_atk b2_dt_atk b2_ly_atk b3_js_atk b3_sh_atk b3_ws_atk b3_hs_atk b3_sr_atk b3_gosun_atk b3_jg_atk p_jwz_fire p_bws_mace p_jms_axe p_dm_quake p_gh_spear p_pj_dagger p_jl_beam p_jb_dark p_jg_bolt p_jg_talis p2_jwz p_dt_wave p_ly_poison p3_js p3_sh p3_ws p3_hs p3_sr p3_hm p3_gs p3_jg b_jms2 b_dm2 b_jl2 b_dw2 b_gh2 b_pj2 b_jly2 b2_wb2 b2_gs2 b2_ig2 b2_dt2 b2_ly2 b3_js2 b3_sh2 b3_ws2 b3_hs2 b3_sr2 b3_gosun2 b3_jg2 ui_skillplate bflagY bflagY_fly bflagR bflagP bflagP_fly bflagR_fly gy_1 gy_2 gy_3 gy_4 gy_5 zf_1 zf_2 zf_3 zf_4 zf_5 zl_1 zl_2 zl_3 zl_4 zl_5 xh_1 xh_2 xh_3 xh_4 xh_5'.split(' ');
 const IMG={};let loaded=0;const TOTAL=NAMES.length+7;
 function ld(n,src,alt){const i=new Image();let done=0;const ok=()=>{if(!done){done=1;loaded++;}};i.onload=ok;i.onerror=()=>{if(alt){const a=alt;alt=null;i.src=a;}else ok();};setTimeout(ok,8000);i.src=src;IMG[n]=i;}
 // 12/11: 그림은 WebP(화질 90, 글씨·UI는 95), 못 읽는 기기는 PNG로 다시 받는다
@@ -76,10 +76,10 @@ if(!BGM.buf)0;
 // ===== 저장 =====
 function josa(w){const c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return '가';return (c-0xAC00)%28?'이':'가';} // v1.17: 받침에 따라 이/가
 const GEN={
- gy:{name:'관우',img:'gy',frames:3,nat:'촉',shot:'sh0',sw:34,weapon:'청룡언월도',col:'#3cff6a',fire:(x,y)=>[{x,y,d:1,hw:38}]},
- zf:{name:'장비',img:'g_zf',frames:3,nat:'촉',shot:'sh1',sw:44,weapon:'장팔사모',col:'#3cff6a',fire:(x,y)=>[{x:x-16,y,d:.65,hw:36},{x:x+16,y,d:.65,hw:36}]},
- zl:{name:'장료',img:'g_zl',frames:3,nat:'위',shot:'sh2',sw:70,weapon:'극',col:'#4aa8ff',fire:(x,y)=>[{x,y,d:1,hw:54}]},
- xh:{name:'서황',img:'g_xh',frames:3,nat:'위',shot:'sh3',sw:62,weapon:'대부',col:'#4aa8ff',fire:(x,y,n)=>[{x,y,d:1,hw:44,vx:(n%2?1:-1)*25,r:n,spin:n%2?1:-1,cap:92}]},
+ gy:{name:'관우',img:'gy',frames:3,nat:'촉',shot:'sh0',sw:34,weapon:'청룡언월도',col:'#3cff6a',fire:(x,y)=>[{beam:1,d:1}]}, // v1.21: 청룡 레이저
+ zf:{name:'장비',img:'g_zf',frames:3,nat:'촉',shot:'sh1',sw:44,weapon:'장팔사모',col:'#3cff6a',fire:(x,y)=>[-2,-1,0,1,2].map(i=>({x,y,d:.21,hw:22,vx:i*150,life:.6,nx:'zf',r:Math.atan2(i*150,900)}))}, // v1.21: 근거리 산탄
+ zl:{name:'장료',img:'g_zl',frames:3,nat:'위',shot:'sh2',sw:70,weapon:'극',col:'#4aa8ff',fire:(x,y,n)=>n%3?[]:[{x,y,d:2.9,hw:[70,80,90,100,115][wTier()],pierce:99,spd:560,nx:'zl'}]}, // v1.21: 관통 파동
+ xh:{name:'서황',img:'g_xh',frames:3,nat:'위',shot:'sh3',sw:62,weapon:'대부',col:'#4aa8ff',fire:(x,y,n)=>{if(n%4)return[];const c=[1,1,2,2,3][wTier()];return Array.from({length:c},(_,i)=>({x:x+(i-(c-1)/2)*44,y,d:2/c*1.0,hw:44,boom:1,vy:-1350,pierce:99,spin:i%2?-1:1,r:0,nx:'xh'}));}}, // v1.21: 부메랑 도끼
  sc:{name:'손책',img:'g_sc',frames:3,nat:'오',shot:'sh4',sw:36,weapon:'창',col:'#ff5a6a',fire:(x,y)=>[0,1,2].map(i=>({x,y:y+i*27,d:.34,hw:33}))},
  tsc:{name:'태사자',img:'g_tsc',frames:3,dsc:1.3,nat:'오',shot:'sh5',sw:34,weapon:'활',col:'#ff5a6a',fire:(x,y,n)=>[{x,y,d:1,hw:38,pierce:n%3===0?1:0}]},
 };
@@ -296,10 +296,10 @@ function update(dt){
  if(G.gauge>=100&&!G.sp&&G.special<=0){G.gauge-=100;startSpecial();}
  const gen=GEN[G.cur],dmg=(1+((SAVE.wl[G.cur]||1)-1)*.15)*(G.atk2>0?1.3:1); // v1.17: 전국옥새 = 점수 2배 + 공격 +30%
  // 공격
- G.fire-=dt;if(G.fire<=0&&G.special<=0){G.fire+=G.musou>0?.06:.11;if(G.fire<0)G.fire=0;sfx('shot');G.fn++;const add=(ox)=>{for(const o of gen.fire(G.px+ox,PY-95,G.fn)){o.d*=dmg;o.img=gen.shot;o.w=gen.sw;G.sh.push(o);}};if(G.twin>0){add(-24);add(24);}else add(0);if(G.musou>0){add(-26);add(26);}} // v1.16: 자웅일대검 = 2줄(듀얼샷)
+ G.fire-=dt;if(G.fire<=0&&G.special<=0){G.fire+=G.musou>0?.06:.11;if(G.fire<0)G.fire=0;sfx('shot');G.fn++;const add=(ox)=>{for(const o of gen.fire(G.px+ox,PY-95,G.fn)){if(o.beam){beamTick(G.px+ox,o.d*dmg);continue;}o.d*=dmg;o.img=gen.shot;o.w=gen.sw;G.sh.push(o);}};if(G.twin>0){add(-24);add(24);}else add(0);if(G.musou>0){add(-26);add(26);}} // v1.16: 자웅일대검 = 2줄(듀얼샷)
  const bj=BJ[SAVE.bj]||BJ.zc;if(SAVE.unlock.bj){G.kfire-=dt;if(G.kfire<=0&&G.special<=0){G.kfire+=bj.cd;if(G.kfire<0)G.kfire=0;G.katk=.18;for(const o of bj.shots(G.px+30,PY-50,dmg))G.kn.push(o);}}
  G.katk=Math.max(0,(G.katk||0)-dt);
- for(const s of G.sh){s.y-=900*dt;if(s.vx)s.x+=s.vx*dt;if(s.spin)s.r+=s.spin*15*dt;}for(const k of G.kn){let tg=null,bd=1e9;for(const e of G.en){if(e.dead||e.y<HITY||e.y>k.y)continue;const d=Math.hypot(e.x-k.x,e.y-k.y);if(d<bd){bd=d;tg=e;}}if(!tg&&G.boss&&G.boss.on&&!G.boss.dead)tg=G.boss;if(tg)k.vx=clamp((k.vx||0)+clamp((tg.x-k.x)*6,-1400,1400)*dt,-460,460);k.y-=700*dt;if(k.vx)k.x+=k.vx*dt;if(k.h<50)k.r+=14*dt;}
+ for(const s of G.sh){if(s.boom){s.y+=s.vy*dt;s.vy+=1900*dt;if(!s.turn&&s.vy>0){s.turn=1;s.hitE=[];s.hitB=0;}if(s.turn){s.x+=(G.px-s.x)*Math.min(1,dt*3);if(s.y>PY-40)s.gone=1;}}else{s.y-=(s.spd||900)*dt;if(s.vx)s.x+=s.vx*dt;}if(s.spin)s.r+=s.spin*15*dt;if(s.life!=null){s.life-=dt;if(s.life<=0)s.gone=1;}}if(G.beamT>0)G.beamT-=dt;for(const k of G.kn){let tg=null,bd=1e9;for(const e of G.en){if(e.dead||e.y<HITY||e.y>k.y)continue;const d=Math.hypot(e.x-k.x,e.y-k.y);if(d<bd){bd=d;tg=e;}}if(!tg&&G.boss&&G.boss.on&&!G.boss.dead)tg=G.boss;if(tg)k.vx=clamp((k.vx||0)+clamp((tg.x-k.x)*6,-1400,1400)*dt,-460,460);k.y-=700*dt;if(k.vx)k.x+=k.vx*dt;if(k.h<50)k.r+=14*dt;}
  // 구간 흐름: 졸병 45초 → 보스
  if(G.phase==='run'){
   G.calm=Math.max(0,G.calm-dt);G.spawn-=dt;const iv=1.55*Math.max(.6,Math.pow(.97,G.stage))+(bjOk('aj')?.15:0)+(bjOk('jj')&&G.secT<10?.2:0);
@@ -326,7 +326,7 @@ function update(dt){
  // 탄 충돌
  for(const arr of [G.sh,G.kn])for(const s of arr){if(s.gone)continue;G._gold=s.gold;
   for(const e of G.en){if(e.dead||e.y<HITY)continue;const T=ETYPE[e.k];if(Math.abs(s.x-e.x)<(s.hw||38)*1.25+6&&Math.abs(s.y-(e.y-T.h*.4))<T.h*.5&&!(s.hitE&&s.hitE.includes(e))){if(s.pierce>0){s.pierce--;(s.hitE=s.hitE||[]).push(e);}else s.gone=1;e.hp-=s.d;e.hit=.08;if(e.hp<=0)killEnemy(e);else sfx('hit');break;}}
-  if(!s.gone&&G.boss&&G.boss.on&&Math.abs(s.x-G.boss.x)<110&&s.y>G.boss.y-190&&s.y<G.boss.y+10){s.gone=1;bossHit(s.d);}
+  if(!s.gone&&G.boss&&G.boss.on&&Math.abs(s.x-G.boss.x)<110&&s.y>G.boss.y-190&&s.y<G.boss.y+10){if(s.boom){if(!s.hitB){s.hitB=1;bossHit(s.d);}}else{s.gone=1;bossHit(s.d);}}
  }
  G.sh=G.sh.filter(s=>!s.gone&&s.y>-40);G.kn=G.kn.filter(s=>!s.gone&&s.y>-40);
  G.en=G.en.filter(e=>e.y<VH+120&&!(e.dead&&e.dt>.6));for(const e of G.en)if(e.dead)e.dt+=dt;
@@ -664,7 +664,7 @@ function render(){
   if(L.wave)D('lubu_wave',LANES[L.lanes[1]]+lubSh(L,L.wave)*LANE_W,L.wave.y+60,ww);
   if(L.wave2)D('lubu_wave',LANES[L.lanes2[1]]+lubSh(L,L.wave2)*LANE_W,L.wave2.y+60,ww);}
  // 탄
- for(const s of G.sh)drawShot(s);
+ drawBeamP();for(const s of G.sh)drawShot(s);
  for(const k of G.kn)D(k.img||'knife',k.x,k.y,k.h||34,{mid:1,r:k.r});
  // 필살기
  if(G.sp||G.sp2)drawSpecial();
@@ -742,7 +742,23 @@ const WT_SC=[1,1.15,1.28,1.42,1.55];
 function wTier(){const lv=(G?SAVE.wl[G.cur]:0)||1;return lv>=50?4:lv>=35?3:lv>=20?2:lv>=10?1:0;}
 const MIS_DOWN={p_pj_dagger:1}; // v1.19: 원본 그림 칼끝이 아래인 탄 → 반 바퀴 더
 const MIS_SPIN={p_jms_axe:14}; // v1.19: 던진 도끼는 돌면서 날아옴(초당 라디안)
-function drawShot(s){const n=s.img||'orb',i=IMG[n];if(!i||!i.width)return;const t=wTier(),sc=WT_SC[t],col=GEN[G.cur].col,r=s.r||0;
+// v1.21: 관우 청룡 레이저 — 발사 박자(0.11초)마다 그 줄의 적 전부에 피해(잡몹 0.85배, 보스 1배)
+const BEAM_W=[96,100,104,114,130],BEAM_HIT=[34,40,48,56,66];
+function beamTick(x,d){const t=wTier(),hw=BEAM_HIT[t];(G.beamX=G.beamX||[]).push(x);G.beamT=.16;
+ for(const e of G.en){if(e.dead||e.y<HITY||e.y>PY+10)continue;if(Math.abs(e.x-x)<hw+18){e.hp-=d*.85;e.hit=.08;if(e.hp<=0)killEnemy(e);}}
+ const R=G.rock;if(R&&Math.abs(x-R.x)<LANE_W*.5&&R.hp>0){R.hp-=.5;R.hit=.08;}
+ const b=G.boss;if(b&&b.on&&!b.dead&&Math.abs(x-b.x)<110)bossHit(d);}
+function drawBeamP(){if(!(G.beamT>0)||G.special>0)return;const t=wTier(),n='gy_'+(t+1),i=IMG[n];if(!i||!i.width)return;
+ const xs=G.twin>0?[G.px-24,G.px+24]:[G.px],w=BEAM_W[t],top=-20,bot=PY-70;G.beamX=[];
+ cx.save();cx.globalAlpha=.95;const off=(G.frame*900)%40;
+ for(const x of xs){cx.drawImage(i,x-w/2,top-off,w,bot-top+off);}cx.restore();}
+function drawShot(s){if(s.nx){const t=wTier(),n=s.nx+'_'+(t+1),i=IMG[n];if(!i||!i.width)return;
+  cx.save();
+  if(s.nx==='zf')D(n,s.x,s.y,[46,50,56,62,72][t],{mid:1,r:s.r});
+  else if(s.nx==='zl'){const w=s.hw*2.3*(t<2?1.25:1);D(n,s.x,s.y,w*i.height/i.width,{mid:1});}
+  else if(s.nx==='xh')D(n,s.x,s.y,[60,66,74,84,96][t],{mid:1,r:s.r});
+  cx.restore();return;}
+ const n=s.img||'orb',i=IMG[n];if(!i||!i.width)return;const t=wTier(),sc=WT_SC[t],col=GEN[G.cur].col,r=s.r||0;
  const h=Math.min(s.cap||66,s.w*i.height/i.width*1.2)*sc;
  const gh=t>=4?3:t>=2?2:t>=1?1:0;
  if(gh){cx.save();for(let k=gh;k>=1;k--){cx.globalAlpha=(t>=4?.26:.22)*(1-(k-1)*.3);D(n,s.x,s.y+(9+k*12)*sc,h*(1-k*.06),{mid:1,r});}cx.restore();}
