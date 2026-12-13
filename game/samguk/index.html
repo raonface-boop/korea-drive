@@ -318,7 +318,7 @@ function update(dt){
  if(G.card){updFx(dt);return;} // 뮤즈: 카드 고르는 동안 정지
  if(G.down){updDown(dt);updFx(dt);return;}
  if(G.stop>0){G.stop-=dt;updFx(dt);return;}
- const base=SPEED*(1+Math.min(.18,.03*G.stage));const tgt=G.dash?SPEED*13:G.pdash?SPEED*3.4:G.musou>0?SPEED*1.8:(G.phase==='boss'?110:base)*(G.slow>0?.6:1);G.slow=Math.max(0,G.slow-dt);if(!G.dash&&!G.pdash&&G.phase!=='boss')tgt*=1+(820-PY)/320*.35; // 뮤즈: 위로 올라갈수록 질주 빠름
+ const base=SPEED*(1+Math.min(.18,.03*G.stage));let tgt=G.dash?SPEED*13:G.pdash?SPEED*3.4:G.musou>0?SPEED*1.8:(G.phase==='boss'?110:base)*(G.slow>0?.6:1);G.slow=Math.max(0,G.slow-dt);if(!G.dash&&!G.pdash&&G.phase!=='boss')tgt*=1+(820-PY)/320*.35; // 뮤즈: 위로 올라갈수록 질주 빠름
  G.spd+=(tgt-G.spd)*Math.min(1,dt*3);
  G.dustT-=dt;if(G.dustT<=0&&!G.down){G.dustT=G.musou>0?.03:.08;G.dust.push({x:G.px+rnd(-14,14),y:PY+44,t:0,r:rnd(5,9)});}
  for(const d of G.dust){d.t+=dt;d.y+=G.spd*dt*.6;}G.dust=G.dust.filter(d=>d.t<.5);
