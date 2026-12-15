@@ -103,6 +103,7 @@ Object.keys(SPRITE_SRC).forEach((k) => { const im = new Image(); im.src = SPRITE
 
 /* ---------------------- 저장 ---------------------- */
 const SAVE_KEY = 'tangtang.v2.save';
+try { if (new URLSearchParams(location.search).has('reset')) localStorage.removeItem(SAVE_KEY); } catch (e) { /* 저장소 없음 */ }
 let SAVE = { gold: 12345, rice: 30, riceMax: 30, hero: 0, wins: 0, bestWave: 0, bgm: true, sfx: true, vib: false };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { /* 저장소 없음 */ }
 function saveNow() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { /* 무시 */ } }
