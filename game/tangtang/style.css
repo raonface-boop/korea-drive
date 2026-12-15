@@ -487,3 +487,21 @@ button{transition:transform .15s cubic-bezier(.2,1.4,.3,1)}
 button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111827!important}
 @keyframes nbpop{0%{transform:translateY(36px) scale(.92);opacity:0}60%{transform:translateY(-6px) scale(1.03)}100%{transform:none;opacity:1}}
 .lvCard,.card{animation:nbpop .45s cubic-bezier(.2,1.4,.3,1) both}
+
+/* 네오 브루탈 로비 내부 전면 (2026-12-16) */
+:root{--ink:#111827}
+body{background:#F4F1DE!important}
+#frame{border-radius:0!important;border:3px solid #111827!important;box-shadow:6px 6px 0 #111827!important;background:#F4F1DE!important}
+#lobby{background:#F4F1DE!important}
+.glossBtn{background:#FFD93D!important;color:#111827!important;border:3px solid #111827!important;border-radius:12px!important;box-shadow:4px 4px 0 #111827!important;text-shadow:none!important}
+.glossBtn.orange{background:#FFD93D!important}
+.glossBtn.green{background:#4D96FF!important;color:#fff!important}
+.glossBtn.blue{background:#4D96FF!important;color:#fff!important}
+.glossBtn.ghost{background:#fff!important}
+.tab{background:#fff!important;border:3px solid #111827!important;border-radius:10px!important;box-shadow:4px 4px 0 #111827!important}
+.tabIcon{border:3px solid #111827!important;border-radius:8px!important}
+.tabIcon.purple{background:#4D96FF!important}.tabIcon.blue{background:#4D96FF!important}
+.tabIcon.green{background:#FFD93D!important}.tabIcon.orange{background:#FF6B6B!important}
+.stageArt{border:3px solid #111827!important;border-radius:8px!important}
+.power{background:#FF6B6B!important;border:3px solid #111827!important;box-shadow:3px 3px 0 #111827!important}
+.passiveIcon{background:#FFD93D!important;border:3px solid #111827!important}
