@@ -14,7 +14,7 @@ const OL = '#231306';
 
 /* ---------------------- 아이콘 (전부 손그림 SVG) ---------------------- */
 const ICONS = {
-  coin: `<svg viewBox="0 0 64 64"><circle cx="32" cy="35" r="19" fill="#f7c93f" stroke="#8a5a00" stroke-width="4"/><circle cx="32" cy="35" r="12" fill="#ffe98d" stroke="#c99400" stroke-width="3"/><rect x="29" y="28" width="6" height="14" rx="2" fill="#8a5a00"/><path d="M19 20 h26" stroke="#fff6c0" stroke-width="5" stroke-linecap="round"/></svg>`,
+  coin: `<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="21" fill="#ffcf3f" stroke="#8a5a00" stroke-width="4"/><circle cx="32" cy="34" r="15" fill="#ffe58a" stroke="#d09b00" stroke-width="2.6"/><rect x="26.5" y="28.5" width="11" height="11" rx="1.6" fill="#8a5a00"/><path d="M20 18 q12 -6 24 0" stroke="#fffbd0" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
   rice: `<svg viewBox="0 0 64 64"><path d="M8 32 h48 c0 13 -11 22 -24 22 S8 45 8 32 Z" fill="#eef5ff" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M12 31 c3 -9 11 -13 20 -13 s17 4 20 13 Z" fill="#ffffff" stroke="${OL}" stroke-width="3.5"/><path d="M22 47 h20" stroke="#2f6fa8" stroke-width="4" stroke-linecap="round"/><path d="M26 22 v-6 M32 20 v-8 M38 22 v-6" stroke="${OL}" stroke-width="3" stroke-linecap="round" opacity=".35"/></svg>`,
   gear: `<svg viewBox="0 0 64 64"><path d="M32 12 l5 2 4 -3 4 4 -1 5 3 4 5 1 v6 l-5 1 -3 4 1 5 -4 4 -4 -3 -5 2 -5 -2 -4 3 -4 -4 1 -5 -3 -4 -5 -1 v-6 l5 -1 3 -4 -1 -5 4 -4 4 3 z" fill="#cfd9e6" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="32" cy="32" r="7" fill="#7d95ae" stroke="${OL}" stroke-width="3"/></svg>`,
   gem: `<svg viewBox="0 0 64 64"><path d="M32 6 L54 26 L32 58 L10 26 Z" fill="#59e07a" stroke="#0d5c2a" stroke-width="4" stroke-linejoin="round"/><path d="M32 6 L40 26 L32 58 L24 26 Z" fill="#b6ffcb" opacity=".75"/><path d="M10 26 h44" stroke="#0d5c2a" stroke-width="3" opacity=".5"/></svg>`,
@@ -248,61 +248,94 @@ function buildBG() {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
-  const sky = g.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#f7e2b0'); sky.addColorStop(.55, '#eed098'); sky.addColorStop(1, '#dfb87c');
-  g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  // 부드러운 모래 얼룩
-  for (let i = 0; i < 26; i++) {
+  // 모래 바닥
+  const base = g.createLinearGradient(0, 0, 0, H);
+  base.addColorStop(0, '#f8e4b6'); base.addColorStop(.4, '#f2d9a6'); base.addColorStop(1, '#dcb87e');
+  g.fillStyle = base; g.fillRect(0, 0, W, H);
+  // 위쪽 햇빛
+  const glow = g.createRadialGradient(W * .72, H * .12, 10, W * .72, H * .12, H * .85);
+  glow.addColorStop(0, 'rgba(255,252,225,.85)'); glow.addColorStop(.45, 'rgba(255,248,215,.28)'); glow.addColorStop(1, 'rgba(255,248,215,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  // 모래 언덕 결
+  for (let i = 0; i < 7; i++) {
+    const y = H * (.32 + i * .1);
     g.beginPath();
-    g.ellipse(rnd(0, W), rnd(0, H), rnd(40, 130), rnd(20, 60), rnd(0, 3.14), 0, 7);
-    g.fillStyle = i % 2 ? 'rgba(255,245,208,.42)' : 'rgba(198,158,100,.14)';
+    g.moveTo(-20, y);
+    g.bezierCurveTo(W * .3, y - 26, W * .65, y + 30, W + 20, y - 12);
+    g.lineTo(W + 20, y + 26);
+    g.bezierCurveTo(W * .65, y + 58, W * .3, y + 2, -20, y + 28);
+    g.closePath();
+    g.fillStyle = i % 2 ? 'rgba(255,249,222,.22)' : 'rgba(196,156,98,.10)';
     g.fill();
   }
   // 모래 알갱이
-  for (let i = 0; i < 420; i++) {
-    const x = rnd(0, W), y = rnd(0, H), r = rnd(0.6, 2.2);
+  for (let i = 0; i < 700; i++) {
+    const x = rnd(0, W), y = rnd(0, H), r = rnd(.5, 1.8);
     g.beginPath(); g.arc(x, y, r, 0, 7);
-    g.fillStyle = Math.random() < .5 ? 'rgba(180,140,86,.35)' : 'rgba(255,248,220,.55)';
+    g.fillStyle = Math.random() < .5 ? 'rgba(178,138,84,.30)' : 'rgba(255,252,230,.65)';
     g.fill();
   }
-  // 풀
-  const grass = (x, y, s) => {
-    g.strokeStyle = '#8cbf4e'; g.lineWidth = 3; g.lineCap = 'round';
-    for (let i = -1; i <= 1; i++) {
-      g.beginPath(); g.moveTo(x + i * 3 * s, y); g.quadraticCurveTo(x + i * 6 * s, y - 10 * s, x + i * 9 * s, y - 18 * s); g.stroke();
-    }
-  };
+  // 자갈
   for (let i = 0; i < 26; i++) {
-    const left = i % 2 === 0;
-    grass(left ? rnd(2, 34) : W - rnd(2, 34), rnd(H * .35, H - 10), rnd(.7, 1.15));
+    const x = rnd(10, W - 10), y = rnd(H * .3, H - 16), r = rnd(2.5, 6);
+    g.beginPath(); g.ellipse(x, y, r, r * .78, rnd(0, 3), 0, 7);
+    g.fillStyle = '#d7cbb2'; g.fill();
+    g.strokeStyle = 'rgba(140,120,86,.55)'; g.lineWidth = 1.4; g.stroke();
   }
+  // 풀포기
+  for (let i = 0; i < 44; i++) {
+    const leftSide = i % 2 === 0;
+    const x = leftSide ? rnd(0, W * .22) : rnd(W * .78, W);
+    const y = rnd(H * .3, H - 6), s = rnd(.7, 1.25);
+    g.strokeStyle = Math.random() < .5 ? '#8dbf4d' : '#6fa93c'; g.lineWidth = 3; g.lineCap = 'round';
+    for (let k = -1; k <= 1; k++) {
+      g.beginPath(); g.moveTo(x + k * 3 * s, y);
+      g.quadraticCurveTo(x + k * 7 * s, y - 11 * s, x + k * 11 * s, y - 19 * s); g.stroke();
+    }
+  }
+  // 나무 울타리
+  const fence = (x, y, w) => {
+    g.strokeStyle = '#8a5a2b'; g.lineCap = 'round';
+    for (let i = 0; i <= w; i += 17) {
+      g.lineWidth = 6; g.beginPath(); g.moveTo(x + i, y); g.lineTo(x + i + 3, y - 19); g.stroke();
+      g.strokeStyle = 'rgba(255,220,160,.35)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x + i - 1, y); g.lineTo(x + i + 2, y - 18); g.stroke();
+      g.strokeStyle = '#8a5a2b';
+    }
+    g.lineWidth = 4;
+    g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + w, y - 9); g.stroke();
+    g.beginPath(); g.moveTo(x, y - 16); g.lineTo(x + w, y - 16); g.stroke();
+  };
+  fence(W - 132, H - 40, 104); fence(52, H - 26, 78);
+  // 깃발
+  const banner = (x, y, col) => {
+    g.strokeStyle = '#6b4a2a'; g.lineWidth = 5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 66); g.stroke();
+    g.beginPath(); g.moveTo(x + 2, y - 64); g.lineTo(x + 34, y - 55); g.lineTo(x + 2, y - 30); g.closePath();
+    g.fillStyle = col; g.fill();
+    g.strokeStyle = 'rgba(43,26,14,.5)'; g.lineWidth = 2.5; g.stroke();
+  };
+  banner(26, H - 96, '#e8402e');
+  banner(W - 30, H * .38, '#e8b422');
   // 바위
   const rock = (x, y, s) => {
     g.save(); g.translate(x, y); g.scale(s, s);
-    g.beginPath(); g.moveTo(-24, 10); g.quadraticCurveTo(-22, -12, 0, -16); g.quadraticCurveTo(22, -12, 24, 10); g.closePath();
-    g.fillStyle = '#cfc6b0'; g.strokeStyle = '#8a7c60'; g.lineWidth = 3; g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-26, 12); g.quadraticCurveTo(-24, -14, 0, -18); g.quadraticCurveTo(24, -14, 26, 12); g.closePath();
+    g.fillStyle = '#d3c9b1'; g.strokeStyle = '#8a7c60'; g.lineWidth = 3; g.fill(); g.stroke();
     g.restore();
   };
-  rock(W - 34, H - 92, .95); rock(28, H - 150, .7);
-  g.fillStyle = 'rgba(90,70,40,.55)'; g.font = 'bold 22px Jua, sans-serif'; g.textAlign = 'center';
-  g.fillText('義', W - 34, H - 84);
-  // 나무 울타리
-  const fence = (x, y, w) => {
-    g.strokeStyle = '#8a5a2b'; g.lineWidth = 6; g.lineCap = 'round';
-    for (let i = 0; i <= w; i += 16) { g.beginPath(); g.moveTo(x + i, y); g.lineTo(x + i, y - 16); g.stroke(); }
-    g.lineWidth = 4;
-    g.beginPath(); g.moveTo(x, y - 8); g.lineTo(x + w, y - 8); g.stroke();
-    g.beginPath(); g.moveTo(x, y - 15); g.lineTo(x + w, y - 15); g.stroke();
+  rock(W - 42, H - 116, .95); rock(34, H - 176, .62);
+  g.fillStyle = 'rgba(90,70,40,.5)'; g.font = 'bold 20px Jua, sans-serif'; g.textAlign = 'center';
+  g.fillText('義', W - 42, H - 108);
+  // 통
+  const barrel = (x, y) => {
+    g.fillStyle = '#b5713a'; g.strokeStyle = '#5a3a1a'; g.lineWidth = 3;
+    g.beginPath(); g.roundRect(x - 14, y - 24, 28, 26, 4); g.fill(); g.stroke();
+    g.strokeStyle = '#7a4a1e'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(x - 14, y - 16); g.lineTo(x + 14, y - 16); g.stroke();
+    g.beginPath(); g.moveTo(x - 14, y - 6); g.lineTo(x + 14, y - 6); g.stroke();
   };
-  fence(W - 118, H - 44, 96); fence(56, H - 30, 74);
-  // 깃발
-  const banner = (x, y, col) => {
-    g.strokeStyle = '#6b4a2a'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 62); g.stroke();
-    g.beginPath(); g.moveTo(x + 2, y - 60); g.lineTo(x + 30, y - 52); g.lineTo(x + 2, y - 30); g.closePath();
-    g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(43,26,14,.55)'; g.lineWidth = 2.5; g.stroke();
-  };
-  banner(20, H - 60, '#e8402e');
-  banner(W - 26, H * .42, '#e8b422');
+  barrel(30, H - 44);
   bg = c;
 }
 
@@ -358,7 +391,7 @@ function spawnEnemy() {
   const kind = w >= 6 && roll < .24 ? 'archer' : (w >= 6 && roll < .42 ? 'shield' : 'grunt');
   const hp = 320 + w * 190;
   S.enemies.push({
-    x: rnd(34, W - 34), y: -26, r: kind === 'shield' ? 16 : 14,
+    x: rnd(40, W - 40), y: rnd(206, 236), r: kind === 'shield' ? 16 : 14,
     hp, maxhp: hp, speed: rnd(34, 52) + w * 2.2, kind,
     weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0
   });
@@ -969,7 +1002,7 @@ function draw() {
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 26, 24, 9, 0, 0, 7); ctx.fill();
   ctx.restore();
   const pimg = IMG[GENERALS[heroIdx].img];
-  if (pimg.complete && pimg.naturalWidth) ctx.drawImage(pimg, p.x - 42, p.y - 46, 84, 84);
+  if (pimg.complete && pimg.naturalWidth) ctx.drawImage(pimg, p.x - 48, p.y - 52, 96, 96);
   else { ctx.fillStyle = '#2e6e46'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
   // 데미지 숫자
   ctx.textAlign = 'center';

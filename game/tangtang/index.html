@@ -33,57 +33,66 @@
     </div>
 
     <div class="heroStage">
-      <svg class="scene" viewBox="0 0 430 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <svg class="scene" viewBox="0 0 430 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#5ec4f0"/><stop offset=".55" stop-color="#a9e3fb"/><stop offset="1" stop-color="#e9f8ff"/>
+            <stop offset="0" stop-color="#4fbdf0"/><stop offset=".45" stop-color="#9cdefa"/><stop offset="1" stop-color="#e9f8ff"/>
           </linearGradient>
           <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f4e6c8"/><stop offset="1" stop-color="#c9ab83"/>
+            <stop offset="0" stop-color="#f6ead0"/><stop offset="1" stop-color="#c8a878"/>
           </linearGradient>
-          <radialGradient id="sunG"><stop offset="0" stop-color="#fffbd6" stop-opacity=".95"/><stop offset="1" stop-color="#fffbd6" stop-opacity="0"/></radialGradient>
+          <radialGradient id="sunG"><stop offset="0" stop-color="#fffce0" stop-opacity=".95"/><stop offset="1" stop-color="#fffce0" stop-opacity="0"/></radialGradient>
           <linearGradient id="terrace" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f0dcb2"/><stop offset="1" stop-color="#c9a878"/>
+            <stop offset="0" stop-color="#f7e8c4"/><stop offset="1" stop-color="#c9a878"/>
+          </linearGradient>
+          <linearGradient id="groundG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e3c795"/><stop offset="1" stop-color="#cfae78"/>
           </linearGradient>
         </defs>
-        <rect width="430" height="420" fill="url(#sky)"/>
-        <circle cx="332" cy="72" r="130" fill="url(#sunG)"/>
-        <g fill="#ffffff" opacity=".92">
-          <ellipse cx="80" cy="66" rx="46" ry="24"/><ellipse cx="120" cy="58" rx="34" ry="20"/><ellipse cx="46" cy="58" rx="28" ry="16"/>
-          <ellipse cx="356" cy="126" rx="40" ry="20"/><ellipse cx="390" cy="118" rx="26" ry="14"/>
-          <ellipse cx="206" cy="34" rx="30" ry="15"/>
+        <rect width="430" height="560" fill="url(#sky)"/>
+        <circle cx="336" cy="96" r="150" fill="url(#sunG)"/>
+        <g fill="#ffffff" opacity=".95">
+          <ellipse cx="74" cy="84" rx="48" ry="24"/><ellipse cx="116" cy="74" rx="34" ry="19"/><ellipse cx="40" cy="74" rx="26" ry="15"/>
+          <ellipse cx="352" cy="150" rx="42" ry="20"/><ellipse cx="388" cy="140" rx="26" ry="14"/>
+          <ellipse cx="212" cy="52" rx="30" ry="15"/><ellipse cx="246" cy="46" rx="20" ry="11"/>
         </g>
-        <g fill="#bfe6f2" opacity=".9">
-          <path d="M-10 250 L60 176 L128 250 Z"/><path d="M96 250 L176 158 L262 250 Z"/><path d="M240 250 L312 178 L392 250 Z"/>
+        <g stroke="#5b8fb0" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round">
+          <path d="M96 150 q8 -7 16 0 q8 -7 16 0"/><path d="M300 108 q7 -6 14 0 q7 -6 14 0"/>
         </g>
-        <g fill="#a6d8e6" opacity=".55">
-          <path d="M-10 250 L60 196 L128 250 Z"/><path d="M96 250 L176 182 L262 250 Z"/>
+        <g fill="#a9d9e8" opacity=".85">
+          <path d="M-20 330 L64 236 L150 330 Z"/><path d="M120 330 L216 220 L316 330 Z"/><path d="M280 330 L360 240 L440 330 Z"/>
         </g>
-        <!-- 성벽 -->
+        <g fill="#8ec8dc" opacity=".5">
+          <path d="M-20 330 L64 264 L150 330 Z"/><path d="M120 330 L216 252 L316 330 Z"/>
+        </g>
+        <!-- 성벽과 성문 -->
         <g>
-          <rect x="-10" y="236" width="450" height="120" fill="url(#wallG)"/>
-          <g fill="#eddaba">
-            <rect x="-10" y="222" width="34" height="20"/><rect x="40" y="222" width="34" height="20"/><rect x="90" y="222" width="34" height="20"/>
-            <rect x="306" y="222" width="34" height="20"/><rect x="356" y="222" width="34" height="20"/><rect x="406" y="222" width="34" height="20"/>
+          <rect x="-10" y="316" width="450" height="140" fill="url(#wallG)"/>
+          <g fill="#f2e3c4">
+            <rect x="-10" y="300" width="36" height="22"/><rect x="42" y="300" width="36" height="22"/><rect x="94" y="300" width="36" height="22"/>
+            <rect x="300" y="300" width="36" height="22"/><rect x="352" y="300" width="36" height="22"/><rect x="404" y="300" width="36" height="22"/>
           </g>
-          <path d="M172 356 L172 300 A43 43 0 0 1 258 300 L258 356 Z" fill="#7b5a3c"/>
-          <path d="M172 356 L172 300 A43 43 0 0 1 258 300 L258 356 Z" fill="none" stroke="#5f4128" stroke-width="5"/>
-          <g stroke="#b89a74" stroke-width="3" opacity=".8">
-            <path d="M-10 268 H450"/><path d="M-10 300 H170"/><path d="M260 300 H450"/><path d="M-10 330 H170"/><path d="M260 330 H450"/>
+          <path d="M168 456 L168 380 A47 47 0 0 1 262 380 L262 456 Z" fill="#6f4f32"/>
+          <path d="M168 456 L168 380 A47 47 0 0 1 262 380 L262 456 Z" fill="none" stroke="#553a22" stroke-width="6"/>
+          <g stroke="#bb9d76" stroke-width="3" opacity=".75">
+            <path d="M-10 352 H166"/><path d="M264 352 H450"/><path d="M-10 390 H166"/><path d="M264 390 H450"/><path d="M-10 424 H166"/><path d="M264 424 H450"/>
           </g>
-          <g stroke="#b89a74" stroke-width="2" opacity=".55">
-            <path d="M30 236 V356"/><path d="M96 236 V356"/><path d="M330 236 V356"/><path d="M396 236 V356"/>
+          <g stroke="#bb9d76" stroke-width="2" opacity=".5">
+            <path d="M26 316 V456"/><path d="M92 316 V456"/><path d="M334 316 V456"/><path d="M400 316 V456"/>
           </g>
         </g>
-        <!-- 깃발 -->
-        <g stroke="#6b4a2a" stroke-width="4" stroke-linecap="round">
-          <path d="M36 236 V150"/><path d="M396 236 V158"/>
+        <g stroke="#6b4a2a" stroke-width="5" stroke-linecap="round">
+          <path d="M34 316 V206"/><path d="M398 316 V214"/>
         </g>
-        <path d="M40 152 L86 162 L40 186 Z" fill="#e8402e" stroke="#8f1c12" stroke-width="3"/>
-        <path d="M400 160 L356 170 L400 192 Z" fill="#e8b422" stroke="#8f6a0f" stroke-width="3"/>
-        <!-- 연단 -->
-        <ellipse cx="215" cy="352" rx="186" ry="60" fill="url(#terrace)" stroke="#a5814f" stroke-width="5"/>
-        <ellipse cx="215" cy="344" rx="150" ry="44" fill="#f6e6c4" stroke="#c9a878" stroke-width="4"/>
+        <path d="M38 208 L96 220 L38 250 Z" fill="#e8402e" stroke="#8f1c12" stroke-width="3"/>
+        <path d="M402 216 L348 228 L402 256 Z" fill="#e8b422" stroke="#8f6a0f" stroke-width="3"/>
+        <!-- 땅과 연단 -->
+        <rect x="0" y="452" width="430" height="108" fill="url(#groundG)"/>
+        <g stroke="#a67c46" stroke-width="3" opacity=".35">
+          <path d="M0 470 H430"/><path d="M0 492 H430"/><path d="M0 518 H430"/>
+        </g>
+        <ellipse cx="215" cy="508" rx="204" ry="74" fill="url(#terrace)" stroke="#a5814f" stroke-width="5"/>
+        <ellipse cx="215" cy="498" rx="168" ry="56" fill="#f9ecca" stroke="#c9a878" stroke-width="4"/>
       </svg>
 
       <button class="arrow left" id="prevGen" aria-label="이전 장수">
@@ -119,7 +128,7 @@
         <div class="stageTitle">제1장 · 황건적 토벌 <span class="year">(184년)</span></div>
         <div class="power">
           <span class="powerIcon">
-            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26 L22 8 M10 6 L26 22" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M5 27 l4 -1 l-3 -3 z" fill="#ffd23f"/></svg>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 24 L22 10" stroke="#f2f7ff" stroke-width="4" stroke-linecap="round"/><path d="M10 8 L24 22" stroke="#d5e1f2" stroke-width="4" stroke-linecap="round"/><rect x="5" y="23" width="7" height="4" rx="1.6" transform="rotate(-45 8.5 25)" fill="#ffd23f"/><rect x="20" y="23" width="7" height="4" rx="1.6" transform="rotate(45 23.5 25)" fill="#ffd23f"/></svg>
           </span>
           <span class="powerNum">5,000</span>
         </div>
@@ -185,7 +194,7 @@
 
     <button id="sortie" class="glossBtn orange big">
       <span class="sortieIcon">
-        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 33 L30 10 M13 10 L33 30" stroke="#e9eef7" stroke-width="6" stroke-linecap="round"/><path d="M13 10 L33 30" stroke="#c3ccdd" stroke-width="6" stroke-linecap="round"/><rect x="4" y="29" width="9" height="7" rx="2" transform="rotate(-45 8.5 32.5)" fill="#c98a2e"/><rect x="29" y="27" width="9" height="7" rx="2" transform="rotate(45 33.5 30.5)" fill="#c98a2e"/></svg>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 31 L29 11" stroke="#f5f9ff" stroke-width="6" stroke-linecap="round"/><path d="M11 9 L31 29" stroke="#cfd9e8" stroke-width="6" stroke-linecap="round"/><rect x="5" y="28" width="9" height="6" rx="2" transform="rotate(-45 9.5 31)" fill="#e0a53c" stroke="#7a4a10" stroke-width="1.5"/><rect x="26" y="28" width="9" height="6" rx="2" transform="rotate(45 30.5 31)" fill="#e0a53c" stroke="#7a4a10" stroke-width="1.5"/></svg>
       </span>
       <span class="sortieTxt">출진</span>
     </button>
