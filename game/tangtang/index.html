@@ -3,27 +3,42 @@
 <title>삼국지 탕탕</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#1a1512;color:#f3e9d2;font-family:-apple-system,'Malgun Gothic',sans-serif;overflow:hidden;touch-action:none}
+body{background:#7ec8e3;color:#333;font-family:-apple-system,'Malgun Gothic',sans-serif;overflow:hidden;touch-action:none}
 #wrap{max-width:480px;margin:0 auto;position:relative;height:100dvh}
 canvas{display:block;width:100%;height:100%}
-.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(20,14,10,.88);z-index:5;padding:20px;text-align:center}
-.panel h1{font-size:34px;letter-spacing:2px;color:#ffd75e}
-.panel h2{font-size:22px;color:#ffd75e}
-.btn{background:#8a2b1d;color:#fff;border:2px solid #ffd75e;border-radius:10px;padding:13px 34px;font-size:18px;cursor:pointer}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(#8fd3f4,#c8f0c0);z-index:5;padding:20px;text-align:center}
+.panel h1{font-size:38px;letter-spacing:2px;color:#ff8c00;-webkit-text-stroke:2px #7a3b00;text-shadow:0 3px 0 #fff}
+.panel h2{font-size:24px;color:#e65100;text-shadow:0 2px 0 #fff}
+.btn{background:linear-gradient(#ffe259,#ffa751);color:#7a3b00;border:3px solid #7a3b00;border-radius:999px;padding:14px 44px;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #7a3b00}
 .cards{display:flex;gap:10px;width:100%}
-.card{flex:1;background:#f6ead0;color:#2a1c10;border:3px solid #c9a227;border-radius:12px;padding:14px 8px;cursor:pointer;min-height:150px}
+.card{flex:1;background:#fff;color:#333;border:4px solid #ffb300;border-radius:18px;padding:14px 8px;cursor:pointer;min-height:160px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
 .card .nm{font-size:17px;font-weight:700}.card .own{font-size:12px;color:#7a5a2a;margin:4px 0}
 .card .ef{font-size:13px;line-height:1.45}.card .weak{color:#c0392b;font-weight:700;font-size:13px}
 .hidden{display:none!important}
-#banner{position:absolute;top:38%;left:0;right:0;background:#a4161a;color:#fff;font-size:26px;font-weight:800;text-align:center;padding:10px;z-index:4;letter-spacing:4px}
-#roulette{width:250px;height:250px;border-radius:50%;border:8px solid #ffd75e;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;background:conic-gradient(#8a2b1d 0 30deg,#2e5e4e 30deg 60deg,#8a2b1d 60deg 90deg,#2e5e4e 90deg 120deg,#8a2b1d 120deg 150deg,#2e5e4e 150deg 180deg,#8a2b1d 180deg 210deg,#2e5e4e 210deg 240deg,#8a2b1d 240deg 270deg,#2e5e4e 270deg 300deg,#8a2b1d 300deg 330deg,#2e5e4e 330deg 360deg);transition:transform 2s cubic-bezier(.1,.8,.2,1)}
+#banner{position:absolute;top:38%;left:0;right:0;background:#e63946;border-top:4px solid #7a0c12;border-bottom:4px solid #7a0c12;color:#fff;font-size:26px;font-weight:800;text-align:center;padding:10px;z-index:4;letter-spacing:4px}
+#roulette{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}.rcell{background:#fff;border:3px solid #ffb300;border-radius:14px;padding:12px 2px;font-size:14px;font-weight:700}.rcell.win{background:#ffe259;border-color:#e65100;box-shadow:0 0 14px #ffb300}
 </style></head><body><div id="wrap">
 <canvas id="cv"></canvas>
 <div id="banner" class="hidden">강적 출현</div>
-<div id="title" class="panel"><h1>삼국지 탕탕</h1><p>1장 · 황건적 토벌 (184년)</p><p style="font-size:14px;line-height:1.7">드래그로 이동 · 자동 사격<br>손가락을 떼면 시간이 느려진다</p><button class="btn" id="startBtn">출진</button></div>
-<div id="levelup" class="panel hidden" style="background:rgba(20,14,10,.55);justify-content:center"><h2>레벨업</h2><div class="cards" id="cards"></div></div>
+<div id="title" class="panel" style="justify-content:flex-start;padding-top:14px">
+<div style="display:flex;gap:8px;width:100%;justify-content:space-between;font-weight:800"><span style="background:#fff;border:3px solid #7a3b00;border-radius:999px;padding:4px 14px">🪙 금화 0</span><span style="background:#fff;border:3px solid #7a3b00;border-radius:999px;padding:4px 14px">🌾 병량 0</span><span style="background:#fff;border:3px solid #7a3b00;border-radius:999px;padding:4px 14px">⚙ 설정</span></div>
+<h1>삼국지 탕탕</h1>
+<div style="display:flex;align-items:center;gap:10px"><button class="btn" id="prevGen" style="padding:8px 16px;font-size:18px">◀</button>
+<div style="background:#fff;border:4px solid #ffb300;border-radius:22px;padding:16px 26px;box-shadow:0 6px 0 rgba(0,0,0,.25)">
+<div id="genFace" style="font-size:64px;line-height:1">🧔</div><div id="genName" style="font-size:24px;font-weight:800">관우</div>
+<div id="genWeapon" style="font-size:14px;color:#e65100;font-weight:700">청룡언월도 · 뇌</div>
+<div id="genPassive" style="font-size:13px">패시브: 의기 — 약점 피해 증가</div></div>
+<button class="btn" id="nextGen" style="padding:8px 16px;font-size:18px">▶</button></div>
+<div style="background:#e63946;color:#fff;border:3px solid #7a0c12;border-radius:14px;padding:8px 22px;font-weight:800;font-size:18px">1장 · 황건적 토벌 (184년)</div>
+<button class="btn" id="startBtn">출진!</button>
+<div style="display:flex;gap:8px;width:100%;margin-top:auto">
+<span style="flex:1;background:#4dabf7;color:#fff;border:3px solid #1864ab;border-radius:14px;padding:10px;font-weight:800">상점</span>
+<span style="flex:1;background:#69db7c;color:#fff;border:3px solid #2b8a3e;border-radius:14px;padding:10px;font-weight:800">장비</span>
+<span style="flex:1;background:#ffa94d;color:#fff;border:3px solid #d9480f;border-radius:14px;padding:10px;font-weight:800">장수</span>
+<span style="flex:1;background:#b197fc;color:#fff;border:3px solid #6741d9;border-radius:14px;padding:10px;font-weight:800">도감</span></div></div>
+<div id="levelup" class="panel hidden" style="background:rgba(20,14,10,.55);justify-content:center"><h2 style="background:#e63946;color:#fff;border-radius:999px;padding:6px 28px;border:3px solid #7a0c12">전술 선택!</h2><div class="cards" id="cards"></div></div>
 <div id="branch" class="panel hidden" style="background:rgba(20,14,10,.55)"><h2 id="branchTitle">무기 돌파</h2><div class="cards" id="branchCards"></div></div>
-<div id="roulettePanel" class="panel hidden" style="background:rgba(20,14,10,.6)"><h2>전투 보급</h2><div id="roulette">보급</div><p id="rouletteResult"></p></div>
+<div id="roulettePanel" class="panel hidden" style="background:rgba(60,40,10,.45)"><h2 style="background:#2b8a3e;color:#fff;border-radius:999px;padding:6px 28px;border:3px solid #14532d">전투 보급!</h2><div id="roulette"></div><p id="rouletteResult" style="font-weight:800"></p><button class="btn" id="rouletteBtn" style="background:linear-gradient(#69db7c,#2b8a3e);color:#fff;border-color:#14532d;box-shadow:0 5px 0 #14532d">보급 받기!</button></div>
 <div id="result" class="panel hidden"><h2 id="resultTitle"></h2><p id="resultLine"></p><button class="btn" id="againBtn">다시 출진</button></div>
 <div id="revive" class="panel hidden"><h2>화타가 왔다</h2><button class="btn" id="reviveBtn">광고 보고 부활 (판당 1회)</button><button class="btn" id="giveupBtn" style="background:#444">부활 없이 종료</button></div>
 </div>
@@ -53,10 +68,23 @@ const SUPPORTS=[
 {id:'gourd',name:'표주박',owner:'술법사의 것',desc:'경험치 자석 범위 증가'}];
 const BOSSES={5:{name:'정원지',hp:900},10:{name:'배원소',hp:2200},15:{name:'장만성',hp:4200}};
 const EXP_NEED=[7,8,10,12,20,26,30,33,36,39,42,45,48,51,54,57];
+const GENERALS=[
+{name:'관우',face:'🧔',weapon:'cheongryong',passive:'패시브: 의기 — 약점 피해 증가'},
+{name:'유비',face:'😊',weapon:'jaung',passive:'패시브: 인덕 — 회복량 증가'},
+{name:'장비',face:'😤',weapon:'jangpal',passive:'패시브: 호통 — 넉백 증가'},
+{name:'조운',face:'🙂',weapon:'cheonggang',passive:'패시브: 단기 — 이동 속도 증가'},
+{name:'손견',face:'🦁',weapon:'gojeong',passive:'패시브: 강동호 — 화염 피해 증가'},
+{name:'조조',face:'🧐',weapon:'uicheon',passive:'패시브: 간웅 — 경험치 증가'}];
+let genIdx=0;
+function showGen(){const g=GENERALS[genIdx],w=WEAPONS.find(x=>x.id===g.weapon);
+ document.getElementById('genFace').textContent=g.face;
+ document.getElementById('genName').textContent=g.name;
+ document.getElementById('genWeapon').textContent=w.name+' · '+w.attr;
+ document.getElementById('genPassive').textContent=g.passive}
 let S=null;
 function newGame(){S={t:0,wave:0,waveT:0,state:'play',slow:false,revived:false,
  player:{x:W/2,y:H*0.72,r:16,hp:100,maxhp:100,speed:260,level:1,exp:0},
- weapons:[{...WEAPONS[0],stage:1,branch:null,cd:0}],supports:[],
+ weapons:[{...WEAPONS.find(w=>w.id===GENERALS[genIdx].weapon),stage:1,branch:null,cd:0}],supports:[],
  enemies:[],bullets:[],ebullets:[],gems:[],trails:[],box:null,kills:0,spawnLeft:0,spawnT:0,boss:null,pendingLevels:0,rouletteCount:0};
  startWave(1);}
 function startWave(w){S.wave=w;S.waveT=0;S.enemies=S.enemies.filter(e=>e.boss);S.ebullets=[];
@@ -129,15 +157,22 @@ function showBranch(w){S.state='branch';document.getElementById('branchTitle').t
   box.appendChild(d)});
  document.getElementById('branch').classList.remove('hidden')}
 function showRoulette(){S.state='roulette';S.rouletteCount++;
- const panel=document.getElementById('roulettePanel'),wheel=document.getElementById('roulette'),res=document.getElementById('rouletteResult');
- panel.classList.remove('hidden');res.textContent='';
+ const panel=document.getElementById('roulettePanel'),grid=document.getElementById('roulette'),res=document.getElementById('rouletteResult'),btn=document.getElementById('rouletteBtn');
+ panel.classList.remove('hidden');res.textContent='';btn.disabled=true;
+ const pool=[...WEAPONS.filter(w=>!w.locked).map(w=>w.name),...SUPPORTS.map(x=>x.name),'금화'];
+ const cells=[];grid.innerHTML='';
+ for(let i=0;i<12;i++){const d=document.createElement('div');d.className='rcell';
+  d.textContent=pool[Math.floor(Math.random()*pool.length)];grid.appendChild(d);cells.push(d)}
  const roll=Math.random();const count=S.rouletteCount===1?1:(roll<0.05?5:roll<0.25?3:1);
- wheel.style.transform=`rotate(${720+Math.random()*360}deg)`;
- setTimeout(()=>{const got=[];
-  for(let i=0;i<count;i++){const cards=pickCards(1);if(cards.length){applyCard(cards[0]);got.push(cards[0].def.name)}}
-  res.textContent=count+'칸 획득: '+got.join(', ');
-  setTimeout(()=>{panel.classList.add('hidden');wheel.style.transform='rotate(0deg)';
-   if(S.state==='roulette')S.state='play'},1400)},2100)}
+ let step=0;const total=18+Math.floor(Math.random()*12);
+ const iv=setInterval(()=>{cells.forEach(c=>c.classList.remove('win'));
+  cells[step%12].classList.add('win');step++;
+  if(step>=total){clearInterval(iv);
+   const startIdx=(step-1)%12;const got=[];
+   for(let i=0;i<count;i++){cells[(startIdx+i)%12].classList.add('win');
+    const cards=pickCards(1);if(cards.length){applyCard(cards[0]);got.push(cards[0].def.name)}}
+   res.textContent=count+'칸 획득! '+got.join(', ');btn.disabled=false;
+   btn.onclick=()=>{panel.classList.add('hidden');if(S.state==='roulette')S.state='play'}}},90)}
 function endGame(win){S.state='end';document.getElementById('resultTitle').textContent=win?'황건적 토벌 성공':'패배';
  document.getElementById('resultLine').textContent=win?'오늘의 삼국지 한 줄: 184년, 황건적의 난이 일어났다.':'오늘의 삼국지 한 줄: 장만성은 광종에서 버텼다.';
  document.getElementById('result').classList.remove('hidden')}
@@ -190,8 +225,8 @@ function hurt(n){const p=S.player;
  p.hp-=n;if(p.hp<=0){p.hp=0;
   if(!S.revived){S.state='revive';document.getElementById('revive').classList.remove('hidden')}
   else endGame(false)}}
-function draw(){ctx.fillStyle='#241a12';ctx.fillRect(0,0,W,H);
- ctx.strokeStyle='rgba(255,215,94,.07)';for(let y=0;y<H;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+function draw(){ctx.fillStyle='#e8c98a';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(160,110,50,.18)';for(let y=0;y<H;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
  if(!S)return;const p=S.player;
  for(const tr of S.trails){ctx.fillStyle='rgba(230,90,30,.35)';ctx.beginPath();ctx.arc(tr.x,tr.y,tr.r,0,7);ctx.fill()}
  for(const g of S.gems){ctx.fillStyle='#57cc99';ctx.beginPath();ctx.arc(g.x,g.y,g.v>5?8:4,0,7);ctx.fill()}
@@ -205,12 +240,12 @@ function draw(){ctx.fillStyle='#241a12';ctx.fillRect(0,0,W,H);
  for(const b of S.ebullets){ctx.fillStyle='#ff5d8f';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill()}
  ctx.fillStyle='#2e5e4e';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
  ctx.strokeStyle='#ffd75e';ctx.lineWidth=2;ctx.stroke();
- ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('관',p.x,p.y+5);
+ ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(GENERALS[genIdx].name[0],p.x,p.y+5);
  // HUD
- ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,58);
+ ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(0,0,W,58);
  ctx.fillStyle='#57cc99';const need=S.player.level<=16?EXP_NEED[S.player.level-1]:1;
  ctx.fillRect(0,0,W*Math.min(1,S.player.exp/need),5);
- ctx.fillStyle='#f3e9d2';ctx.font='14px sans-serif';ctx.textAlign='left';
+ ctx.fillStyle='#333';ctx.font='bold 14px sans-serif';ctx.textAlign='left';
  ctx.fillText('1장 황건적 토벌  웨이브 '+S.wave+'/15  Lv'+S.player.level,34,24);
  ctx.fillStyle='#000';ctx.fillRect(34,32,150,9);ctx.fillStyle='#e63946';ctx.fillRect(34,32,150*Math.max(0,p.hp/p.maxhp),9);
  // 무기·보조 아이콘 줄 (상단 HUD 아래)
@@ -229,6 +264,9 @@ function draw(){ctx.fillStyle='#241a12';ctx.fillRect(0,0,W,H);
 let last=performance.now();
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+document.getElementById('prevGen').onclick=()=>{genIdx=(genIdx+GENERALS.length-1)%GENERALS.length;showGen()};
+document.getElementById('nextGen').onclick=()=>{genIdx=(genIdx+1)%GENERALS.length;showGen()};
+showGen();
 document.getElementById('startBtn').onclick=()=>{document.getElementById('title').classList.add('hidden');newGame()};
 document.getElementById('againBtn').onclick=()=>{document.getElementById('result').classList.add('hidden');newGame()};
 document.getElementById('reviveBtn').onclick=()=>{S.revived=true;S.player.hp=S.player.maxhp*0.6;S.ebullets=[];
