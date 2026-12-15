@@ -358,7 +358,7 @@ function newGame() {
     t: 0, wave: 0, state: 'play', slow: false, revived: false, kills: 0, gold: 0,
     weapons: [], supports: [], enemies: [], bullets: [], ebullets: [], gems: [], trails: [],
     floats: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0,
-    player: { x: W / 2, y: H * .66, r: 18, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0 }
+    player: { x: W / 2, y: H * .62, r: 18, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0 }
   };
   SAVE.rice = Math.max(0, SAVE.rice - 1);
   saveNow();
@@ -381,7 +381,7 @@ function startWave(n) {
   const boss = BOSSES[n];
   if (boss) {
     S.boss = {
-      x: W / 2, y: 210, r: 30, hp: boss.hp, maxhp: boss.hp, name: boss.name,
+      x: W / 2, y: 270, r: 30, hp: boss.hp, maxhp: boss.hp, name: boss.name,
       boss: true, speed: n === 15 ? 46 : 36, weak: ['뇌', '화염', '냉기'][n / 5 - 1], t: 0, seed: Math.random() * 9
     };
     S.enemies.push(S.boss);
@@ -389,7 +389,7 @@ function startWave(n) {
     if (n >= 10) showBanner();
   } else {
     S.boss = null;
-    S.spawnLeft = Math.min(56, 14 + n * 4);
+    S.spawnLeft = Math.min(70, 20 + n * 5);
   }
   if ([4, 8, 12].includes(n)) S.box = { x: rnd(60, W - 60), y: rnd(240, H * .6), r: 20 };
   else if (n >= 6 && n <= 14 && Math.random() < .14) S.box = { x: rnd(60, W - 60), y: rnd(240, H * .6), r: 20 };
@@ -402,13 +402,13 @@ function showBanner() {
 
 function spawnEnemy() {
   const w = S.wave;
-  if (S.enemies.length > 52) return;
+  if (S.enemies.length > 60) return;
   const roll = Math.random();
   const kind = w >= 6 && roll < .24 ? 'archer' : (w >= 6 && roll < .42 ? 'shield' : 'grunt');
   const hp = 320 + w * 190;
   S.enemies.push({
     x: rnd(58, W - 34), y: rnd(252, 288), r: kind === 'shield' ? 16 : 14,
-    hp, maxhp: hp, speed: rnd(34, 52) + w * 2.2, kind,
+    hp, maxhp: hp, speed: rnd(44, 64) + w * 2.4, kind,
     weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0
   });
 }
@@ -774,7 +774,7 @@ function update(dt) {
 
   if (S.spawnLeft > 0) {
     S.spawnT -= edt;
-    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = Math.max(0.24, 0.72 - S.wave * 0.028); }
+    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = Math.max(0.2, 0.52 - S.wave * 0.016); }
   }
   // 무기
   for (const wp of S.weapons) {
@@ -960,7 +960,7 @@ function draw() {
   // 적
   for (const e of S.enemies) {
     const isBoss = !!e.boss;
-    const size = isBoss ? 116 : (e.kind === 'shield' ? 68 : 62);
+    const size = isBoss ? 150 : (e.kind === 'shield' ? 74 : 68);
     const img = isBoss ? IMG.boss : IMG.enemy;
     const bob = Math.sin(S.t * 7 + e.seed) * 2;
     ctx.save();
@@ -1018,7 +1018,7 @@ function draw() {
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 26, 24, 9, 0, 0, 7); ctx.fill();
   ctx.restore();
   const pimg = IMG[GENERALS[heroIdx].img];
-  if (pimg.complete && pimg.naturalWidth) ctx.drawImage(pimg, p.x - 55, p.y - 58, 110, 110);
+  if (pimg.complete && pimg.naturalWidth) ctx.drawImage(pimg, p.x - 65, p.y - 70, 130, 130);
   else { ctx.fillStyle = '#2e6e46'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
   // 데미지 숫자
   ctx.textAlign = 'center';
