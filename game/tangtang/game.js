@@ -720,6 +720,9 @@ function syncHUD() {
   $('#hudWave').textContent = S.wave;
   const pct = Math.max(0, p.hp / p.maxhp);
   $('#hpFill').style.width = (pct * 100).toFixed(1) + '%';
+  $('#hpFill').style.background = pct > .5 ? 'linear-gradient(#a8f07c,#46c94f 55%,#23912c)'
+    : pct > .25 ? 'linear-gradient(#ffe083,#ffb020 55%,#e07a00)'
+    : 'linear-gradient(#ffa08d,#e8402e 55%,#8f1206)';
   $('#hpNum').textContent = Math.max(0, Math.round(p.hp)) + '/' + Math.round(p.maxhp);
   const need = p.level <= 16 ? EXP_NEED[p.level - 1] : 1;
   $('#expFill').style.width = Math.min(100, (p.exp / need) * 100).toFixed(1) + '%';
