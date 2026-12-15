@@ -273,18 +273,18 @@ function txt(s,x,y,col){G.fx.push({text:s,x,y,t:0,dur:.8,col:col||'#fff'});}
 
 // ===== 뮤즈: 강화카드 (탕탕 배치 참고, 우리 목재 현판·양피지 카드) =====
 const CARDS=[
- {id:'gojeong',n:'고정도',own:'강동 손견·손책의 보검',eff:'직선 관통 +1',col:'#3a7bd8',apply:()=>{G.cardPierce=(G.cardPierce||0)+1;}},
- {id:'igwang',n:'이광의 활',own:'한나라 무장 이광의 무기',eff:'유도 화살이 함께 나간다',col:'#b8862a',apply:()=>{G.cardHoming=(G.cardHoming||0)+1;}},
+ {id:'gojeong',n:'고정도',own:'강동 손견·손책의 보검',eff:'직선 관통 +1',col:'#3a7bd8',col:'#3a7bd8',apply:()=>{G.cardPierce=(G.cardPierce||0)+1;}},
+ {id:'igwang',n:'이광의 활',own:'한나라 무장 이광의 무기',eff:'유도 화살이 함께 나간다',col:'#b8862a',col:'#b8862a',apply:()=>{G.cardHoming=(G.cardHoming||0)+1;}},
  {id:'bangcheon',n:'방천화극',own:'비장 여포의 극',eff:'공격력 +20%',col:'#c03a2a',apply:()=>{G.cardDmg+=.2;}},
- {id:'cheongryong',n:'청룡언월도',own:'미염공 관우의 도',eff:'공격 속도 +15%',col:'#2a8a4a',apply:()=>{G.cardRate+=.15;}},
- {id:'jangpal',n:'장팔사모',own:'연인 장비의 창',eff:'공격력 +12% · 속도 +8%',col:'#2a8a4a',apply:()=>{G.cardDmg+=.12;G.cardRate+=.08;}},
- {id:'taepyeong',n:'태평요술서',own:'천공장군 장각의 술서',eff:'기 게이지 획득 +25%',col:'#e8b818',apply:()=>{G.cardGauge+=.25;}},
+ {id:'cheongryong',n:'청룡언월도',own:'미염공 관우의 도',eff:'공격 속도 +15%',col:'#2a8a4a',col:'#2a8a4a',apply:()=>{G.cardRate+=.15;}},
+ {id:'jangpal',n:'장팔사모',own:'연인 장비의 창',eff:'공격력 +12% · 속도 +8%',col:'#2a8a4a',col:'#2a8a4a',apply:()=>{G.cardDmg+=.12;G.cardRate+=.08;}},
+ {id:'taepyeong',n:'태평요술서',own:'천공장군 장각의 술서',eff:'기 게이지 획득 +25%',col:'#e8b818',col:'#e8b818',apply:()=>{G.cardGauge+=.25;}},
  {id:'jeokto',n:'적토마',own:'여포의 명마',eff:'자석 범위 +120',col:'#c03a2a',apply:()=>{G.cardMagnet+=120;}},
  {id:'chunchu',n:'춘추좌씨전',own:'관우가 읽던 병서',eff:'경험치 +25%',col:'#6a8a3a',apply:()=>{G.cardExp+=.25;}},
- {id:'sonja',n:'손자병법',own:'병법의 정수',eff:'공격력 +15%',col:'#5a6a8a',apply:()=>{G.cardDmg+=.15;}},
- {id:'oksae',n:'옥새',own:'전국옥새',eff:'엽전 +25%',col:'#3a9a7a',apply:()=>{G.cardCoin+=.25;}},
- {id:'cheongnang',n:'청낭서',own:'화타의 의서',eff:'등갑 1개 획득',col:'#3a9a9a',apply:()=>{G.armor=1;}},
- {id:'jayung',n:'자웅일대검',own:'유현덕의 쌍검',eff:'공격 속도 +12%',col:'#8a6ad8',apply:()=>{G.cardRate+=.12;}},
+ {id:'sonja',n:'손자병법',own:'병법의 정수',eff:'공격력 +15%',col:'#5a6a8a',col:'#5a6a8a',apply:()=>{G.cardDmg+=.15;}},
+ {id:'oksae',n:'옥새',own:'전국옥새',eff:'엽전 +25%',col:'#3a9a7a',col:'#3a9a7a',apply:()=>{G.cardCoin+=.25;}},
+ {id:'cheongnang',n:'청낭서',own:'화타의 의서',eff:'등갑 1개 획득',col:'#3a9a9a',col:'#3a9a9a',apply:()=>{G.armor=1;}},
+ {id:'jayung',n:'자웅일대검',own:'유현덕의 쌍검',eff:'공격 속도 +12%',col:'#8a6ad8',col:'#8a6ad8',apply:()=>{G.cardRate+=.12;}},
 ];
 function addExp(v){if(!G||G.card)return;G.exp+=v*(1+(G.cardExp||0));
  if(G.exp>=G.expNext&&!G.down&&!G.dash&&G.phase!=='boss'){G.exp-=G.expNext;G.lv++;G.expNext=12+G.lv*8;
@@ -1332,7 +1332,8 @@ function drawSelect(){wood();paper(14,20,512,920);const now=performance.now()/10
  }
  // 맨 아래 — 두 버튼 높이 108 통일
  btn('뒤로',26,790,140,108,()=>{state='title';},'#3a6a9a',30);
- btn('출진',174,790,338,108,()=>newRun(),'#c8462a',46);
+ label('1장 1스테이지 · 황건적 (184년) · 15웨이브',VW/2,762,17,'#5a1e08','#fff3d0');
+ btn('출진',174,790,338,108,()=>{if(window.__protoStart)window.__protoStart(SAVE.main);},'#c8462a',46);
 }
 function popup(title){dim();img('ui_popup_panel',0,276,540,408);label(title,VW/2,276+48,30,'#5a1e08','#fff3d0');}
 let achBack='title';
@@ -1440,7 +1441,7 @@ requestAnimationFrame(loop);
 try{document.fonts.load('900 86px SamgukLogo');}catch(e){} // v1.13 로고 명조체 미리 불러오기
 achCheck(); // 새 버전 첫 로드: 이미 쌓인 누적 기록으로 업적을 바로 집계(타이틀 배지)
 // 테스트용 훅
-window.__G=()=>G;window.__start=()=>newRun();window.__state=()=>state;window.__end=()=>endRun();
+window.__toTitle=()=>{state='title';};window.__G=()=>G;window.__start=()=>newRun();window.__state=()=>state;window.__end=()=>endRun();
 window.__allkill=(n)=>{if(G){G.allkill={bonus:n||1234,t:0};}};
 // ===== 뮤즈: 1장 1스테이지 프로토타입 (D1·D2·D4·D9·D14·D15·D17·D18·D19) =====
 // 184년 황건적 15웨이브, 5W 정원지·10W 배원소·15W 장만성. 기존 러너 모드는 그대로 둔다.
@@ -1450,10 +1451,6 @@ const cv2=document.createElement('canvas');cv2.id='protoCv';
 cv2.style.cssText='position:fixed;inset:0;margin:auto;display:none;z-index:50;background:#2a1a08;touch-action:none';
 document.body.appendChild(cv2);
 const x2=cv2.getContext('2d');
-const btn=document.createElement('button');btn.textContent='1장 1스테이지 ▶';
-btn.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:51;display:none;padding:10px 22px;font:bold 17px sans-serif;color:#fff6dc;background:#7a4a16;border:3px solid #e4a627;border-radius:12px;cursor:pointer';
-document.body.appendChild(btn);
-setInterval(()=>{btn.style.display=(!P&&window.__state&&window.__state()==='title')?'block':'none';},400);
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv2.style.width=W*s+'px';cv2.style.height=H*s+'px';cv2.width=W*2;cv2.height=H*2;}
 addEventListener('resize',fit);fit();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1466,20 +1463,23 @@ const CARDS=[
  {id:'gojeong',n:'고정도',own:'강동 손견·손책의 보검',eff:'연격 속도 +18%',evo:['소패왕 연격','강동 일섬']},
  {id:'jayung',n:'자웅일대검',own:'유비의 쌍검',eff:'좌우 쌍검 추가',evo:['쌍검회전','인의의 검']},
  {id:'igwang',n:'이광의 활',own:'한나라 무장 이광의 활',eff:'유도 화살 추가',evo:['백보천양','연주전']},
- {id:'cheonggang',n:'청강검',own:'조조의 보검',eff:'넉백 + 공격력 +10%',evo:['장판돌파','청강일섬']},
- {id:'daebu',n:'대부',own:'서황의 큰 도끼',eff:'부메랑 도끼 추가',evo:['번성돌파','대부회전']},
+ {id:'cheonggang',n:'청강검',own:'조조의 보검',eff:'넉백 + 공격력 +10%',col:'#5a6a8a',evo:['장판돌파','청강일섬']},
+ {id:'daebu',n:'대부',own:'서황의 큰 도끼',eff:'부메랑 도끼 추가',col:'#c03a2a',evo:['번성돌파','대부회전']},
  {id:'taepyeong',n:'태평요술서',own:'장각의 비술서',eff:'주기적 낙뢰',evo:['황천뇌격','태평청령']},
  {id:'sonja',n:'손자병법',own:'손무의 병법서',eff:'공격력 +15%'},
  {id:'cheongnang',n:'청낭서',own:'화타의 의서',eff:'체력 40 회복'},
- {id:'jeokro',n:'적로',own:'유비를 태운 명마',eff:'자석 범위 +90'},
+ {id:'jeokro',n:'적로',own:'유비를 태운 명마',eff:'자석 범위 +90',col:'#c03a2a'},
  {id:'oksae',n:'옥새',own:'한나라의 전국옥새',eff:'경험치 +20%'}];
 let P=null,lastT=0,drag=null;
-function start(){P={t:0,wave:0,queue:0,spawnT:0,en:[],sh:[],esh:[],gems:[],fx:[],
+const GENSPR={gy:['gy0','gy1','gy2'],zf:['g_zf0','g_zf1','g_zf2'],zl:['g_zl0','g_zl1','g_zl2'],xh:['g_xh0','g_xh1','g_xh2'],sc:['g_sc0','g_sc1','g_sc2'],tsc:['g_tsc0','g_tsc1','g_tsc2']};
+const GENNAME={gy:'관우',zf:'장비',zl:'장료',xh:'서황',sc:'손책',tsc:'태사자'};
+const GENSHOT={gy:'sh0',zf:'sh1',zl:'sh2',xh:'sh3',sc:'sh4',tsc:'sh5'};
+function start(genId){const gen=GENSPR[genId]?genId:'gy';P={gen:gen,t:0,wave:0,queue:0,spawnT:0,en:[],sh:[],esh:[],gems:[],fx:[],
  px:W/2,py:800,hp:100,maxhp:100,lv:1,exp:0,expNext:10,fireT:0,boltT:3,kills:0,
  dmg:1,rate:1,spread:0,side:0,homing:0,boom:0,knock:0,bolt:0,magnet:130,expMul:1,
  cards:{cheongryong:1},evolved:{},cardPick:null,evoPick:null,banner:null,intro:2.6,
  reviveUsed:false,dead:false,clear:false,slow:0,inv:0,scroll:0,msg:''};
- cv2.style.display='block';btn.style.display='none';nextWave();lastT=performance.now();requestAnimationFrame(loop);}
+ cv2.style.display='block';nextWave();lastT=performance.now();requestAnimationFrame(loop);}
 function nextWave(){P.wave++;if(P.wave>15){P.clear=true;return;}
  P.queue=6+P.wave*2;P.spawnT=0.5;
  const b=BOSSES[P.wave];
@@ -1575,27 +1575,31 @@ function txt(s,x,y,size,col,align){x2.font='bold '+size+'px sans-serif';x2.textA
  x2.strokeText(s,x,y);x2.fillStyle=col||'#fff6dc';x2.fillText(s,x,y);}
 function rr(x,y,w,h,r){x2.beginPath();x2.moveTo(x+r,y);x2.arcTo(x+w,y,x+w,y+h,r);
  x2.arcTo(x+w,y+h,x,y+h,r);x2.arcTo(x,y+h,x,y,r);x2.arcTo(x,y,x+w,y,r);x2.closePath();}
-function drawCards(list,isEvo){ // D14: 화면 가운데 목재 현판 + 양피지 가로 카드
- x2.fillStyle='rgba(0,0,0,.45)';x2.fillRect(0,0,W,H);
- x2.fillStyle='#5a3410';rr(14,300,W-28,360,16);x2.fill();
- x2.strokeStyle='#e4a627';x2.lineWidth=4;rr(14,300,W-28,360,16);x2.stroke();
- txt(isEvo?'무기 진화 — 하나를 골라라':'레벨 업! 카드를 골라라',W/2,338,26,'#ffe08a');
- const n=list.length,cw=n===2?210:160,gap=14,total=n*cw+(n-1)*gap,x0=(W-total)/2;
- list.forEach((c,i)=>{const x=x0+i*(cw+gap),y=372;
-  x2.fillStyle='#f3e2b8';rr(x,y,cw,258,12);x2.fill();
-  x2.strokeStyle='#8a5a20';x2.lineWidth=3;rr(x,y,cw,258,12);x2.stroke();
-  txt(isEvo?c.evo[i]:c.n,x+cw/2,y+52,25,'#5a2a08');
-  txt(isEvo?c.n+'의 진화':c.own,x+cw/2,y+96,15,'#8a5a20');
-  txt(isEvo?(i===0?'공격력 크게 증가':'속도·산탄 증가'):c.eff,x+cw/2,y+150,16,'#3a2a10');
-  if(!isEvo)txt('Lv.'+(P.cards[c.id]||0)+' → '+((P.cards[c.id]||0)+1),x+cw/2,y+205,17,'#a03a10');
-  c._rect={x,y,w:cw,h:258};});}
+function wrap2(t,x,y,maxW,lh){let line='',yy=y;for(const ch of t){if(x2.measureText(line+ch).width>maxW&&line){x2.fillText(line,x,yy);line=ch;yy+=lh;}else line+=ch;}if(line)x2.fillText(line,x,yy);}
+function drawCards(list,isEvo){ // D14: 기존 drawCards와 같은 디자인 — 가운데만, 목재 현판 + 양피지 가로 카드
+ x2.fillStyle='rgba(20,10,2,.45)';x2.fillRect(0,120,W,520); // 전장은 위아래로 비쳐 보인다
+ x2.fillStyle='#5c3a20';rr(150,140,240,52,12);x2.fill();x2.strokeStyle='#d4a454';x2.lineWidth=3;rr(150,140,240,52,12);x2.stroke();
+ x2.fillStyle='#ffe8b4';x2.font='900 28px sans-serif';x2.textAlign='center';x2.textBaseline='alphabetic';
+ x2.fillText(isEvo?'무기 진화':'무기 선택',W/2,176);
+ const n=list.length,cw=n===2?210:160,gap=n===2?24:12,total=n*cw+(n-1)*gap,x0=(W-total)/2;
+ list.forEach((c,i)=>{const x=x0+i*(cw+gap),y=215,h=330,lv=P.cards[c.id]||0;
+  x2.fillStyle='#f4e6c4';rr(x,y,cw,h,14);x2.fill();x2.strokeStyle=c.col||'#8a5a20';x2.lineWidth=5;rr(x,y,cw,h,14);x2.stroke();
+  x2.fillStyle='#3c2814';x2.font='900 24px sans-serif';x2.fillText(isEvo?c.evo[i]:c.n,x+cw/2,y+42);
+  x2.fillStyle=c.col||'#8a5a20';x2.font='900 17px sans-serif';
+  x2.fillText(isEvo?'진화':(lv?('강화 Lv.'+lv+' → '+(lv+1)):'신규 Lv.1'),x+cw/2,y+72);
+  x2.font='900 54px sans-serif';x2.fillText((isEvo?c.evo[i]:c.n)[0],x+cw/2,y+150);
+  x2.fillStyle='#6a4a2a';x2.font='bold 16px sans-serif';wrap2(isEvo?c.n+'의 진화':c.own,x+cw/2,y+195,cw-24,22);
+  x2.fillStyle='#2a1c0c';x2.font='900 17px sans-serif';
+  wrap2(isEvo?(i===0?'공격력 크게 증가':'속도·산탄 증가'):c.eff,x+cw/2,y+262,cw-24,23);
+  c._rect={x,y,w:cw,h};});
+ x2.fillStyle='#fff';x2.font='900 19px sans-serif';x2.fillText('하나를 눌러 선택하세요',W/2,590);}
 function draw(){x2.setTransform(2,0,0,2,0,0);
  const bg=window.IMG&&IMG.road1;
  if(bg&&bg.width){for(let y=-H+P.scroll;y<H;y+=H)x2.drawImage(bg,0,y,W,H);}
  else{x2.fillStyle='#3a2a14';x2.fillRect(0,0,W,H);}
  for(const g of P.gems){x2.fillStyle='#5ad8ff';x2.beginPath();
   x2.moveTo(g.x,g.y-10);x2.lineTo(g.x+8,g.y);x2.lineTo(g.x,g.y+10);x2.lineTo(g.x-8,g.y);x2.fill();}
- for(const e of P.en){const name=e.boss?e.boss.img:e.k==='tank'?'e_bd0':e.k==='arch'?'e_gj0':'e_hy0';
+ for(const e of P.en){const fr=Math.floor(P.t*6+e.t)%4;const name=e.boss?e.boss.img:e.k==='tank'?'e_bd'+fr:e.k==='arch'?'e_gj'+fr:'e_hy'+fr;
   if(!img(name,e.x,e.y,e.boss?190:e.r*2.6)){x2.fillStyle=e.boss?'#c03a2a':'#e8b818';
    x2.beginPath();x2.arc(e.x,e.y,e.r,0,7);x2.fill();}
   if(e.boss){txt(e.boss.n,e.x,e.y-112,24,'#ffe08a');
@@ -1607,7 +1611,8 @@ function draw(){x2.setTransform(2,0,0,2,0,0);
  for(const f of P.fx){if(f.k==='bolt'){x2.strokeStyle='#fff05a';x2.lineWidth=5;
    x2.beginPath();x2.moveTo(f.x,f.y-160);x2.lineTo(f.x-14,f.y-60);x2.lineTo(f.x+10,f.y-60);
    x2.lineTo(f.x,f.y);x2.stroke();}}
- if(!(P.inv>0&&Math.floor(P.t*14)%2)){if(!img('gy0',P.px,P.py,120)){
+ x2.fillStyle='rgba(90,50,10,.28)';x2.beginPath();x2.ellipse(P.px,P.py+52,42,10,0,0,7);x2.fill();
+  if(!(P.inv>0&&Math.floor(P.t*14)%2)){if(!img(GENSPR[P.gen][Math.floor(P.t*7)%3],P.px,P.py,120)){
   x2.fillStyle='#2a8a4a';x2.beginPath();x2.arc(P.px,P.py,28,0,7);x2.fill();}}
  // HUD
  x2.fillStyle='rgba(0,0,0,.55)';x2.fillRect(0,0,W,54);
@@ -1620,8 +1625,8 @@ function draw(){x2.setTransform(2,0,0,2,0,0);
  if(P.intro>0){x2.fillStyle='rgba(0,0,0,.55)';x2.fillRect(0,392,W,86);
   txt('184년, 장각이 황건을 두르고 일어섰다.',W/2,424,23,'#fff6dc');
   txt('1장 1스테이지 — 황건적',W/2,456,18,'#ffe08a');}
- if(P.banner){x2.fillStyle='rgba(90,20,8,.88)';x2.fillRect(0,120,W,58);
-  txt(P.banner.txt,W/2,149,25,'#ffe08a');}
+ if(P.banner){x2.fillStyle='rgba(90,20,8,.88)';x2.fillRect(0,132,W,58);
+  txt(P.banner.txt,W/2,161,25,'#ffe08a');}
  if(P.msg)txt(P.msg,W/2,H-40,19,'#ffe08a');
  if(P.cardPick)drawCards(P.cardPick,false);
  if(P.evoPick)drawCards([{...P.evoPick},{...P.evoPick}],true);
@@ -1641,7 +1646,7 @@ function draw(){x2.setTransform(2,0,0,2,0,0);
   txt('황건적의 난은 184년에 일어났다.',W/2,508,21,'#fff6dc');
   txt('후한이 무너지는 시작이었다.',W/2,540,21,'#fff6dc');
   x2.fillStyle='#c8462a';rr(90,620,360,70,14);x2.fill();
-  txt('닫기',W/2,655,26,'#fff');}}
+  txt('타이틀로',W/2,655,26,'#fff');}}
 function loop(now){if(!P)return;const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
  update(dt);draw();if(P)requestAnimationFrame(loop);}
 function pos(e){const r=cv2.getBoundingClientRect();
@@ -1654,17 +1659,15 @@ cv2.addEventListener('pointerdown',e=>{if(!P)return;const p=pos(e);
   if(i>=0)applyEvo(P.evoPick,i);return;}
  if(P.dead){if(!P.reviveUsed&&p.x>90&&p.x<450&&p.y>576&&p.y<648){
    P.reviveUsed=true;P.dead=false;P.hp=P.maxhp*0.6;P.inv=2;P.esh=[];P.msg='화타 부활!';}
-  else if(p.x>90&&p.x<450&&p.y>676&&p.y<740){P=null;cv2.style.display='none';}
+  else if(p.x>90&&p.x<450&&p.y>676&&p.y<740){P=null;cv2.style.display='none';if(window.__toTitle)window.__toTitle();}
   return;}
- if(P.clear){if(p.x>90&&p.x<450&&p.y>620&&p.y<690){P=null;cv2.style.display='none';}return;}
+ if(P.clear){if(p.x>90&&p.x<450&&p.y>620&&p.y<690){P=null;cv2.style.display='none';if(window.__toTitle)window.__toTitle();}return;}
  drag={x:p.x,y:p.y,px:P.px,py:P.py};});
 cv2.addEventListener('pointermove',e=>{if(!drag||!P)return;const p=pos(e);
  P.px=clamp(drag.px+(p.x-drag.x)*1.25,34,W-34);
  P.py=clamp(drag.py+(p.y-drag.y)*1.15,420,H-60);});
 addEventListener('pointerup',()=>{if(drag&&P)P.slow=0.6;drag=null;});
-btn.addEventListener('click',start);
 window.__proto=()=>P;window.__protoStart=start;
-if(new URLSearchParams(location.search).has('proto'))setTimeout(start,600);
 })();
 
 </script></body></html>
