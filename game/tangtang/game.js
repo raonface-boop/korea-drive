@@ -259,13 +259,13 @@ function buildBG() {
   glow.addColorStop(0, 'rgba(255,252,225,.85)'); glow.addColorStop(.45, 'rgba(255,248,215,.28)'); glow.addColorStop(1, 'rgba(255,248,215,0)');
   g.fillStyle = glow; g.fillRect(0, 0, W, H);
   // 모래 결 (얕은 곡선 무늬)
-  for (let i = 0; i < 16; i++) {
-    const y = H * (.22 + i * .052);
+  for (let i = 0; i < 9; i++) {
+    const y = H * (.24 + i * .085);
     g.beginPath();
     g.moveTo(-30, y);
-    g.bezierCurveTo(W * .28, y - 22, W * .62, y + 26, W + 30, y - 10);
-    g.strokeStyle = i % 3 === 0 ? 'rgba(255,250,226,.30)' : 'rgba(180,140,84,.10)';
-    g.lineWidth = i % 3 === 0 ? 10 : 7;
+    g.bezierCurveTo(W * .3, y - 18, W * .66, y + 22, W + 30, y - 8);
+    g.strokeStyle = i % 2 === 0 ? 'rgba(255,250,226,.16)' : 'rgba(180,140,84,.07)';
+    g.lineWidth = i % 2 === 0 ? 12 : 9;
     g.lineCap = 'round';
     g.stroke();
   }
@@ -323,8 +323,9 @@ function buildBG() {
     g.fillStyle = col; g.fill();
     g.strokeStyle = 'rgba(43,26,14,.5)'; g.lineWidth = 2.5; g.stroke();
   };
-  banner(26, H - 96, '#e8402e');
+  banner(W * .2, H - 100, '#e8402e');
   banner(W - 30, H * .38, '#e8b422');
+  banner(W * .84, H - 150, '#2f8f36');
   // 바위
   const rock = (x, y, s) => {
     g.save(); g.translate(x, y); g.scale(s, s);
@@ -332,9 +333,9 @@ function buildBG() {
     g.fillStyle = '#d3c9b1'; g.strokeStyle = '#8a7c60'; g.lineWidth = 3; g.fill(); g.stroke();
     g.restore();
   };
-  rock(W - 42, H - 116, .95); rock(34, H - 176, .62);
+  rock(W * .8, H - 190, .9); rock(34, H - 176, .62);
   g.fillStyle = 'rgba(90,70,40,.5)'; g.font = 'bold 20px Jua, sans-serif'; g.textAlign = 'center';
-  g.fillText('義', W - 42, H - 108);
+  g.fillText('義', W * .8, H - 182);
   // 통
   const barrel = (x, y) => {
     g.fillStyle = '#b5713a'; g.strokeStyle = '#5a3a1a'; g.lineWidth = 3;
@@ -357,7 +358,7 @@ function newGame() {
     t: 0, wave: 0, state: 'play', slow: false, revived: false, kills: 0, gold: 0,
     weapons: [], supports: [], enemies: [], bullets: [], ebullets: [], gems: [], trails: [],
     floats: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0,
-    player: { x: W / 2, y: H * .74, r: 18, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0 }
+    player: { x: W / 2, y: H * .66, r: 18, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0 }
   };
   SAVE.rice = Math.max(0, SAVE.rice - 1);
   saveNow();
@@ -385,7 +386,7 @@ function startWave(n) {
     if (n >= 10) showBanner();
   } else {
     S.boss = null;
-    S.spawnLeft = Math.min(46, 10 + n * 3);
+    S.spawnLeft = Math.min(56, 14 + n * 4);
   }
   if ([4, 8, 12].includes(n)) S.box = { x: rnd(60, W - 60), y: rnd(240, H * .6), r: 20 };
   else if (n >= 6 && n <= 14 && Math.random() < .14) S.box = { x: rnd(60, W - 60), y: rnd(240, H * .6), r: 20 };
@@ -398,7 +399,7 @@ function showBanner() {
 
 function spawnEnemy() {
   const w = S.wave;
-  if (S.enemies.length > 46) return;
+  if (S.enemies.length > 52) return;
   const roll = Math.random();
   const kind = w >= 6 && roll < .24 ? 'archer' : (w >= 6 && roll < .42 ? 'shield' : 'grunt');
   const hp = 320 + w * 190;
@@ -770,7 +771,7 @@ function update(dt) {
 
   if (S.spawnLeft > 0) {
     S.spawnT -= edt;
-    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = Math.max(0.28, 0.95 - S.wave * 0.04); }
+    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = Math.max(0.24, 0.72 - S.wave * 0.028); }
   }
   // 무기
   for (const wp of S.weapons) {
@@ -956,7 +957,7 @@ function draw() {
   // 적
   for (const e of S.enemies) {
     const isBoss = !!e.boss;
-    const size = isBoss ? 116 : (e.kind === 'shield' ? 64 : 58);
+    const size = isBoss ? 116 : (e.kind === 'shield' ? 68 : 62);
     const img = isBoss ? IMG.boss : IMG.enemy;
     const bob = Math.sin(S.t * 7 + e.seed) * 2;
     ctx.save();
