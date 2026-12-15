@@ -390,7 +390,7 @@ function startWave(n) {
     if (n >= 10) showBanner();
   } else {
     S.boss = null;
-    S.spawnLeft = Math.min(70, 20 + n * 5);
+    S.spawnLeft = Math.min(56, 14 + n * 3);
   }
   if ([4, 8, 12].includes(n)) S.box = { x: rnd(60, W - 60), y: rnd(240, H * .6), r: 20 };
   else if (n >= 6 && n <= 14 && Math.random() < .14) S.box = { x: rnd(60, W - 60), y: rnd(240, H * .6), r: 20 };
@@ -830,14 +830,14 @@ function update(dt) {
       e.t = 0;
       S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, r: 6 });
     }
-    if (e.boss && e.t > 2.6) {
+    if (e.boss && e.t > 3.4) {
       e.t = 0;
       for (let i = 0; i < 8; i++) {
         const ba = i / 8 * Math.PI * 2;
-        S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(ba) * 165, vy: Math.sin(ba) * 165, r: 6 });
+        S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(ba) * 150, vy: Math.sin(ba) * 150, r: 6 });
       }
     }
-    if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r && S.hurtCd <= 0) { hurt(45); S.hurtCd = 0.5; }
+    if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r && S.hurtCd <= 0) { hurt(50); S.hurtCd = 0.55; }
   }
   // 적끼리 밀어내기 — 한 점에 겹쳐 쌓이지 않게 한다
   for (let i = 0; i < S.enemies.length; i++) {
@@ -861,7 +861,7 @@ function update(dt) {
   // 적 탄
   for (const b of S.ebullets) {
     b.x += b.vx * edt; b.y += b.vy * edt;
-    if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r) { hurt(62); b.dead = true; }
+    if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r && S.hurtCd <= 0) { hurt(40); S.hurtCd = 0.35; b.dead = true; }
   }
   S.ebullets = S.ebullets.filter((b) => !b.dead && b.y < H + 40 && b.y > -40);
 
