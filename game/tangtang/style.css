@@ -479,3 +479,11 @@ body{
   background:rgba(20,12,4,.88);color:#fff4d6;border:2px solid #ffd23f;border-radius:999px;
   padding:7px 16px;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.45);white-space:nowrap;
 }
+
+/* 네오 브루탈 오버라이드 (2026-12-16) */
+body{background:#F4F1DE!important;color:#111827}
+.card,.panel,.btn,button,.tab,.room{border:3px solid #111827!important;box-shadow:4px 4px 0 #111827!important}
+button{transition:transform .15s cubic-bezier(.2,1.4,.3,1)}
+button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111827!important}
+@keyframes nbpop{0%{transform:translateY(36px) scale(.92);opacity:0}60%{transform:translateY(-6px) scale(1.03)}100%{transform:none;opacity:1}}
+.lvCard,.card{animation:nbpop .45s cubic-bezier(.2,1.4,.3,1) both}

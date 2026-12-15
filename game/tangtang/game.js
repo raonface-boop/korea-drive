@@ -83,14 +83,14 @@ const SUPPORTS = [
   { id: 'gourd', name: '표주박', owner: '술법사의 것', icon: 'gourd', desc: '경험치 자석 범위 증가' }
 ];
 const GENERALS = [
-  { name: '관우', img: 'guanyu', weapon: 'cheongryong', passiveName: '청룡의 가호', passiveEff: '약점 피해 +20%', passive: 'atk' },
-  { name: '장비', img: 'zhangfei', weapon: 'jangpal', passiveName: '호통', passiveEff: '적을 밀쳐낸다', passive: 'knock' },
-  { name: '유비', img: 'liubei', weapon: 'jaung', passiveName: '인덕', passiveEff: '레벨업 시 체력 회복', passive: 'heal' },
-  { name: '조조', img: 'caocao', weapon: 'uicheon', passiveName: '간웅', passiveEff: '경험치 +15%', passive: 'exp' },
-  { name: '손견', img: 'sunjian', weapon: 'gojeong', passiveName: '강동호', passiveEff: '화염 피해 +20%', passive: 'fire' },
-  { name: '태사자', img: 'taishici', weapon: 'sugeuk', passiveName: '신사', passiveEff: '이동 속도 +12%', passive: 'spd' }
+  { name: '관우', img: 'guanyu', weapon: 'cheongryong', passiveName: '청룡의 가호 · 무력97 통솔93', passiveEff: '약점 피해 +20% · 부장 관평(업적 해금)', passive: 'atk' },
+  { name: '장비', img: 'zhangfei', weapon: 'jangpal', passiveName: '호통 · 무력98 통솔80', passiveEff: '적을 밀쳐낸다 · 부장 장포(업적 해금)', passive: 'knock' },
+  { name: '손책', img: 'sunjian', weapon: 'gojeong', passiveName: '소패왕 · 무력92 통솔91', passiveEff: '화염 피해 +20% · 부장 주유(업적 해금)', passive: 'fire' },
+  { name: '태사자', img: 'taishici', weapon: 'sugeuk', passiveName: '신궁 · 무력93 통솔76', passiveEff: '이동 속도 +12% · 부장 추후 확장', passive: 'spd' },
+  { name: '장료', img: 'caocao', weapon: 'cheonggang', passiveName: '돌격 · 무력92 통솔94', passiveEff: '경험치 +15% · 부장 이전(업적 해금)', passive: 'exp' },
+  { name: '서황', img: 'liubei', weapon: 'daebu', passiveName: '엄정 · 무력90 통솔88', passiveEff: '레벨업 시 체력 회복 · 부장 추후 확장', passive: 'heal' }
 ];
-const BOSSES = { 5: { name: '정원지', hp: 9000 }, 10: { name: '배원소', hp: 22000 }, 15: { name: '장만성', hp: 42000 } };
+const BOSSES = { 5: { name: '정원지', hp: 16000 }, 10: { name: '배원소', hp: 38000 }, 15: { name: '장만성', hp: 72000 } };
 const EXP_NEED = [7, 8, 10, 12, 20, 26, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57];
 const ATTRS = ['뇌', '화염', '냉기', '바람', '물리'];
 const SPRITE_SRC = {
@@ -386,11 +386,11 @@ function startWave(n) {
       boss: true, speed: n === 15 ? 46 : 36, weak: ['뇌', '화염', '냉기'][n / 5 - 1], t: 0, seed: Math.random() * 9
     };
     S.enemies.push(S.boss);
-    S.spawnLeft = 6 + n;
+    S.spawnLeft = 10 + n * 2;
     if (n >= 10) showBanner();
   } else {
     S.boss = null;
-    S.spawnLeft = Math.min(56, 14 + n * 3);
+    S.spawnLeft = Math.min(80, 20 + n * 5);
   }
   if ([4, 8, 12].includes(n)) S.box = { x: rnd(60, W - 60), y: rnd(240, H * .6), r: 20 };
   else if (n >= 6 && n <= 14 && Math.random() < .14) S.box = { x: rnd(60, W - 60), y: rnd(240, H * .6), r: 20 };
@@ -406,10 +406,10 @@ function spawnEnemy() {
   if (S.enemies.length > 60) return;
   const roll = Math.random();
   const kind = w >= 6 && roll < .24 ? 'archer' : (w >= 6 && roll < .42 ? 'shield' : 'grunt');
-  const hp = 320 + w * 190;
+  const hp = 520 + w * 320;
   S.enemies.push({
     x: rnd(58, W - 34), y: rnd(252, 288), r: kind === 'shield' ? 16 : 14,
-    hp, maxhp: hp, speed: rnd(40, 58) + w * 2.4, kind,
+    hp, maxhp: hp, speed: rnd(52, 74) + w * 3.4, kind,
     weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0
   });
 }
@@ -984,7 +984,7 @@ function draw() {
   // 적
   for (const e of S.enemies) {
     const isBoss = !!e.boss;
-    const size = isBoss ? 150 : (e.kind === 'shield' ? 74 : 68);
+    const size = isBoss ? 110 : (e.kind === 'shield' ? 54 : 50);
     const img = isBoss ? IMG.boss : IMG.enemy;
     const bob = Math.sin(S.t * 7 + e.seed) * 2;
     ctx.save();
@@ -1042,7 +1042,7 @@ function draw() {
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 26, 24, 9, 0, 0, 7); ctx.fill();
   ctx.restore();
   const pimg = IMG[GENERALS[heroIdx].img];
-  if (pimg.complete && pimg.naturalWidth) ctx.drawImage(pimg, p.x - 65, p.y - 70, 130, 130);
+  if (pimg.complete && pimg.naturalWidth) ctx.drawImage(pimg, p.x - 42 + Math.sin(performance.now()/100)*2, p.y - 46, 84, 84);
   else { ctx.fillStyle = '#2e6e46'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
   // 데미지 숫자
   ctx.textAlign = 'center';
