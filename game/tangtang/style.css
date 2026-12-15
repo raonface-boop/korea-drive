@@ -379,7 +379,7 @@ body{
 /* =========================================================
    레벨업 (전술 선택)
    ========================================================= */
-#levelup{background:rgba(14,9,4,.55);justify-content:center;gap:0;padding-top:6px}
+#levelup{background:rgba(14,9,4,.48);justify-content:center;gap:0;padding-top:6px}
 .ribbon{position:relative;width:100%;max-width:420px;height:84px;display:flex;align-items:center;justify-content:center;flex:none}
 .ribbonSvg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 0 rgba(60,0,4,.35))}
 .ribbonTxt{
@@ -428,7 +428,7 @@ body{
 /* =========================================================
    룰렛
    ========================================================= */
-#roulette{background:rgba(38,24,8,.6);justify-content:center;gap:7px}
+#roulette{background:rgba(38,24,8,.55);justify-content:center;gap:7px}
 .supBanner{position:relative;width:100%;max-width:400px;display:flex;align-items:center;justify-content:center;flex:none}
 .supTxt{
   font-family:'Black Han Sans',sans-serif;font-size:46px;letter-spacing:3px;
