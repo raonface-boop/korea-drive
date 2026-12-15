@@ -269,9 +269,10 @@ body{
 }
 .waveBar .wbTop{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:11px;color:#dbe9ff;white-space:nowrap;
   background:rgba(10,23,39,.8);border-radius:6px;padding:0 5px;border:1px solid #050d1a}
-.waveBar .mark{position:absolute;left:50%;transform:translate(-50%,50%);display:flex;align-items:center;gap:2px;color:#fff;font-size:11px}
-.waveBar .mark svg{width:15px;height:15px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
-.waveBar .mark span{font-family:'Black Han Sans',sans-serif;font-size:10px;color:#e7f0ff;position:absolute;left:17px;top:-1px}
+.waveBar .mark{position:absolute;left:50%;transform:translate(-50%,50%);display:flex;align-items:center;gap:2px;z-index:2}
+.waveBar .mark svg{width:16px;height:16px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
+.waveBar .mark b{font-family:'Black Han Sans',sans-serif;font-size:10px;color:#e7f0ff;background:rgba(6,14,26,.92);
+  border:1px solid #0a1727;border-radius:5px;padding:0 3px;line-height:1.35}
 .waveBar .now{
   position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);
   min-width:30px;text-align:center;background:linear-gradient(#ffe07a,#ffab14);border:2px solid #050d1a;border-radius:8px;

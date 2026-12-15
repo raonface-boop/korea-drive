@@ -23,7 +23,7 @@ const ICONS = {
   starOff: `<svg viewBox="0 0 32 32"><path d="M16 2 l4.3 9 10 1.3 -7.3 6.9 1.9 9.9 -8.9 -4.9 -8.9 4.9 1.9 -9.9 -7.3 -6.9 10 -1.3 z" fill="#cdbfa4" stroke="#8a7a60" stroke-width="2.4" stroke-linejoin="round"/></svg>`,
   chest: `<svg viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="28" rx="5" fill="#b5713a" stroke="${OL}" stroke-width="4"/><path d="M8 30 c0 -10 10 -16 24 -16 s24 6 24 16" fill="#d68d4c" stroke="${OL}" stroke-width="4"/><rect x="27" y="30" width="10" height="12" rx="2" fill="#ffd23f" stroke="${OL}" stroke-width="3"/><path d="M12 48 h40" stroke="#8a4a1e" stroke-width="3" opacity=".6"/></svg>`,
   shop: `<svg viewBox="0 0 64 64"><path d="M8 24 L16 12 H48 L56 24 Z" fill="#7a5ae0" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><rect x="12" y="24" width="40" height="28" rx="3" fill="#f2e2c0" stroke="${OL}" stroke-width="4"/><rect x="24" y="34" width="16" height="18" rx="2" fill="#8a5a2b" stroke="${OL}" stroke-width="3"/><circle cx="40" cy="43" r="2.5" fill="#ffd23f"/><path d="M8 24 h48" stroke="${OL}" stroke-width="4"/></svg>`,
-  armor: `<svg viewBox="0 0 64 64"><path d="M32 6 c8 0 13 5 13 12 v6 c0 4 -3 7 -7 8 l-1 20 h-10 l-1 -20 c-4 -1 -7 -4 -7 -8 v-6 c0 -7 5 -12 13 -12 Z" fill="#cfd9e6" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M32 8 v44" stroke="${OL}" stroke-width="3" opacity=".45"/><path d="M20 20 h24" stroke="#8a5a2b" stroke-width="4"/><path d="M40 6 c6 4 8 12 6 20" stroke="#e8402e" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`,
+  armor: `<svg viewBox="0 0 64 64"><path d="M13 38 a19 19 0 0 1 38 0 v5 H13 Z" fill="#cfd9e6" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><rect x="23" y="30" width="18" height="6" rx="2" fill="#5a6b82" stroke="${OL}" stroke-width="2.4"/><rect x="11" y="43" width="42" height="9" rx="4" fill="#b5713a" stroke="${OL}" stroke-width="3"/><path d="M32 20 c1 -9 8 -13 15 -13 c-3 6 -4 10 -3 13" fill="#e8402e" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M26 27 v6 M38 27 v6" stroke="${OL}" stroke-width="2.4"/></svg>`,
   general: `<svg viewBox="0 0 64 64"><path d="M14 58 c0 -12 8 -20 18 -20 s18 8 18 20 Z" fill="#3f8f42" stroke="${OL}" stroke-width="4"/><circle cx="32" cy="28" r="13" fill="#f6d6a8" stroke="${OL}" stroke-width="4"/><path d="M17 22 c2 -10 28 -10 30 0 l-4 3 c-3 -6 -19 -6 -22 0 Z" fill="#ffd23f" stroke="${OL}" stroke-width="3"/><circle cx="27" cy="27" r="2.2" fill="${OL}"/><circle cx="37" cy="27" r="2.2" fill="${OL}"/><path d="M26 36 c3 3 9 3 12 0" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
   book: `<svg viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="4" fill="#b5713a" stroke="${OL}" stroke-width="4"/><rect x="14" y="14" width="36" height="36" rx="2" fill="#f6ead0" stroke="${OL}" stroke-width="2.5"/><path d="M32 14 v36" stroke="${OL}" stroke-width="2.5"/><text x="23" y="40" font-size="20" text-anchor="middle" fill="#5a3d06" font-family="Jua,sans-serif">魏</text><text x="42" y="40" font-size="20" text-anchor="middle" fill="#5a3d06" font-family="Jua,sans-serif">蜀</text></svg>`,
   swords: `<svg viewBox="0 0 64 64"><path d="M10 54 L46 16" stroke="#e9eef7" stroke-width="8" stroke-linecap="round"/><path d="M10 54 L46 16" stroke="${OL}" stroke-width="2" opacity=".4"/><path d="M18 16 L54 54" stroke="#c3ccdd" stroke-width="8" stroke-linecap="round"/><rect x="6" y="49" width="12" height="8" rx="3" transform="rotate(-45 12 53)" fill="#c98a2e" stroke="${OL}" stroke-width="2"/><rect x="46" y="49" width="12" height="8" rx="3" transform="rotate(45 52 53)" fill="#c98a2e" stroke="${OL}" stroke-width="2"/></svg>`,
@@ -47,7 +47,9 @@ const ICONS = {
   herb: `<svg viewBox="0 0 64 64"><path d="M32 54 c-2 -14 -10 -22 -20 -24 c10 -4 18 2 20 10 c2 -8 10 -14 20 -10 c-10 2 -18 10 -20 24 Z" fill="#5fc46a" stroke="${OL}" stroke-width="3.4" stroke-linejoin="round"/><path d="M32 54 v-8" stroke="#2f7a36" stroke-width="3"/><rect x="26" y="40" width="12" height="7" rx="3" fill="#e8402e" stroke="${OL}" stroke-width="2.6"/><circle cx="32" cy="14" r="5" fill="#ffd23f" stroke="${OL}" stroke-width="2.6"/></svg>`,
   book2: `<svg viewBox="0 0 64 64"><path d="M12 14 c8 -4 14 -2 20 2 c6 -4 12 -6 20 -2 v36 c-8 -4 -14 -2 -20 2 c-6 -4 -12 -6 -20 -2 Z" fill="#7fc46a" stroke="${OL}" stroke-width="3.6" stroke-linejoin="round"/><path d="M32 16 v36" stroke="${OL}" stroke-width="2.6"/><text x="32" y="40" font-size="17" text-anchor="middle" fill="#2b4a1a" font-family="Jua,sans-serif">兵</text></svg>`,
   paljin: `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="4" fill="#f2e2bd" stroke="${OL}" stroke-width="3.6"/><path d="M10 20 h44 M10 44 h44" stroke="${OL}" stroke-width="2.6" opacity=".45"/><circle cx="32" cy="32" r="9" fill="#fff" stroke="${OL}" stroke-width="2.6"/><path d="M32 23 a4.5 4.5 0 0 1 0 9 a4.5 4.5 0 0 0 0 9 a9 9 0 0 0 0 -18 Z" fill="${OL}"/><circle cx="14" cy="32" r="2.6" fill="#8a5a2b"/><circle cx="50" cy="32" r="2.6" fill="#8a5a2b"/></svg>`,
-  gourd: `<svg viewBox="0 0 64 64"><path d="M32 8 c5 0 7 4 7 8 c8 4 12 12 12 20 c0 12 -8 20 -19 20 s-19 -8 -19 -20 c0 -8 4 -16 12 -20 c0 -4 2 -8 7 -8 Z" fill="#f0a13c" stroke="${OL}" stroke-width="3.6" stroke-linejoin="round"/><path d="M25 24 c4 -2 10 -2 14 0" stroke="#fff0c0" stroke-width="3" fill="none"/><rect x="22" y="34" width="20" height="6" rx="3" fill="#e8402e" stroke="${OL}" stroke-width="2.4"/><path d="M46 40 c6 4 4 12 -2 12" stroke="#8a5a2b" stroke-width="3" fill="none"/></svg>`
+  gourd: `<svg viewBox="0 0 64 64"><path d="M32 8 c5 0 7 4 7 8 c8 4 12 12 12 20 c0 12 -8 20 -19 20 s-19 -8 -19 -20 c0 -8 4 -16 12 -20 c0 -4 2 -8 7 -8 Z" fill="#f0a13c" stroke="${OL}" stroke-width="3.6" stroke-linejoin="round"/><path d="M25 24 c4 -2 10 -2 14 0" stroke="#fff0c0" stroke-width="3" fill="none"/><rect x="22" y="34" width="20" height="6" rx="3" fill="#e8402e" stroke="${OL}" stroke-width="2.4"/><path d="M46 40 c6 4 4 12 -2 12" stroke="#8a5a2b" stroke-width="3" fill="none"/></svg>`,
+  lock: `<svg viewBox="0 0 64 64"><rect x="14" y="28" width="36" height="28" rx="7" fill="#93a3bb" stroke="${OL}" stroke-width="4"/><path d="M22 28 v-8 a10 10 0 0 1 20 0 v8" fill="none" stroke="${OL}" stroke-width="4"/><circle cx="32" cy="40" r="3.6" fill="${OL}"/><path d="M32 43 v6" stroke="${OL}" stroke-width="3.6"/></svg>`,
+  plus: `<svg viewBox="0 0 64 64"><path d="M32 16 v32 M16 32 h32" stroke="#9fb0c8" stroke-width="9" stroke-linecap="round"/></svg>`
 };
 
 const attrTone = {
@@ -250,7 +252,7 @@ function buildBG() {
   const g = c.getContext('2d');
   // 모래 바닥
   const base = g.createLinearGradient(0, 0, 0, H);
-  base.addColorStop(0, '#f8e4b6'); base.addColorStop(.4, '#f2d9a6'); base.addColorStop(1, '#dcb87e');
+  base.addColorStop(0, '#f6e0ae'); base.addColorStop(.4, '#efd198'); base.addColorStop(1, '#d6b077');
   g.fillStyle = base; g.fillRect(0, 0, W, H);
   // 위쪽 햇빛
   const glow = g.createRadialGradient(W * .72, H * .12, 10, W * .72, H * .12, H * .85);
@@ -265,7 +267,7 @@ function buildBG() {
     g.lineTo(W + 20, y + 26);
     g.bezierCurveTo(W * .65, y + 58, W * .3, y + 2, -20, y + 28);
     g.closePath();
-    g.fillStyle = i % 2 ? 'rgba(255,249,222,.22)' : 'rgba(196,156,98,.10)';
+    g.fillStyle = i % 2 ? 'rgba(255,249,222,.12)' : 'rgba(186,146,88,.07)';
     g.fill();
   }
   // 모래 알갱이
@@ -336,6 +338,10 @@ function buildBG() {
     g.beginPath(); g.moveTo(x - 14, y - 6); g.lineTo(x + 14, y - 6); g.stroke();
   };
   barrel(30, H - 44);
+  // 가장자리 어둡게
+  const vg = g.createRadialGradient(W / 2, H * .45, H * .22, W / 2, H * .5, H * .78);
+  vg.addColorStop(0, 'rgba(90,60,20,0)'); vg.addColorStop(1, 'rgba(90,60,20,.22)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
   bg = c;
 }
 
@@ -391,7 +397,7 @@ function spawnEnemy() {
   const kind = w >= 6 && roll < .24 ? 'archer' : (w >= 6 && roll < .42 ? 'shield' : 'grunt');
   const hp = 320 + w * 190;
   S.enemies.push({
-    x: rnd(40, W - 40), y: rnd(206, 236), r: kind === 'shield' ? 16 : 14,
+    x: rnd(58, W - 34), y: rnd(252, 288), r: kind === 'shield' ? 16 : 14,
     hp, maxhp: hp, speed: rnd(34, 52) + w * 2.2, kind,
     weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0
   });
@@ -725,22 +731,22 @@ function renderSlots() {
     const w = S.weapons[i];
     html += w
       ? `<div class="slot ${tierClass(w.stage)}">${ICONS[w.icon]}<span class="stg">${w.stage}</span></div>`
-      : `<div class="slot empty">${ICONS.swords}</div>`;
+      : `<div class="slot empty">${ICONS.lock}</div>`;
   }
   html += '</div><div class="slotRow"><span class="slotTag">지원</span>';
   for (let i = 0; i < 4; i++) {
     const s = S.supports[i];
     html += s ? `<div class="slot sup">${ICONS[s.icon]}<span class="stg">${s.stage || 1}</span></div>`
-      : `<div class="slot empty">${ICONS.gem}</div>`;
+      : `<div class="slot empty">${ICONS.plus}</div>`;
   }
   html += '</div>';
   panel.innerHTML = html;
 }
 function buildWaveBar() {
   const el = $('#waveBar');
-  let h = '<div class="wbFill" id="wbFill" style="height:0%"></div><div class="wbTop">웨이브</div>';
+  let h = '<div class="wbFill" id="wbFill" style="height:0%"></div>';
   [5, 10, 15].forEach((n) => {
-    h += `<div class="mark" style="bottom:${((n - 1) / 14 * 100).toFixed(1)}%">${ICONS.skull}<span>${n}</span></div>`;
+    h += `<div class="mark" style="bottom:${((n - 1) / 14 * 100).toFixed(1)}%">${ICONS.skull}<b>${n}</b></div>`;
   });
   h += '<div class="now" id="wbNow">1</div>';
   el.innerHTML = h;
@@ -944,7 +950,7 @@ function draw() {
   // 적
   for (const e of S.enemies) {
     const isBoss = !!e.boss;
-    const size = isBoss ? 104 : (e.kind === 'shield' ? 54 : 50);
+    const size = isBoss ? 116 : (e.kind === 'shield' ? 64 : 58);
     const img = isBoss ? IMG.boss : IMG.enemy;
     const bob = Math.sin(S.t * 7 + e.seed) * 2;
     ctx.save();
@@ -1002,7 +1008,7 @@ function draw() {
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 26, 24, 9, 0, 0, 7); ctx.fill();
   ctx.restore();
   const pimg = IMG[GENERALS[heroIdx].img];
-  if (pimg.complete && pimg.naturalWidth) ctx.drawImage(pimg, p.x - 48, p.y - 52, 96, 96);
+  if (pimg.complete && pimg.naturalWidth) ctx.drawImage(pimg, p.x - 55, p.y - 58, 110, 110);
   else { ctx.fillStyle = '#2e6e46'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
   // 데미지 숫자
   ctx.textAlign = 'center';
