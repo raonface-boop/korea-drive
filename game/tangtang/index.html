@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="frame">
@@ -39,7 +39,7 @@
             <stop offset="0" stop-color="#4fbdf0"/><stop offset=".45" stop-color="#9cdefa"/><stop offset="1" stop-color="#e9f8ff"/>
           </linearGradient>
           <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f6ead0"/><stop offset="1" stop-color="#c8a878"/>
+            <stop offset="0" stop-color="#efdfbe"/><stop offset=".55" stop-color="#dcc39a"/><stop offset="1" stop-color="#b99468"/>
           </linearGradient>
           <radialGradient id="sunG"><stop offset="0" stop-color="#fffce0" stop-opacity=".95"/><stop offset="1" stop-color="#fffce0" stop-opacity="0"/></radialGradient>
           <linearGradient id="terrace" x1="0" y1="0" x2="0" y2="1">
@@ -68,10 +68,11 @@
         <!-- 성벽과 성문 -->
         <g>
           <rect x="-10" y="316" width="450" height="140" fill="url(#wallG)"/>
-          <g fill="#f2e3c4">
-            <rect x="-10" y="300" width="36" height="22"/><rect x="42" y="300" width="36" height="22"/><rect x="94" y="300" width="36" height="22"/>
-            <rect x="300" y="300" width="36" height="22"/><rect x="352" y="300" width="36" height="22"/><rect x="404" y="300" width="36" height="22"/>
+          <g fill="#f7ecd6" stroke="#b08e60" stroke-width="2">
+            <rect x="-10" y="300" width="36" height="24"/><rect x="42" y="300" width="36" height="24"/><rect x="94" y="300" width="36" height="24"/>
+            <rect x="300" y="300" width="36" height="24"/><rect x="352" y="300" width="36" height="24"/><rect x="404" y="300" width="36" height="24"/>
           </g>
+          <rect x="-10" y="324" width="450" height="7" fill="#a5824f" opacity=".45"/>
           <path d="M168 456 L168 380 A47 47 0 0 1 262 380 L262 456 Z" fill="#6f4f32"/>
           <path d="M168 456 L168 380 A47 47 0 0 1 262 380 L262 456 Z" fill="none" stroke="#553a22" stroke-width="6"/>
           <g stroke="#bb9d76" stroke-width="3" opacity=".75">
@@ -327,6 +328,6 @@
 
   <div id="toast" class="toast hidden"></div>
 </div>
-<script src="game.js"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

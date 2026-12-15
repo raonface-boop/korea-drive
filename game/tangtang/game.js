@@ -23,7 +23,7 @@ const ICONS = {
   starOff: `<svg viewBox="0 0 32 32"><path d="M16 2 l4.3 9 10 1.3 -7.3 6.9 1.9 9.9 -8.9 -4.9 -8.9 4.9 1.9 -9.9 -7.3 -6.9 10 -1.3 z" fill="#cdbfa4" stroke="#8a7a60" stroke-width="2.4" stroke-linejoin="round"/></svg>`,
   chest: `<svg viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="28" rx="5" fill="#b5713a" stroke="${OL}" stroke-width="4"/><path d="M8 30 c0 -10 10 -16 24 -16 s24 6 24 16" fill="#d68d4c" stroke="${OL}" stroke-width="4"/><rect x="27" y="30" width="10" height="12" rx="2" fill="#ffd23f" stroke="${OL}" stroke-width="3"/><path d="M12 48 h40" stroke="#8a4a1e" stroke-width="3" opacity=".6"/></svg>`,
   shop: `<svg viewBox="0 0 64 64"><path d="M8 24 L16 12 H48 L56 24 Z" fill="#7a5ae0" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><rect x="12" y="24" width="40" height="28" rx="3" fill="#f2e2c0" stroke="${OL}" stroke-width="4"/><rect x="24" y="34" width="16" height="18" rx="2" fill="#8a5a2b" stroke="${OL}" stroke-width="3"/><circle cx="40" cy="43" r="2.5" fill="#ffd23f"/><path d="M8 24 h48" stroke="${OL}" stroke-width="4"/></svg>`,
-  armor: `<svg viewBox="0 0 64 64"><path d="M13 38 a19 19 0 0 1 38 0 v5 H13 Z" fill="#cfd9e6" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><rect x="23" y="30" width="18" height="6" rx="2" fill="#5a6b82" stroke="${OL}" stroke-width="2.4"/><rect x="11" y="43" width="42" height="9" rx="4" fill="#b5713a" stroke="${OL}" stroke-width="3"/><path d="M32 20 c1 -9 8 -13 15 -13 c-3 6 -4 10 -3 13" fill="#e8402e" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M26 27 v6 M38 27 v6" stroke="${OL}" stroke-width="2.4"/></svg>`,
+  armor: `<svg viewBox="0 0 64 64"><path d="M32 4 L54 12 V32 C54 46 44 54 32 60 C20 54 10 46 10 32 V12 Z" fill="#cfd9e6" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><path d="M32 4 L54 12 V32 C54 46 44 54 32 60 Z" fill="#b3c1d3"/><path d="M32 16 V50" stroke="${OL}" stroke-width="3.4" opacity=".6"/><path d="M20 24 H44" stroke="${OL}" stroke-width="3.4" opacity=".6"/><circle cx="32" cy="24" r="4" fill="#ffd23f" stroke="${OL}" stroke-width="2"/></svg>`,
   general: `<svg viewBox="0 0 64 64"><path d="M14 58 c0 -12 8 -20 18 -20 s18 8 18 20 Z" fill="#3f8f42" stroke="${OL}" stroke-width="4"/><circle cx="32" cy="28" r="13" fill="#f6d6a8" stroke="${OL}" stroke-width="4"/><path d="M17 22 c2 -10 28 -10 30 0 l-4 3 c-3 -6 -19 -6 -22 0 Z" fill="#ffd23f" stroke="${OL}" stroke-width="3"/><circle cx="27" cy="27" r="2.2" fill="${OL}"/><circle cx="37" cy="27" r="2.2" fill="${OL}"/><path d="M26 36 c3 3 9 3 12 0" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
   book: `<svg viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="4" fill="#b5713a" stroke="${OL}" stroke-width="4"/><rect x="14" y="14" width="36" height="36" rx="2" fill="#f6ead0" stroke="${OL}" stroke-width="2.5"/><path d="M32 14 v36" stroke="${OL}" stroke-width="2.5"/><text x="23" y="40" font-size="20" text-anchor="middle" fill="#5a3d06" font-family="Jua,sans-serif">魏</text><text x="42" y="40" font-size="20" text-anchor="middle" fill="#5a3d06" font-family="Jua,sans-serif">蜀</text></svg>`,
   swords: `<svg viewBox="0 0 64 64"><path d="M10 54 L46 16" stroke="#e9eef7" stroke-width="8" stroke-linecap="round"/><path d="M10 54 L46 16" stroke="${OL}" stroke-width="2" opacity=".4"/><path d="M18 16 L54 54" stroke="#c3ccdd" stroke-width="8" stroke-linecap="round"/><rect x="6" y="49" width="12" height="8" rx="3" transform="rotate(-45 12 53)" fill="#c98a2e" stroke="${OL}" stroke-width="2"/><rect x="46" y="49" width="12" height="8" rx="3" transform="rotate(45 52 53)" fill="#c98a2e" stroke="${OL}" stroke-width="2"/></svg>`,
@@ -258,17 +258,23 @@ function buildBG() {
   const glow = g.createRadialGradient(W * .72, H * .12, 10, W * .72, H * .12, H * .85);
   glow.addColorStop(0, 'rgba(255,252,225,.85)'); glow.addColorStop(.45, 'rgba(255,248,215,.28)'); glow.addColorStop(1, 'rgba(255,248,215,0)');
   g.fillStyle = glow; g.fillRect(0, 0, W, H);
-  // 모래 언덕 결
-  for (let i = 0; i < 7; i++) {
-    const y = H * (.32 + i * .1);
+  // 모래 결 (얕은 곡선 무늬)
+  for (let i = 0; i < 16; i++) {
+    const y = H * (.22 + i * .052);
     g.beginPath();
-    g.moveTo(-20, y);
-    g.bezierCurveTo(W * .3, y - 26, W * .65, y + 30, W + 20, y - 12);
-    g.lineTo(W + 20, y + 26);
-    g.bezierCurveTo(W * .65, y + 58, W * .3, y + 2, -20, y + 28);
-    g.closePath();
-    g.fillStyle = i % 2 ? 'rgba(255,249,222,.12)' : 'rgba(186,146,88,.07)';
-    g.fill();
+    g.moveTo(-30, y);
+    g.bezierCurveTo(W * .28, y - 22, W * .62, y + 26, W + 30, y - 10);
+    g.strokeStyle = i % 3 === 0 ? 'rgba(255,250,226,.30)' : 'rgba(180,140,84,.10)';
+    g.lineWidth = i % 3 === 0 ? 10 : 7;
+    g.lineCap = 'round';
+    g.stroke();
+  }
+  // 밝은 모래 반짝임
+  for (let i = 0; i < 5; i++) {
+    const x = rnd(0, W), y = rnd(H * .3, H * .95), r = rnd(50, 120);
+    const rg = g.createRadialGradient(x, y, 2, x, y, r);
+    rg.addColorStop(0, 'rgba(255,252,230,.35)'); rg.addColorStop(1, 'rgba(255,252,230,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   }
   // 모래 알갱이
   for (let i = 0; i < 700; i++) {
