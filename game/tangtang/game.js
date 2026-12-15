@@ -408,7 +408,7 @@ function spawnEnemy() {
   const hp = 320 + w * 190;
   S.enemies.push({
     x: rnd(58, W - 34), y: rnd(252, 288), r: kind === 'shield' ? 16 : 14,
-    hp, maxhp: hp, speed: rnd(44, 64) + w * 2.4, kind,
+    hp, maxhp: hp, speed: rnd(40, 58) + w * 2.4, kind,
     weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0
   });
 }
@@ -774,7 +774,7 @@ function update(dt) {
 
   if (S.spawnLeft > 0) {
     S.spawnT -= edt;
-    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = Math.max(0.2, 0.52 - S.wave * 0.016); }
+    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = Math.max(0.24, 0.62 - S.wave * 0.02); }
   }
   // 무기
   for (const wp of S.weapons) {
@@ -832,12 +832,12 @@ function update(dt) {
         S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(ba) * 165, vy: Math.sin(ba) * 165, r: 6 });
       }
     }
-    if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) hurt(22 * edt * 3);
+    if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) hurt(8 * edt * 3);
   }
   // 적 탄
   for (const b of S.ebullets) {
     b.x += b.vx * edt; b.y += b.vy * edt;
-    if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r) { hurt(105); b.dead = true; }
+    if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r) { hurt(62); b.dead = true; }
   }
   S.ebullets = S.ebullets.filter((b) => !b.dead && b.y < H + 40 && b.y > -40);
 
