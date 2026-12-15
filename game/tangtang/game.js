@@ -357,7 +357,7 @@ function newGame() {
   S = {
     t: 0, wave: 0, state: 'play', slow: false, revived: false, kills: 0, gold: 0,
     weapons: [], supports: [], enemies: [], bullets: [], ebullets: [], gems: [], trails: [],
-    floats: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0,
+    floats: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0,
     player: { x: W / 2, y: H * .62, r: 18, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0 }
   };
   SAVE.rice = Math.max(0, SAVE.rice - 1);
@@ -771,6 +771,7 @@ function update(dt) {
   const scale = S.slow ? 0.3 : 1;
   const edt = dt * scale;
   S.t += edt;
+  S.hurtCd = Math.max(0, (S.hurtCd || 0) - dt);
 
   if (S.spawnLeft > 0) {
     S.spawnT -= edt;
@@ -832,7 +833,26 @@ function update(dt) {
         S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(ba) * 165, vy: Math.sin(ba) * 165, r: 6 });
       }
     }
-    if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) hurt(8 * edt * 3);
+    if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r && S.hurtCd <= 0) { hurt(45); S.hurtCd = 0.5; }
+  }
+  // 적끼리 밀어내기 — 한 점에 겹쳐 쌓이지 않게 한다
+  for (let i = 0; i < S.enemies.length; i++) {
+    const a = S.enemies[i];
+    if (a.boss) continue;
+    for (let j = i + 1; j < S.enemies.length; j++) {
+      const b = S.enemies[j];
+      if (b.boss) continue;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const min = (a.r + b.r) * 1.25;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > 0.01 && d2 < min * min) {
+        const d = Math.sqrt(d2), push = (min - d) / 2;
+        const ux = dx / d, uy = dy / d;
+        a.x -= ux * push; a.y -= uy * push;
+        b.x += ux * push; b.y += uy * push;
+      }
+    }
+    a.x = Math.max(30, Math.min(W - 30, a.x));
   }
   // 적 탄
   for (const b of S.ebullets) {
