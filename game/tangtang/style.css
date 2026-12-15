@@ -431,11 +431,9 @@ body{
 #roulette{background:rgba(38,24,8,.55);justify-content:center;gap:7px}
 .supBanner{position:relative;width:100%;max-width:400px;display:flex;align-items:center;justify-content:center;flex:none}
 .supTxt{
-  font-family:'Black Han Sans',sans-serif;font-size:46px;letter-spacing:3px;
-  background:linear-gradient(#fffbd0,#ffcf3f 45%,#ff8a1a);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 4px 0 #7a3b00);
+  font-family:'Black Han Sans',sans-serif;font-size:46px;letter-spacing:3px;color:#ffe14d;
   -webkit-text-stroke:3px #7a3b00;
+  text-shadow:0 5px 0 #7a3b00,0 0 20px rgba(255,200,60,.65);
 }
 .supBanner .xBtn{position:absolute;right:2px;top:-14px}
 .wheelWrap{width:100%;display:flex;justify-content:center;flex:none}
