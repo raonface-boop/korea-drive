@@ -61,19 +61,7 @@
 <label><input type="checkbox" id="toilet" checked> 화장실 안내</label><label><input type="checkbox" id="blanket"> 무릎담요 안내</label><label><input type="checkbox" id="service"> 서비스</label>
 <label>직접 입력</label><textarea id="freeInput" placeholder="직접 쓰고 싶은 말"></textarea><button id="printBtn2" onclick="document.getElementById('printBtn').click()">바로 인쇄하기</button></div>
 
-    <div class="box">
-      <textarea id="weatherInput" style="display:none"></textarea><textarea id="footInput" style="display:none"></textarea><label>몇 장 뽑을까</label>
-      <div class="row" id="qtyBtns">
-        <button data-q="1">1장</button><button data-q="5">5장</button>
-        <button data-q="10">10장</button><button data-q="20">20장</button>
-        <input type="number" id="qtyInput" min="1" max="100" value="1"> 장
-      </div>
-
-      <button id="printBtn">인쇄하기</button>
-      <p class="small">인쇄 창에서 프린터를 꼭 확인해. 다른 프린터로 나가면 종이만 버려.</p>
-    </div>
-
-    <div class="previewCol">
+    <textarea id="weatherInput" style="display:none"></textarea><textarea id="footInput" style="display:none"></textarea><input type="hidden" id="qtyInput" value="1"><button id="printBtn" style="display:none"></button><div class="previewCol">
       <div class="box" style="padding:12px">
         <b>미리보기 (80mm 용지)</b>
         <div class="paper" style="margin-top:10px"><div class="card" id="preview"></div></div>
