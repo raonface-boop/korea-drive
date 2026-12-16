@@ -798,7 +798,7 @@ function update(dt) {
   for (const wp of S.weapons) {
     wp.cd -= dt;
     const rate = wp.branch === 'B' ? 0.32 : 0.46;
-    if (wp.cd <= 0 && !S.slow) { fire(wp); wp.cd = rate; }
+    if (wp.cd <= 0) { fire(wp); wp.cd = rate; }
     if (wp.kind === 'orbit') {
       const a = S.t * 3.4, ox = p.x + Math.cos(a) * 52, oy = p.y + Math.sin(a) * 52;
       for (const e of S.enemies) if (Math.hypot(e.x - ox, e.y - oy) < e.r + 15) e.hp -= (60 + wp.stage * 30) * dt * 3;
