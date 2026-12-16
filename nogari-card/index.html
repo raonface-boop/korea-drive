@@ -58,11 +58,17 @@
     </ol>
   </div>
 
-  <div class="box warn small">
-    <b>반대편 짚을 것:</b> POS 주문서가 나오는 순간에 카드까지 같이 뽑으면 두 출력이 섞일 수 있어(동시 출력은 아직 실측 전). 그래서 주문마다 뽑지 말고 오픈 전에 미리 뽑는 방식이 안전해.
-  </div>
+  
 
-  <div class="grid">
+  <div class="grid"><div class="box"><b>구간 선택</b>
+<label>손님 단계</label><select id="guestSel"><option value="">없음</option><option value="first">초객</option><option value="regular">단골</option><option value="vip">찐단골</option></select>
+<label>서빙</label><select id="serveSel"><option value="">없음</option><option value="serve">서빙</option><option value="problem">서빙문제</option><option value="service">서비스 나갈 때</option></select>
+<label><input type="checkbox" id="musicOff"> 노래 꺼드리기</label>
+<label><input type="checkbox" id="musicReq"> 선호 노래 신청</label>
+<label><input type="checkbox" id="toilet"> 화장실 안내</label>
+<label><input type="checkbox" id="blanket"> 무릎담요·망토 안내</label>
+<button id="printBtn2" onclick="document.getElementById('printBtn').click()">바로 인쇄하기</button></div>
+
     <div class="box">
       <b>1. 카드 고르기</b>
       <div class="btns" id="cardBtns" style="margin-top:10px"></div>
