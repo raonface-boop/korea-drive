@@ -55,27 +55,21 @@
   <div class="grid"><div class="box"><b>고객 선택</b>
 <label><input type="checkbox" class="guest" value="first" checked> 초객</label><label><input type="checkbox" class="guest" value="regular"> 단골</label><label><input type="checkbox" class="guest" value="vip"> 찐단골</label>
 <b>서빙</b>
-<label><input type="checkbox" class="serve" value="serve" checked> 서빙1</label><label><input type="checkbox" class="serve" value="problem"> 서빙2</label><label><input type="checkbox" id="service"> 서비스</label>
-<b>매장 음악</b>
+<label><input type="checkbox" class="serve" value="serve" checked> 서빙1</label><label><input type="checkbox" class="serve" value="problem"> 서빙2</label><b>매장 음악</b>
 <label><input type="checkbox" id="musicOff" class="music" value="musicOff"> 노래 꺼드리기</label><label><input type="checkbox" id="musicReq" class="music" value="musicReq" checked> 노래 신청</label>
 <b>기타</b>
-<label><input type="checkbox" id="toilet" checked> 화장실 안내</label><label><input type="checkbox" id="blanket"> 무릎담요 안내</label>
+<label><input type="checkbox" id="toilet" checked> 화장실 안내</label><label><input type="checkbox" id="blanket"> 무릎담요 안내</label><label><input type="checkbox" id="service"> 서비스</label>
 <button id="printBtn2" onclick="document.getElementById('printBtn').click()">바로 인쇄하기</button></div>
 
     <div class="box">
-      <label for="weatherInput">날짜·날씨 멘트 (고쳐도 돼)</label><textarea id="weatherInput"></textarea><input type="hidden" id="titleInput">
-      <input type="hidden" id="bodyInput">
-      <label for="footInput">아랫줄 (고쳐도 돼)</label>
-      <textarea id="footInput" style="min-height:70px"></textarea>
-
-      <label>2. 몇 장 뽑을까</label>
+      <textarea id="weatherInput" style="display:none"></textarea><textarea id="footInput" style="display:none"></textarea><label>몇 장 뽑을까</label>
       <div class="row" id="qtyBtns">
         <button data-q="1">1장</button><button data-q="5">5장</button>
         <button data-q="10">10장</button><button data-q="20">20장</button>
         <input type="number" id="qtyInput" min="1" max="100" value="1"> 장
       </div>
 
-      <button id="printBtn">3. 인쇄하기</button>
+      <button id="printBtn">인쇄하기</button>
       <p class="small">인쇄 창에서 프린터를 꼭 확인해. 다른 프린터로 나가면 종이만 버려.</p>
     </div>
 
