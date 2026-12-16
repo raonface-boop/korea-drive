@@ -357,7 +357,7 @@ function buildBG() {
 /* ---------- 게임 상태 ---------- */
 function newGame() {
   S = {
-    t: 0, wave: 0, state: 'play', slow: false, revived: false, kills: 0, gold: 0,
+    t: 0, wave: 0, state: 'play', slow: false, startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0,
     weapons: [], supports: [], enemies: [], bullets: [], ebullets: [], gems: [], trails: [],
     floats: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0,
     player: { x: W / 2, y: H * .62, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .62, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0 }
@@ -1235,6 +1235,14 @@ battleEl.addEventListener('pointerdown', (e) => {
   const p = pos(e);
   drag = p; S && (S.slow = false);
   if (S && S.state === 'play') {
+    if (S.firstDragMs === null) {
+      S.firstDragMs = Math.round(performance.now() - S.startAt);
+      try {
+        const arr = JSON.parse(localStorage.getItem('tangtang_first_drag_ms') || '[]');
+        arr.push(S.firstDragMs);
+        localStorage.setItem('tangtang_first_drag_ms', JSON.stringify(arr.slice(-50)));
+      } catch (err) {}
+    }
     // 끌어서 이동: 누른 지점 기준
     moveTo(p);
   }
@@ -1272,8 +1280,19 @@ $('#sortie').addEventListener('click', () => {
 });
 $$('.tab').forEach((t) => t.addEventListener('click', () => openSheet(t.getAttribute('data-tab'))));
 $('#sheetClose').addEventListener('click', () => $('#sheet').classList.add('hidden'));
+function renderDragRecords() {
+  const el = $('#dragRecords'); if (!el) return;
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem('tangtang_first_drag_ms') || '[]'); } catch (err) {}
+  if (!arr.length) { el.textContent = '기록 보기: 아직 기록 없음'; return; }
+  const recent = arr.slice(-10);
+  const within = arr.filter((v) => v <= 3000).length;
+  const pct = Math.round(within / arr.length * 100);
+  el.textContent = '기록 보기: 최근 ' + recent.map((v) => (v / 1000).toFixed(1) + '초').join(' · ') + ' / 3초 이내 ' + pct + '% (' + within + '/' + arr.length + '판)';
+}
 $('#settingsBtn').addEventListener('click', () => {
   $('#setBgm').checked = SAVE.bgm; $('#setSfx').checked = SAVE.sfx; $('#setVib').checked = SAVE.vib;
+  renderDragRecords();
   $('#settings').classList.remove('hidden');
 });
 $('#settingsClose').addEventListener('click', () => $('#settings').classList.add('hidden'));
