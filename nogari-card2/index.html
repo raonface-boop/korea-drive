@@ -59,9 +59,9 @@
 <label><input type="checkbox" id="musicOff" class="music" value="musicOff"> 노래 꺼드리기</label><label><input type="checkbox" id="musicReq" class="music" value="musicReq" checked> 노래 신청</label>
 <b>기타</b>
 <label><input type="checkbox" id="toilet" checked> 화장실 안내</label><label><input type="checkbox" id="blanket"> 무릎담요 안내</label><label><input type="checkbox" id="service"> 서비스</label>
-<label>직접 입력</label><textarea id="freeInput" placeholder="직접 쓰고 싶은 말"></textarea><button id="printBtn2" onclick="document.getElementById('printBtn').click()">바로 인쇄하기</button></div>
+<label>직접 입력</label><textarea id="freeInput" placeholder="직접 쓰고 싶은 말"></textarea><input type="number" id="qtyInput" min="1" max="20" value="1" style="width:60px"> 장 <button id="printBtn2" onclick="document.getElementById('printBtn').click()">바로 인쇄하기</button></div>
 
-    <textarea id="weatherInput" style="display:none"></textarea><textarea id="footInput" style="display:none"></textarea><input type="hidden" id="qtyInput" value="1"><button id="printBtn" style="display:none"></button><div class="previewCol">
+    <textarea id="weatherInput" style="display:none"></textarea><textarea id="footInput" style="display:none"></textarea><button id="printBtn" style="display:none"></button><div class="previewCol">
       <div class="box" style="padding:12px">
         <b>미리보기 (80mm 용지)</b>
         <div class="paper" style="margin-top:10px"><div class="card" id="preview"></div></div>
