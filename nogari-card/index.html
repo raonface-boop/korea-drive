@@ -93,6 +93,7 @@
 <script>
 const todayLine = ["일요일 밤, 내일을 위해 오늘은 가볍게.","한 주의 시작, 무리하지 마세요.","오늘 하루도 수고 많으셨습니다.","절반 왔습니다. 조금만 더.","내일만 버티면 주말입니다.","한 주 고생하셨습니다. 건배.","주말 밤, 천천히 즐기세요."][new Date().getDay()];
 
+const $=id=>document.getElementById(id);
 const CARDS=[];
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>");
 
