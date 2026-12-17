@@ -64,16 +64,16 @@ const attrTone = {
 const WEAPONS = [
   { id: 'cheongryong', name: '청룡언월도', owner: '관우의 것', attr: '뇌', kind: 'homing', icon: 'cheongryong', tone: 'green', desc: '청룡이 적을 쫓아가는 유도 참격' },
   { id: 'jangpal', name: '장팔사모', owner: '장비의 것', attr: '물리', kind: 'bounce', icon: 'jangpal', tone: 'blue', desc: '적 둘을 튕겨 넘어가는 사모' },
-  { id: 'ssangcheol', name: '쌍철극', owner: '전위의 것', attr: '물리', kind: 'diag', icon: 'ssangcheol', tone: 'green', desc: '양쪽 대각선으로 갈라지는 공격' },
-  { id: 'cheonggang', name: '청강검', owner: '조조의 보검', attr: '냉기', kind: 'laser', icon: 'cheonggang', tone: 'blue', desc: '곧게 뻗는 냉기 레이저' },
-  { id: 'jaung', name: '자웅일대검', owner: '유비의 것', attr: '바람', kind: 'slash', icon: 'jaung', tone: 'purple', desc: '좌우 교차 베기, 탄막 소거' },
+  { id: 'ssangcheol', name: '다중발사', owner: '전위의 것', attr: '물리', kind: 'diag', icon: 'ssangcheol', tone: 'green', desc: '양쪽 대각선으로 갈라지는 공격' },
+  { id: 'cheonggang', name: '관통', owner: '조조의 보검', attr: '냉기', kind: 'laser', icon: 'cheonggang', tone: 'blue', desc: '곧게 뻗는 냉기 레이저' },
+  { id: 'jaung', name: '확산', owner: '유비의 것', attr: '바람', kind: 'slash', icon: 'jaung', tone: 'purple', desc: '좌우 교차 베기, 탄막 소거' },
   { id: 'gojeong', name: '고정도', owner: '손견의 것', attr: '화염', kind: 'trail', icon: 'gojeong', tone: 'green', desc: '지나간 자리에 불꽃이 남는다' },
-  { id: 'bangcheon', name: '방천화극', owner: '여포의 것', attr: '화염', kind: 'pierce', icon: 'bangcheon', tone: 'gold', desc: '거대한 관통 일섬', locked: true },
-  { id: 'sugeuk', name: '수극', owner: '태사자의 것', attr: '바람', kind: 'fan', icon: 'sugeuk', tone: 'blue', desc: '7갈래 부채꼴 멀티샷' },
-  { id: 'cheolsae', name: '철쇄', owner: '감녕의 것', attr: '냉기', kind: 'orbit', icon: 'cheolsae', tone: 'purple', desc: '몸 주위를 도는 회전 사슬' },
-  { id: 'daebu', name: '대부', owner: '서황의 것', attr: '물리', kind: 'boomerang', icon: 'daebu', tone: 'green', desc: '돌아오는 도끼 부메랑' },
-  { id: 'chilseong', name: '칠성보도', owner: '왕윤·조조의 것', attr: '뇌', kind: 'efan', icon: 'chilseong', tone: 'purple', desc: '전방 부채꼴 번개' },
-  { id: 'uicheon', name: '의천검', owner: '조조의 것', attr: '화염', kind: 'rain', icon: 'uicheon', tone: 'gold', desc: '하늘에서 꽂히는 검격 폭격' }
+  { id: 'bangcheon', name: '연사', owner: '여포의 것', attr: '화염', kind: 'pierce', icon: 'bangcheon', tone: 'gold', desc: '거대한 관통 일섬', locked: true },
+  { id: 'sugeuk', name: '도탄', owner: '태사자의 것', attr: '바람', kind: 'fan', icon: 'sugeuk', tone: 'blue', desc: '7갈래 부채꼴 멀티샷' },
+  { id: 'cheolsae', name: '벽반사', owner: '감녕의 것', attr: '냉기', kind: 'orbit', icon: 'cheolsae', tone: 'purple', desc: '몸 주위를 도는 회전 사슬' },
+  { id: 'daebu', name: '폭발 부여', owner: '서황의 것', attr: '물리', kind: 'boomerang', icon: 'daebu', tone: 'green', desc: '돌아오는 도끼 부메랑' },
+  { id: 'chilseong', name: '유도', owner: '왕윤·조조의 것', attr: '뇌', kind: 'efan', icon: 'chilseong', tone: 'purple', desc: '전방 부채꼴 번개' },
+  { id: 'uicheon', name: '연타', owner: '조조의 것', attr: '화염', kind: 'rain', icon: 'uicheon', tone: 'gold', desc: '하늘에서 꽂히는 검격 폭격' }
 ];
 const SUPPORTS = [
   { id: 'saddle', name: '명마 안장', owner: '일반', icon: 'saddle', desc: '이동 속도가 빨라진다' },
@@ -133,7 +133,6 @@ function renderLobby() {
   const g = GENERALS[heroIdx];
   const w = WEAPONS.find((x) => x.id === g.weapon);
   $('#goldTxt').textContent = fmt(SAVE.gold);
-  $('#riceTxt').textContent = SAVE.rice + '/' + SAVE.riceMax;
   $('#genName').textContent = g.name;
   $('#genStars').innerHTML = starRow(3);
   $('#genWeapon').textContent = w.name + ' · ' + w.attr;
@@ -741,18 +740,13 @@ function tierClass(stage) { return stage >= 7 ? 't3' : stage >= 4 ? 't2' : 't1';
 function renderSlots() {
   if (!S) return;
   const panel = $('#slotPanel');
-  let html = '<div class="slotRow"><span class="slotTag">무기</span>';
-  for (let i = 0; i < 4; i++) {
+  let html = '<div class="slotRow"><span class="slotTag">고유</span>';
+  const own = S.weapons[0];
+  html += own ? `<div class="slot ${tierClass(own.stage)}">${ICONS[own.icon]}<span class="stg">${own.stage}</span></div>` : `<div class="slot empty">${ICONS.lock}</div>`;
+  html += '<span class="slotGap"></span><span class="slotTag supTag">변형</span>';
+  for (let i = 1; i < 6; i++) {
     const w = S.weapons[i];
-    html += w
-      ? `<div class="slot ${tierClass(w.stage)}">${ICONS[w.icon]}<span class="stg">${w.stage}</span></div>`
-      : `<div class="slot empty">${ICONS.lock}</div>`;
-  }
-  html += '<span class="slotGap"></span><span class="slotTag supTag">지원</span>';
-  for (let i = 0; i < 4; i++) {
-    const s = S.supports[i];
-    html += s ? `<div class="slot sup">${ICONS[s.icon]}<span class="stg">${s.stage || 1}</span></div>`
-      : `<div class="slot empty">${ICONS.plus}</div>`;
+    html += w ? `<div class="slot ${tierClass(w.stage)}">${ICONS[w.icon]}<span class="stg">${w.stage}</span></div>` : `<div class="slot empty">${ICONS.plus}</div>`;
   }
   html += '</div>';
   panel.innerHTML = html;
