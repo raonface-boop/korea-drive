@@ -459,7 +459,7 @@ function fire(wp) {
       for (let i = 0; i < n; i++) shot(base + (i - (n - 1) / 2) * .17, { r: 6 });
       break;
     }
-    case 'orbit': break;
+    case 'orbit': shot(base, { wallBounce: 3, r: 8 }); break;
     case 'boomerang': shot(base, { boomerang: true, r: 10 }); break;
     case 'efan': for (let i = -2; i <= 2; i++) shot(base + i * .2, { life: .4, r: 7 }); break;
     case 'rain': {
@@ -816,6 +816,7 @@ function update(dt) {
     b.x += b.vx * dt; b.y += b.vy * dt;
     b.rot += dt * 12;
   }
+  for (const b of S.bullets) { if (b.wallBounce > 0 && (b.x < 8 || b.x > W - 8)) { b.vx = -b.vx; b.x = Math.max(8, Math.min(W - 8, b.x)); b.wallBounce--; } }
   S.bullets = S.bullets.filter((b) => b.x > -40 && b.x < W + 40 && b.y > -60 && b.y < H + 40 && (!b.life || b.t < b.life));
   // 화염 잔상
   for (const tr of S.trails) {
