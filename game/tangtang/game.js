@@ -68,11 +68,9 @@ const WEAPONS = [
   { id: 'cheonggang', name: '청강검 [관통]', owner: '조조의 보검', attr: '냉기', kind: 'laser', icon: 'cheonggang', tone: 'blue', desc: '곧게 뻗는 냉기 레이저' },
   { id: 'jaung', name: '자웅일대검 [전방 쌍발]', owner: '유비의 것', attr: '바람', kind: 'slash', icon: 'jaung', tone: 'purple', desc: '좌우 교차 베기, 탄막 소거' },
   { id: 'gojeong', name: '고정도', owner: '손견의 것', attr: '화염', kind: 'trail', icon: 'gojeong', tone: 'green', desc: '지나간 자리에 불꽃이 남는다' },
-  { id: 'bangcheon', name: '방천화극 [연사]', owner: '여포의 것', attr: '화염', kind: 'pierce', icon: 'bangcheon', tone: 'gold', desc: '거대한 관통 일섬', locked: true },
   { id: 'sugeuk', name: '삼첨도 [사선/확산]', owner: '태사자의 것', attr: '바람', kind: 'fan', icon: 'sugeuk', tone: 'blue', desc: '7갈래 부채꼴 멀티샷' },
   { id: 'cheolsae', name: '칠성보도 [좌우 벽반사]', owner: '감녕의 것', attr: '냉기', kind: 'orbit', icon: 'cheolsae', tone: 'purple', desc: '좌우 벽에 튕기는 투사체' },
   { id: 'daebu', name: '대부 [폭발]', owner: '서황의 것', attr: '물리', kind: 'boomerang', icon: 'daebu', tone: 'green', desc: '돌아오는 도끼 부메랑' },
-  { id: 'chilseong', locked: true, name: '칠성보도 [유도]', owner: '왕윤·조조의 것', attr: '뇌', kind: 'efan', icon: 'chilseong', tone: 'purple', desc: '전방 부채꼴 번개' },
   { id: 'uicheon', name: '의천검 [연타/공속]', owner: '조조의 것', attr: '화염', kind: 'rain', icon: 'uicheon', tone: 'gold', desc: '하늘에서 꽂히는 검격 폭격' }
 ];
 const SUPPORTS = [
@@ -435,10 +433,10 @@ function hurtMul(wp) {
 function fire(wp) {
   const p = S.player, tgt = nearest(p.x, p.y);
   p.atkT = 1;
-  if (!tgt) return;
+
   const dmg = (150 + wp.stage * 70) * hurtMul(wp);
   const sp = 480;
-  const base = Math.atan2(tgt.y - p.y, tgt.x - p.x);
+  const base = tgt ? Math.atan2(tgt.y - p.y, tgt.x - p.x) : -Math.PI / 2;
   const shot = (ang, o = {}) => S.bullets.push(Object.assign({
     x: p.x, y: p.y - 6, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 6, dmg,
     attr: wp.attr, kind: wp.kind, t: 0, rot: Math.random() * 6
@@ -1093,8 +1091,8 @@ function drawBullet(b) {
       ctx.rotate(spin * .8);
       const g = ctx.createLinearGradient(-14, 0, 14, 0);
       g.addColorStop(0, 'rgba(120,255,170,0)'); g.addColorStop(.5, '#d6ffe4'); g.addColorStop(1, '#2fd06a');
-      ctx.strokeStyle = g; ctx.lineWidth = 7; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(0, 0, 13, -0.9, 1.3); ctx.stroke();
+      ctx.strokeStyle = g; ctx.lineWidth = 14; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, 26, -0.9, 1.3); ctx.stroke();
       break;
     }
     case 'bounce': case 'boomerang': {
@@ -1195,16 +1193,16 @@ function toLobby() {
 /* =========================================================
    입력
    ========================================================= */
-let drag = null;
+let drag = null, dragId = null;
 const battleEl = $('#battle');
 function pos(e) {
   const r = $('#frame').getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top };
+  return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
 }
 battleEl.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button')) return;
   const p = pos(e);
-  drag = p; 
+  drag = p; dragId = e.pointerId; 
   if (S && S.state === 'play') {
     if (S.firstDragMs === null) {
       S.firstDragMs = Math.round(performance.now() - S.startAt);
@@ -1215,16 +1213,16 @@ battleEl.addEventListener('pointerdown', (e) => {
       } catch (err) {}
     }
     // 끌어서 이동: 누른 지점 기준
-    moveTo(p);
   }
   if (!hintShown) { hintShown = true; const h = $('#dragHint'); if (h) h.style.opacity = '0'; }
 });
 window.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== dragId) return;
   if (!drag || !S || S.state !== 'play') return;
   const p = pos(e);
   S.player.x += (p.x - drag.x) * 1.45;
   S.player.y += (p.y - drag.y) * 1.45;
-  drag = p; clampPlayer();
+  drag = p; dragId = e.pointerId; clampPlayer();
 }, { passive: true });
 window.addEventListener('pointerup', () => {
   drag = null;

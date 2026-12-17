@@ -607,3 +607,5 @@ body{background:#F4F1DE!important}
 .heroStage::after{content:'';position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:150px;height:34px;border:3px solid #111827;border-radius:50%;background:#FFD93D;box-shadow:4px 4px 0 #111827;z-index:-1}
 .stageCard svg,.stageArt{display:none!important}
 .waveBar{width:10px!important;left:2px!important;opacity:.85}
+
+#battle{touch-action:none}
