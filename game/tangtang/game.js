@@ -492,7 +492,7 @@ function currentWeak() {
 function cardPool() {
   const owned = S.weapons.map((w) => w.id);
   const pool = [];
-  if (S.weapons.length < 6) for (const w of WEAPONS) if (!w.locked && !owned.includes(w.id)) pool.push({ type: 'weapon', def: w, weight: 1 });
+  const EXCLUDE={서황:['cheolsae'],관우:['chilseong']}; const excl=EXCLUDE[GENERALS[heroIdx].name]||[]; if (S.weapons.length < 6) for (const w of WEAPONS) if (!w.locked && !owned.includes(w.id) && !excl.includes(w.id)) pool.push({ type: 'weapon', def: w, weight: 1 });
   for (const w of S.weapons) if (w.stage < 10) pool.push({ type: 'upgrade', def: w, weight: 2.2 });
   if (S.supports.length < 4) for (const s of SUPPORTS) if (!S.supports.some((x) => x.id === s.id)) pool.push({ type: 'support', def: s, weight: 1 });
   for (const s of S.supports) if ((s.stage || 1) < 5) pool.push({ type: 'supupgrade', def: s, weight: 1.8 });
@@ -500,6 +500,7 @@ function cardPool() {
 }
 function pickCards(n) {
   const pool = cardPool(); const out = [];
+  if (S.player.level === 2) { const wi = pool.findIndex(c=>c.type==='weapon'); if (wi>=0) out.push(pool.splice(wi,1)[0]); }
   while (out.length < n && pool.length) {
     const total = pool.reduce((a, c) => a + c.weight, 0);
     let r = Math.random() * total, i = 0;
