@@ -1,6 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>삼국지 탕탕 전투 코어</title>
 <style>body{margin:0;background:#111827;display:flex;justify-content:center}#c{background:#F4F1DE;touch-action:none}</style></head>
 <body><canvas id="c" width="390" height="700"></canvas><script>
+const IMG={};['guanyu_idle','fx'].forEach(k=>{const i=new Image();i.src='https://raw.githubusercontent.com/raonface-boop/korea-drive/main/docs/design/ref/guanyu/idle.png';IMG[k]=i});
 const cv=document.getElementById('c'),x=cv.getContext('2d');let shake=0,px=195,py=560,drag=null,en=[],bl=[],pop=[],t=0,exp=0,lv=1,card=null;
 const cards=['방천화극 [다중발사]','자웅일대검 [전방 쌍발]','삼첨도 [사선/확산]','청강검 [관통]','칠성보도 [좌우 벽반사]','의천검 [연타/공속]','장팔사모 [도탄]','청룡언월도 [범위/파동]'];
 function spawn(){for(let i=0;i<3;i++)en.push({x:70+i*110,y:-40-i*50,hp:220,flash:0})}
@@ -9,7 +10,7 @@ cv.onpointerdown=e=>drag={x:e.offsetX,y:e.offsetY,id:e.pointerId};
 cv.onpointermove=e=>{if(drag&&e.pointerId===drag.id){px+=e.offsetX-drag.x;py+=e.offsetY-drag.y;drag={x:e.offsetX,y:e.offsetY,id:e.pointerId}}};
 cv.onpointerup=()=>drag=null;
 setInterval(()=>bl.push({x:px,y:py-40,vy:-9}),260);
-function loop(){t++;x.save();if(shake>0){x.translate(Math.random()*6-3,Math.random()*6-3);shake--}
+function loop(){if(card){requestAnimationFrame(loop);return}t++;x.save();if(shake>0){x.translate(Math.random()*6-3,Math.random()*6-3);shake--}
 x.fillStyle='#F4F1DE';x.fillRect(0,0,390,700);
 x.fillStyle='#111827';x.font='bold 20px sans-serif';x.fillText('Lv.'+lv+'  EXP '+exp+'/4',14,30);
 for(const e of en){e.y+=1.6+Math.sin(t/6+e.x)*.4;e.flash=Math.max(0,e.flash-1);
