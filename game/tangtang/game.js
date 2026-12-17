@@ -62,18 +62,18 @@ const attrTone = {
 
 /* ---------------------- 데이터 ---------------------- */
 const WEAPONS = [
-  { id: 'cheongryong', name: '청룡언월도', owner: '관우의 것', attr: '뇌', kind: 'homing', icon: 'cheongryong', tone: 'green', desc: '청룡이 적을 쫓아가는 유도 참격' },
-  { id: 'jangpal', name: '장팔사모', owner: '장비의 것', attr: '물리', kind: 'bounce', icon: 'jangpal', tone: 'blue', desc: '적 둘을 튕겨 넘어가는 사모' },
-  { id: 'ssangcheol', name: '쌍철극 [다중발사]', owner: '전위의 것', attr: '물리', kind: 'diag', icon: 'ssangcheol', tone: 'green', desc: '양쪽 대각선으로 갈라지는 공격' },
+  { id: 'cheongryong', name: '청룡언월도 [범위/파동]', owner: '관우의 것', attr: '뇌', kind: 'homing', icon: 'cheongryong', tone: 'green', desc: '청룡이 적을 쫓아가는 유도 참격' },
+  { id: 'jangpal', name: '장팔사모 [도탄]', owner: '장비의 것', attr: '물리', kind: 'bounce', icon: 'jangpal', tone: 'blue', desc: '적 둘을 튕겨 넘어가는 사모' },
+  { id: 'ssangcheol', name: '방천화극 [다중발사]', owner: '전위의 것', attr: '물리', kind: 'diag', icon: 'ssangcheol', tone: 'green', desc: '양쪽 대각선으로 갈라지는 공격' },
   { id: 'cheonggang', name: '청강검 [관통]', owner: '조조의 보검', attr: '냉기', kind: 'laser', icon: 'cheonggang', tone: 'blue', desc: '곧게 뻗는 냉기 레이저' },
-  { id: 'jaung', name: '자웅일대검 [확산]', owner: '유비의 것', attr: '바람', kind: 'slash', icon: 'jaung', tone: 'purple', desc: '좌우 교차 베기, 탄막 소거' },
+  { id: 'jaung', name: '자웅일대검 [전방 쌍발]', owner: '유비의 것', attr: '바람', kind: 'slash', icon: 'jaung', tone: 'purple', desc: '좌우 교차 베기, 탄막 소거' },
   { id: 'gojeong', name: '고정도', owner: '손견의 것', attr: '화염', kind: 'trail', icon: 'gojeong', tone: 'green', desc: '지나간 자리에 불꽃이 남는다' },
   { id: 'bangcheon', name: '방천화극 [연사]', owner: '여포의 것', attr: '화염', kind: 'pierce', icon: 'bangcheon', tone: 'gold', desc: '거대한 관통 일섬', locked: true },
-  { id: 'sugeuk', name: '수극 [도탄]', owner: '태사자의 것', attr: '바람', kind: 'fan', icon: 'sugeuk', tone: 'blue', desc: '7갈래 부채꼴 멀티샷' },
-  { id: 'cheolsae', name: '철쇄 [벽반사]', owner: '감녕의 것', attr: '냉기', kind: 'orbit', icon: 'cheolsae', tone: 'purple', desc: '좌우 벽에 튕기는 투사체' },
+  { id: 'sugeuk', name: '삼첨도 [사선/확산]', owner: '태사자의 것', attr: '바람', kind: 'fan', icon: 'sugeuk', tone: 'blue', desc: '7갈래 부채꼴 멀티샷' },
+  { id: 'cheolsae', name: '칠성보도 [좌우 벽반사]', owner: '감녕의 것', attr: '냉기', kind: 'orbit', icon: 'cheolsae', tone: 'purple', desc: '좌우 벽에 튕기는 투사체' },
   { id: 'daebu', name: '대부 [폭발]', owner: '서황의 것', attr: '물리', kind: 'boomerang', icon: 'daebu', tone: 'green', desc: '돌아오는 도끼 부메랑' },
-  { id: 'chilseong', name: '칠성보도 [유도]', owner: '왕윤·조조의 것', attr: '뇌', kind: 'efan', icon: 'chilseong', tone: 'purple', desc: '전방 부채꼴 번개' },
-  { id: 'uicheon', name: '의천검 [연타]', owner: '조조의 것', attr: '화염', kind: 'rain', icon: 'uicheon', tone: 'gold', desc: '하늘에서 꽂히는 검격 폭격' }
+  { id: 'chilseong', locked: true, name: '칠성보도 [유도]', owner: '왕윤·조조의 것', attr: '뇌', kind: 'efan', icon: 'chilseong', tone: 'purple', desc: '전방 부채꼴 번개' },
+  { id: 'uicheon', name: '의천검 [연타/공속]', owner: '조조의 것', attr: '화염', kind: 'rain', icon: 'uicheon', tone: 'gold', desc: '하늘에서 꽂히는 검격 폭격' }
 ];
 const SUPPORTS = [
   { id: 'saddle', name: '명마 안장', owner: '일반', icon: 'saddle', desc: '이동 속도가 빨라진다' },
@@ -492,7 +492,7 @@ function currentWeak() {
 function cardPool() {
   const owned = S.weapons.map((w) => w.id);
   const pool = [];
-  const EXCLUDE={서황:['cheolsae'],관우:['chilseong']}; const excl=EXCLUDE[GENERALS[heroIdx].name]||[]; if (S.weapons.length < 6) for (const w of WEAPONS) if (!w.locked && !owned.includes(w.id) && !excl.includes(w.id)) pool.push({ type: 'weapon', def: w, weight: 1 });
+  const EXCLUDE={서황:['cheolsae'],관우:['chilseong','cheongryong'],장비:['jangpal']}; const excl=EXCLUDE[GENERALS[heroIdx].name]||[]; if (S.weapons.length < 6) for (const w of WEAPONS) if (!w.locked && !owned.includes(w.id) && !excl.includes(w.id)) pool.push({ type: 'weapon', def: w, weight: 1 });
   for (const w of S.weapons) if (w.stage < 10) pool.push({ type: 'upgrade', def: w, weight: 2.2 });
   if (S.supports.length < 4) for (const s of SUPPORTS) if (!S.supports.some((x) => x.id === s.id)) pool.push({ type: 'support', def: s, weight: 1 });
   for (const s of S.supports) if ((s.stage || 1) < 5) pool.push({ type: 'supupgrade', def: s, weight: 1.8 });
