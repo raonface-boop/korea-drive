@@ -357,12 +357,12 @@ function buildBG() {
 /* ---------- 게임 상태 ---------- */
 function newGame() {
   S = {
-    t: 0, wave: 0, state: 'play', slow: false, startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0,
+    t: 0, wave: 0, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0,
     weapons: [], supports: [], enemies: [], bullets: [], ebullets: [], gems: [], trails: [],
     floats: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0,
     player: { x: W / 2, y: H * .62, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .62, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0 }
   };
-  SAVE.rice = Math.max(0, SAVE.rice - 1);
+  /* 병량 소모 없음 */
   saveNow();
   const start = WEAPONS.find((w) => w.id === GENERALS[heroIdx].weapon);
   S.weapons.push({ ...start, stage: 1, cd: 0, branch: null });
@@ -495,7 +495,7 @@ function currentWeak() {
 function cardPool() {
   const owned = S.weapons.map((w) => w.id);
   const pool = [];
-  if (S.weapons.length < 4) for (const w of WEAPONS) if (!w.locked && !owned.includes(w.id)) pool.push({ type: 'weapon', def: w, weight: 1 });
+  if (S.weapons.length < 5) for (const w of WEAPONS) if (!w.locked && !owned.includes(w.id)) pool.push({ type: 'weapon', def: w, weight: 1 });
   for (const w of S.weapons) if (w.stage < 10) pool.push({ type: 'upgrade', def: w, weight: 2.2 });
   if (S.supports.length < 4) for (const s of SUPPORTS) if (!S.supports.some((x) => x.id === s.id)) pool.push({ type: 'support', def: s, weight: 1 });
   for (const s of S.supports) if ((s.stage || 1) < 5) pool.push({ type: 'supupgrade', def: s, weight: 1.8 });
@@ -692,7 +692,7 @@ function awardItem(it) {
       if (have.stage < 10) { have.stage++; renderSlots(); return have.name + ' ' + have.stage + '단계'; }
       S.gold += 800; SAVE.gold += 800; return '금화 800';
     }
-    if (S.weapons.length < 4) {
+    if (S.weapons.length < 5) {
       S.weapons.push({ ...it.def, stage: 1, cd: 0, branch: null });
       renderSlots(); syncHUD(); return it.def.name;
     }
@@ -775,7 +775,7 @@ function buildWaveBar() {
 function update(dt) {
   if (!S || S.state !== 'play') return;
   const p = S.player;
-  const scale = S.slow ? 0.3 : 1;
+  const scale = 1;
   const edt = dt * scale;
   S.t += edt;
   if (dt > 0) {
@@ -1097,13 +1097,6 @@ function draw() {
     ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
     ctx.globalAlpha = 1;
   }
-  // 슬로우 연출
-  if (S.slow) {
-    ctx.fillStyle = 'rgba(120,180,255,.10)'; ctx.fillRect(0, 0, W, H);
-    const vg = ctx.createRadialGradient(W / 2, H / 2, H * .25, W / 2, H / 2, H * .62);
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,40,80,.28)');
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-  }
 }
 function drawFieldDecor() {
   // 발자국 같은 흐릿한 길
@@ -1233,7 +1226,7 @@ function pos(e) {
 battleEl.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button')) return;
   const p = pos(e);
-  drag = p; S && (S.slow = false);
+  drag = p; 
   if (S && S.state === 'play') {
     if (S.firstDragMs === null) {
       S.firstDragMs = Math.round(performance.now() - S.startAt);
@@ -1257,9 +1250,9 @@ window.addEventListener('pointermove', (e) => {
 }, { passive: true });
 window.addEventListener('pointerup', () => {
   drag = null;
-  if (S && S.state === 'play') S.slow = true;
+  
 });
-window.addEventListener('pointercancel', () => { drag = null; if (S && S.state === 'play') S.slow = true; });
+window.addEventListener('pointercancel', () => { drag = null;  });
 
 function moveTo(p) {
   // 탭한 곳으로 살짝 다가간다 (조이스틱 없는 이동)
@@ -1275,7 +1268,7 @@ function moveTo(p) {
 $('#prevGen').addEventListener('click', () => cycleGen(-1));
 $('#nextGen').addEventListener('click', () => cycleGen(1));
 $('#sortie').addEventListener('click', () => {
-  if (SAVE.rice <= 0) { toast('병량이 없다 · 상점에서 채우자'); return; }
+  
   newGame();
 });
 $$('.tab').forEach((t) => t.addEventListener('click', () => openSheet(t.getAttribute('data-tab'))));
@@ -1338,8 +1331,6 @@ function loop(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   if (S) { update(dt); draw(); }
   else { ctx.clearRect(0, 0, W, H); }
-  const slow = $('#slowTag');
-  if (slow) slow.classList.toggle('hidden', !(S && S.slow && S.state === 'play'));
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
