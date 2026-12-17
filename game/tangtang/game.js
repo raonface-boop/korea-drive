@@ -216,7 +216,7 @@ function buy(id) {
   const item = SHOP.find((s) => s.id === id); if (!item || item.price == null) return;
   if (SAVE.gold < item.price) { toast('금화가 모자라다'); return; }
   SAVE.gold -= item.price;
-  else toast('상자는 다음 장에서 연다 (체험판)');
+  toast('상자는 다음 장에서 연다 (체험판)');
   saveNow(); renderLobby(); openSheet('shop');
 }
 
