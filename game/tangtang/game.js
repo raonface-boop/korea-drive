@@ -391,7 +391,7 @@ function startWave(n) {
     if (n >= 10) showBanner();
   } else {
     S.boss = null;
-    S.spawnLeft = Math.min(96, 26 + n * 6);
+    S.spawnLeft = n <= 2 ? 10 + n * 4 : Math.min(96, 26 + n * 6);
   }
   if ([4, 8, 12].includes(n)) S.box = { x: rnd(60, W - 60), y: rnd(170, H * .6), r: 20 };
   else if (n >= 6 && n <= 14 && Math.random() < .14) S.box = { x: rnd(60, W - 60), y: rnd(170, H * .6), r: 20 };
@@ -495,7 +495,7 @@ function currentWeak() {
 function cardPool() {
   const owned = S.weapons.map((w) => w.id);
   const pool = [];
-  if (S.weapons.length < 5) for (const w of WEAPONS) if (!w.locked && !owned.includes(w.id)) pool.push({ type: 'weapon', def: w, weight: 1 });
+  if (S.weapons.length < 6) for (const w of WEAPONS) if (!w.locked && !owned.includes(w.id)) pool.push({ type: 'weapon', def: w, weight: 1 });
   for (const w of S.weapons) if (w.stage < 10) pool.push({ type: 'upgrade', def: w, weight: 2.2 });
   if (S.supports.length < 4) for (const s of SUPPORTS) if (!S.supports.some((x) => x.id === s.id)) pool.push({ type: 'support', def: s, weight: 1 });
   for (const s of S.supports) if ((s.stage || 1) < 5) pool.push({ type: 'supupgrade', def: s, weight: 1.8 });
@@ -692,7 +692,7 @@ function awardItem(it) {
       if (have.stage < 10) { have.stage++; renderSlots(); return have.name + ' ' + have.stage + '단계'; }
       S.gold += 800; SAVE.gold += 800; return '금화 800';
     }
-    if (S.weapons.length < 5) {
+    if (S.weapons.length < 6) {
       S.weapons.push({ ...it.def, stage: 1, cd: 0, branch: null });
       renderSlots(); syncHUD(); return it.def.name;
     }
@@ -792,7 +792,7 @@ function update(dt) {
 
   if (S.spawnLeft > 0) {
     S.spawnT -= edt;
-    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = Math.max(0.17, 0.5 - S.wave * 0.022); }
+    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = S.wave <= 2 ? 0.9 : Math.max(0.17, 0.5 - S.wave * 0.022); }
   }
   // 무기
   for (const wp of S.weapons) {
@@ -1294,7 +1294,7 @@ $('#setSfx').addEventListener('change', (e) => { SAVE.sfx = e.target.checked; sa
 $('#setVib').addEventListener('change', (e) => { SAVE.vib = e.target.checked; saveNow(); });
 $$('[data-plus]').forEach((b) => b.addEventListener('click', () => {
   const k = b.getAttribute('data-plus');
-  toast(k === 'gold' ? '금화는 전투 보상으로 모인다' : '병량은 상점에서 채울 수 있다');
+  toast('금화는 전투 보상으로 모인다');
 }));
 $('#pauseBtn').addEventListener('click', () => {
   if (!S || S.state !== 'play') return;
