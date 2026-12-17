@@ -160,7 +160,6 @@ function injectIcons(root = document) {
 
 /* ---------------------- 탭 시트 ---------------------- */
 const SHOP = [
-  { id: 'rice10', name: '병량 10개', desc: '출진에 쓰는 쌀. 바로 채워진다.', price: 1200, icon: 'rice' },
   { id: 'weaponbox', name: '무기 보급 상자', desc: '다음 장에서 열린다 (체험판 준비 중).', price: null, icon: 'chest' },
   { id: 'supportbox', name: '지원 보급 상자', desc: '다음 장에서 열린다 (체험판 준비 중).', price: null, icon: 'gourd' }
 ];
@@ -217,7 +216,6 @@ function buy(id) {
   const item = SHOP.find((s) => s.id === id); if (!item || item.price == null) return;
   if (SAVE.gold < item.price) { toast('금화가 모자라다'); return; }
   SAVE.gold -= item.price;
-  if (id === 'rice10') { SAVE.rice = Math.min(SAVE.riceMax, SAVE.rice + 10); toast('병량 10개를 채웠다'); }
   else toast('상자는 다음 장에서 연다 (체험판)');
   saveNow(); renderLobby(); openSheet('shop');
 }
