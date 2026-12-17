@@ -599,3 +599,11 @@ body{background:#F4F1DE!important}
 .toast{background:#1A1A1A!important;color:#FFD93D!important;border:3px solid #1A1A1A!important;border-radius:12px!important;box-shadow:4px 4px 0 rgba(26,26,26,.4)}
 .dragHint,.slowTag{background:#FFD93D!important;color:#1A1A1A!important;border:3px solid #1A1A1A!important;
   border-radius:12px!important;box-shadow:4px 4px 0 #1A1A1A;backdrop-filter:none!important}
+
+/* 폴리싱 2026-12-17 */
+.heroName,.heroStars,.weaponBadge{text-align:center;justify-content:center}
+.topBar,.resRow{display:flex;gap:10px;justify-content:space-evenly}
+.heroStage{position:relative}
+.heroStage::after{content:'';position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:150px;height:34px;border:3px solid #111827;border-radius:50%;background:#FFD93D;box-shadow:4px 4px 0 #111827;z-index:-1}
+.stageCard svg,.stageArt{display:none!important}
+.waveBar{width:10px!important;left:2px!important;opacity:.85}

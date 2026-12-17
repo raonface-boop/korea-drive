@@ -1066,7 +1066,7 @@ function draw() {
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 20, 18, 7, 0, 0, 7); ctx.fill();
   ctx.restore();
   let pimg = IMG[GENERALS[heroIdx].img]; if (GENERALS[heroIdx].img==='guanyu') { pimg = p.atkT > .45 ? IMG.guanyuAttack : (p.moveAmt > .15 ? (Math.sin(S.t*10) > 0 ? IMG.guanyuMove1 : IMG.guanyuMove2) : IMG.guanyuBack); }
-  const pSize = 57; // 기존 84px의 약 68%
+  const pSize = 74; // 기존 84px의 약 68%
   const stepP = Math.sin(S.t * 13);
   const bobP = -Math.abs(stepP) * 3.2 * p.moveAmt - Math.abs(Math.sin(S.t * 2.6)) * 1.2;
   const tiltP = Math.max(-.14, Math.min(.14, p.vx * .00045)) + stepP * .045 * p.moveAmt;
