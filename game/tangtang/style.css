@@ -1183,3 +1183,10 @@ img{display:block}
 .cxdHis em{background:#2c8a3a}
 .cxdPat em{background:#8a5a22}
 .cxdKeys{font-size:10px;color:#6a4a22}
+.heroVarNote{display:block;font-size:9.5px;line-height:1.25;color:#6a4a22;font-weight:700}
+.cxSubGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.cxSubCard{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border:2.5px solid var(--line);border-radius:9px;background:linear-gradient(#eef3ff,#cbd9f2);box-shadow:inset 0 0 0 2px #e2b45a, 2px 2px 0 var(--line);text-align:center}
+.cxSubCard b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:13.5px;color:#1f2f55}
+.cxSubCard small{font-size:9.5px;color:#3a4a6a;font-weight:700}
+.cxSubCard p{margin:2px 0;font-size:9.5px;line-height:1.25;color:#2a1708}
+.cxSubCard em{font-style:normal;font-size:8.5px;line-height:1.2;color:#6a4a22}

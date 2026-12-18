@@ -26,6 +26,8 @@ const STORY = TD.story || null;
 const BP = TD.bossPatterns || null;
 const EQ = TD.equipment || null;
 const GN = TD.generals || null;
+const WA = TD.weaponsAdjutants || null;
+const WV = TD.waves || null;
 
 /* ---------------------- 아이콘 (전부 손그림 SVG) ---------------------- */
 const ICONS = {
@@ -140,9 +142,14 @@ const BOSSES = (function () {
 const EXP_NEED = [10, 30, 54, 82, 114, 140, 160, 175, 185, 195, 205, 215, 225, 235, 245, 255];
 // 웨이브별 난이도 곡선(W3~W15): 스폰 수 · 스폰 간격(초) · 일반몹 기본 HP
 // [v52] 초반(W1~W6) 체력·밀도 상향: W1 880(기본공격 4방) · 20마리 · 0.38초 간격, W2 920 · 20마리 · 0.55초 간격
-const WAVE_COUNT = [20, 20, 44, 48, 31, 54, 60, 64, 70, 46, 74, 78, 78, 78, 61];
-const WAVE_INTERVAL = [0.38, 0.55, 0.38, 0.36, 0.35, 0.33, 0.31, 0.29, 0.27, 0.26, 0.25, 0.24, 0.23, 0.22, 0.21];
-const ENEMY_HP = [880, 920, 980, 1060, 1120, 1280, 1490, 1570, 1660, 1650, 1950, 2340, 2500, 2670, 2900];
+const WAVE_COUNT_FB = [20, 20, 44, 48, 31, 54, 60, 64, 70, 46, 74, 78, 78, 78, 61];
+const WAVE_INTERVAL_FB = [0.38, 0.55, 0.38, 0.36, 0.35, 0.33, 0.31, 0.29, 0.27, 0.26, 0.25, 0.24, 0.23, 0.22, 0.21];
+const ENEMY_HP_FB = [880, 920, 980, 1060, 1120, 1280, 1490, 1570, 1660, 1650, 1950, 2340, 2500, 2670, 2900];
+/* [v73] waves_data.js — QA 스테이지(1-2·1-3·2-1)는 물결별 출현 수·간격·체력(.hp.code)을 모듈에서 읽는다. 기본 1-1은 기존 코드 값 그대로 */
+const WAVE_DATA = (QA_STAGE !== '1-1' && WV && WV.stage) ? ((WV.stage(QA_STAGE) || {}).waves || null) : null;
+const WAVE_COUNT = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => w.spawnCount) : WAVE_COUNT_FB;
+const WAVE_INTERVAL = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => w.spawnInterval) : WAVE_INTERVAL_FB;
+const ENEMY_HP = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => (w.hp && w.hp.code) || 1000) : ENEMY_HP_FB;
 const ENTER_Y = 124;        // [v59] 적 상단(e.y-e.r)이 이 선 아래로 내려오면 피격·자동 타겟팅 — 커진 D44 HUD+슬롯 줄(약 108px) + 여유 16px
 const SPAWN_Y = -20;        // [v52] 적 스폰은 화면 밖 바로 위(y=-20) 기준 — 화면에 보이자마자 조준선(68px)으로 들어온다
 const GEM_VY = 65;          // 경험치 보석 하강 속도 (배경 bg_mid 92px/s의 약 70%)
@@ -616,6 +623,7 @@ function heroSheetHTML() {
           <span><i data-ic="sword"></i>공격력 <b>${(GN && GN.growthAt && GN.growthAt(g.name, 1)) ? GN.growthAt(g.name, 1).attack : 220}</b></span>
           <span><i data-ic="heart"></i>체력 <b>${(GN && GN.growthAt && GN.growthAt(g.name, 1)) ? GN.growthAt(g.name, 1).hp : 1200}</b></span>
         </div>
+        ${(function () { const waAl = WA && WA.allowedFor ? WA.allowedFor(g.name) : null; return waAl ? `<small class="heroVarNote">변형 무기 허용 ${waAl.allowedCount}종${(waAl.excludedNames || []).length ? ' · 제외: ' + waAl.excludedNames.join(', ') : ''}</small>` : ''; })()}
         <div class="heroBtns">
           <button class="hBtn green" data-hero-act="upgrade">강화<small>다음 장</small></button>
           <button class="hBtn gold" data-hero-act="deploy">출전 중</button>
@@ -707,8 +715,10 @@ function codexHTML() {
       <div class="cxProgress"><span>수집 6 / 6</span><div class="cxTrack"><div class="cxFill" style="width:100%"></div><em>100%</em></div></div>
       <div class="codexHeroGrid">${cards}</div>`;
   }
+  const subs = (WA && WA.adjutants && WA.adjutants.candidates) ? WA.adjutants.candidates : [];
   return `${tabs}
-    <div class="cxLock"><span class="cxLockArt" data-ic="lock"></span><b>부장 슬롯</b><p>업적을 달성하면 부장 4칸이 열린다.</p></div>`;
+    <div class="cxLock"><span class="cxLockArt" data-ic="lock"></span><b>부장 슬롯</b><p>업적을 달성하면 부장 4칸이 열린다.</p></div>
+    ${subs.length ? `<div class="cxSectionTitle">부장 후보</div><div class="cxSubGrid">${subs.map((a) => `<div class="cxSubCard"><b>${a.name}</b><small>${a.courtesy} · ${a.weapon}</small><p>${a.role}</p><em>${a.unlock ? a.unlock.screenText : ''}</em></div>`).join('')}</div>` : ''}`;
 }
 function buy(id) {
   const item = SHOP.find((s) => s.id === id); if (!item || item.price == null) return;
