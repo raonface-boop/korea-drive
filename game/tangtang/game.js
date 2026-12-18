@@ -543,7 +543,7 @@ function fireEnemyPattern(e) {
   const shot = (ang, sp, r, dmg, kind) => S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r, dmg, kind, t: 0, trail: [] });
   const pat = e.pattern;
   if (pat === 'arrow') shot(e.aimA, 320, 9, 38, 'arrow');                    // 황건적 궁수: 붉은 화살
-  else if (pat === 'rock') shot(e.aimA, 175, 8, 14, 'rock');                 // 졸병 돌 던지기
+  else if (pat === 'rock') shot(e.aimA, 175, 10, 14, 'rock');                // 졸병 돌 던지기
   else if (pat === 'shock') {                                                // 황건적 정예: 3갈래 충격구
     for (const da of [-0.26, 0, 0.26]) shot(e.aimA + da, 165, 11, 32, 'shock');
   } else if (pat === 'boss') {                                               // 보스: 원형 충격구 + (W10~) 조준 3연발
@@ -1593,31 +1593,40 @@ function drawTelegraphs() {
   for (const e of S.enemies) {
     if (!e.wind || e.wind <= 0 || !e.pattern) continue;
     const k = Math.max(0, Math.min(1, 1 - e.wind / (e.windMax || 1)));   // 0(예고 시작) → 1(발사 직전)
-    const blink = 0.55 + 0.45 * Math.sin(S.t * 30);
-    const alpha = (0.42 + 0.58 * k) * blink;
+    const blink = 0.72 + 0.28 * Math.sin(S.t * 30);                      // 깜빡임(최소 0.44 — 항상 보이게)
+    const alpha = (0.6 + 0.4 * k) * blink;
     const ray = (ang, len, w, a) => {
       const x2 = e.x + Math.cos(ang) * len, y2 = e.y + Math.sin(ang) * len;
       ctx.save();
       ctx.lineCap = 'round';
-      ctx.globalAlpha = Math.min(1, a * 0.6);
-      ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = w + 5;
+      // 위험 통로(붉은 반투명 띠 + 발광)
+      ctx.globalAlpha = Math.min(1, a * 0.34);
+      ctx.strokeStyle = '#ff2b1f'; ctx.lineWidth = w * 3.4 + 4;
+      ctx.shadowColor = '#ff2b1f'; ctx.shadowBlur = 14;
       ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.shadowBlur = 0;
+      // 검은 외곽선
+      ctx.globalAlpha = Math.min(1, a * 0.72);
+      ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = w + 4.5;
+      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
+      // 붉은 몸통(행진하는 점선)
       ctx.globalAlpha = Math.min(1, a);
       ctx.strokeStyle = '#ff2b1f'; ctx.lineWidth = w;
-      ctx.setLineDash([14, 9]); ctx.lineDashOffset = -S.t * 120;
+      ctx.setLineDash([16, 8]); ctx.lineDashOffset = -S.t * 140;
       ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
-      ctx.strokeStyle = '#ffd93d'; ctx.lineWidth = Math.max(1.2, w * 0.34);
-      ctx.setLineDash([14, 9]); ctx.lineDashOffset = -S.t * 120;
+      // 밝은 심
+      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = Math.max(1.4, w * 0.36);
+      ctx.setLineDash([16, 8]); ctx.lineDashOffset = -S.t * 140;
       ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
       ctx.restore();
     };
     ctx.save();
-    if (e.pattern === 'arrow') ray(e.aimA, 1100, 5, alpha);
-    else if (e.pattern === 'rock') ray(e.aimA, 260, 3.2, alpha * 0.85);
-    else if (e.pattern === 'shock') { ray(e.aimA - 0.26, 1100, 4.2, alpha * 0.8); ray(e.aimA, 1100, 5.5, alpha); ray(e.aimA + 0.26, 1100, 4.2, alpha * 0.8); }
+    if (e.pattern === 'arrow') ray(e.aimA, 1100, 6, alpha);
+    else if (e.pattern === 'rock') ray(e.aimA, 280, 3.6, alpha * 0.85);
+    else if (e.pattern === 'shock') { ray(e.aimA - 0.26, 1100, 5, alpha * 0.8); ray(e.aimA, 1100, 6.5, alpha); ray(e.aimA + 0.26, 1100, 5, alpha * 0.8); }
     else if (e.pattern === 'boss') {
-      for (let i = 0; i < e.ringN; i++) ray(e.ringOff + i / e.ringN * Math.PI * 2, 190, 3.4, alpha * 0.75);
-      if (S.wave >= 10) for (let i = -1; i <= 1; i++) ray(e.aimA + i * 0.22, 1100, 5, alpha);
+      for (let i = 0; i < e.ringN; i++) ray(e.ringOff + i / e.ringN * Math.PI * 2, 190, 4, alpha * 0.75);
+      if (S.wave >= 10) for (let i = -1; i <= 1; i++) ray(e.aimA + i * 0.22, 1100, 6, alpha);
       ctx.globalAlpha = Math.min(1, alpha);
       ctx.strokeStyle = '#ff2b1f'; ctx.lineWidth = 5;
       ctx.setLineDash([10, 7]); ctx.lineDashOffset = S.t * 80;
