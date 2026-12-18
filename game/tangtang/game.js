@@ -103,7 +103,16 @@ const SPRITE_SRC = {
   zhangliao:    './assets/generals/zhangliao_neo_front.webp',
   xuhuang:      './assets/generals/xuhuang_neo_front.webp',
   enemy:        './assets/enemies/hwanggeon_grunt/idle.webp',
-  boss:         './assets/enemies/boss_jeongwonji/idle.webp'
+  enemySpear:   './assets/enemies/hwanggeon_spear/idle.webp',
+  enemyArcher:  './assets/enemies/hwanggeon_archer/idle.webp',
+  enemyElite:   './assets/enemies/hwanggeon_elite/idle.webp',
+  boss:         './assets/enemies/boss_jeongwonji/idle.webp',
+  bossBaewonso: './assets/enemies/boss_baewonso/idle.webp',
+  bossJangmanseong: './assets/enemies/boss_jangmanseong/idle.webp',
+  bgFar:        './assets/parallax/bg_far.webp',
+  bgMid:        './assets/parallax/bg_mid.webp',
+  bgNear:       './assets/parallax/bg_near.webp',
+  fxGuanyuSlash:'./assets/fx/fx_guanyu_slash.webp'
 };
 const IMG = {};
 Object.keys(SPRITE_SRC).forEach((k) => { const im = new Image(); im.src = SPRITE_SRC[k]; IMG[k] = im; });
@@ -358,9 +367,35 @@ function buildBG() {
 }
 
 /* ---------- 게임 상태 ---------- */
+let _ac = null;
+function playHitSfx(heavy) {
+  if (!SAVE.sfx) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!_ac) _ac = new AC();
+    if (_ac.state === 'suspended') _ac.resume();
+    const o = _ac.createOscillator(), g = _ac.createGain();
+    o.type = heavy ? 'sawtooth' : 'triangle';
+    const now = _ac.currentTime;
+    o.frequency.setValueAtTime(heavy ? 180 : 320, now);
+    o.frequency.exponentialRampToValueAtTime(heavy ? 55 : 110, now + (heavy ? 0.09 : 0.045));
+    g.gain.setValueAtTime(heavy ? 0.12 : 0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.095 : 0.05));
+    o.connect(g); g.connect(_ac.destination);
+    o.start(now); o.stop(now + (heavy ? 0.1 : 0.055));
+  } catch (e) {}
+}
+function triggerJuice(hitstopSec, shakePx, vibMs) {
+  if (!S) return;
+  if (hitstopSec > 0) S.hitstop = Math.max(S.hitstop || 0, hitstopSec);
+  if (shakePx > 0) S.shake = Math.max(S.shake || 0, shakePx);
+  if (vibMs > 0 && navigator.vibrate && SAVE.vib) navigator.vibrate(vibMs);
+}
 function newGame() {
   S = {
     t: 0, wave: 0, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0,
+    hitstop: 0, shake: 0, firstLvAt: null,
     weapons: [], supports: [], enemies: [], bullets: [], ebullets: [], gems: [], trails: [],
     floats: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0,
     player: { x: W / 2, y: H * .62, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .62, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0 }
@@ -410,7 +445,7 @@ function spawnEnemy() {
   if (S.enemies.length > 60) return;
   const roll = Math.random();
   const kind = w >= 5 && roll < .28 ? 'archer' : (w >= 5 && roll < .5 ? 'shield' : 'grunt');
-  const hp = Math.round((w <= 2 ? 220 + w * 80 : 760 + w * 430) * (kind === 'shield' ? 1.35 : kind === 'archer' ? .8 : 1));
+  const hp = Math.round((w === 1 ? 140 : w === 2 ? 260 : 760 + w * 430) * (kind === 'shield' ? 1.35 : kind === 'archer' ? .8 : 1));
   S.enemies.push({
     x: rnd(44, W - 30), y: rnd(-90, -30), r: kind === 'shield' ? 16 : 14,
     hp, maxhp: hp, speed: rnd(58, 82) + w * 3.8, kind, hitT: 0, vx: 0,
@@ -564,7 +599,7 @@ function cardHTML(c) {
   return `<div class="card ${cls}" data-card>
     <div class="art">${ICONS[d.icon] || ICONS.gem}</div>
     <div class="info">
-      <div class="nm">${d.name}${isUp ? ' <span style="font-size:14px;color:#7a4a00">' + (nextStage >= 4 ? '돌파' : '강화') + '</span>' : './assets/generals/guanyu_idle.webp'}</div>
+      <div class="nm">${d.name}${isUp ? ' <span style="font-size:14px;color:#7a4a00">' + (nextStage >= 4 ? '돌파' : '강화') + '</span>' : ''}</div>
       <div class="badges">${badge}</div>
       <div class="desc">${desc}</div>
       <div class="starRow">${st.join('')}</div>
@@ -572,6 +607,8 @@ function cardHTML(c) {
   </div>`;
 }
 function showLevelUp(preview) {
+  if (!preview && S && S.firstLvAt === null) { S.firstLvAt = Number(S.t.toFixed(1)); }
+  if (S) triggerJuice(0.05, 4, 15);
   S.state = 'levelup';
   previewMode = preview ? 'lv' : null;
   const picks = pickCards(3);
@@ -773,6 +810,8 @@ function buildWaveBar() {
    ========================================================= */
 function update(dt) {
   if (!S || S.state !== 'play') return;
+  if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 28);
+  if (S.hitstop > 0) { S.hitstop = Math.max(0, S.hitstop - dt); return; }
   const p = S.player;
   const scale = 1;
   const edt = dt * scale;
@@ -791,7 +830,7 @@ function update(dt) {
 
   if (S.spawnLeft > 0) {
     S.spawnT -= edt;
-    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = S.wave <= 2 ? 0.9 : Math.max(0.17, 0.5 - S.wave * 0.022); }
+    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = S.wave === 1 ? 0.55 : S.wave === 2 ? 0.75 : Math.max(0.17, 0.5 - S.wave * 0.022); }
   }
   // 무기
   for (const wp of S.weapons) {
@@ -888,6 +927,9 @@ function update(dt) {
         if (b.attr && b.attr === e.weak) dmg *= 1.6;
         if (e.kind === 'shield' && b.y > e.y) dmg *= .35;
         e.hp -= dmg; e.hitT = 1;
+        const isHeavy = !!e.boss || e.kind === 'shield';
+        playHitSfx(isHeavy);
+        if (isHeavy) triggerJuice(0.035, e.boss ? 4 : 2.5, 15);
         addFloat(e.x, e.y - e.r - 6, '-' + Math.round(dmg), b.attr === e.weak ? '#ffe066' : '#ffffff');
         if (GENERALS[heroIdx].passive === 'knock') e.push = 60;
         if (b.bounce > 0) {
@@ -905,7 +947,7 @@ function update(dt) {
   const dead = S.enemies.filter((e) => e.hp <= 0);
   for (const e of dead) {
     S.kills++;
-    S.gems.push({ x: e.x, y: e.y, v: e.boss ? 40 : 1 });
+    S.gems.push({ x: e.x, y: e.y, v: e.boss ? 40 : (S.wave === 1 ? 2 : 1) });
     if (e.boss) {
       S.boss = null;
       S.gold += 500;
@@ -915,7 +957,7 @@ function update(dt) {
   S.enemies = S.enemies.filter((e) => e.hp > 0);
 
   // 경험치 보석
-  const magnet = S.supports.some((s) => s.id === 'gourd') ? 180 : 100;
+  const magnet = S.supports.some((s) => s.id === 'gourd') ? 260 : 185;
   for (const g of S.gems) {
     const d = Math.hypot(p.x - g.x, p.y - g.y);
     if (d < magnet) { g.x += (p.x - g.x) * dt * 7; g.y += (p.y - g.y) * dt * 7; }
@@ -947,7 +989,7 @@ function addFloat(x, y, text, color) {
 }
 function hurt(n) {
   const p = S.player;
-  p.hitT = 1;
+  p.hitT = 1; triggerJuice(0.04, 5, 15);
   if (S.supports.some((s) => s.id === 'paljin') && Math.random() < .15) return;
   p.hp -= n;
   if (p.hp <= 0) {
@@ -961,11 +1003,26 @@ function hurt(n) {
 /* =========================================================
    그리기
    ========================================================= */
+function drawParallaxLayer(img, speed) {
+  if (!img || !img.complete || !img.naturalWidth) return false;
+  const off = ((S.t * speed) % H + H) % H;
+  ctx.drawImage(img, 0, off - H, W, H);
+  ctx.drawImage(img, 0, off, W, H);
+  return true;
+}
 function draw() {
   ctx.clearRect(0, 0, W, H);
   if (!S) return;
-  if (bg) ctx.drawImage(bg, 0, 0, W, H);
-  drawFieldDecor();
+  ctx.save();
+  if (S.shake > 0) {
+    ctx.translate((Math.random() - 0.5) * S.shake * 2, (Math.random() - 0.5) * S.shake * 2);
+  }
+  const hasFar = drawParallaxLayer(IMG.bgFar, 14);
+  const hasMid = drawParallaxLayer(IMG.bgMid, 92);
+  if (!hasMid && !hasFar) {
+    if (bg) ctx.drawImage(bg, 0, 0, W, H);
+    drawFieldDecor();
+  }
   const p = S.player;
 
   // 화염 잔상
@@ -1001,7 +1058,7 @@ function draw() {
   for (const e of S.enemies) {
     const isBoss = !!e.boss;
     const size = isBoss ? 104 : (e.kind === 'shield' ? 52 : 48);
-    const img = isBoss ? IMG.boss : IMG.enemy;
+    const img = isBoss ? (S.wave >= 15 ? IMG.bossJangmanseong : S.wave >= 10 ? IMG.bossBaewonso : IMG.boss) : (e.kind === 'archer' ? IMG.enemyArcher : e.kind === 'shield' ? IMG.enemyElite : IMG.enemy);
     const step = Math.sin(S.t * (isBoss ? 5 : 9) + (e.seed || 0));
     const bob = -Math.abs(step) * (isBoss ? 3 : 4);
     const tilt = step * (isBoss ? .035 : .07) + Math.max(-.08, Math.min(.08, (e.vx || 0) * .0006));
@@ -1017,6 +1074,11 @@ function draw() {
       ctx.rotate(tilt);
       ctx.scale(elastic, 1 / Math.sqrt(elastic));
       ctx.drawImage(img, -size / 2, -size / 2, size, size);
+      if (hit > 0.2) {
+        ctx.globalAlpha = Math.min(0.75, hit * 0.8);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(0, 0, size * 0.34, 0, 7); ctx.fill();
+      }
       ctx.restore();
     } else { ctx.fillStyle = '#FFD93D'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 7); ctx.fill(); }
     if (e.kind === 'shield') {
@@ -1079,6 +1141,8 @@ function draw() {
     ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
     ctx.globalAlpha = 1;
   }
+  drawParallaxLayer(IMG.bgNear, 128);
+  ctx.restore();
 }
 function drawFieldDecor() {
   // 발자국 같은 흐릿한 길
@@ -1094,11 +1158,17 @@ function drawBullet(b) {
   const spin = b.rot || 0;
   switch (b.kind) {
     case 'homing': {
-      ctx.rotate(spin * .8);
-      const g = ctx.createLinearGradient(-14, 0, 14, 0);
-      g.addColorStop(0, 'rgba(120,255,170,0)'); g.addColorStop(.5, '#d6ffe4'); g.addColorStop(1, '#2fd06a');
-      ctx.strokeStyle = g; ctx.lineWidth = 14; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(0, 0, 26, -0.9, 1.3); ctx.stroke();
+      const a = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+      if (IMG.fxGuanyuSlash && IMG.fxGuanyuSlash.complete && IMG.fxGuanyuSlash.naturalWidth) {
+        ctx.rotate(a);
+        ctx.drawImage(IMG.fxGuanyuSlash, -28, -28, 56, 56);
+      } else {
+        ctx.rotate(spin * .8);
+        const g = ctx.createLinearGradient(-14, 0, 14, 0);
+        g.addColorStop(0, 'rgba(120,255,170,0)'); g.addColorStop(.5, '#d6ffe4'); g.addColorStop(1, '#2fd06a');
+        ctx.strokeStyle = g; ctx.lineWidth = 14; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0, 26, -0.9, 1.3); ctx.stroke();
+      }
       break;
     }
     case 'bounce': case 'boomerang': {
@@ -1309,21 +1379,28 @@ injectIcons();
 renderLobby();
 buildWaveBar();
 resize();
+let _fpsFrames = 0, _fpsLast = performance.now(), _fpsVal = 60;
 function loop(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  _fpsFrames++;
+  if (now - _fpsLast >= 500) {
+    _fpsVal = Math.round(_fpsFrames * 1000 / (now - _fpsLast));
+    _fpsFrames = 0;
+    _fpsLast = now;
+    const el = document.getElementById('fps');
+    if (el) {
+      const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      const loadMs = nav && nav.loadEventEnd > 0 ? Math.round(nav.loadEventEnd - nav.startTime) : (performance.timing && performance.timing.loadEventEnd > 0 ? performance.timing.loadEventEnd - performance.timing.navigationStart : 0);
+      const lvInfo = S && S.firstLvAt !== null ? ' lv2 ' + S.firstLvAt + 's' : '';
+      el.textContent = 'FPS ' + _fpsVal + ' load ' + loadMs + 'ms' + lvInfo;
+    }
+  }
   if (S) { update(dt); draw(); }
   else { ctx.clearRect(0, 0, W, H); }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 setTimeout(() => { if (!hintShown) { const h = $('#dragHint'); if (h) h.style.opacity = '1'; } }, 300);
-
-// 1단계 측정 표시
-setInterval(()=>{const el=document.getElementById('fps');if(el)el.textContent='FPS '+Math.round(1000/Math.max(1,performance.now()-(window._lt||performance.now())))+' load '+(performance.timing?performance.timing.loadEventEnd-performance.timing.navigationStart:0)+'ms'},1000);
-
-window._lt=performance.now();
-
-// FPS 갱신
 window._fps=60;
 
 const PARALLAX=['./assets/parallax/bg_far.webp','./assets/parallax/bg_mid.webp','./assets/parallax/bg_near.webp'];const FX_SLASH='./assets/fx/fx_guanyu_slash.webp';
