@@ -72,7 +72,7 @@ const attrTone = {
 /* ---------------------- 데이터 ---------------------- */
 /* [D51] 변형 보물 8종 — 별도 보조 무기가 아니라 내 장수 기본 공격 자체에 누적 중첩된다.
    카드/UI 문구는 D51 정의로 통일(구버전 문구 폐기). 아이콘은 assets/weapons/ WebP. */
-const VARIANT_MAX_SLOTS = 5;   // HUD 변형 5칸(서로 다른 변형 종류 상한, 중첩은 칸 안에서 누적)
+const VARIANT_MAX_SLOTS = 8;   // 변형 보물 8종 전부 보유 가능 (HUD는 최소 5칸, 보유 수만큼 확장 표시)
 const VARIANTS = [
   { id: 'jaung',       name: '자웅일대검', tag: '전방 쌍발', attr: '바람', tone: 'blue',   icon: 'assets/weapons/jaung.webp',       max: 3, excl: [],               desc: '주무기 전방 발사 줄 수 +1 (중첩 시 2줄→3줄→4줄)' },
   { id: 'bangcheon',   name: '방천화극',   tag: '다중 연사', attr: '물리', tone: 'green',  icon: 'assets/weapons/bangcheon.webp',   max: 4, excl: [],               desc: '한 번 공격 시 연속 발사 횟수 +1 (멀티샷)' },
@@ -653,8 +653,8 @@ function cardPool() {
   for (const v of VARIANTS) {
     if (v.excl.includes(hero)) continue;   // 장비=장팔사모 제외, 관우=청룡언월도 제외, 장료·서황=칠성보도 제외
     const st = S.variants[v.id] || 0;
-    if (st === 0) { if (distinct < VARIANT_MAX_SLOTS) pool.push({ type: 'variant', def: v, weight: 1.25 }); }
-    else if (st < v.max) pool.push({ type: 'variantUp', def: v, weight: 2.2 });
+    if (st === 0) { if (distinct < VARIANT_MAX_SLOTS) pool.push({ type: 'variant', def: v, weight: 1.7 }); }
+    else if (st < v.max) pool.push({ type: 'variantUp', def: v, weight: 2.0 });
   }
   if (S.supports.length < 4) for (const s of SUPPORTS) if (!S.supports.some((x) => x.id === s.id)) pool.push({ type: 'support', def: s, weight: 0.85 });
   for (const s of S.supports) if ((s.stage || 1) < 5) pool.push({ type: 'supupgrade', def: s, weight: 1.4 });
@@ -890,7 +890,7 @@ function renderSlots() {
   html += `<div class="slot t1" title="${g.base.name} · ${g.base.attack}"><img src="${SPRITE_SRC[g.img]}" alt=""></div>`;
   html += '<span class="slotGap"></span><span class="slotTag supTag">변형</span>';
   const order = VARIANTS.map((v) => v.id).filter((id) => (S.variants[id] || 0) > 0);
-  for (let i = 0; i < VARIANT_MAX_SLOTS; i++) {
+  for (let i = 0; i < Math.max(5, order.length); i++) {
     const id = order[i], n = id ? S.variants[id] : 0;
     html += id
       ? `<div class="slot ${tierClass(n)}" title="${VARIANT_MAP[id].name} ×${n}"><img src="${VARIANT_MAP[id].icon}" alt=""><span class="stg">×${n}</span></div>`
@@ -985,7 +985,7 @@ function update(dt) {
       if (b.hist.length > 12) b.hist.shift();
       b.echoT = (b.echoT || 0) - dt;
       if (b.echoT <= 0) {
-        b.echoT = 0.045;
+        b.echoT = 0.06;
         S.vfx.push({ type: 'echo', x: b.x, y: b.y, rot: Math.atan2(b.vy, b.vx) + Math.PI / 2 + b.t * (b.spin || 20), size: (54 + 14 * Math.min(1, b.t / 0.16)) * (b.scale || 1), t: 0, dur: 0.2 });
         if (S.vfx.length > 70) S.vfx.splice(0, S.vfx.length - 70);
       }
@@ -1612,7 +1612,6 @@ function drawBulletPath(b) {
   if (!path || path.length < 2) return;
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  if (b.kind === 'homing') { ctx.restore(); return; }   // 호밍은 전용 리본 트레일 사용
   if (b.pierceMax > 0 || b.kind === 'laser') {   // 청강검: 관통 잔상
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 1; i < path.length; i++) {
