@@ -421,6 +421,14 @@ if (PART2_BOSS_ART_READY) {
     });
   }
 }
+/* [v75] 2부 우두머리 중 전용 그림이 없는 인물의 초상 경로(assets/enemies/boss_jangpae 등)를 지워
+   CutsceneUI·컷신이 404 이미지를 요청하지 않고 글자 표식으로 대신하게 한다 */
+if (CUTUI && CUTUI.portraits) {
+  const noPortrait = PART2_BOSS_ART_READY
+    ? ['bossJangpae', 'bossJingung', 'bossSunugyeong']
+    : ['bossJangpae', 'bossJingung', 'bossYeopo', 'bossAnryang', 'bossMunchou', 'bossSunugyeong', 'bossWonso'];
+  noPortrait.forEach((k) => { delete CUTUI.portraits[k]; });
+}
 /* QA: ?wave=5&boss=pajae 처럼 1-2 황건 보스(파재·한충)와 동탁전 보스(화웅·서영·동탁) 아트를 바로 확인할 수 있다 */
 const QA_BOSS = (new URLSearchParams(location.search).get('boss') || '').toLowerCase();
 const QA_BOSS_NAME = { pajae: '파재', hanchung: '한충', jangbo: '장보', jangryang: '장량', janggak: '장각', hwaeung: '화웅', seoyeong: '서영', dongtak: '동탁', lvbu: '여포', yeopo: '여포', anliang: '안량', wenchou: '문추', yuanshao: '원소', jangpae: '장패', jingung: '진궁', sunugyeong: '순우경' };
