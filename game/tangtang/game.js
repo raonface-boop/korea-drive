@@ -20,6 +20,12 @@ window.addEventListener('unhandledrejection', (e) => { window.__errors.push('pro
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const OL = '#231306';
+/* [v73] 오소리 측 데이터 모듈 4종 (index.html에서 game.js보다 먼저 로드) — 값이 없어도 게임은 기존과 같이 동작한다 */
+const TD = window.TANGTANG_DATA || {};
+const STORY = TD.story || null;
+const BP = TD.bossPatterns || null;
+const EQ = TD.equipment || null;
+const GN = TD.generals || null;
 
 /* ---------------------- 아이콘 (전부 손그림 SVG) ---------------------- */
 const ICONS = {
@@ -112,7 +118,23 @@ const GENERALS = [
   { name: '장료', img: 'zhangliao', base: { name: '장료지제', attack: '직선 돌파/연타', kind: 'laser', attr: '냉기', desc: '곧게 뻗는 직선 돌파/연타' }, passiveName: '돌격 · 무력92 통솔94', passiveEff: '경험치 +15% · 부장 이전(업적 해금)', passive: 'exp' },
   { name: '서황', img: 'xuhuang', base: { name: '대부', attack: '부채꼴 베기', kind: 'boomerang', attr: '물리', desc: '돌아오는 도끼 부메랑' }, passiveName: '엄정 · 무력90 통솔88', passiveEff: '레벨업 시 체력 회복 · 부장 슬롯(업적 해금)', passive: 'heal' }
 ];
-const BOSSES = { 5: { name: '정원지', hp: 26000 }, 10: { name: '배원소', hp: 62000 }, 15: { name: '장만성', hp: 118000 } };
+/* [v73] 데이터 모듈 연동 — 스테이지 QA ?stage=1-2|1-3|2-1 이면 story_dialogues·boss_patterns의 보스 편성/체력을 쓴다 (기본 1-1은 기존 값 그대로) */
+const QA_STAGE = (function () {
+  const q = (new URLSearchParams(location.search).get('stage') || '');
+  return (STORY && STORY.stages && STORY.stages[q]) ? q : '1-1';
+})();
+const STAGE_DATA = STORY && STORY.stage ? STORY.stage(QA_STAGE) : null;
+const BOSSES = (function () {
+  const fallback = { 5: { name: '정원지', hp: 26000 }, 10: { name: '배원소', hp: 62000 }, 15: { name: '장만성', hp: 118000 } };
+  if (!STAGE_DATA || !STAGE_DATA.bossWaves || QA_STAGE === '1-1') return fallback;
+  const out = {};
+  [5, 10, 15].forEach((w) => {
+    const nm = STAGE_DATA.bossWaves[w] || fallback[w].name;
+    const spec = BP && BP.bosses && BP.bosses[nm];
+    out[w] = { name: nm, hp: (spec && spec.hp) || fallback[w].hp };
+  });
+  return out;
+})();
 // [v56] 성장 곡선: 첫 레벨업(Lv.2) 20~25초대 템포 — W1 보석 exp 1 · Lv.2 요구 10 (W1 10번째 보석에서 첫 레벨업, 실측 19~26초)
 // 이후 요구량은 기존보다 20~40% 상향해 시작 직후 폭풍 업그레이드를 막는다 (W5 Lv.5 · W10 Lv.7~8 · W15 Lv.9~10)
 const EXP_NEED = [10, 30, 54, 82, 114, 140, 160, 175, 185, 195, 205, 215, 225, 235, 245, 255];
@@ -144,6 +166,10 @@ const SPRITE_SRC = {
   guanyuBack:   './assets/generals/guanyu/guanyu_neo_idle.webp',
   zhangfei:     './assets/generals/zhangfei_neo_front.webp',
   sunce:        './assets/generals/sunce_neo_front.webp',
+  sunceMove1:   './assets/generals/sunce/sunce_neo_walk1.webp',
+  sunceMove2:   './assets/generals/sunce/sunce_neo_walk2.webp',
+  sunceAttack:  './assets/generals/sunce/sunce_neo_attack.webp',
+  sunceBack:    './assets/generals/sunce/sunce_neo_idle.webp',
   taishici:     './assets/generals/taishici_neo_front.webp',
   zhangliao:    './assets/generals/zhangliao_neo_front.webp',
   xuhuang:      './assets/generals/xuhuang_neo_front.webp',
@@ -159,6 +185,19 @@ const SPRITE_SRC = {
   enemyElite:   './assets/enemies/hwanggeon_elite/idle.webp',
   enemyEliteWalk1:'./assets/enemies/hwanggeon_elite/walk1.webp',
   enemyEliteWalk2:'./assets/enemies/hwanggeon_elite/walk2.webp',
+  /* [v73] 동탁군 일반몹·정예 4종 (?map=dongzhuo 동탁전편에서 사용) */
+  dzGrunt:      './assets/enemies/dongtak_grunt/idle.webp',
+  dzGruntWalk1: './assets/enemies/dongtak_grunt/walk1.webp',
+  dzGruntWalk2: './assets/enemies/dongtak_grunt/walk2.webp',
+  dzSpear:      './assets/enemies/dongtak_spear/idle.webp',
+  dzSpearWalk1: './assets/enemies/dongtak_spear/walk1.webp',
+  dzSpearWalk2: './assets/enemies/dongtak_spear/walk2.webp',
+  dzArcher:     './assets/enemies/dongtak_archer/idle.webp',
+  dzArcherWalk1:'./assets/enemies/dongtak_archer/walk1.webp',
+  dzArcherWalk2:'./assets/enemies/dongtak_archer/walk2.webp',
+  dzElite:      './assets/enemies/dongtak_elite/idle.webp',
+  dzEliteWalk1: './assets/enemies/dongtak_elite/walk1.webp',
+  dzEliteWalk2: './assets/enemies/dongtak_elite/walk2.webp',
   boss:         './assets/enemies/boss_jeongwonji/idle.webp',
   bossWalk1:    './assets/enemies/boss_jeongwonji/walk1.webp',
   bossWalk2:    './assets/enemies/boss_jeongwonji/walk2.webp',
@@ -179,6 +218,19 @@ const SPRITE_SRC = {
   bossHanchungWalk1:'./assets/enemies/boss_hanchung/walk1.webp',
   bossHanchungWalk2:'./assets/enemies/boss_hanchung/walk2.webp',
   bossHanchungAttack:'./assets/enemies/boss_hanchung/attack.webp',
+  /* [v73] 1-3 황건적 보스 3인 (장보·장량·장각) — 오소리 측 키 규칙 bossJangbo/bossJangryang/bossJanggak */
+  bossJangbo:   './assets/enemies/boss_jangbo/idle.webp',
+  bossJangboWalk1:'./assets/enemies/boss_jangbo/walk1.webp',
+  bossJangboWalk2:'./assets/enemies/boss_jangbo/walk2.webp',
+  bossJangboAttack:'./assets/enemies/boss_jangbo/attack.webp',
+  bossJangryang: './assets/enemies/boss_jangryang/idle.webp',
+  bossJangryangWalk1:'./assets/enemies/boss_jangryang/walk1.webp',
+  bossJangryangWalk2:'./assets/enemies/boss_jangryang/walk2.webp',
+  bossJangryangAttack:'./assets/enemies/boss_jangryang/attack.webp',
+  bossJanggak:  './assets/enemies/boss_janggak/idle.webp',
+  bossJanggakWalk1:'./assets/enemies/boss_janggak/walk1.webp',
+  bossJanggakWalk2:'./assets/enemies/boss_janggak/walk2.webp',
+  bossJanggakAttack:'./assets/enemies/boss_janggak/attack.webp',
   bossHwaeung:  './assets/enemies/boss_hwaeung/idle.webp',
   bossHwaeungWalk1:'./assets/enemies/boss_hwaeung/walk1.webp',
   bossHwaeungWalk2:'./assets/enemies/boss_hwaeung/walk2.webp',
@@ -218,7 +270,17 @@ const ENEMY_ART = {
   archer: { idle: 'enemyArcher', walk1: 'enemyArcherWalk1', walk2: 'enemyArcherWalk2' },
   shield: { idle: 'enemyElite',  walk1: 'enemyEliteWalk1',  walk2: 'enemyEliteWalk2' }
 };
-const BOSS_ART = {
+/* [v73] 동탁전편(?map=dongzhuo) 일반몹·정예 4종 — 황건적편과 같은 4종 구조 */
+const ENEMY_ART_DONGZHUO = {
+  grunt:  { idle: 'dzGrunt',  walk1: 'dzGruntWalk1',  walk2: 'dzGruntWalk2' },
+  spear:  { idle: 'dzSpear',  walk1: 'dzSpearWalk1',  walk2: 'dzSpearWalk2' },
+  archer: { idle: 'dzArcher', walk1: 'dzArcherWalk1', walk2: 'dzArcherWalk2' },
+  shield: { idle: 'dzElite',  walk1: 'dzEliteWalk1',  walk2: 'dzEliteWalk2' }
+};
+const BOSS_ART = { 
+  '장보':   { idle: 'bossJangbo',        walk1: 'bossJangboWalk1',       walk2: 'bossJangboWalk2',       attack: 'bossJangboAttack' },
+  '장량':   { idle: 'bossJangryang',     walk1: 'bossJangryangWalk1',    walk2: 'bossJangryangWalk2',    attack: 'bossJangryangAttack' },
+  '장각':   { idle: 'bossJanggak',       walk1: 'bossJanggakWalk1',      walk2: 'bossJanggakWalk2',      attack: 'bossJanggakAttack' },
   '정원지': { idle: 'boss',             walk1: 'bossWalk1',             walk2: 'bossWalk2',             attack: 'bossAttack' },
   '배원소': { idle: 'bossBaewonso',      walk1: 'bossBaewonsoWalk1',     walk2: 'bossBaewonsoWalk2',     attack: 'bossBaewonsoAttack' },
   '장만성': { idle: 'bossJangmanseong',  walk1: 'bossJangmanseongWalk1', walk2: 'bossJangmanseongWalk2', attack: 'bossJangmanseongAttack' },
@@ -230,7 +292,7 @@ const BOSS_ART = {
 };
 /* QA: ?wave=5&boss=pajae 처럼 1-2 황건 보스(파재·한충)와 동탁전 보스(화웅·서영·동탁) 아트를 바로 확인할 수 있다 */
 const QA_BOSS = (new URLSearchParams(location.search).get('boss') || '').toLowerCase();
-const QA_BOSS_NAME = { pajae: '파재', hanchung: '한충', hwaeung: '화웅', seoyeong: '서영', dongtak: '동탁' };
+const QA_BOSS_NAME = { pajae: '파재', hanchung: '한충', jangbo: '장보', jangryang: '장량', janggak: '장각', hwaeung: '화웅', seoyeong: '서영', dongtak: '동탁' };
 const DONGZHUO_BOSSES = ['화웅', '서영', '동탁'];   // [v71] 동탁전 보스 3인(D8·D36) — 이후 부 편성, 1-1 황건 전투 흐름과 분리
 /* [v72] 스테이지 테마별 패럴랙스(3겹) 매핑 — 기본 1-1은 황건적편 유지, ?map=dongzhuo 로 동탁전편(낙양 성곽) QA */
 const MAP_THEMES = {
@@ -378,10 +440,29 @@ function bindSheet(kind, body) {
       codexTab = b.getAttribute('data-cx');
       body.innerHTML = codexHTML(); injectIcons(body); bindSheet('book', body); sfx('pick');
     }));
+    $$('[data-cx-boss]', body).forEach((el) => el.addEventListener('click', () => {
+      const d = $('#cxDetail', body);
+      if (d) { d.innerHTML = cxDetailHTML(el.getAttribute('data-cx-boss')); d.classList.add('on'); }
+      sfx('pick');
+    }));
   }
 }
 function shopHTML() {
   const ui = (n, cls = 'dealArt') => `<img class="${cls}" src="assets/ui/${n}.webp" alt="">`;
+  /* [v73] 상자 가격·확률은 equipment_data.js 기준으로 통일 — 비취 상자 100/900비취(문서 05-progression §6), 황금 상자 무료·10금화/90금화 */
+  const CH = EQ && EQ.chests ? EQ.chests : null;
+  const goldP = (CH && CH.gold && CH.gold.price) || { single: 10, singleFirstFree: true, ten: 90 };
+  const jadeP = (CH && CH.jade && CH.jade.price) || { single: 100, ten: 900 };
+  const gradeKo = (gr) => (EQ && EQ.grades && EQ.grades[gr]) ? EQ.grades[gr].name : ({ common: '일반', advanced: '고급', rare: '레어', unique: '유니크' }[gr] || gr);
+  const rateRow = (kind) => {
+    const c = CH ? CH[kind] : null;
+    if (!c || !c.rates) return '';
+    return `<div class="chestRates">${c.rates.map((r) => {
+      const it = EQ && EQ.item ? EQ.item('armor_' + r.grade) : null;
+      const icon = it ? it.icon : `assets/equip/armor_${r.grade}.webp`;
+      return `<span class="chestRate g-${r.grade}" title="${gradeKo(r.grade)} ${r.pct}%"><img src="${icon}" alt="${gradeKo(r.grade)}"><i>${gradeKo(r.grade)} ${r.pct}%</i></span>`;
+    }).join('')}</div>`;
+  };
   const deal = [
     { ic: 'icon_potion', name: '회복약', price: 100, cur: 'gold' },
     { ic: 'icon_sword', name: '청룡도', price: 1200, cur: 'gold' },
@@ -404,17 +485,19 @@ function shopHTML() {
           <b class="chestName">황금 상자</b>
           <span class="chestArtWrap">${ui('icon_chest_free', 'chestArt')}</span>
           <div class="chestBtns">
-            <button class="buyBtn gold" data-shop="황금 상자 1회 열기"><span>1회 열기</span><small>무료 / ${ui('icon_gold', 'curIcon')}10</small></button>
-            <button class="buyBtn gold" data-shop="황금 상자 10회 열기"><span>10회 열기</span><small>${ui('icon_gold', 'curIcon')}90</small></button>
+            <button class="buyBtn gold" data-shop="황금 상자 1회 열기"><span>1회 열기</span><small>${goldP.singleFirstFree ? '무료 / ' : ''}${ui('icon_gold', 'curIcon')}${fmt(goldP.single)}</small></button>
+            <button class="buyBtn gold" data-shop="황금 상자 10회 열기"><span>10회 열기</span><small>${ui('icon_gold', 'curIcon')}${fmt(goldP.ten)}</small></button>
           </div>
+          ${rateRow('gold')}
         </div>
         <div class="chestCard jade">
           <b class="chestName">비취 상자</b>
           <span class="chestArtWrap">${ui('icon_chest_jade', 'chestArt')}</span>
           <div class="chestBtns">
-            <button class="buyBtn jade" data-shop="비취 상자 1회 열기"><span>1회 열기</span><small>${ui('icon_jade', 'curIcon')}200</small></button>
-            <button class="buyBtn jade" data-shop="비취 상자 10회 열기"><span>10회 열기</span><small>${ui('icon_jade', 'curIcon')}1800</small></button>
+            <button class="buyBtn jade" data-shop="비취 상자 1회 열기"><span>1회 열기</span><small>${ui('icon_jade', 'curIcon')}${fmt(jadeP.single)}</small></button>
+            <button class="buyBtn jade" data-shop="비취 상자 10회 열기"><span>10회 열기</span><small>${ui('icon_jade', 'curIcon')}${fmt(jadeP.ten)}</small></button>
           </div>
+          ${rateRow('jade')}
         </div>
       </div>
     </div>
@@ -429,16 +512,25 @@ function shopHTML() {
 }
 function gearHTML() {
   const g = GENERALS[heroIdx];
-  const slots = [
-    { ic: 'equip_helm', name: '투구', rarity: 'rare', rank: '레어' },
-    { ic: 'equip_armor', name: '갑옷', rarity: 'unique', rank: '유니크' },
-    { ic: 'equip_boots', name: '신발', rarity: 'advanced', rank: '고급' },
-    { ic: 'equip_gloves', name: '장갑', rarity: 'rare', rank: '레어' }
+  /* [v73] 방어구 4부위 — equipment_data.js 아이템 아이콘(assets/equip/{slot}_{grade}.webp) 사용 */
+  const gradeName = (gr) => (EQ && EQ.grades && EQ.grades[gr]) ? EQ.grades[gr].name : ({ common: '일반', advanced: '고급', rare: '레어', unique: '유니크' }[gr] || gr);
+  const eqItem = (id) => (EQ && EQ.item ? EQ.item(id) : null);
+  const slotDefs = [
+    { slot: 'helm', rarity: 'rare' },
+    { slot: 'armor', rarity: 'unique' },
+    { slot: 'boots', rarity: 'advanced' },
+    { slot: 'gloves', rarity: 'rare' }
   ];
+  const slots = slotDefs.map((s) => {
+    const id = s.slot + '_' + s.rarity;
+    const it = eqItem(id);
+    const sname = (EQ && EQ.slots && EQ.slots[s.slot]) ? EQ.slots[s.slot].name : ({ helm: '투구', armor: '갑옷', boots: '신발', gloves: '장갑' }[s.slot]);
+    return { icon: it ? it.icon : 'assets/equip/' + id + '.webp', name: sname, itemName: it ? it.name : '', rarity: s.rarity, rank: gradeName(s.rarity) };
+  });
   const slotHTML = (sl) => `<div class="gearSlot r-${sl.rarity}">
-      <span class="gsArt"><img src="assets/ui/${sl.ic}.webp" alt="${sl.name}"></span>
+      <span class="gsArt"><img src="${sl.icon}" alt="${sl.itemName || sl.name}"></span>
       <div class="gsPlate">${sl.name}</div>
-      <em>${sl.rank} · 미착용</em>
+      <em>${sl.rank}${sl.itemName ? ' · ' + sl.itemName : ''}</em>
     </div>`;
   const rankOf = (tone) => tone === 'gold' ? ['unique', '유니크'] : tone === 'green' ? ['advanced', '고급'] : (tone === 'blue' || tone === 'purple') ? ['rare', '레어'] : ['common', '일반'];
   const vCards = VARIANTS.map((v) => { const rk = rankOf(v.tone); return `<div class="gCard r-${rk[0]}" data-kind="variant" title="${v.desc}">
@@ -449,6 +541,18 @@ function gearHTML() {
       <span class="gArt">${ICONS[p.icon] || ICONS.gem}</span>
       <b>${p.name}</b><small>${p.owner}</small><i class="rankTag">${p.owner === '일반' ? '공용' : '일반'}</i>
     </div>`).join('');
+  /* [v73] 방어구 16종 (4부위 × 4등급) — equipment_data.js items */
+  const eCards = (EQ && EQ.items ? EQ.items : []).map((it) => {
+    const slotName = (EQ && EQ.slots && EQ.slots[it.slot]) ? EQ.slots[it.slot].name : it.slot;
+    const st = (it.levels && it.levels[0]) ? it.levels[0] : (it.stats || {});
+    const stTxt = Object.keys(st).map((k) => (EQ.statLabels && EQ.statLabels[k] ? EQ.statLabels[k] : k) + ' +' + st[k] + ((EQ.statUnits && EQ.statUnits[k]) || '')).join(' · ');
+    return `<div class="gCard r-${it.grade}" data-kind="equip" title="${it.name}(${it.hanja || ''}) · +0 ${stTxt} — ${it.desc || ''}">
+      <span class="gArt"><img src="${it.icon}" alt="${it.name}"></span>
+      <b>${it.name}</b><small>${slotName} · +0</small><i class="rankTag">${gradeName(it.grade)}</i>
+    </div>`;
+  }).join('');
+  const gd = GN && GN.growthAt ? GN.growthAt(g.name, 1) : null;   // [v73] generals_data.js 1단계 기본 스탯
+  const gAtk = gd ? gd.attack : 220, gHp = gd ? gd.hp : 1200;
   return `
     <div class="gearHeroWrap">
       <div class="gearHeroTitle">장착 장비 · 4부위</div>
@@ -461,24 +565,29 @@ function gearHTML() {
       </div>
     </div>
     <div class="statChips">
-      <span class="chip atk"><i data-ic="sword"></i>공격력 <b>220</b></span>
-      <span class="chip hp"><i data-ic="heart"></i>체력 <b>1200</b></span>
+      <span class="chip atk"><i data-ic="sword"></i>공격력 <b>${gAtk}</b></span>
+      <span class="chip hp"><i data-ic="heart"></i>체력 <b>${gHp}</b></span>
     </div>
     <div class="gearList">
       <div class="gearListHead">보유 장비</div>
       <div class="filterRow">
         <button class="fChip on" data-filter="variant">변형 무기 8종</button>
-        <button class="fChip" data-filter="support">구버전 보조 5종</button>
+        <button class="fChip" data-filter="equip">방어구 16종</button>
+        <button class="fChip" data-filter="support">보조 5종</button>
       </div>
       <div class="gearGroup" data-group="variant">
         <p class="gearGroupNote">주무기에 누적 중첩되는 변형 무기 8종</p>
         <div class="gearGrid">${vCards}</div>
       </div>
+      <div class="gearGroup hidden" data-group="equip">
+        <p class="gearGroupNote">방어구 4부위(투구·갑옷·신발·장갑) × 4등급(일반·고급·레어·유니크) 16종</p>
+        <div class="gearGrid">${eCards}</div>
+      </div>
       <div class="gearGroup hidden" data-group="support">
         <p class="gearGroupNote legacy">구버전 보조 아이템 · 변형 무기 8종과 별도 구분</p>
         <div class="gearGrid">${sCards}</div>
       </div>
-      <p class="sheetNote">투구·갑옷·신발·장갑 장비는 다음 장에서 열린다.</p>
+      <p class="sheetNote">방어구 16종은 장착·강화·상자 개봉으로 얻는다(상점 상자 확률은 상점 탭).</p>
     </div>`;
 }
 function heroSheetHTML() {
@@ -504,8 +613,8 @@ function heroSheetHTML() {
         <div class="heroStars">${starRow(3)}</div>
         <div class="uniqBadge"><span class="ubArt" data-ic="sword"></span><div><b>${g.base.name} · ${g.base.attack}</b><small>고유 공격</small></div></div>
         <div class="heroStats">
-          <span><i data-ic="sword"></i>공격력 <b>220</b></span>
-          <span><i data-ic="heart"></i>체력 <b>1200</b></span>
+          <span><i data-ic="sword"></i>공격력 <b>${(GN && GN.growthAt && GN.growthAt(g.name, 1)) ? GN.growthAt(g.name, 1).attack : 220}</b></span>
+          <span><i data-ic="heart"></i>체력 <b>${(GN && GN.growthAt && GN.growthAt(g.name, 1)) ? GN.growthAt(g.name, 1).hp : 1200}</b></span>
         </div>
         <div class="heroBtns">
           <button class="hBtn green" data-hero-act="upgrade">강화<small>다음 장</small></button>
@@ -519,8 +628,9 @@ const CODEX_BOSSES = [
   { name: '정원지', img: 'boss', known: true },
   { name: '배원소', img: 'bossBaewonso', known: true },
   { name: '장만성', img: 'bossJangmanseong', known: true },
-  { name: '파재', img: 'bossPajae', known: false }, { name: '한충', img: 'bossHanchung', known: false }, { name: '장보', known: false },
-  { name: '장량', known: false }, { name: '장각', known: false }
+  { name: '파재', img: 'bossPajae', known: false }, { name: '한충', img: 'bossHanchung', known: false },
+  { name: '장보', img: 'bossJangbo', known: false },
+  { name: '장량', img: 'bossJangryang', known: false }, { name: '장각', img: 'bossJanggak', known: false }
 ];
 /* [v71] 동탁전 보스 3인(D8·D36: 화웅 → 서영 → 동탁). 이후 부 편성이라 도감에는 별도 구역·미확인으로 표시 */
 const CODEX_BOSSES_DONGZHUO = [
@@ -534,6 +644,27 @@ const CODEX_MOBS = [
   { name: '황건 궁수', img: 'enemyArcher' },
   { name: '방패 정예', img: 'enemyElite' }
 ];
+/* [v73] 동탁전 일반몹·정예 4종 (04-enemies-bosses.md 동탁군 병사 외형 교체) */
+const CODEX_MOBS_DONGZHUO = [
+  { name: '동탁군 졸병', img: 'dzGrunt' },
+  { name: '동탁군 창병', img: 'dzSpear' },
+  { name: '동탁군 궁수', img: 'dzArcher' },
+  { name: '동탁군 방패 정예', img: 'dzElite' }
+];
+/* [v73] 도감 해설 — story_dialogues.js의 보스 codex(연의/정사) + boss_patterns.js 페이즈 요약 */
+function cxDetailHTML(name) {
+  const b = STORY && STORY.boss ? STORY.boss(name) : null;
+  const c = b && b.codex;
+  if (!c) return '<span class="cxDetailHint">해설이 없다.</span>';
+  const bsp = BP && BP.boss ? BP.boss(name) : null;
+  const phases = bsp && bsp.phases ? bsp.phases.map((p) => p.phase + '페이즈 ' + p.name).join(' · ') : '';
+  return `<b class="cxdHead">${c.heading}</b>
+    <small class="cxdSrc">${b.hanja || ''} ${b.epithet || ''}${c.firstAppearance ? ' · ' + c.firstAppearance : ''}</small>
+    <p class="cxdRom"><em>연의</em>${c.romance}</p>
+    <p class="cxdHis"><em>정사</em>${c.history}</p>
+    ${phases ? `<p class="cxdPat"><em>패턴</em>${phases}</p>` : ''}
+    <small class="cxdKeys">${(c.keywords || []).join(' · ')}</small>`;
+}
 function codexHTML() {
   const tabs = `<div class="codexTabs">
       <button class="cxTab ${codexTab === 'hero' ? 'on' : ''}" data-cx="hero">장수</button>
@@ -545,11 +676,13 @@ function codexHTML() {
     const known = allBosses.filter((b) => b.known).length;
     const pct = Math.round(known / allBosses.length * 100);
     const bossCard = (b) => b.known
-      ? `<div class="cxCard known"><div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div><div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`
+      ? `<div class="cxCard known" data-cx-boss="${b.name}" role="button" title="연의·정사 해설 보기"><div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div><div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`
       : `<div class="cxCard unknown"><div class="cxArt"><span class="cxSil"></span><span class="cxQ">?</span></div><div class="cxPlate">${b.name}</div><small class="cxNo">미확인</small></div>`;
     const cards = CODEX_BOSSES.map(bossCard).join('');
     const dongCards = CODEX_BOSSES_DONGZHUO.map(bossCard).join('');
-    const mobs = CODEX_MOBS.map((m) => `<div class="cxCard mob"><div class="cxArt"><img src="${SPRITE_SRC[m.img]}" alt="${m.name}"></div><div class="cxPlate">${m.name}</div><small class="cxOk">확인됨</small></div>`).join('');
+    const mobCard = (m) => `<div class="cxCard mob"><div class="cxArt"><img src="${SPRITE_SRC[m.img]}" alt="${m.name}"></div><div class="cxPlate">${m.name}</div><small class="cxOk">확인됨</small></div>`;
+    const mobs = CODEX_MOBS.map(mobCard).join('');
+    const dzMobs = CODEX_MOBS_DONGZHUO.map(mobCard).join('');
     return `${tabs}
       <div class="cxProgress"><span>수집 ${known} / ${allBosses.length}</span><div class="cxTrack"><div class="cxFill" style="width:${pct}%"></div><em>${pct}%</em></div></div>
       <div class="cxSectionTitle">황건적 두목</div>
@@ -557,13 +690,19 @@ function codexHTML() {
       <div class="cxSectionTitle">동탁 토벌</div>
       <div class="codexGrid">${dongCards}</div>
       <div class="cxSectionTitle">일반 몬스터</div>
-      <div class="codexGrid mobGrid">${mobs}</div>`;
+      <div class="codexGrid mobGrid">${mobs}</div>
+      <div class="cxSectionTitle">동탁군 몬스터</div>
+      <div class="codexGrid mobGrid">${dzMobs}</div>
+      <div class="cxDetail" id="cxDetail"><span class="cxDetailHint">확인된 두목을 누르면 연의·정사 해설과 페이즈가 열린다.</span></div>`;
   }
   if (codexTab === 'hero') {
-    const cards = GENERALS.map((h, i) => `<div class="cxHero k-${KINGDOM[i]}">
+    const cards = GENERALS.map((h, i) => {
+      const gd = GN && GN.byName ? GN.byName[h.name] : null;
+      return `<div class="cxHero k-${KINGDOM[i]}">
         <img src="${SPRITE_SRC[h.img]}" alt="${h.name}">
-        <b>${h.name}</b><small>${h.base.name}</small>
-      </div>`).join('');
+        <b>${h.name}</b><small>${gd ? (gd.courtesy + ' · ') : ''}${h.base.name}</small>
+      </div>`;
+    }).join('');
     return `${tabs}
       <div class="cxProgress"><span>수집 6 / 6</span><div class="cxTrack"><div class="cxFill" style="width:100%"></div><em>100%</em></div></div>
       <div class="codexHeroGrid">${cards}</div>`;
@@ -772,6 +911,8 @@ function newGame() {
   $('#dragHint').style.opacity = '1';
   hintShown = false;
   if (window.BGM) window.BGM.setScene('battle');   // [v70] 로비 → 전투 테마 전환
+  const entryLine = STAGE_DATA && STAGE_DATA.entryLine;   // [v73] D15 입장 1문장 (story_dialogues.js)
+  if (entryLine) toast(entryLine, 2600);
 }
 
 function startWave(n) {
@@ -793,6 +934,7 @@ function startWave(n) {
     S.spawnLeft = WAVE_COUNT[n - 1];
     showBanner();
     sfx('boss_warn');
+    if (window.BGM) window.BGM.setScene('boss');   // [v73] 보스 등장 → 보스전 전용 BGM(bgm_boss)으로 전환
   } else {
     S.boss = null;
     S.spawnLeft = WAVE_COUNT[n - 1];
@@ -804,7 +946,11 @@ function startWave(n) {
 function showBanner() {
   const b = $('#banner');
   const nmEl = $('#bannerName');
-  if (nmEl) nmEl.textContent = (S && S.boss && S.boss.name) ? ((DONGZHUO_BOSSES.includes(S.boss.name) ? '동탁군 대장 ' : '황건 대장 ') + S.boss.name) : '강적 출현';
+  const bn = (S && S.boss) ? S.boss.name : '';
+  const bstory = (STORY && bn) ? STORY.boss(bn) : null;
+  if (nmEl) nmEl.textContent = bn ? ((DONGZHUO_BOSSES.includes(bn) ? '동탁군 대장 ' : '황건 대장 ') + bn) : '강적 출현';
+  const lineEl = $('#bannerLine');   // [v73] D15 보스 등장 띠 대사 1줄 (story_dialogues.js)
+  if (lineEl) lineEl.textContent = (bstory && bstory.intro) ? bstory.intro : '';
   b.classList.remove('hidden');
   b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
   clearTimeout(showBanner._t); showBanner._t = setTimeout(() => b.classList.add('hidden'), 2200);
@@ -901,7 +1047,8 @@ function bossNextPattern(e) {
   return 'boss_fan3';
 }
 function fireEnemyPattern(e) {
-  const shot = (ang, sp, r, dmg, kind) => S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r, dmg, kind, t: 0, trail: [] });
+  const sm = e.phaseSpeedMul || 1;   // [v73] boss_patterns 페이즈 speedMul
+  const shot = (ang, sp, r, dmg, kind) => S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * sp * sm, vy: Math.sin(ang) * sp * sm, r, dmg, kind, t: 0, trail: [] });
   const pat = e.pattern;
   const D = Math.PI / 2;   // 고정 하향(↓)
   if (pat === 'arrow') shot(e.aimA, 320, 9, DMG_ARROW, S.wave >= 6 ? 'firearrow' : 'arrow');   // 궁수: 화살(W6~ 불화살) — 실물 WebP
@@ -909,11 +1056,11 @@ function fireEnemyPattern(e) {
   else if (pat === 'boss_fan3') {                                                  // 정원지: 3갈래 부채꼴
     for (const da of [-DIAG_A, 0, DIAG_A]) shot(D + da, 175, 11, DMG_BOSS, 'orb');
   } else if (pat === 'boss_volley') {                                             // 배원소: 전방 연사 4발 + 좌우 대각선
-    for (let i = 0; i < 4; i++) S.ebursts.push({ x: e.x, y: e.y + 12, ang: D, sp: 320, r: 11, dmg: DMG_BOSS, kind: 'orb', t: i * 0.11, src: e });
+    for (let i = 0; i < 4; i++) S.ebursts.push({ x: e.x, y: e.y + 12, ang: D, sp: 320 * sm, r: 11, dmg: DMG_BOSS, kind: 'orb', t: i * 0.11, src: e });
     for (const da of [-DIAG_A * 1.2, DIAG_A * 1.2]) shot(D + da, 210, 11, DMG_BOSS, 'orb');
   } else if (pat === 'boss_aim') {                                                // 장만성: 예고선 1줄(↓) 후 탄막 3줄
     for (const da of [-0.22, 0, 0.22]) shot(D + da, 250, 12, DMG_BOSS, 'orb');
-    S.ebursts.push({ x: e.x, y: e.y + 12, ang: D, sp: 300, r: 12, dmg: DMG_BOSS, kind: 'orb', t: 0.14, src: e });
+    S.ebursts.push({ x: e.x, y: e.y + 12, ang: D, sp: 300 * sm, r: 12, dmg: DMG_BOSS, kind: 'orb', t: 0.14, src: e });
   } else if (pat === 'boss_fan') {                                                // 장만성: 방사 탄막(하향 부채 고정 각도)
     const n = 11, spread = 1.15;
     for (let i = 0; i < n; i++) shot(D - spread + (2 * spread) * i / (n - 1), 165, 11, DMG_BOSS, 'orb');
@@ -1294,7 +1441,7 @@ function syncHUD() {
   const br = $('#bossRow');
   if (S.boss) {
     br.classList.remove('hidden');
-    $('#bossName').textContent = S.boss.name;
+    $('#bossName').textContent = S.boss.name + (S.boss.phase ? ' · ' + S.boss.phase + '페이즈' : '');
     $('#bossFill').style.width = Math.max(0, S.boss.hp / S.boss.maxhp * 100) + '%';
   } else br.classList.add('hidden');
   const fill = $('#wbFill'); if (fill) fill.style.height = Math.min(100, (S.wave - 1) / 14 * 100) + '%';
@@ -1457,7 +1604,7 @@ function update(dt) {
         e.wind = 0;
         // [v59] 플레이어를 지나친 적은 발사하지 않고 예고만 취소한다
         if (canEnemyFire(e)) { fireEnemyPattern(e); e.fireKick = 1; } else e.pattern = null;
-        e.cd = e.boss ? 2.1 : e.kind === 'archer' ? rnd(1.8, 2.6) : e.kind === 'shield' ? rnd(4.2, 5.6) : 999;
+        e.cd = e.boss ? 2.1 * (e.phaseCdMul || 1) : e.kind === 'archer' ? rnd(1.8, 2.6) : e.kind === 'shield' ? rnd(4.2, 5.6) : 999;
       }
     } else if (e.boss) {
       // [v59] 보스 상단 고정 구역(y 140~240px) — 좌우·상하로 패턴 이동하며 공격만 한다(플레이어 추격 없음)
@@ -1471,6 +1618,11 @@ function update(dt) {
       e.vx = (e.x - bx0) / Math.max(edt, 0.001);
       e.vy = (e.y - by0) / Math.max(edt, 0.001);
       e.walkT = (e.walkT || 0) + (Math.hypot(e.vx, e.vy) / (e.r * 1.5)) * edt;   // 보스 상단 이동 속도 비례 보행
+      // [v73] boss_patterns 페이즈(체력 100~50/50~25/25~0%)의 탄속·발사간격 배율을 엔진에 반영
+      if (BP && BP.bosses && BP.bosses[e.name]) {
+        const ph = BP.phaseFor(e.name, e.hp / e.maxhp);
+        if (ph) { e.phase = ph.phase; e.phaseName = ph.name; e.phaseSpeedMul = ph.speedMul || 1; e.phaseCdMul = ph.cooldownMul || 1; }
+      }
     } else {
       // 탕탕에이스식 수직 종스크롤: 플레이어 X를 추적하지 않고 고정 레인에서 위→아래로만 하강 (vx = 0, vy > 0)
       // [v70] 돌격형(졸병·창병): 화면 중반 구간에 들어서면 가속 돌진(e.dash 0→1), 속도·보행 위상이 함께 빨라진다
@@ -1610,7 +1762,10 @@ function update(dt) {
     if (e.boss) {
       S.boss = null;
       S.gold += 500;
+      const bdef = STORY && STORY.boss ? STORY.boss(e.name) : null;
+      if (bdef && bdef.defeat) toast(bdef.defeat, 2400);   // [v73] 격파 대사 1줄
       if (S.wave === 15) { endGame(true); return; }
+      if (window.BGM) window.BGM.setScene('battle');   // [v73] 보스 처치 → 일반 전투 BGM 복귀
     }
   }
   S.enemies.length = aliveN;
@@ -1996,7 +2151,8 @@ function draw() {
   for (const e of S.enemies) {
     const isBoss = !!e.boss;
     const size = isBoss ? 110 : (e.kind === 'shield' || e.kind === 'spear' ? 58 : 54);   // 일반몹을 살짝 키워 타격감 강화
-    const art = isBoss ? (BOSS_ART[e.name] || BOSS_ART['정원지']) : (ENEMY_ART[e.kind] || ENEMY_ART.grunt);
+    const artTable = MAP_THEME === 'dongzhuo' ? ENEMY_ART_DONGZHUO : ENEMY_ART;   // [v73] 동탁전편은 동탁군 몹 4종
+    const art = isBoss ? (BOSS_ART[e.name] || BOSS_ART['정원지']) : (artTable[e.kind] || artTable.grunt);
     const phase = e.walkT || 0;
     const step = Math.sin(phase * Math.PI * 2);
     const winding = e.wind > 0 && e.pattern;                                   // 발사 전 예고(전조) 중
@@ -2665,9 +2821,11 @@ function endGame(win) {
   saveNow();
   $('#resultTitle').textContent = win ? '승리!' : '패배';
   const rc = $('#resultCard'); if (rc) rc.classList.toggle('lose', !win);
+  const resWin = STAGE_DATA && STAGE_DATA.result ? STAGE_DATA.result.win : null;
+  const resLose = STAGE_DATA && STAGE_DATA.result ? STAGE_DATA.result.lose : null;
   $('#resultFlavor').textContent = win
-    ? '1-1 황건적 토벌 · 184년 광종의 불길을 껐다'
-    : '1-1 황건적 토벌 · 제1장은 아직 멀다';
+    ? (resWin || '1-1 황건적 토벌 · 184년 광종의 불길을 껐다')
+    : (resLose || '1-1 황건적 토벌 · 제1장은 아직 멀다');
   const secT = Math.floor(S.t), mm = Math.floor(secT / 60), ss = String(secT % 60).padStart(2, '0');
   $('#resultStats').innerHTML = `
     <li><span>도달 웨이브</span><b>${S.wave} / 15</b></li>

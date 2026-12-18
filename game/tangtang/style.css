@@ -1163,3 +1163,23 @@ img{display:block}
   background:linear-gradient(#5a3316,#2a1408);color:#ffe58a;border:2.5px solid var(--line);border-radius:10px;
   padding:6px 14px;font-size:13px;box-shadow:inset 0 0 0 1.5px #c08a3a, 3px 3px 0 rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+
+/* ---------- [v73] 마일스톤2: 보스 띠 대사 · 상자 확률 아이콘 · 도감 해설 ---------- */
+.bannerLine{margin-top:4px;padding:0 10px;font-family:'Jua',sans-serif;font-size:12.5px;line-height:1.35;color:#ffe9c4;text-shadow:1px 1px 0 #3a0a05}
+.bannerLine:empty{display:none}
+.chestRates{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;width:100%;margin-top:2px}
+.chestRate{display:flex;flex-direction:column;align-items:center;gap:0;min-width:0}
+.chestRate img{width:24px;height:24px;object-fit:contain;display:block;filter:drop-shadow(0 1px 0 rgba(42,23,8,.25))}
+.chestRate i{font-style:normal;font-size:7.5px;line-height:1.1;font-weight:700;color:#3a220c;white-space:nowrap}
+.chestCard.jade .chestRate i{color:#164a34}
+.cxCard.known{cursor:pointer}
+.cxCard.known:active{transform:translate(2px,2px);box-shadow:none}
+.cxDetail{display:flex;flex-direction:column;gap:4px;padding:8px 9px;border:2.5px solid #b98a45;border-radius:10px;background:linear-gradient(#fffaf0,#f0e0bc);box-shadow:inset 0 0 0 2px #fff6d8;font-size:11.5px;line-height:1.45;color:#2a1708}
+.cxDetail .cxDetailHint{font-size:11px;color:#6a4a22;text-align:center}
+.cxdHead{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:14.5px;color:#3a220c;letter-spacing:.5px}
+.cxdSrc{font-size:10.5px;color:#6a4a22;font-weight:700}
+.cxdRom,.cxdHis,.cxdPat{margin:0}
+.cxdRom em,.cxdHis em,.cxdPat em{display:inline-block;font-style:normal;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:10.5px;padding:0 5px;margin-right:4px;border-radius:4px;color:#fff;background:#3d6db8;vertical-align:1px}
+.cxdHis em{background:#2c8a3a}
+.cxdPat em{background:#8a5a22}
+.cxdKeys{font-size:10px;color:#6a4a22}

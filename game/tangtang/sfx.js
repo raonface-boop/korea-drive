@@ -1,7 +1,8 @@
-/* 《삼국질주기》 사운드 모듈 — WebAudio 합성 효과음 8종 + BGM 2곡(assets/audio/*.mp3 루프)
+/* 《삼국질주기》 사운드 모듈 — WebAudio 합성 효과음 8종 + BGM 3곡(assets/audio/*.mp3 루프)
    효과음: SFX.play('shoot'|'hit'|'kill'|'boss_warn'|'levelup'|'pick'|'gem'|'boss_kill')
    음소거: SFX.muted = true/false 또는 SFX.toggle() — localStorage에 저장됨
-   BGM: BGM.setScene('lobby'|'battle') · BGM.setEnabled(bool) · 첫 터치/클릭에서 자동재생 잠금 해제 */
+   BGM: BGM.setScene('lobby'|'battle'|'boss') · BGM.setEnabled(bool) · 첫 터치/클릭에서 자동재생 잠금 해제
+   [v73] boss 트랙(bgm_boss.mp3)은 보스 등장 시점에 지연 로드해 첫 로딩 부담을 줄인다. */
 (function () {
   'use strict';
   var store = {
@@ -128,8 +129,10 @@
   };
   var TRACKS = {
     lobby:  { src: 'assets/audio/bgm_lobby.mp3',  el: null, vol: 0.55 },
-    battle: { src: 'assets/audio/bgm_battle.mp3', el: null, vol: 0.50 }
+    battle: { src: 'assets/audio/bgm_battle.mp3', el: null, vol: 0.50 },
+    boss:   { src: 'assets/audio/bgm_boss.mp3',   el: null, vol: 0.52, lazy: true }
   };
+  var TRACK_KEYS = ['lobby', 'battle', 'boss'];
   var scene = 'lobby', unlocked = false, enabled = bgmStore.get();
   function mkAudio(key) {
     var t = TRACKS[key];
@@ -137,15 +140,18 @@
       var a = new Audio(t.src);
       a.loop = true; a.preload = 'auto'; a.volume = t.vol;
       t.el = a;
-      window[key === 'lobby' ? 'bgmLobby' : 'bgmBattle'] = a;
+      window[key === 'lobby' ? 'bgmLobby' : key === 'boss' ? 'bgmBoss' : 'bgmBattle'] = a;
     }
     return t.el;
   }
   function playKey(key) {
     if (!enabled || !unlocked) return;
     var t = TRACKS[key], a = mkAudio(key);
-    var other = TRACKS[key === 'lobby' ? 'battle' : 'lobby'];
-    if (other.el && !other.el.paused) { other.el.pause(); other.el.currentTime = 0; }
+    TRACK_KEYS.forEach(function (k) {
+      if (k === key) return;
+      var o = TRACKS[k].el;
+      if (o && !o.paused) { o.pause(); o.currentTime = 0; }
+    });
     if (a.paused) {
       a.volume = t.vol;
       var pr = a.play();
@@ -153,7 +159,7 @@
     }
   }
   function stopAll() {
-    ['lobby', 'battle'].forEach(function (k) { var a = TRACKS[k].el; if (a && !a.paused) a.pause(); });
+    TRACK_KEYS.forEach(function (k) { var a = TRACKS[k].el; if (a && !a.paused) a.pause(); });
   }
   function unlockBgm() {
     if (unlocked) return;
@@ -165,7 +171,7 @@
   });
   window.BGM = {
     setScene: function (s) {
-      if (s !== 'lobby' && s !== 'battle') return;
+      if (s !== 'lobby' && s !== 'battle' && s !== 'boss') return;
       if (scene === s && TRACKS[s].el && !TRACKS[s].el.paused) return;
       scene = s;
       playKey(s);
@@ -179,8 +185,8 @@
     },
     unlock: unlockBgm,
     state: function () {
-      var out = { scene: scene, unlocked: unlocked, enabled: enabled, lobby: null, battle: null };
-      ['lobby', 'battle'].forEach(function (k) {
+      var out = { scene: scene, unlocked: unlocked, enabled: enabled, lobby: null, battle: null, boss: null };
+      TRACK_KEYS.forEach(function (k) {
         var a = TRACKS[k].el;
         out[k] = a ? { src: a.src, paused: a.paused, time: a.currentTime, duration: a.duration, volume: a.volume, loop: a.loop, readyState: a.readyState, error: a.error ? a.error.code : null } : null;
       });
@@ -189,6 +195,6 @@
   };
   Object.defineProperty(window.BGM, 'enabled', { get: function () { return enabled; } });
   Object.defineProperty(window.BGM, 'scene', { get: function () { return scene; } });
-  // 두 트랙 객체를 미리 만들어 로드해 둔다 (window.bgmLobby / window.bgmBattle)
+  // 로비·전투 트랙은 미리 만들어 두고, 보스 트랙은 보스 등장 때 지연 생성한다 (window.bgmLobby / window.bgmBattle / window.bgmBoss)
   mkAudio('lobby'); mkAudio('battle');
 })();
