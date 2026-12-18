@@ -1,6 +1,7 @@
-/* 《삼국질주기》 사운드 모듈 — WebAudio 합성 효과음 8종 (외부 파일 없음)
-   사용법: SFX.play('shoot'|'hit'|'kill'|'boss_warn'|'levelup'|'pick'|'gem'|'boss_kill')
-   음소거: SFX.muted = true/false 또는 SFX.toggle() — localStorage에 저장됨 */
+/* 《삼국질주기》 사운드 모듈 — WebAudio 합성 효과음 8종 + BGM 2곡(assets/audio/*.mp3 루프)
+   효과음: SFX.play('shoot'|'hit'|'kill'|'boss_warn'|'levelup'|'pick'|'gem'|'boss_kill')
+   음소거: SFX.muted = true/false 또는 SFX.toggle() — localStorage에 저장됨
+   BGM: BGM.setScene('lobby'|'battle') · BGM.setEnabled(bool) · 첫 터치/클릭에서 자동재생 잠금 해제 */
 (function () {
   'use strict';
   var store = {
@@ -32,6 +33,7 @@
   ['pointerdown', 'touchend', 'keydown'].forEach(function (ev) {
     document.addEventListener(ev, function unlock() {
       init();
+      if (window.BGM) window.BGM.unlock();
       if (ctx && ctx.state === 'running') {
         ['pointerdown', 'touchend', 'keydown'].forEach(function (e2) {
           document.removeEventListener(e2, unlock);
@@ -118,4 +120,75 @@
     get: function () { return muted; },
     set: function (v) { muted = !!v; store.set(muted); }
   });
+
+  /* ---------- BGM: 로비·전투 테마 (mp3 루프 · 브라우저 자동재생 정책 준수) ---------- */
+  var bgmStore = {
+    get: function () { try { return localStorage.getItem('bgm_enabled') !== '0'; } catch (e) { return true; } },
+    set: function (v) { try { localStorage.setItem('bgm_enabled', v ? '1' : '0'); } catch (e) {} }
+  };
+  var TRACKS = {
+    lobby:  { src: 'assets/audio/bgm_lobby.mp3',  el: null, vol: 0.55 },
+    battle: { src: 'assets/audio/bgm_battle.mp3', el: null, vol: 0.50 }
+  };
+  var scene = 'lobby', unlocked = false, enabled = bgmStore.get();
+  function mkAudio(key) {
+    var t = TRACKS[key];
+    if (!t.el) {
+      var a = new Audio(t.src);
+      a.loop = true; a.preload = 'auto'; a.volume = t.vol;
+      t.el = a;
+      window[key === 'lobby' ? 'bgmLobby' : 'bgmBattle'] = a;
+    }
+    return t.el;
+  }
+  function playKey(key) {
+    if (!enabled || !unlocked) return;
+    var t = TRACKS[key], a = mkAudio(key);
+    var other = TRACKS[key === 'lobby' ? 'battle' : 'lobby'];
+    if (other.el && !other.el.paused) { other.el.pause(); other.el.currentTime = 0; }
+    if (a.paused) {
+      a.volume = t.vol;
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () { unlocked = false; });   // 잠금 상태면 다음 입력에서 다시 시도
+    }
+  }
+  function stopAll() {
+    ['lobby', 'battle'].forEach(function (k) { var a = TRACKS[k].el; if (a && !a.paused) a.pause(); });
+  }
+  function unlockBgm() {
+    if (unlocked) return;
+    unlocked = true;
+    playKey(scene);
+  }
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, unlockBgm, { passive: true });
+  });
+  window.BGM = {
+    setScene: function (s) {
+      if (s !== 'lobby' && s !== 'battle') return;
+      if (scene === s && TRACKS[s].el && !TRACKS[s].el.paused) return;
+      scene = s;
+      playKey(s);
+    },
+    setEnabled: function (v) {
+      v = !!v; enabled = v; bgmStore.set(v);
+      if (!v) { stopAll(); return; }
+      var a = mkAudio(scene);
+      a.volume = TRACKS[scene].vol;
+      playKey(scene);
+    },
+    unlock: unlockBgm,
+    state: function () {
+      var out = { scene: scene, unlocked: unlocked, enabled: enabled, lobby: null, battle: null };
+      ['lobby', 'battle'].forEach(function (k) {
+        var a = TRACKS[k].el;
+        out[k] = a ? { src: a.src, paused: a.paused, time: a.currentTime, duration: a.duration, volume: a.volume, loop: a.loop, readyState: a.readyState, error: a.error ? a.error.code : null } : null;
+      });
+      return out;
+    }
+  };
+  Object.defineProperty(window.BGM, 'enabled', { get: function () { return enabled; } });
+  Object.defineProperty(window.BGM, 'scene', { get: function () { return scene; } });
+  // 두 트랙 객체를 미리 만들어 로드해 둔다 (window.bgmLobby / window.bgmBattle)
+  mkAudio('lobby'); mkAudio('battle');
 })();

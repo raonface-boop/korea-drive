@@ -148,12 +148,43 @@ const SPRITE_SRC = {
   zhangliao:    './assets/generals/zhangliao_neo_front.webp',
   xuhuang:      './assets/generals/xuhuang_neo_front.webp',
   enemy:        './assets/enemies/hwanggeon_grunt/idle.webp',
+  enemyWalk1:   './assets/enemies/hwanggeon_grunt/walk1.webp',
+  enemyWalk2:   './assets/enemies/hwanggeon_grunt/walk2.webp',
   enemySpear:   './assets/enemies/hwanggeon_spear/idle.webp',
+  enemySpearWalk1:'./assets/enemies/hwanggeon_spear/walk1.webp',
+  enemySpearWalk2:'./assets/enemies/hwanggeon_spear/walk2.webp',
   enemyArcher:  './assets/enemies/hwanggeon_archer/idle.webp',
+  enemyArcherWalk1:'./assets/enemies/hwanggeon_archer/walk1.webp',
+  enemyArcherWalk2:'./assets/enemies/hwanggeon_archer/walk2.webp',
   enemyElite:   './assets/enemies/hwanggeon_elite/idle.webp',
+  enemyEliteWalk1:'./assets/enemies/hwanggeon_elite/walk1.webp',
+  enemyEliteWalk2:'./assets/enemies/hwanggeon_elite/walk2.webp',
   boss:         './assets/enemies/boss_jeongwonji/idle.webp',
+  bossWalk1:    './assets/enemies/boss_jeongwonji/walk1.webp',
+  bossWalk2:    './assets/enemies/boss_jeongwonji/walk2.webp',
+  bossAttack:   './assets/enemies/boss_jeongwonji/attack.webp',
   bossBaewonso: './assets/enemies/boss_baewonso/idle.webp',
+  bossBaewonsoWalk1:'./assets/enemies/boss_baewonso/walk1.webp',
+  bossBaewonsoWalk2:'./assets/enemies/boss_baewonso/walk2.webp',
+  bossBaewonsoAttack:'./assets/enemies/boss_baewonso/attack.webp',
   bossJangmanseong: './assets/enemies/boss_jangmanseong/idle.webp',
+  bossJangmanseongWalk1:'./assets/enemies/boss_jangmanseong/walk1.webp',
+  bossJangmanseongWalk2:'./assets/enemies/boss_jangmanseong/walk2.webp',
+  bossJangmanseongAttack:'./assets/enemies/boss_jangmanseong/attack.webp',
+  bossPajae:    './assets/enemies/boss_pajae/idle.webp',
+  bossPajaeWalk1:'./assets/enemies/boss_pajae/walk1.webp',
+  bossPajaeWalk2:'./assets/enemies/boss_pajae/walk2.webp',
+  bossPajaeAttack:'./assets/enemies/boss_pajae/attack.webp',
+  bossHanchung: './assets/enemies/boss_hanchung/idle.webp',
+  bossHanchungWalk1:'./assets/enemies/boss_hanchung/walk1.webp',
+  bossHanchungWalk2:'./assets/enemies/boss_hanchung/walk2.webp',
+  bossHanchungAttack:'./assets/enemies/boss_hanchung/attack.webp',
+  pArrow:       './assets/projectiles/proj_arrow.webp',
+  pFireArrow:   './assets/projectiles/proj_fire_arrow.webp',
+  pAxe:         './assets/projectiles/proj_axe.webp',
+  pDagger:      './assets/projectiles/proj_dagger.webp',
+  pOrb:         './assets/projectiles/proj_orb.webp',
+  pRock:        './assets/projectiles/proj_rock.webp',
   bgFar:        './assets/parallax/bg_far.webp',
   bgMid:        './assets/parallax/bg_mid.webp',
   bgNear:       './assets/parallax/bg_near.webp',
@@ -165,6 +196,23 @@ const SPRITE_SRC = {
   fxExplosionBig:'./assets/fx/fx_explosion_big.webp',
   fxTracer:'./assets/fx/fx_tracer.webp'
 };
+/* [v70] 적 종류별 3포즈(대기·걷기1·걷기2) · 보스별 4포즈(대기·걷기1·걷기2·공격) 매핑 */
+const ENEMY_ART = {
+  grunt:  { idle: 'enemy',       walk1: 'enemyWalk1',       walk2: 'enemyWalk2' },
+  spear:  { idle: 'enemySpear',  walk1: 'enemySpearWalk1',  walk2: 'enemySpearWalk2' },
+  archer: { idle: 'enemyArcher', walk1: 'enemyArcherWalk1', walk2: 'enemyArcherWalk2' },
+  shield: { idle: 'enemyElite',  walk1: 'enemyEliteWalk1',  walk2: 'enemyEliteWalk2' }
+};
+const BOSS_ART = {
+  '정원지': { idle: 'boss',             walk1: 'bossWalk1',             walk2: 'bossWalk2',             attack: 'bossAttack' },
+  '배원소': { idle: 'bossBaewonso',      walk1: 'bossBaewonsoWalk1',     walk2: 'bossBaewonsoWalk2',     attack: 'bossBaewonsoAttack' },
+  '장만성': { idle: 'bossJangmanseong',  walk1: 'bossJangmanseongWalk1', walk2: 'bossJangmanseongWalk2', attack: 'bossJangmanseongAttack' },
+  '파재':   { idle: 'bossPajae',         walk1: 'bossPajaeWalk1',        walk2: 'bossPajaeWalk2',        attack: 'bossPajaeAttack' },
+  '한충':   { idle: 'bossHanchung',      walk1: 'bossHanchungWalk1',     walk2: 'bossHanchungWalk2',     attack: 'bossHanchungAttack' }
+};
+/* QA: ?wave=5&boss=pajae 처럼 1-2 보스(파재·한충) 아트를 바로 확인할 수 있다 */
+const QA_BOSS = (new URLSearchParams(location.search).get('boss') || '').toLowerCase();
+const QA_BOSS_NAME = { pajae: '파재', hanchung: '한충' };
 /* Leira PixelFX 무료 에셋(MIT:pixelfx.io / CC0:OpenGameArt)을 가로 스프라이트 스트립 WebP로 변환한 타격 연출 시트 */
 const FX_DEFS = {
   muzzle:       { key: 'fxMuzzle',          frames: 15, cw: 84,  ch: 71,  dur: 0.22, ax: 0.50, ay: 0.50 },
@@ -440,7 +488,7 @@ const CODEX_BOSSES = [
   { name: '정원지', img: 'boss', known: true },
   { name: '배원소', img: 'bossBaewonso', known: true },
   { name: '장만성', img: 'bossJangmanseong', known: true },
-  { name: '파재', known: false }, { name: '한충', known: false }, { name: '장보', known: false },
+  { name: '파재', img: 'bossPajae', known: false }, { name: '한충', img: 'bossHanchung', known: false }, { name: '장보', known: false },
   { name: '장량', known: false }, { name: '장각', known: false }
 ];
 const CODEX_MOBS = [
@@ -681,6 +729,7 @@ function newGame() {
   $('#tabBar').className = 'tabs theme-lobby hidden';
   $('#dragHint').style.opacity = '1';
   hintShown = false;
+  if (window.BGM) window.BGM.setScene('battle');   // [v70] 로비 → 전투 테마 전환
 }
 
 function startWave(n) {
@@ -688,10 +737,13 @@ function startWave(n) {
   const boss = BOSSES[n];
   if (boss) {
     // [v59] 보스는 화면 상단 고정 구역(y 140~240px)에서만 이동·공격 — 플레이어를 추격하지 않는다
+    // [v70] QA ?boss=pajae|hanchung 으로 1-2 보스(파재·한충) 아트를 바로 확인
+    const bname = QA_BOSS_NAME[QA_BOSS] || boss.name;
     S.boss = {
-      x: W / 2, y: 190, r: 30, hp: boss.hp, maxhp: boss.hp, name: boss.name,
-      boss: true, speed: n === 15 ? 46 : 36, weak: ['뇌', '화염', '냉기'][n / 5 - 1], t: 0, seed: Math.random() * 9,
+      x: W / 2, y: 190, r: 30, hp: boss.hp, maxhp: boss.hp, name: bname,
+      boss: true, speed: n === 15 ? 46 : 36, weak: ['뇌', '화염', '냉기'][Math.max(0, Math.min(2, n / 5 - 1))], t: 0, seed: Math.random() * 9,
       wind: 0, windMax: 0, pattern: null, aimA: Math.PI / 2, cd: 2.0, bossAlt: false,
+      walkT: rnd(0, 2), fireKick: 0, dash: 0, vx: 0, vy: 0,
       ringN: n >= 15 ? 14 : n >= 10 ? 12 : 10, ringOff: Math.random() * Math.PI * 2
     };
     S.enemies.push(S.boss);
@@ -760,6 +812,7 @@ function spawnEnemy() {
     hp, maxhp: hp, speed, vy: speed, kind, hitT: 0, hitFlash: 0, vx: 0,
     weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0,
     wind: 0, windMax: 0, pattern: null, aimA: Math.PI / 2,
+    walkT: rnd(0, 2), fireKick: 0, dash: 0,
     cd: kind === 'archer' ? rnd(1.4, 2.0) : kind === 'shield' ? rnd(2.6, 3.6) : 999
   });
 }
@@ -808,8 +861,8 @@ function fireEnemyPattern(e) {
   const shot = (ang, sp, r, dmg, kind) => S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r, dmg, kind, t: 0, trail: [] });
   const pat = e.pattern;
   const D = Math.PI / 2;   // 고정 하향(↓)
-  if (pat === 'arrow') shot(e.aimA, 320, 9, DMG_ARROW, 'arrow');                  // 궁수: 고정 수직/대각 화살
-  else if (pat === 'shock') shot(D, 250, 11, DMG_ELITE, 'shock');                 // 방패 정예: 짧은 전방 1발(↓)
+  if (pat === 'arrow') shot(e.aimA, 320, 9, DMG_ARROW, S.wave >= 6 ? 'firearrow' : 'arrow');   // 궁수: 화살(W6~ 불화살) — 실물 WebP
+  else if (pat === 'shock') shot(D, 250, 11, DMG_ELITE, S.wave >= 10 ? 'dagger' : 'axe');        // 방패 정예: 투척 도끼(W10~ 단검) — 물리 공격 실물 WebP
   else if (pat === 'boss_fan3') {                                                  // 정원지: 3갈래 부채꼴
     for (const da of [-DIAG_A, 0, DIAG_A]) shot(D + da, 175, 11, DMG_BOSS, 'orb');
   } else if (pat === 'boss_volley') {                                             // 배원소: 전방 연사 4발 + 좌우 대각선
@@ -1351,6 +1404,7 @@ function update(dt) {
     e.t += edt;
     e.hitT = Math.max(0, (e.hitT || 0) - edt * 5);
     e.hitFlash = Math.max(0, (e.hitFlash || 0) - edt * 9);
+    e.fireKick = Math.max(0, (e.fireKick || 0) - edt * 4.2);   // [v70] 발사 반동(0.24초)
     if (e.push) { e.y += e.push * edt; e.push *= 0.92; }
     // [v52] 발사 전 예고(텔레그래프) 중에는 멈춰서 발사한다 — 예고를 보고 피할 틈을 준다
     if (e.wind > 0) {
@@ -1359,22 +1413,34 @@ function update(dt) {
       if (e.wind <= 0) {
         e.wind = 0;
         // [v59] 플레이어를 지나친 적은 발사하지 않고 예고만 취소한다
-        if (canEnemyFire(e)) fireEnemyPattern(e); else e.pattern = null;
+        if (canEnemyFire(e)) { fireEnemyPattern(e); e.fireKick = 1; } else e.pattern = null;
         e.cd = e.boss ? 2.1 : e.kind === 'archer' ? rnd(1.8, 2.6) : e.kind === 'shield' ? rnd(4.2, 5.6) : 999;
       }
     } else if (e.boss) {
-      // [v59] 보스 상단 고정 구역(y 140~240px) — 좌우·상하로 천천히 패턴 이동하며 공격만 한다(플레이어 추격 없음)
-      const cx = W / 2 + Math.sin(e.t * 0.85 + e.seed) * Math.max(40, W / 2 - 78);
-      const cy = 190 + Math.sin(e.t * 0.6 + e.seed * 1.7) * 50;   // 140 ~ 240
-      e.vx = 0;
-      e.x += (cx - e.x) * Math.min(1, edt * 2.4);
-      e.y += (Math.max(BOSS_Y_MIN, Math.min(BOSS_Y_MAX, cy)) - e.y) * Math.min(1, edt * 2.2);
+      // [v59] 보스 상단 고정 구역(y 140~240px) — 좌우·상하로 패턴 이동하며 공격만 한다(플레이어 추격 없음)
+      // [v70] 이동을 더 크게·민첩하게(2차 사인파 궤적) 만들고 실제 속도(vx·vy)를 기록해 상체 기울임·보행 위상에 반영
+      const bx0 = e.x, by0 = e.y;
+      const cx = W / 2 + Math.sin(e.t * 0.9 + e.seed) * Math.max(40, W / 2 - 78) + Math.sin(e.t * 1.9 + e.seed * 2.1) * 14;
+      const cy = 190 + Math.sin(e.t * 0.62 + e.seed * 1.7) * 50;   // 140 ~ 240
+      e.x += (Math.max(46, Math.min(W - 46, cx)) - e.x) * Math.min(1, edt * 3.2);
+      e.y += (Math.max(BOSS_Y_MIN, Math.min(BOSS_Y_MAX, cy)) - e.y) * Math.min(1, edt * 2.6);
       e.y = Math.max(BOSS_Y_MIN, Math.min(BOSS_Y_MAX, e.y));
+      e.vx = (e.x - bx0) / Math.max(edt, 0.001);
+      e.vy = (e.y - by0) / Math.max(edt, 0.001);
+      e.walkT = (e.walkT || 0) + (Math.hypot(e.vx, e.vy) / (e.r * 1.5)) * edt;   // 보스 상단 이동 속도 비례 보행
     } else {
       // 탕탕에이스식 수직 종스크롤: 플레이어 X를 추적하지 않고 고정 레인에서 위→아래로만 하강 (vx = 0, vy > 0)
-      e.vx = 0; e.vy = e.speed;
+      // [v70] 돌격형(졸병·창병): 화면 중반 구간에 들어서면 가속 돌진(e.dash 0→1), 속도·보행 위상이 함께 빨라진다
+      let dashBonus = 0;
+      if (e.kind === 'grunt' || e.kind === 'spear') {
+        const inZone = e.y > H * 0.20 && e.y < H * 0.74;
+        e.dash = (e.dash || 0) + ((inZone ? 1 : 0) - (e.dash || 0)) * Math.min(1, edt * 4.2);
+        dashBonus = (e.dash || 0) * (e.kind === 'grunt' ? 0.55 : 0.42);
+      } else e.dash = 0;
+      e.vx = 0; e.vy = e.speed * (1 + dashBonus);
       e.y += e.vy * edt;
-      if (e.y > H + 40) { e.y = SPAWN_Y; e.hitT = 0; e.hitFlash = 0; e.wind = 0; e.pattern = null; }   // 화면 아래로 빠지면 같은 레인 위쪽(SPAWN_Y)에서 재진입
+      e.walkT = (e.walkT || 0) + (e.vy / (e.r * 2.2)) * edt;   // [v70] 실제 이동 속도에 비례한 walk1↔walk2 프레임 교차
+      if (e.y > H + 40) { e.y = SPAWN_Y; e.hitT = 0; e.hitFlash = 0; e.wind = 0; e.pattern = null; e.dash = 0; }   // 화면 아래로 빠지면 같은 레인 위쪽(SPAWN_Y)에서 재진입
     }
     // [v59] 적 공격 예고 시작
     //  · 궁수 = 0.3초(무기 끝 흰 섬광) / 방패 정예 = 0.3초(짧은 전방 1발) / 졸병·창병 = 발사 없음
@@ -1794,14 +1860,43 @@ function draw() {
     ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.roundRect(-6, -8 + bob, 12, 12, 3); ctx.fill(); ctx.stroke();
     ctx.restore();
   }
-  // 적
+  // 적 ([v70] 이동 속도 비례 walk1↔walk2 교차 + 좌우 갸우뚱·상하 바운스 + 발사 반동 + 돌격 가속 + 보스 전조 모션)
   for (const e of S.enemies) {
     const isBoss = !!e.boss;
     const size = isBoss ? 110 : (e.kind === 'shield' || e.kind === 'spear' ? 58 : 54);   // 일반몹을 살짝 키워 타격감 강화
-    const img = isBoss ? (S.wave >= 15 ? IMG.bossJangmanseong : S.wave >= 10 ? IMG.bossBaewonso : IMG.boss) : (e.kind === 'archer' ? IMG.enemyArcher : e.kind === 'shield' ? IMG.enemyElite : e.kind === 'spear' ? IMG.enemySpear : IMG.enemy);
-    const step = Math.sin(S.t * (isBoss ? 5 : 9) + (e.seed || 0));
-    const bob = -Math.abs(step) * (isBoss ? 3 : 4);
-    const tilt = step * (isBoss ? .035 : .07) + Math.max(-.08, Math.min(.08, (e.vx || 0) * .0006));
+    const art = isBoss ? (BOSS_ART[e.name] || BOSS_ART['정원지']) : (ENEMY_ART[e.kind] || ENEMY_ART.grunt);
+    const phase = e.walkT || 0;
+    const step = Math.sin(phase * Math.PI * 2);
+    const winding = e.wind > 0 && e.pattern;                                   // 발사 전 예고(전조) 중
+    const wk = winding ? Math.max(0, Math.min(1, 1 - e.wind / (e.windMax || 1))) : 0;   // 0(예고 시작)→1(발사 직전)
+    const kick = e.fireKick || 0;                                              // 발사 직후 반동 0→1→0
+    const dash = e.dash || 0;                                                  // 돌격 가속도 0→1
+    let key;
+    if (isBoss) key = (winding && wk > 0.3) ? art.attack : ((Math.floor(phase) % 2 === 0) ? art.walk1 : art.walk2);
+    else key = winding ? art.idle : ((Math.floor(phase) % 2 === 0) ? art.walk1 : art.walk2);
+    const img = IMG[key] || IMG[art.idle];
+    const bobAmp = isBoss ? 3.4 : 4.4;
+    const bob = -Math.abs(step) * bobAmp * (winding ? 0.25 : 1) * (1 + dash * 0.45);   // 상하 바운스(예고 중엔 잦아듬)
+    let tilt = step * (isBoss ? 0.05 : 0.095) * (winding ? 0.3 : 1);           // 걷기 좌우 갸우뚱
+    if (isBoss) tilt += Math.max(-0.17, Math.min(0.17, (e.vx || 0) * 0.0011)); // 상단 이동 방향으로 몸을 기울임(뱅킹)
+    tilt += dash * 0.10;                                                         // 돌진 시 앞쪽으로 쏠림
+    // 예고: 웅크리며 떨림 / 발사 순간: 발사 방향 반대로 젖히며 몸 압축(반동)
+    let ox = 0, oy = 0, sx = 1, sy = 1;
+    if (winding) {
+      const tremble = Math.sin(S.t * 46 + (e.seed || 0)) * wk;
+      sx = 1 - 0.05 * wk; sy = 1 + (isBoss ? 0.10 : 0.06) * wk;
+      ox += tremble * (isBoss ? 3.2 : 1.6);
+      oy -= wk * (isBoss ? 7 : 3.2);
+      tilt += tremble * (isBoss ? 0.035 : 0.025);
+    }
+    if (kick > 0) {
+      const k = Math.sin(Math.min(1, kick) * Math.PI);
+      const back = isBoss ? 8 : 5;
+      ox -= Math.cos(e.aimA || Math.PI / 2) * back * k;
+      oy -= Math.sin(e.aimA || Math.PI / 2) * back * k;
+      sx *= 1 + 0.11 * k; sy *= 1 - 0.13 * k;
+      tilt += (isBoss ? -0.05 : -0.09) * k;
+    }
     const hit = e.hitT || 0;
     const elastic = 1 + Math.sin(hit * Math.PI) * .2;
     // 짙은 타원형 바닥 그림자(바깥 옅은 확산 + 안쪽 진한 그림자)
@@ -1812,11 +1907,21 @@ function draw() {
     ctx.globalAlpha = .42;
     ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 1.0, e.r * .95, e.r * .32, 0, 0, 7); ctx.fill();
     ctx.restore();
+    // [v70] 돌격 속도선 — 졸병·창병이 가속 구간에 있을 때 몸 뒤쪽(위)으로 짧은 잔선
+    if (!isBoss && dash > 0.45 && !winding) {
+      ctx.save();
+      ctx.globalAlpha = 0.30 * dash; ctx.strokeStyle = '#fff6d8'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      const sl = 10 + 12 * dash;
+      for (const dx of [-0.66, 0.66]) {
+        ctx.beginPath(); ctx.moveTo(e.x + e.r * dx, e.y - e.r * 1.55 - 4); ctx.lineTo(e.x + e.r * dx, e.y - e.r * 1.55 - 4 - sl); ctx.stroke();
+      }
+      ctx.restore();
+    }
     if (img.complete && img.naturalWidth) {
       ctx.save();
-      ctx.translate(e.x, e.y + bob);
+      ctx.translate(e.x + ox, e.y + bob + oy);
       ctx.rotate(tilt);
-      ctx.scale(elastic, 1 / Math.sqrt(elastic));
+      ctx.scale(elastic * sx, (1 / Math.sqrt(elastic)) * sy);
       ctx.drawImage(img, -size / 2, -size / 2, size, size);
       if ((e.hitFlash || 0) > 0.02) {
         // 타격 순간 흰 번쩍임(hitFlash) — 연타로 적이 하얗게 날아가지 않도록 옅게만
@@ -2066,17 +2171,28 @@ function enemyOrbSprite() {
   g.fillStyle = rad; g.fillRect(0, 0, 64, 64);
   _orbCv = c; return c;
 }
-/* [v57] 적 탄 렌더: 궁수=흰 코어+붉은 테두리 불화살(불꽃 꼬리·발광) · 보스/정예=붉은/주황 발광 구슬 · 졸병=돌 + 꼬리 잔상 */
+/* [v70] 적 탄 실물 WebP 렌더: 화살·불화살(궁수) · 투척 도끼/단검(정예 물리) · 요술 충격구(보스) · 돌(예비) + 꼬리 잔상·발광 */
+const EBULLET_ART = {
+  arrow:     { key: 'pArrow',     size: 62, spin: 0,  trail: '#ffe0a0', glow: 0.9 },
+  firearrow: { key: 'pFireArrow', size: 78, spin: 0,  trail: '#ff5a3c', glow: 1.15 },
+  axe:       { key: 'pAxe',       size: 46, spin: 13, trail: '#ffe0a0', glow: 0.8 },
+  dagger:    { key: 'pDagger',    size: 52, spin: 15, trail: '#ffe0a0', glow: 0.8 },
+  rock:      { key: 'pRock',      size: 40, spin: 5,  trail: '#ffe0a0', glow: 0.6 },
+  orb:       { key: 'pOrb',       size: 0,  spin: 0,  trail: '#ff7a30', glow: 1.25 },
+  shock:     { key: 'pOrb',       size: 0,  spin: 0,  trail: '#ff7a30', glow: 1.25 }
+};
 function drawEnemyBullet(b) {
   const ang = Math.atan2(b.vy, b.vx);
   const r = b.r || 9;
   const glow = enemyGlowSprite();
+  const art = EBULLET_ART[b.kind] || EBULLET_ART.orb;
+  const isOrb = b.kind === 'orb' || b.kind === 'shock';
   ctx.save();
   // 꼬리 잔상 (지나온 자리)
   if (b.trail && b.trail.length > 1) {
     ctx.save(); ctx.lineCap = 'round';
     const tr = b.trail, n = tr.length;
-    ctx.strokeStyle = b.kind === 'rock' ? '#ffe0a0' : b.kind === 'arrow' ? '#ff5a3c' : '#ff7a30';
+    ctx.strokeStyle = art.trail;
     for (let i = 1; i < n; i++) {
       const p0 = tr[i - 1], p1 = tr[i], f = i / n;
       ctx.globalAlpha = 0.08 + 0.4 * f;
@@ -2085,47 +2201,41 @@ function drawEnemyBullet(b) {
     }
     ctx.restore();
   }
-  if (b.kind === 'arrow') {
-    // [v57] 불화살: 흰 코어 + 붉은 테두리 + 불꽃 꼬리 + 발광
-    ctx.translate(b.x, b.y); ctx.rotate(ang);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.drawImage(glow, -27, -27, 54, 54);
+  const img = IMG[art.key];
+  if (img && img.complete && img.naturalWidth) {
+    const t = b.t || 0;
+    if (isOrb) {
+      // 요술 충격구: 발광 + 맥동하며 천천히 도는 실물 WebP
+      const sz = r * 4.6 * (1 + 0.05 * Math.sin(S.t * 11 + t * 3));
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(glow, b.x - r * 3.1, b.y - r * 3.1, r * 6.2, r * 6.2);
+      ctx.restore();
+      ctx.translate(b.x, b.y); ctx.rotate(t * 1.8);
+      ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
+    } else {
+      // 화살·불화살: 날아가는 방향으로 정렬 / 도끼·단검·돌: 진행 방향 + 회전(스핀)
+      const sz = art.size * (r / 10);
+      ctx.translate(b.x, b.y);
+      ctx.rotate(ang + (art.spin ? t * art.spin : 0));
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, 0.75 * art.glow);
+      const gs = r * (b.kind === 'firearrow' ? 5.4 : 3.6);
+      ctx.drawImage(glow, -gs / 2, -gs / 2, gs, gs);
+      ctx.restore();
+      ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
+    }
     ctx.restore();
-    // 뒤로 타오르는 불꽃 꼬리(시간에 따라 흔들림)
-    const fl = Math.sin((b.t || 0) * 46) * 2.4;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(255,84,24,.72)';
-    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.quadraticCurveTo(-20, -7.5, -38 - fl, 0); ctx.quadraticCurveTo(-20, 7.5, -8, 0); ctx.fill();
-    ctx.fillStyle = 'rgba(255,178,64,.9)';
-    ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(-14, -4.4, -26 + fl * 0.6, 0); ctx.quadraticCurveTo(-14, 4.4, -6, 0); ctx.fill();
-    ctx.fillStyle = 'rgba(255,244,200,.95)';
-    ctx.beginPath(); ctx.moveTo(-4, 0); ctx.quadraticCurveTo(-9, -2.4, -16, 0); ctx.quadraticCurveTo(-9, 2.4, -4, 0); ctx.fill();
-    ctx.restore();
-    // 화살 몸통: 붉은 테두리(외곽) + 흰 코어
-    const body = () => { ctx.beginPath(); ctx.moveTo(23, 0); ctx.lineTo(6, -7); ctx.lineTo(-15, -4.6); ctx.lineTo(-15, 4.6); ctx.lineTo(6, 7); ctx.closePath(); };
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#ff2a1a'; ctx.lineWidth = 5.6; body(); ctx.stroke();
-    ctx.fillStyle = '#ffffff'; body(); ctx.fill();
-    // 붉은 불꽃 깃
-    ctx.fillStyle = '#ff2a1a';
-    ctx.beginPath(); ctx.moveTo(-13, -4.4); ctx.lineTo(-26, -9.8); ctx.lineTo(-11, -0.6); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-13, 4.4); ctx.lineTo(-26, 9.8); ctx.lineTo(-11, 0.6); ctx.closePath(); ctx.fill();
-  } else if (b.kind === 'rock') {
-    ctx.translate(b.x, b.y);
-    ctx.save(); ctx.rotate((b.t || 0) * 5);
-    ctx.fillStyle = '#c98a3a'; ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ffe2a8'; ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.3, r * 0.3, 0, 7); ctx.fill();
-    ctx.restore();
-  } else {
-    // [v57] 정예 충격구·보스 구체: 검은 도넛 링 제거 — 밝은 주황/흰 코어 + 붉은/주황 발광 구슬
+    return;
+  }
+  // 폴백(이미지 로드 전): 단순 도형
+  if (isOrb) {
     const orb = enemyOrbSprite();
-    const pulse = 1 + 0.05 * Math.sin(S.t * 11 + (b.t || 0) * 3);
-    const sz = r * 3.4 * pulse;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.drawImage(glow, b.x - r * 3.1, b.y - r * 3.1, r * 6.2, r * 6.2);
-    ctx.restore();
+    const sz = r * 3.4;
     ctx.drawImage(orb, b.x - sz / 2, b.y - sz / 2, sz, sz);
+  } else {
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang + (art.spin ? (b.t || 0) * art.spin : 0));
+    ctx.fillStyle = b.kind === 'arrow' || b.kind === 'firearrow' ? '#ffffff' : '#c98a3a'; ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -6); ctx.lineTo(-10, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -2452,6 +2562,7 @@ function endGame(win) {
   const rw = $('#resultRewards');
   if (rw) rw.innerHTML = `<div class="rewardCard"><span class="rewardArt"><img src="assets/ui/icon_gold.webp" alt="금화"></span><b>+${fmt(goldGain)}</b><small>금화</small></div>`;
   $('#result').classList.remove('hidden');
+  if (window.BGM) window.BGM.setScene('lobby');   // [v70] 결과 화면에서는 로비 테마로 복귀
   renderLobby();
 }
 function toLobby() {
@@ -2461,6 +2572,7 @@ function toLobby() {
   $('#tabBar').classList.remove('hidden');
   closeSheet();
   S = null;
+  if (window.BGM) window.BGM.setScene('lobby');   // [v70] 전투 → 로비 테마 복귀
   renderLobby();
 }
 
@@ -2549,7 +2661,7 @@ $('#settingsBtn').addEventListener('click', () => {
   $('#settings').classList.remove('hidden');
 });
 $('#settingsClose').addEventListener('click', () => $('#settings').classList.add('hidden'));
-$('#setBgm').addEventListener('change', (e) => { SAVE.bgm = e.target.checked; saveNow(); });
+$('#setBgm').addEventListener('change', (e) => { SAVE.bgm = e.target.checked; saveNow(); if (window.BGM) window.BGM.setEnabled(SAVE.bgm); });
 $('#setSfx').addEventListener('change', (e) => {
   SAVE.sfx = e.target.checked; saveNow();
   if (window.SFX) window.SFX.muted = !e.target.checked;   // [v59] SFX 음소거 설정 연동
@@ -2593,7 +2705,7 @@ $('#pauseSfx').addEventListener('change', (e) => {
   SAVE.sfx = e.target.checked; saveNow();
   if (window.SFX) window.SFX.muted = !e.target.checked;
 });
-$('#pauseBgm').addEventListener('change', (e) => { SAVE.bgm = e.target.checked; saveNow(); });
+$('#pauseBgm').addEventListener('change', (e) => { SAVE.bgm = e.target.checked; saveNow(); if (window.BGM) window.BGM.setEnabled(SAVE.bgm); if (SAVE.bgm) renderPause(); });
 $('#rouletteClose').addEventListener('click', () => closeRoulette());
 $('#reviveBtn').addEventListener('click', () => {
   $('#revive').classList.add('hidden');
@@ -2607,6 +2719,7 @@ window.addEventListener('resize', resize);
 
 /* ---------------------- 시작 ---------------------- */
 if (window.SFX) window.SFX.muted = !SAVE.sfx;   // [v59] 저장된 효과음 설정을 SFX 모듈에 반영 (단일 경로)
+if (window.BGM) { window.BGM.setEnabled(!!SAVE.bgm); window.BGM.setScene('lobby'); }   // [v70] 저장된 BGM 설정 반영·로비 테마 준비
 injectIcons();
 renderLobby();
 buildWaveBar();
