@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="style.css?v=65">
 </head>
 <body>
 <div id="frame">
@@ -16,31 +16,32 @@
   <!-- ===================== 전장 캔버스 ===================== -->
   <canvas id="cv"></canvas>
 
-  <!-- ===================== 화면 1 · 로비 ===================== -->
-  <section id="lobby" class="screen">
-    <div class="lbTop">
-      <div class="lbHeroCard">
-        <div class="lbPortrait">
-          <img id="lbPortrait" alt="장수" src="./assets/generals/guanyu_neo_front.webp">
-          <span class="lbLvTag">Lv.<b id="lbLv">1</b></span>
-        </div>
-        <div class="lbPlate">
-          <b id="genName">관우</b>
-          <div class="lbStars" id="genStars"></div>
-          <div class="lbExp"><div class="lbExpFill"></div></div>
-        </div>
+  <!-- ===================== 상단 고정 재화 바 (로비·4탭 상시 노출) ===================== -->
+  <header id="topBar" class="lbTop">
+    <div class="lbHeroCard">
+      <div class="lbPortrait">
+        <img id="lbPortrait" alt="장수" src="./assets/generals/guanyu_neo_front.webp">
+        <span class="lbLvTag">Lv.<b id="lbLv">1</b></span>
       </div>
-      <div class="res gold">
-        <img class="resIcon" src="./assets/ui/icon_gold.webp" alt="">
-        <b id="goldTxt">12,345</b>
-        <button class="plus" data-plus="gold" aria-label="금화 충전">+</button>
-      </div>
-      <div class="res jade">
-        <img class="resIcon" src="./assets/ui/icon_jade.webp" alt="">
-        <b id="diamondTxt">0</b>
+      <div class="lbPlate">
+        <b id="genName">관우</b>
+        <div class="lbStars" id="genStars"></div>
+        <div class="lbExp"><div class="lbExpFill"></div></div>
       </div>
     </div>
+    <div class="res gold">
+      <img class="resIcon" src="./assets/ui/icon_gold.webp" alt="">
+      <b id="goldTxt">12,345</b>
+      <button class="plus" data-plus="gold" aria-label="금화 충전">+</button>
+    </div>
+    <div class="res jade">
+      <img class="resIcon" src="./assets/ui/icon_jade.webp" alt="">
+      <b id="diamondTxt">0</b>
+    </div>
+  </header>
 
+  <!-- ===================== 화면 1 · 로비 ===================== -->
+  <section id="lobby" class="screen">
     <div class="heroStage">
       <div class="weaponTag" id="genWeapon">청룡언월도 · 뇌</div>
 
@@ -94,14 +95,16 @@
       <span class="metaReward"><img src="./assets/ui/icon_jade.webp" alt="">x500</span>
       <img class="metaChest" src="./assets/ui/icon_chest_free.webp" alt="">
     </div>
-
-    <nav class="tabs">
-      <button class="tab" data-tab="shop"><img class="tabImg" src="./assets/ui/tab_shop.webp" alt=""><b>상점</b></button>
-      <button class="tab" data-tab="gear"><img class="tabImg" src="./assets/ui/tab_gear.webp" alt=""><b>장비</b></button>
-      <button class="tab" data-tab="hero"><img class="tabImg" src="./assets/ui/tab_hero.webp" alt=""><b>장수</b></button>
-      <button class="tab" data-tab="book"><img class="tabImg" src="./assets/ui/tab_book.webp" alt=""><b>도감</b></button>
-    </nav>
   </section>
+
+  <!-- ===================== 하단 고정 5탭 (상점 | 장비 | 출진=로비 | 장수 | 도감) ===================== -->
+  <nav id="tabBar" class="tabs">
+    <button class="tab" data-tab="shop"><img class="tabImg" src="./assets/ui/tab_shop.webp" alt=""><b>상점</b></button>
+    <button class="tab" data-tab="gear"><img class="tabImg" src="./assets/ui/tab_gear.webp" alt=""><b>장비</b></button>
+    <button class="tab tabLobby on" data-tab="lobby" aria-label="출진 · 로비"><span class="tabImg tabLobbyIcon" data-ic="swords"></span><b>출진</b></button>
+    <button class="tab" data-tab="hero"><img class="tabImg" src="./assets/ui/tab_hero.webp" alt=""><b>장수</b></button>
+    <button class="tab" data-tab="book"><img class="tabImg" src="./assets/ui/tab_book.webp" alt=""><b>도감</b></button>
+  </nav>
 
   <!-- ===================== 화면 2 · 인게임 ===================== -->
   <section id="battle" class="screen hidden">
@@ -229,8 +232,8 @@
     </div>
   </div>
 
-  <!-- ===================== 탭 시트 ===================== -->
-  <div id="sheet" class="overlay hidden">
+  <!-- ===================== 탭 시트 (상단 재화 바 ~ 하단 탭 바 사이 패널) ===================== -->
+  <div id="sheet" class="sheetPanel hidden">
     <div class="sheetCard" id="sheetCard">
       <div class="sheetFrame">
         <div class="sheetHead">
@@ -260,6 +263,6 @@
   <div id="toast" class="toast hidden"></div>
 </div>
 <script src="sfx.js?v=1"></script>
-<script src="game.js?v=64"></script>
+<script src="game.js?v=65"></script>
 <div id="fps" style="position:fixed;right:8px;bottom:8px;font-size:11px"></div></body>
 </html>

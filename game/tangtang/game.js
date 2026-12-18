@@ -253,6 +253,7 @@ function openSheet(kind) {
   sc.className = 'parchment sheetCard ' + kind;
   $('#sheetTitle').textContent = title;
   const body = $('#sheetBody');
+  body.className = 'sheetBody ' + kind + 'Body';
   if (kind === 'shop') body.innerHTML = shopHTML();
   else if (kind === 'gear') body.innerHTML = gearHTML();
   else if (kind === 'hero') body.innerHTML = heroSheetHTML();
@@ -261,6 +262,10 @@ function openSheet(kind) {
   $$('.tab').forEach((t) => t.classList.toggle('on', t.getAttribute('data-tab') === kind));
   bindSheet(kind, body);
   $('#sheet').classList.remove('hidden');
+}
+function closeSheet() {
+  $('#sheet').classList.add('hidden');
+  $$('.tab').forEach((t) => t.classList.toggle('on', t.getAttribute('data-tab') === 'lobby'));
 }
 function bindSheet(kind, body) {
   if (kind === 'shop') {
@@ -272,7 +277,7 @@ function bindSheet(kind, body) {
     $$('[data-filter]', body).forEach((b) => b.addEventListener('click', () => {
       const f = b.getAttribute('data-filter');
       $$('[data-filter]', body).forEach((x) => x.classList.toggle('on', x === b));
-      $$('.gCard', body).forEach((c) => { c.style.display = (f === 'all' || c.getAttribute('data-kind') === f) ? '' : 'none'; });
+      $$('.gearGroup', body).forEach((g) => g.classList.toggle('hidden', g.getAttribute('data-group') !== f));
       sfx('pick');
     }));
   } else if (kind === 'hero') {
@@ -305,11 +310,11 @@ function shopHTML() {
       <span class="priceTag ${d.cur}">${ui(d.cur === 'gold' ? 'icon_gold' : 'icon_jade', 'curIcon')}${fmt(d.price)}</span>
     </button>`).join('');
   return `
-    <div class="shopSec">
+    <div class="shopSec dealSec">
       <div class="secRibbon blue">오늘의 특가</div>
       <div class="dealRow">${deals}</div>
     </div>
-    <div class="shopSec">
+    <div class="shopSec chestSec">
       <div class="secRibbon red">보물 상자</div>
       <div class="chestRow">
         <div class="chestCard gold">
@@ -330,7 +335,7 @@ function shopHTML() {
         </div>
       </div>
     </div>
-    <div class="shopSec">
+    <div class="shopSec jadeSec">
       <div class="secRibbon red">비취 충전</div>
       <div class="jadeRow">
         <button class="jadeCard" data-shop="비취 주머니"><b>비취 주머니</b><span class="jadeArtWrap">${ui('icon_jade_bag', 'jadeArt')}</span><em>1,500원</em></button>
@@ -363,6 +368,7 @@ function gearHTML() {
     </div>`).join('');
   return `
     <div class="gearHeroWrap">
+      <div class="gearHeroTitle">장착 장비 · 4부위</div>
       <div class="gearHero">
         ${slotHTML(slots[0])}
         <div class="gearChar"><img src="${SPRITE_SRC[g.img]}" alt="${g.name}"><b>${g.name}</b></div>
@@ -378,11 +384,17 @@ function gearHTML() {
     <div class="gearList">
       <div class="gearListHead">보유 장비</div>
       <div class="filterRow">
-        <button class="fChip on" data-filter="all">전체</button>
-        <button class="fChip" data-filter="variant">변형 8종</button>
-        <button class="fChip" data-filter="support">보조 5종</button>
+        <button class="fChip on" data-filter="variant">변형 무기 8종</button>
+        <button class="fChip" data-filter="support">구버전 보조 5종</button>
       </div>
-      <div class="gearGrid">${vCards}${sCards}</div>
+      <div class="gearGroup" data-group="variant">
+        <p class="gearGroupNote">주무기에 누적 중첩되는 변형 무기 8종</p>
+        <div class="gearGrid">${vCards}</div>
+      </div>
+      <div class="gearGroup hidden" data-group="support">
+        <p class="gearGroupNote legacy">구버전 보조 아이템 · 변형 무기 8종과 별도 구분</p>
+        <div class="gearGrid">${sCards}</div>
+      </div>
       <p class="sheetNote">투구·갑옷·신발·장갑 장비는 다음 장에서 열린다.</p>
     </div>`;
 }
@@ -396,7 +408,7 @@ function heroSheetHTML() {
     return `<button class="heroCard k-${k} ${i === heroIdx ? 'sel' : ''}" data-hero="${i}">
       <span class="hcKingdom k-${k}">${KN[k]}</span>
       <span class="hcStars">${starRow(3)}</span>
-      <img src="${SPRITE_SRC[h.img]}" alt="${h.name}">
+      <span class="hcArt"><img src="${SPRITE_SRC[h.img]}" alt="${h.name}"></span>
       <span class="hcPlate">${h.name}</span>
       ${i === heroIdx ? '<i class="hcCheck">✓</i>' : ''}
     </button>`;
@@ -658,6 +670,9 @@ function newGame() {
   renderSlots(); syncHUD();
   $('#lobby').classList.add('hidden');
   $('#battle').classList.remove('hidden');
+  $('#topBar').classList.add('hidden');
+  $('#tabBar').classList.add('hidden');
+  $('#sheet').classList.add('hidden');
   $('#dragHint').style.opacity = '1';
   hintShown = false;
 }
@@ -2436,6 +2451,9 @@ function endGame(win) {
 function toLobby() {
   ['#result', '#pause', '#revive', '#levelup', '#roulette', '#battle'].forEach((s) => $(s).classList.add('hidden'));
   $('#lobby').classList.remove('hidden');
+  $('#topBar').classList.remove('hidden');
+  $('#tabBar').classList.remove('hidden');
+  closeSheet();
   S = null;
   renderLobby();
 }
@@ -2503,11 +2521,12 @@ $$('[data-qm]').forEach((b) => b.addEventListener('click', () => {
   sfx('pick');
   toast(b.getAttribute('data-qm') + '은(는) 다음 장에서 열린다');
 }));
-$$('.tab').forEach((t) => t.addEventListener('click', () => openSheet(t.getAttribute('data-tab'))));
-$('#sheetClose').addEventListener('click', () => {
-  $('#sheet').classList.add('hidden');
-  $$('.tab').forEach((t) => t.classList.remove('on'));
-});
+$$('.tab').forEach((t) => t.addEventListener('click', () => {
+  const kind = t.getAttribute('data-tab');
+  if (kind === 'lobby') { sfx('pick'); closeSheet(); }
+  else openSheet(kind);
+}));
+$('#sheetClose').addEventListener('click', () => closeSheet());
 function renderDragRecords() {
   const el = $('#dragRecords'); if (!el) return;
   let arr = [];
