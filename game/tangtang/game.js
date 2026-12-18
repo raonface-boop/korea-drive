@@ -396,7 +396,7 @@ const BOSS_ART = {
   '동탁':   { idle: 'bossDongtak',       walk1: 'bossDongtakWalk1',      walk2: 'bossDongtakWalk2',      attack: 'bossDongtakAttack' }
 };
 /* [v75] 2부 보스 4인(여포·안량·문추·원소) 아트 — 에셋 묶음 B(boss_{lvbu,anliang,wenchou,yuanshao}) 합류 시 켜진다 */
-const PART2_BOSS_ART_READY = false;
+const PART2_BOSS_ART_READY = true;   // 12d0a09 에셋 묶음 B 합류 확인 (boss_lvbu·boss_anliang·boss_wenchou·boss_yuanshao 4포즈)
 const PART2_BOSS_ART_MAP = {
   '여포': { key: 'bossLvbu', base: 'boss_lvbu', portrait: 'bossYeopo' },
   '안량': { key: 'bossAnliang', base: 'boss_anliang', portrait: 'bossAnryang' },
