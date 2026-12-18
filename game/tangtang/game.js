@@ -910,7 +910,7 @@ function newGame() {
   $('#tabBar').className = 'tabs theme-lobby hidden';
   $('#dragHint').style.opacity = '1';
   hintShown = false;
-  if (window.BGM) window.BGM.setScene('battle');   // [v70] 로비 → 전투 테마 전환
+  if (window.BGM) window.BGM.setScene(S.boss ? 'boss' : 'battle');   // [v70] 로비 → 전투 테마 전환 · [v73] ?wave= 보스 웨이브로 바로 시작하면 보스 테마
   const entryLine = STAGE_DATA && STAGE_DATA.entryLine;   // [v73] D15 입장 1문장 (story_dialogues.js)
   if (entryLine) toast(entryLine, 2600);
 }
