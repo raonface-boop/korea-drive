@@ -92,10 +92,18 @@ const BOSSES = { 5: { name: '정원지', hp: 26000 }, 10: { name: '배원소', h
 const EXP_NEED = [4, 8, 10, 12, 20, 26, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57];
 const ATTRS = ['뇌', '화염', '냉기', '바람', '물리'];
 const SPRITE_SRC = {
-  guanyu: './assets/generals/guanyu_idle.webp', guanyuMove1: './assets/generals/guanyu_idle.webp', guanyuMove2: './assets/generals/guanyu_idle.webp', guanyuAttack: './assets/generals/guanyu_idle.webp', guanyuBack: './assets/generals/guanyu_idle.webp', zhangfei: './assets/generals/guanyu_idle.webp',
-  sunce: './assets/generals/guanyu_idle.webp', taishici: './assets/generals/guanyu_idle.webp',
-  zhangliao: './assets/generals/guanyu_idle.webp', xuhuang: './assets/generals/guanyu_idle.webp',
-  enemy: './assets/generals/guanyu_idle.webp', boss: './assets/generals/guanyu_idle.webp'
+  guanyu:       './assets/generals/guanyu_neo_front.webp',
+  guanyuMove1:  './assets/generals/guanyu/guanyu_neo_walk1.webp',
+  guanyuMove2:  './assets/generals/guanyu/guanyu_neo_walk2.webp',
+  guanyuAttack: './assets/generals/guanyu/guanyu_neo_attack.webp',
+  guanyuBack:   './assets/generals/guanyu/guanyu_neo_idle.webp',
+  zhangfei:     './assets/generals/zhangfei_neo_front.webp',
+  sunce:        './assets/generals/sunce_neo_front.webp',
+  taishici:     './assets/generals/taishici_neo_front.webp',
+  zhangliao:    './assets/generals/zhangliao_neo_front.webp',
+  xuhuang:      './assets/generals/xuhuang_neo_front.webp',
+  enemy:        './assets/enemies/hwanggeon_grunt/idle.webp',
+  boss:         './assets/enemies/boss_jeongwonji/idle.webp'
 };
 const IMG = {};
 Object.keys(SPRITE_SRC).forEach((k) => { const im = new Image(); im.src = SPRITE_SRC[k]; IMG[k] = im; });
@@ -1317,3 +1325,5 @@ window._lt=performance.now();
 
 // FPS 갱신
 window._fps=60;
+
+const PARALLAX=['./assets/parallax/bg_far.webp','./assets/parallax/bg_mid.webp','./assets/parallax/bg_near.webp'];const FX_SLASH='./assets/fx/fx_guanyu_slash.webp';
