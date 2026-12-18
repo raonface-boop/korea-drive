@@ -490,12 +490,15 @@ function laneX(lane) {
 function spawnEnemy() {
   const w = S.wave;
   if (S.enemies.length > 60) return;
+  const idx = S.spawnIdx++;
   const roll = Math.random();
-  const kind = w >= 5 && roll < .28 ? 'archer' : (w >= 5 && roll < .5 ? 'shield' : 'grunt');
+  // W1부터 궁병이 섞여 들어와 초반 몹들도 원거리 공격을 한다 (첫 줄 가운데 칸은 궁병 보장)
+  const archerRate = w <= 2 ? 0.18 : 0.28;
+  let kind = roll < archerRate ? 'archer' : (w >= 5 && roll < 0.5 ? 'shield' : 'grunt');
+  if (w <= 4 && idx < LANE_COUNT && idx === 2) kind = 'archer';
   // 웨이브별 기본 HP × 병종 보정 (W1~W2는 기본공격 2방 컷, 이후는 성장 곡선에 맞춰 완만하게 상승)
   const baseHp = ENEMY_HP[Math.max(0, Math.min(ENEMY_HP.length - 1, w - 1))];
   const hp = Math.round(baseHp * (kind === 'shield' ? 1.35 : kind === 'archer' ? .8 : 1));
-  const idx = S.spawnIdx++;
   const j = idx % LANE_COUNT, row = Math.floor(idx / LANE_COUNT);
   const lane = row % 2 === 0 ? j : (LANE_COUNT - 1 - j);   // 고정 레인 대열(행마다 좌→우, 우→좌 교차)
   if (j === 0) S.rowSpeed = rnd(56, 80) + w * 3.0;
@@ -505,7 +508,8 @@ function spawnEnemy() {
   S.enemies.push({
     x: laneX(lane), lane, y, r: kind === 'shield' ? 16 : 14,
     hp, maxhp: hp, speed, vy: speed, kind, hitT: 0, hitFlash: 0, vx: 0,
-    weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0
+    weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0,
+    rockT: rnd(1.2, 2.6)
   });
 }
 
@@ -1041,7 +1045,15 @@ function update(dt) {
     }
     if (e.kind === 'archer' && e.t > 2.2 && targetable(e)) {
       e.t = 0;
-      S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, r: 6 });
+      S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, r: 6, dmg: 38, kind: 'arrow' });
+    }
+    // 일반몹(졸병·방패병)도 화면 안(y >= 130)에 들어오면 일정 주기로 돌을 던져 초반부터 공격이 오간다
+    if (!e.boss && e.kind !== 'archer' && e.y >= 130 && targetable(e)) {
+      e.rockT -= edt;
+      if (e.rockT <= 0) {
+        e.rockT = rnd(4.2, 6.2);
+        S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 175, vy: Math.sin(a) * 175, r: 6, dmg: 20, kind: 'rock' });
+      }
     }
     if (e.boss && e.t > 2.9) {
       e.t = 0;
@@ -1080,7 +1092,7 @@ function update(dt) {
   // 적 탄
   for (const b of S.ebullets) {
     b.x += b.vx * edt; b.y += b.vy * edt;
-    if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r && S.hurtCd <= 0) { hurt(38); S.hurtCd = 0.45; b.dead = true; }
+    if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r && S.hurtCd <= 0) { hurt(b.dmg || 38); S.hurtCd = 0.45; b.dead = true; }
   }
   S.ebullets = S.ebullets.filter((b) => !b.dead && b.y < H + 40 && b.y > -40);
 
@@ -1476,9 +1488,11 @@ function draw() {
   ctx.globalAlpha = 1;
   // 머즐 플래시 · 피격 스파크 · 폭발 · 잔상
   drawVfx();
-  // 적 탄
+  // 적 탄 (궁병 화살=분홍, 졸병 돌=황토색)
   for (const b of S.ebullets) {
-    ctx.fillStyle = '#ff7b8f'; ctx.strokeStyle = '#6d0010'; ctx.lineWidth = 2;
+    if (b.kind === 'rock') { ctx.fillStyle = '#c9a24a'; ctx.strokeStyle = '#3a2a12'; }
+    else { ctx.fillStyle = '#ff7b8f'; ctx.strokeStyle = '#6d0010'; }
+    ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); ctx.stroke();
   }
   // 아군 탄 잔상 궤적(호밍 참격 · D51 변형 궤적) → 탄 본체
