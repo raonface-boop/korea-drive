@@ -623,7 +623,7 @@ function fireVolley() {
   spawnMuzzleFx(ox, oy, aim, base.attr);
   if (base.kind === 'trail') S.trails.push({ x: ox, y: oy, r: 28, t: 1.4, dmg: dmg * 0.55, attr: base.attr });
   if (ui >= 2) spawnMuzzleFx(ox + rnd(-5, 5), oy + rnd(-5, 5), aim, '화염');   // 의천검 중첩: 연속 사출 잔불
-  if (S.bullets.length > 180) S.bullets.splice(0, S.bullets.length - 180);
+  if (S.bullets.length > 130) S.bullets.splice(0, S.bullets.length - 130);
 }
 
 /* ---------- 경험치/카드 ---------- */
@@ -976,7 +976,7 @@ function update(dt) {
     // 변형 궤적(도탄·벽반사·관통·연사) 기록
     if (b.path) {
       b.pathT = (b.pathT || 0) + dt;
-      if (b.pathT >= 0.022) { b.pathT = 0; b.path.push({ x: b.x, y: b.y }); if (b.path.length > 54) b.path.shift(); }
+      if (b.pathT >= 0.04) { b.pathT = 0; b.path.push({ x: b.x, y: b.y }); if (b.path.length > 18) b.path.shift(); }
     }
     if (b.kind === 'homing') {
       // 잔상 궤적(리본)용 최근 위치 기록 + 회전하는 참격의 잔상(에코)
@@ -1612,15 +1612,13 @@ function drawBulletPath(b) {
   if (!path || path.length < 2) return;
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  if (b.pierceMax > 0 || b.kind === 'laser') {   // 청강검: 관통 잔상
+  if (b.pierceMax > 0 || b.kind === 'laser') {   // 청강검: 관통 잔상 (폴리라인 1회)
     ctx.globalCompositeOperation = 'lighter';
-    for (let i = 1; i < path.length; i++) {
-      const f = i / path.length;
-      ctx.globalAlpha = 0.08 + 0.32 * f * f;
-      ctx.strokeStyle = '#9fe4ff';
-      ctx.lineWidth = (b.kind === 'laser' ? 7 : 4) * (0.35 + 0.65 * f);
-      ctx.beginPath(); ctx.moveTo(path[i - 1].x, path[i - 1].y); ctx.lineTo(path[i].x, path[i].y); ctx.stroke();
-    }
+    ctx.globalAlpha = 0.42;
+    ctx.strokeStyle = '#9fe4ff'; ctx.lineWidth = b.kind === 'laser' ? 7 : 4.5;
+    ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
+    for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+    ctx.stroke();
   }
   if (b.bounceMax > 0) {   // 장팔사모: 도탄 꺾임 궤적
     ctx.globalCompositeOperation = 'source-over';
