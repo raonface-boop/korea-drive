@@ -260,12 +260,16 @@ function openSheet(kind) {
   else { codexTab = 'monster'; body.innerHTML = codexHTML(); }
   injectIcons(body);
   $$('.tab').forEach((t) => t.classList.toggle('on', t.getAttribute('data-tab') === kind));
+  $('#tabBar').className = 'tabs theme-' + kind;
+  $('#topBar').className = 'lbTop theme-' + kind;
   bindSheet(kind, body);
   $('#sheet').classList.remove('hidden');
 }
 function closeSheet() {
   $('#sheet').classList.add('hidden');
   $$('.tab').forEach((t) => t.classList.toggle('on', t.getAttribute('data-tab') === 'lobby'));
+  $('#tabBar').className = 'tabs theme-lobby';
+  $('#topBar').className = 'lbTop theme-lobby';
 }
 function bindSheet(kind, body) {
   if (kind === 'shop') {
@@ -673,6 +677,8 @@ function newGame() {
   $('#topBar').classList.add('hidden');
   $('#tabBar').classList.add('hidden');
   $('#sheet').classList.add('hidden');
+  $('#topBar').className = 'lbTop theme-lobby hidden';
+  $('#tabBar').className = 'tabs theme-lobby hidden';
   $('#dragHint').style.opacity = '1';
   hintShown = false;
 }
