@@ -359,7 +359,7 @@ function gearHTML() {
     </div>`; }).join('');
   const sCards = SUPPORTS.map((p) => `<div class="gCard r-common" data-kind="support" title="${p.desc}">
       <span class="gArt">${ICONS[p.icon] || ICONS.gem}</span>
-      <b>${p.name}</b><small>${p.owner}</small><i class="rankTag">일반</i>
+      <b>${p.name}</b><small>${p.owner}</small><i class="rankTag">${p.owner === '일반' ? '공용' : '일반'}</i>
     </div>`).join('');
   return `
     <div class="gearHeroWrap">
