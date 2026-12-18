@@ -1051,8 +1051,8 @@ function update(dt) {
     if (!e.boss && e.kind !== 'archer' && e.y >= 130 && targetable(e)) {
       e.rockT -= edt;
       if (e.rockT <= 0) {
-        e.rockT = rnd(4.2, 6.2);
-        S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 175, vy: Math.sin(a) * 175, r: 6, dmg: 20, kind: 'rock' });
+        e.rockT = rnd(4.8, 7.2);
+        S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 165, vy: Math.sin(a) * 165, r: 6, dmg: 16, kind: 'rock' });
       }
     }
     if (e.boss && e.t > 2.9) {
@@ -1095,6 +1095,7 @@ function update(dt) {
     if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r && S.hurtCd <= 0) { hurt(b.dmg || 38); S.hurtCd = 0.45; b.dead = true; }
   }
   S.ebullets = S.ebullets.filter((b) => !b.dead && b.y < H + 40 && b.y > -40);
+  if (S.ebullets.length > 36) S.ebullets.splice(0, S.ebullets.length - 36);
 
   // [D51] 충돌 (진입선 y>=110 아래로 완전히 내려온 적만 피격)
   for (const b of S.bullets) {
