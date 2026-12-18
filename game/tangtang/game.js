@@ -179,6 +179,18 @@ const SPRITE_SRC = {
   bossHanchungWalk1:'./assets/enemies/boss_hanchung/walk1.webp',
   bossHanchungWalk2:'./assets/enemies/boss_hanchung/walk2.webp',
   bossHanchungAttack:'./assets/enemies/boss_hanchung/attack.webp',
+  bossHwaeung:  './assets/enemies/boss_hwaeung/idle.webp',
+  bossHwaeungWalk1:'./assets/enemies/boss_hwaeung/walk1.webp',
+  bossHwaeungWalk2:'./assets/enemies/boss_hwaeung/walk2.webp',
+  bossHwaeungAttack:'./assets/enemies/boss_hwaeung/attack.webp',
+  bossSeoyeong: './assets/enemies/boss_seoyeong/idle.webp',
+  bossSeoyeongWalk1:'./assets/enemies/boss_seoyeong/walk1.webp',
+  bossSeoyeongWalk2:'./assets/enemies/boss_seoyeong/walk2.webp',
+  bossSeoyeongAttack:'./assets/enemies/boss_seoyeong/attack.webp',
+  bossDongtak:  './assets/enemies/boss_dongtak/idle.webp',
+  bossDongtakWalk1:'./assets/enemies/boss_dongtak/walk1.webp',
+  bossDongtakWalk2:'./assets/enemies/boss_dongtak/walk2.webp',
+  bossDongtakAttack:'./assets/enemies/boss_dongtak/attack.webp',
   pArrow:       './assets/projectiles/proj_arrow.webp',
   pFireArrow:   './assets/projectiles/proj_fire_arrow.webp',
   pAxe:         './assets/projectiles/proj_axe.webp',
@@ -208,11 +220,15 @@ const BOSS_ART = {
   '배원소': { idle: 'bossBaewonso',      walk1: 'bossBaewonsoWalk1',     walk2: 'bossBaewonsoWalk2',     attack: 'bossBaewonsoAttack' },
   '장만성': { idle: 'bossJangmanseong',  walk1: 'bossJangmanseongWalk1', walk2: 'bossJangmanseongWalk2', attack: 'bossJangmanseongAttack' },
   '파재':   { idle: 'bossPajae',         walk1: 'bossPajaeWalk1',        walk2: 'bossPajaeWalk2',        attack: 'bossPajaeAttack' },
-  '한충':   { idle: 'bossHanchung',      walk1: 'bossHanchungWalk1',     walk2: 'bossHanchungWalk2',     attack: 'bossHanchungAttack' }
+  '한충':   { idle: 'bossHanchung',      walk1: 'bossHanchungWalk1',     walk2: 'bossHanchungWalk2',     attack: 'bossHanchungAttack' },
+  '화웅':   { idle: 'bossHwaeung',       walk1: 'bossHwaeungWalk1',      walk2: 'bossHwaeungWalk2',      attack: 'bossHwaeungAttack' },
+  '서영':   { idle: 'bossSeoyeong',      walk1: 'bossSeoyeongWalk1',     walk2: 'bossSeoyeongWalk2',     attack: 'bossSeoyeongAttack' },
+  '동탁':   { idle: 'bossDongtak',       walk1: 'bossDongtakWalk1',      walk2: 'bossDongtakWalk2',      attack: 'bossDongtakAttack' }
 };
-/* QA: ?wave=5&boss=pajae 처럼 1-2 보스(파재·한충) 아트를 바로 확인할 수 있다 */
+/* QA: ?wave=5&boss=pajae 처럼 1-2 황건 보스(파재·한충)와 동탁전 보스(화웅·서영·동탁) 아트를 바로 확인할 수 있다 */
 const QA_BOSS = (new URLSearchParams(location.search).get('boss') || '').toLowerCase();
-const QA_BOSS_NAME = { pajae: '파재', hanchung: '한충' };
+const QA_BOSS_NAME = { pajae: '파재', hanchung: '한충', hwaeung: '화웅', seoyeong: '서영', dongtak: '동탁' };
+const DONGZHUO_BOSSES = ['화웅', '서영', '동탁'];   // [v71] 동탁전 보스 3인(D8·D36) — 이후 부 편성, 1-1 황건 전투 흐름과 분리
 /* Leira PixelFX 무료 에셋(MIT:pixelfx.io / CC0:OpenGameArt)을 가로 스프라이트 스트립 WebP로 변환한 타격 연출 시트 */
 const FX_DEFS = {
   muzzle:       { key: 'fxMuzzle',          frames: 15, cw: 84,  ch: 71,  dur: 0.22, ax: 0.50, ay: 0.50 },
@@ -491,6 +507,12 @@ const CODEX_BOSSES = [
   { name: '파재', img: 'bossPajae', known: false }, { name: '한충', img: 'bossHanchung', known: false }, { name: '장보', known: false },
   { name: '장량', known: false }, { name: '장각', known: false }
 ];
+/* [v71] 동탁전 보스 3인(D8·D36: 화웅 → 서영 → 동탁). 이후 부 편성이라 도감에는 별도 구역·미확인으로 표시 */
+const CODEX_BOSSES_DONGZHUO = [
+  { name: '화웅', img: 'bossHwaeung', known: false },
+  { name: '서영', img: 'bossSeoyeong', known: false },
+  { name: '동탁', img: 'bossDongtak', known: false }
+];
 const CODEX_MOBS = [
   { name: '황건 졸병', img: 'enemy' },
   { name: '황건 창병', img: 'enemySpear' },
@@ -504,16 +526,21 @@ function codexHTML() {
       <button class="cxTab ${codexTab === 'monster' ? 'on' : ''}" data-cx="monster">몬스터</button>
     </div>`;
   if (codexTab === 'monster') {
-    const known = CODEX_BOSSES.filter((b) => b.known).length;
-    const pct = Math.round(known / CODEX_BOSSES.length * 100);
-    const cards = CODEX_BOSSES.map((b) => b.known
+    const allBosses = CODEX_BOSSES.concat(CODEX_BOSSES_DONGZHUO);
+    const known = allBosses.filter((b) => b.known).length;
+    const pct = Math.round(known / allBosses.length * 100);
+    const bossCard = (b) => b.known
       ? `<div class="cxCard known"><div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div><div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`
-      : `<div class="cxCard unknown"><div class="cxArt"><span class="cxSil"></span><span class="cxQ">?</span></div><div class="cxPlate">${b.name}</div><small class="cxNo">미확인</small></div>`).join('');
+      : `<div class="cxCard unknown"><div class="cxArt"><span class="cxSil"></span><span class="cxQ">?</span></div><div class="cxPlate">${b.name}</div><small class="cxNo">미확인</small></div>`;
+    const cards = CODEX_BOSSES.map(bossCard).join('');
+    const dongCards = CODEX_BOSSES_DONGZHUO.map(bossCard).join('');
     const mobs = CODEX_MOBS.map((m) => `<div class="cxCard mob"><div class="cxArt"><img src="${SPRITE_SRC[m.img]}" alt="${m.name}"></div><div class="cxPlate">${m.name}</div><small class="cxOk">확인됨</small></div>`).join('');
     return `${tabs}
-      <div class="cxProgress"><span>수집 ${known} / ${CODEX_BOSSES.length}</span><div class="cxTrack"><div class="cxFill" style="width:${pct}%"></div><em>${pct}%</em></div></div>
+      <div class="cxProgress"><span>수집 ${known} / ${allBosses.length}</span><div class="cxTrack"><div class="cxFill" style="width:${pct}%"></div><em>${pct}%</em></div></div>
       <div class="cxSectionTitle">황건적 두목</div>
       <div class="codexGrid">${cards}</div>
+      <div class="cxSectionTitle">동탁 토벌</div>
+      <div class="codexGrid">${dongCards}</div>
       <div class="cxSectionTitle">일반 몬스터</div>
       <div class="codexGrid mobGrid">${mobs}</div>`;
   }
@@ -738,6 +765,7 @@ function startWave(n) {
   if (boss) {
     // [v59] 보스는 화면 상단 고정 구역(y 140~240px)에서만 이동·공격 — 플레이어를 추격하지 않는다
     // [v70] QA ?boss=pajae|hanchung 으로 1-2 보스(파재·한충) 아트를 바로 확인
+    // [v71] QA ?boss=hwaeung|seoyeong|dongtak 로 동탁전 보스 3인 아트도 바로 확인
     const bname = QA_BOSS_NAME[QA_BOSS] || boss.name;
     S.boss = {
       x: W / 2, y: 190, r: 30, hp: boss.hp, maxhp: boss.hp, name: bname,
@@ -761,7 +789,7 @@ function startWave(n) {
 function showBanner() {
   const b = $('#banner');
   const nmEl = $('#bannerName');
-  if (nmEl) nmEl.textContent = (S && S.boss && S.boss.name) ? ('황건 대장 ' + S.boss.name) : '강적 출현';
+  if (nmEl) nmEl.textContent = (S && S.boss && S.boss.name) ? ((DONGZHUO_BOSSES.includes(S.boss.name) ? '동탁군 대장 ' : '황건 대장 ') + S.boss.name) : '강적 출현';
   b.classList.remove('hidden');
   b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
   clearTimeout(showBanner._t); showBanner._t = setTimeout(() => b.classList.add('hidden'), 2200);
