@@ -197,6 +197,8 @@ const STAGE_ORDER = (function () {
   return ids;
 })();
 const URL_STAGE = normStageId(new URLSearchParams(location.search).get('stage'));
+/* QA: ?freeze=aimLine|chargeBand|groundCircle|castCircle|muzzleFlash — 그 예고가 뜨는 순간 화면을 멈춰 확인한다 */
+const QA_FREEZE = (new URLSearchParams(location.search).get('freeze') || '').toLowerCase();
 let ACTIVE_STAGE = URL_STAGE || '1-1';
 let STAGE_DATA = null, BOSSES = null, WAVE_DATA = null, WAVE_COUNT = null, WAVE_INTERVAL = null, ENEMY_HP = null;
 function applyStage(id) {
@@ -778,6 +780,7 @@ function shopHTML() {
       <span class="dealArtWrap">${ui(d.ic)}</span>
       <span class="priceTag ${d.cur}">${ui(d.cur === 'gold' ? 'icon_gold' : 'icon_jade', 'curIcon')}${fmt(d.price)}</span>
     </button>`).join('');
+  const goldFreeNow = (PROG && PROG.getChestPrice) ? PROG.getChestPrice('gold', 1).free : goldP.singleFirstFree;
   return `
     <div class="shopSec dealSec">
       <div class="secRibbon blue">오늘의 특가</div>
@@ -790,7 +793,7 @@ function shopHTML() {
           <b class="chestName">황금 상자</b>
           <span class="chestArtWrap">${ui('icon_chest_free', 'chestArt')}</span>
           <div class="chestBtns">
-            <button class="buyBtn gold" data-shop="황금 상자 1회 열기"><span>1회 열기</span><small>${goldP.singleFirstFree ? '무료 / ' : ''}${ui('icon_gold', 'curIcon')}${fmt(goldP.single)}</small></button>
+            <button class="buyBtn gold" data-shop="황금 상자 1회 열기"><span>1회 열기</span><small>${goldFreeNow ? '무료 / ' : ''}${ui('icon_gold', 'curIcon')}${fmt(goldP.single)}</small></button>
             <button class="buyBtn gold" data-shop="황금 상자 10회 열기"><span>10회 열기</span><small>${ui('icon_gold', 'curIcon')}${fmt(goldP.ten)}</small></button>
           </div>
           ${rateRow('gold')}
@@ -2127,6 +2130,14 @@ function buildWaveBar() {
    ========================================================= */
 function update(dt) {
   if (!S || S.state !== 'play') return;
+  /* [v75] QA 전용 — 지정한 보스 예고가 중간에 왔을 때 화면을 멈춘다 (?freeze=aimLine 등) */
+  if (QA_FREEZE && S.bossAI && S.boss) {
+    const aiSt = S.bossAI.getState();
+    if (aiSt.state === 'telegraph' && aiSt.telegraphKind === QA_FREEZE && aiSt.telegraphT > 0 && aiSt.telegraphT <= aiSt.telegraphDur * 0.55) {
+      S.state = 'qafreeze';
+      return;
+    }
+  }
   if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 28);
   if (S.hitstop > 0) { S.hitstop = Math.max(0, S.hitstop - dt); return; }
   const p = S.player;
