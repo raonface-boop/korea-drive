@@ -762,7 +762,7 @@ function renderCodexModal() {
     const gr = (GN && GN.growthAt) ? GN.growthAt(g.name, 1) : null;
     parts.unique = `<div class="cxmSection"><span class="cxmSectionTitle">고유 공격</span>
         <p class="cxmHeadline">${g.base.name} · ${g.base.attack} (${g.base.attr})</p>
-        <p class="cxmText">${g.base.desc || ''}${gd && gd.base && gd.base.feature ? ' ' + gd.base.feature : ''}</p>
+        <p class="cxmText">${g.base.desc || ''}${gd && gd.base && gd.base.feature ? ' — ' + gd.base.feature : ''}</p>
       </div>
       <div class="cxmSection s2"><span class="cxmSectionTitle">고유 특성</span>
         <p class="cxmHeadline">${g.passiveName}</p>
