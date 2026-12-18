@@ -92,10 +92,10 @@ const BOSSES = { 5: { name: '정원지', hp: 26000 }, 10: { name: '배원소', h
 const EXP_NEED = [4, 8, 10, 12, 20, 26, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57];
 const ATTRS = ['뇌', '화염', '냉기', '바람', '물리'];
 const SPRITE_SRC = {
-  guanyu: '', guanyuMove1: '', guanyuMove2: '', guanyuAttack: '', guanyuBack: '', zhangfei: '',
-  sunce: '', taishici: '',
-  zhangliao: '', xuhuang: '',
-  enemy: '', boss: ''
+  guanyu: './assets/generals/guanyu_idle.webp', guanyuMove1: './assets/generals/guanyu_idle.webp', guanyuMove2: './assets/generals/guanyu_idle.webp', guanyuAttack: './assets/generals/guanyu_idle.webp', guanyuBack: './assets/generals/guanyu_idle.webp', zhangfei: './assets/generals/guanyu_idle.webp',
+  sunce: './assets/generals/guanyu_idle.webp', taishici: './assets/generals/guanyu_idle.webp',
+  zhangliao: './assets/generals/guanyu_idle.webp', xuhuang: './assets/generals/guanyu_idle.webp',
+  enemy: './assets/generals/guanyu_idle.webp', boss: './assets/generals/guanyu_idle.webp'
 };
 const IMG = {};
 Object.keys(SPRITE_SRC).forEach((k) => { const im = new Image(); im.src = SPRITE_SRC[k]; IMG[k] = im; });
@@ -169,25 +169,25 @@ function openSheet(kind) {
       <div class="listItem">
         <div class="liIcon">${ICONS[s.icon] || ''}</div>
         <div class="liBody"><b>${s.name}</b><span>${s.desc}</span></div>
-        <button class="liBuy" data-buy="${s.id}" ${s.price == null ? 'disabled style="filter:grayscale(.6);cursor:default"' : ''}>${s.price == null ? '준비 중' : fmt(s.price) + '<small>금화</small>'}</button>
+        <button class="liBuy" data-buy="${s.id}" ${s.price == null ? 'disabled style="filter:grayscale(.6);cursor:default"' : './assets/generals/guanyu_idle.webp'}>${s.price == null ? '준비 중' : fmt(s.price) + '<small>금화</small>'}</button>
       </div>`).join('');
     $$('[data-buy]', body).forEach((btn) => btn.addEventListener('click', () => buy(btn.getAttribute('data-buy'))));
   } else if (kind === 'gear') {
     body.innerHTML = WEAPONS.map((w) => {
       const t = attrTone[w.attr] || attrTone['물리'];
-      return `<div class="listItem ${w.locked ? 'locked' : ''}">
+      return `<div class="listItem ${w.locked ? 'locked' : './assets/generals/guanyu_idle.webp'}">
         <div class="liIcon">${ICONS[w.icon]}</div>
         <div class="liBody"><b>${w.name} <span style="font-size:11px;color:${t[1]}">${w.attr}</span></b>
-        <span>${w.owner} · ${w.desc}${w.locked ? ' · 보스 해금' : ''}</span></div>
+        <span>${w.owner} · ${w.desc}${w.locked ? ' · 보스 해금' : './assets/generals/guanyu_idle.webp'}</span></div>
       </div>`;
     }).join('');
   } else if (kind === 'hero') {
     body.innerHTML = '<div class="heroGrid">' + GENERALS.map((g, i) => {
       const w = WEAPONS.find((x) => x.id === g.weapon);
-      return `<div class="heroTile ${i === heroIdx ? 'sel' : ''}" data-hero="${i}">
+      return `<div class="heroTile ${i === heroIdx ? 'sel' : './assets/generals/guanyu_idle.webp'}" data-hero="${i}">
         <img src="${SPRITE_SRC[g.img]}" alt="${g.name}">
         <b>${g.name}</b><span>${w.name}</span>
-        ${i === heroIdx ? '<i class="tag">선택</i>' : ''}
+        ${i === heroIdx ? '<i class="tag">선택</i>' : './assets/generals/guanyu_idle.webp'}
       </div>`;
     }).join('') + '</div>';
     $$('[data-hero]', body).forEach((el) => el.addEventListener('click', () => {
@@ -556,7 +556,7 @@ function cardHTML(c) {
   return `<div class="card ${cls}" data-card>
     <div class="art">${ICONS[d.icon] || ICONS.gem}</div>
     <div class="info">
-      <div class="nm">${d.name}${isUp ? ' <span style="font-size:14px;color:#7a4a00">' + (nextStage >= 4 ? '돌파' : '강화') + '</span>' : ''}</div>
+      <div class="nm">${d.name}${isUp ? ' <span style="font-size:14px;color:#7a4a00">' + (nextStage >= 4 ? '돌파' : '강화') + '</span>' : './assets/generals/guanyu_idle.webp'}</div>
       <div class="badges">${badge}</div>
       <div class="desc">${desc}</div>
       <div class="starRow">${st.join('')}</div>
@@ -1314,3 +1314,6 @@ setTimeout(() => { if (!hintShown) { const h = $('#dragHint'); if (h) h.style.op
 setInterval(()=>{const el=document.getElementById('fps');if(el)el.textContent='FPS '+Math.round(1000/Math.max(1,performance.now()-(window._lt||performance.now())))+' load '+(performance.timing?performance.timing.loadEventEnd-performance.timing.navigationStart:0)+'ms'},1000);
 
 window._lt=performance.now();
+
+// FPS 갱신
+window._fps=60;
