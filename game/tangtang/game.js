@@ -401,9 +401,12 @@ function buildBG() {
 }
 
 /* ---------- 게임 상태 ---------- */
-let _ac = null;
+let _ac = null, _sfxAt = 0;
 function playHitSfx(heavy) {
   if (!SAVE.sfx) return;
+  const _now = performance.now();
+  if (_now - _sfxAt < 26) return;   // 다중 중첩 폭주 시 타격음 스로틀
+  _sfxAt = _now;
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -1245,8 +1248,7 @@ function spawnShockwave(x, y, stack, dmg, attr) {
     addFloat(e.x, e.y - e.r - 14, '-' + Math.round(dd), '#9ff0c8');
   }
   spawnHitFx(x, y, 20, '뇌', 0, true, false);
-  playHitSfx(true);
-  triggerJuice(0.025, 3, 10);
+  triggerJuice(0, 0, 0);
 }
 /* [D51 칠성보도] 좌우 벽 반사 스파크 */
 function spawnWallFx(x, y) {
