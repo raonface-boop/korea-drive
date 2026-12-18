@@ -1535,9 +1535,10 @@ img{display:block}
 
 /* 장수 카드 · 재화 칸 = 에셋 플레이트 9-slice */
 .lbHeroCard {
-  height: 50px; padding: 2px 12px 3px 4px; border: 0; border-radius: 0; box-shadow: none; background: transparent;
+  height: 52px; padding: 4px 12px 4px 6px; gap: 6px; border: 0; border-radius: 0; box-shadow: none; background: transparent;
   border-image: url('./assets/ui/btn_blue.webp') 55 70 75 70 fill / 8px 13px / 0 stretch;
 }
+.lbPlate b { line-height: 1.32; font-size: 16.5px; }
 .lbPortrait { border-width: 2.5px; }
 .res {
   height: 36px; padding: 0 9px 2px 5px; border: 0; border-radius: 0; box-shadow: none; background: transparent;
@@ -1799,6 +1800,13 @@ img{display:block}
 .slot.empty { border-image: none; border: 2.5px dashed rgba(255, 240, 200, .55); background: rgba(20, 12, 5, .5); box-shadow: none; }
 .slot.unique { box-shadow: 0 0 0 2px #3fa64d; }
 .slot.unique img { width: 88%; height: 88%; }
+.slowTag, .dragHint {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #4a2206;
+  border-image: url('./assets/ui/btn_gold.webp') 55 70 75 70 fill / 6px 12px / 0 stretch;
+  padding: 4px 16px 7px; text-shadow: 0 1px 0 rgba(255, 248, 200, .7);
+}
+.dragHint { bottom: 46px; }
+.cxLock { margin-bottom: 4px; }
 
 /* ---------- 8. 레벨업 · 룰렛 · 컷신 ---------- */
 .ribbon { height: 112px; max-width: 404px; margin-top: 2px; background: url('./assets/ui/ribbon_gold.webp') center/100% 100% no-repeat; }
