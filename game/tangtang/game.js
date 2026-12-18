@@ -638,7 +638,7 @@ function fireVolley() {
   spawnMuzzleFx(ox, oy, aim, base.attr);
   if (base.kind === 'trail') S.trails.push({ x: ox, y: oy, r: 28, t: 1.4, dmg: dmg * 0.55, attr: base.attr });
   if (ui >= 2) spawnMuzzleFx(ox + rnd(-5, 5), oy + rnd(-5, 5), aim, '화염');   // 의천검 중첩: 연속 사출 잔불
-  if (S.bullets.length > 130) S.bullets.splice(0, S.bullets.length - 130);
+  if (S.bullets.length > 96) S.bullets.splice(0, S.bullets.length - 96);
 }
 
 /* ---------- 경험치/카드 ---------- */
@@ -1001,8 +1001,11 @@ function update(dt) {
       b.echoT = (b.echoT || 0) - dt;
       if (b.echoT <= 0) {
         b.echoT = 0.09;
-        S.vfx.push({ type: 'echo', x: b.x, y: b.y, rot: Math.atan2(b.vy, b.vx) + Math.PI / 2 + b.t * (b.spin || 20), size: (36 + 10 * Math.min(1, b.t / 0.16)) * (b.scale || 1), t: 0, dur: 0.14 });
-        if (S.vfx.length > 56) S.vfx.splice(0, S.vfx.length - 56);
+        // 탄이 많이 겹칠 때는 잔상 에코를 생략해 화면 밝기·부하를 줄인다
+        if (S.bullets.length <= 28) {
+          S.vfx.push({ type: 'echo', x: b.x, y: b.y, rot: Math.atan2(b.vy, b.vx) + Math.PI / 2 + b.t * (b.spin || 20), size: (36 + 10 * Math.min(1, b.t / 0.16)) * (b.scale || 1), t: 0, dur: 0.14 });
+          if (S.vfx.length > 56) S.vfx.splice(0, S.vfx.length - 56);
+        }
       }
     }
   }
@@ -1311,6 +1314,8 @@ function hurt(n) {
 /* =========================================================
    그리기
    ========================================================= */
+/* 타격 연출·탄 시인성 감쇠 계수 (draw에서 탄 수 기준으로 갱신) */
+let _visD = 1;
 function drawParallaxLayer(img, speed) {
   if (!img || !img.complete || !img.naturalWidth) return false;
   // 세로 무한 타일: 12시 전방 종스크롤에 맞춰 배경이 위→아래(+y 증가)로 내려온다.
@@ -1329,6 +1334,9 @@ function drawParallaxLayer(img, speed) {
 function draw() {
   ctx.clearRect(0, 0, W, H);
   if (!S) return;
+  // 탄이 많이 떠 있을 때(다중 발사·중첩 폭주)는 발광·잔상·궤적 연출을 자동으로 옅게 해
+  // 적·배경이 묻히지 않고 화면이 하얗게 타지 않도록 한다.
+  _visD = S.bullets.length > 20 ? Math.max(0.4, 20 / S.bullets.length) : 1;
   ctx.save();
   if (S.shake > 0) {
     ctx.translate((Math.random() - 0.5) * S.shake * 2, (Math.random() - 0.5) * S.shake * 2);
@@ -1575,14 +1583,14 @@ function drawHomingTrail(b) {
     for (let i = 1; i < n; i++) {
       const p0 = h[i - 1], p1 = h[i];
       const f = i / (n - 1);                 // 0(꼬리) → 1(머리)
-      ctx.globalAlpha = (pass === 0 ? 0.07 : 0.12) + (pass === 0 ? 0.14 : 0.26) * f * f;
+      ctx.globalAlpha = ((pass === 0 ? 0.07 : 0.12) + (pass === 0 ? 0.14 : 0.26) * f * f) * _visD;
       ctx.strokeStyle = pass === 0 ? '#2fdc78' : '#fff3a6';
-      ctx.lineWidth = (pass === 0 ? 7 : 2.4) * (0.25 + 0.75 * f) * sc;
+      ctx.lineWidth = (pass === 0 ? 7 : 2.4) * (0.25 + 0.75 * f) * sc * (0.65 + 0.35 * _visD);
       ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
     }
   }
   // 꼬리 끝 잔불
-  ctx.globalAlpha = .26; ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = .26 * _visD; ctx.globalCompositeOperation = 'lighter';
   const tail = h[0];
   const g = ctx.createRadialGradient(tail.x, tail.y, 1, tail.x, tail.y, 6 * sc);
   g.addColorStop(0, 'rgba(255,240,150,.45)'); g.addColorStop(1, 'rgba(60,200,90,0)');
@@ -1596,8 +1604,9 @@ function drawVfx() {
     if (v.type === 'glow') {
       const rad = v.r * (0.7 + 0.65 * k);
       const g = ctx.createRadialGradient(v.x, v.y, 1, v.x, v.y, rad);
-      g.addColorStop(0, hexRgba(v.color, 0.5 * fade * fade));
-      g.addColorStop(0.45, hexRgba(v.color, 0.2 * fade));
+      const fadeK = 0.55 + 0.45 * _visD;
+      g.addColorStop(0, hexRgba(v.color, 0.5 * fade * fade * fadeK));
+      g.addColorStop(0.45, hexRgba(v.color, 0.2 * fade * fadeK));
       g.addColorStop(1, hexRgba(v.color, 0));
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(v.x, v.y, rad, 0, 7); ctx.fill(); ctx.restore();
@@ -1605,7 +1614,7 @@ function drawVfx() {
       const img = IMG.fxGuanyuSlash;
       if (img && img.complete && img.naturalWidth) {
         ctx.save(); ctx.translate(v.x, v.y); ctx.rotate(v.rot);
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade * 0.14;
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade * 0.14 * _visD;
         ctx.drawImage(img, -v.size / 2, -v.size / 2, v.size, v.size);
         ctx.restore();
       }
@@ -1632,7 +1641,7 @@ function drawBulletPath(b) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   if (b.pierceMax > 0 || b.kind === 'laser') {   // 청강검: 관통 잔상 (폴리라인 1회)
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.24;
+    ctx.globalAlpha = 0.24 * _visD;
     ctx.strokeStyle = '#9fe4ff'; ctx.lineWidth = b.kind === 'laser' ? 4.2 : 2.8;
     ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
     for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
@@ -1640,7 +1649,7 @@ function drawBulletPath(b) {
   }
   if (b.bounceMax > 0) {   // 장팔사모: 도탄 꺾임 궤적
     ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 0.6; ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 2.6;
+    ctx.globalAlpha = 0.6 * _visD; ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 2.6;
     ctx.setLineDash([9, 6]);
     ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
     for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
@@ -1650,14 +1659,14 @@ function drawBulletPath(b) {
   }
   if (b.wallMax > 0) {   // 칠성보도: 좌우 벽 반사 궤적
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.32; ctx.strokeStyle = '#c0b0ff'; ctx.lineWidth = 2.2;
+    ctx.globalAlpha = 0.32 * _visD; ctx.strokeStyle = '#c0b0ff'; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
     for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
     ctx.stroke();
   }
   if (b.uicheon > 0) {   // 의천검: 신속 연타 화염 잔광
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.2; ctx.strokeStyle = '#ff9a4d'; ctx.lineWidth = 2.4 + b.uicheon * 0.6;
+    ctx.globalAlpha = 0.2 * _visD; ctx.strokeStyle = '#ff9a4d'; ctx.lineWidth = 2.4 + b.uicheon * 0.6;
     const n = path.length;
     ctx.beginPath(); ctx.moveTo(path[n - 2].x, path[n - 2].y); ctx.lineTo(path[n - 1].x, path[n - 1].y); ctx.stroke();
   }
@@ -1672,35 +1681,43 @@ function drawBullet(b) {
       const sc = b.scale || 1;
       const age = Math.min(1, b.t / 0.16);
       // 1) 외곽 발광(회전과 무관한 원형 글로우) — 다중 중첩 시에도 서로 묻히지 않게 절제
-      const gr = ctx.createRadialGradient(0, 0, 2, 0, 0, 22 * sc);
-      gr.addColorStop(0, 'rgba(255,246,176,.5)');
-      gr.addColorStop(.38, 'rgba(110,255,150,.28)');
-      gr.addColorStop(1, 'rgba(60,200,90,0)');
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr;
-      ctx.beginPath(); ctx.arc(0, 0, 22 * sc, 0, 7); ctx.fill(); ctx.restore();
+      // 탄이 많을 때는 발광·예광·쌍검·심광을 건너뛰고 초승달 본체만 크기를 줄여 그린다.
+      if (_visD >= 0.55) {
+        const gr = ctx.createRadialGradient(0, 0, 2, 0, 0, 22 * sc);
+        gr.addColorStop(0, 'rgba(255,246,176,' + (0.5 * _visD).toFixed(2) + ')');
+        gr.addColorStop(.38, 'rgba(110,255,150,' + (0.28 * _visD).toFixed(2) + ')');
+        gr.addColorStop(1, 'rgba(60,200,90,0)');
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(0, 0, 22 * sc, 0, 7); ctx.fill(); ctx.restore();
+      }
       // 2) 예광탄 꼬리(Leira MIT tracer) — 진행 반대쪽으로 짧게 깔린다
-      if (IMG.fxTracer && IMG.fxTracer.complete && IMG.fxTracer.naturalWidth) {
-        ctx.save(); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .38;
+      if (_visD >= 0.7 && IMG.fxTracer && IMG.fxTracer.complete && IMG.fxTracer.naturalWidth) {
+        ctx.save(); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .38 * _visD;
         ctx.drawImage(IMG.fxTracer, 0, 0, 128, 29, -56 * sc, -7 * sc, 58 * sc, 14 * sc);
         ctx.restore();
       }
       // 3) 빠르게 회전하며 가속·성장하는 청룡 참격(초승달) + 반대편 반투명 쌍검
-      const size = (36 + 10 * age) * sc;
+      const size = (36 + 10 * age) * sc * (0.74 + 0.26 * _visD);
       if (IMG.fxGuanyuSlash && IMG.fxGuanyuSlash.complete && IMG.fxGuanyuSlash.naturalWidth) {
         ctx.save();
         ctx.rotate(a + Math.PI / 2 + b.t * (b.spin || 20));
+        ctx.globalAlpha = 0.6 + 0.4 * _visD;
         ctx.drawImage(IMG.fxGuanyuSlash, -size / 2, -size / 2, size, size);
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .2;
-        ctx.rotate(Math.PI);
-        ctx.drawImage(IMG.fxGuanyuSlash, -size * .33, -size * .33, size * .66, size * .66);
+        if (_visD >= 0.6) {
+          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .2 * _visD;
+          ctx.rotate(Math.PI);
+          ctx.drawImage(IMG.fxGuanyuSlash, -size * .33, -size * .33, size * .66, size * .66);
+        }
         ctx.restore();
         // 4) 날카로운 흰 심광(진행 방향)
-        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.rotate(a + Math.PI / 2);
-        const sg = ctx.createLinearGradient(-24, 0, 10, 0);
-        sg.addColorStop(0, 'rgba(120,255,170,0)'); sg.addColorStop(.55, 'rgba(225,255,235,.5)'); sg.addColorStop(1, 'rgba(255,255,255,.9)');
-        ctx.strokeStyle = sg; ctx.lineWidth = 2.8 * sc; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(0, 0, 16 * sc, -0.8, 1.05); ctx.stroke();
-        ctx.restore();
+        if (_visD >= 0.45) {
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.rotate(a + Math.PI / 2);
+          const sg = ctx.createLinearGradient(-24, 0, 10, 0);
+          sg.addColorStop(0, 'rgba(120,255,170,0)'); sg.addColorStop(.55, 'rgba(225,255,235,.5)'); sg.addColorStop(1, 'rgba(255,255,255,.9)');
+          ctx.strokeStyle = sg; ctx.lineWidth = 2.8 * sc; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, 0, 16 * sc, -0.8, 1.05); ctx.stroke();
+          ctx.restore();
+        }
       } else {
         ctx.rotate(spin * .8);
         const g = ctx.createLinearGradient(-14, 0, 14, 0);
