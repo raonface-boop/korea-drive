@@ -447,10 +447,8 @@ function bindSheet(kind, body) {
       codexTab = b.getAttribute('data-cx');
       body.innerHTML = codexHTML(); injectIcons(body); bindSheet('book', body); sfx('pick');
     }));
-    $$('[data-cx-boss]', body).forEach((el) => el.addEventListener('click', () => {
-      const d = $('#cxDetail', body);
-      if (d) { d.innerHTML = cxDetailHTML(el.getAttribute('data-cx-boss')); d.classList.add('on'); }
-      sfx('pick');
+    $$('[data-cx-open]', body).forEach((el) => el.addEventListener('click', () => {
+      openCodexModal(el.getAttribute('data-cx-open'), el.getAttribute('data-cx-key'));
     }));
   }
 }
@@ -647,31 +645,183 @@ const CODEX_BOSSES_DONGZHUO = [
   { name: '동탁', img: 'bossDongtak', known: false }
 ];
 const CODEX_MOBS = [
-  { name: '황건 졸병', img: 'enemy' },
-  { name: '황건 창병', img: 'enemySpear' },
-  { name: '황건 궁수', img: 'enemyArcher' },
-  { name: '방패 정예', img: 'enemyElite' }
+  { name: '황건 졸병', img: 'enemy', kind: 'grunt', section: '황건' },
+  { name: '황건 창병', img: 'enemySpear', kind: 'spear', section: '황건' },
+  { name: '황건 궁수', img: 'enemyArcher', kind: 'archer', section: '황건' },
+  { name: '방패 정예', img: 'enemyElite', kind: 'shield', section: '황건' }
 ];
 /* [v73] 동탁전 일반몹·정예 4종 (04-enemies-bosses.md 동탁군 병사 외형 교체) */
 const CODEX_MOBS_DONGZHUO = [
-  { name: '동탁군 졸병', img: 'dzGrunt' },
-  { name: '동탁군 창병', img: 'dzSpear' },
-  { name: '동탁군 궁수', img: 'dzArcher' },
-  { name: '동탁군 방패 정예', img: 'dzElite' }
+  { name: '동탁군 졸병', img: 'dzGrunt', kind: 'grunt', section: '동탁군' },
+  { name: '동탁군 창병', img: 'dzSpear', kind: 'spear', section: '동탁군' },
+  { name: '동탁군 궁수', img: 'dzArcher', kind: 'archer', section: '동탁군' },
+  { name: '동탁군 방패 정예', img: 'dzElite', kind: 'shield', section: '동탁군' }
 ];
-/* [v73] 도감 해설 — story_dialogues.js의 보스 codex(연의/정사) + boss_patterns.js 페이즈 요약 */
-function cxDetailHTML(name) {
-  const b = STORY && STORY.boss ? STORY.boss(name) : null;
-  const c = b && b.codex;
-  if (!c) return '<span class="cxDetailHint">해설이 없다.</span>';
-  const bsp = BP && BP.boss ? BP.boss(name) : null;
-  const phases = bsp && bsp.phases ? bsp.phases.map((p) => p.phase + '페이즈 ' + p.name).join(' · ') : '';
-  return `<b class="cxdHead">${c.heading}</b>
-    <small class="cxdSrc">${b.hanja || ''} ${b.epithet || ''}${c.firstAppearance ? ' · ' + c.firstAppearance : ''}</small>
-    <p class="cxdRom"><em>연의</em>${c.romance}</p>
-    <p class="cxdHis"><em>정사</em>${c.history}</p>
-    ${phases ? `<p class="cxdPat"><em>패턴</em>${phases}</p>` : ''}
-    <small class="cxdKeys">${(c.keywords || []).join(' · ')}</small>`;
+/* =========================================================
+   [v74] 도감 상세 모달 — 장수·부장·몬스터·우두머리 카드를 누르면
+   큰 일러스트 + 이름/자·호 + 연의·정사 고증 탭 + 우두머리 3페이즈 패턴 요약
+   ========================================================= */
+let CXM = { type: null, key: null, tab: null };
+const CXM_TABS = {
+  boss: [['romance', '연의'], ['history', '정사'], ['pattern', '패턴']],
+  hero: [['romance', '연의'], ['history', '정사'], ['unique', '고유']],
+  mob: [['info', '소개']],
+  adj: [['info', '부장 정보']]
+};
+const KINGDOM_KO = { green: '촉', blue: '위', red: '오' };
+function cxmMobHTML(m, kd) {
+  if (!kd) return '<p class="cxmEmpty">설명이 없다.</p>';
+  const rows = [`<p class="cxmText">${kd.screenDesc || ''}</p>`];
+  if (kd.shot && kd.shot.pattern) {
+    rows.push(`<div class="cxmSection"><span class="cxmSectionTitle">공격</span><p class="cxmText">${kd.shot.pattern} · 예고 ${kd.shot.windSec}초 · 피해 ${kd.shot.damage}</p>${kd.shot.frontNote ? `<span class="cxmSrc">${kd.shot.frontNote}</span>` : ''}</div>`);
+  }
+  if (kd.dash) rows.push(`<div class="cxmSection s3"><span class="cxmSectionTitle">이동</span><p class="cxmText">${kd.dash}</p></div>`);
+  rows.push(`<span class="cxmSrc">${m.section === '동탁군' ? '동탁군 병사로 겉모습만 바뀐 같은 몬스터다.' : '황건적편 일반 몬스터.'}</span>`);
+  return rows.join('');
+}
+function cxmAdjHTML(a) {
+  const atk = a.attack || {}, syn = a.synergy || {};
+  const sec = [];
+  if (atk.name) {
+    sec.push(`<div class="cxmSection"><span class="cxmSectionTitle">공격</span>
+      <p class="cxmText"><b>${atk.name}</b>${atk.kind ? ' · ' + atk.kind : ''}<br>${atk.screenDesc || ''}</p>
+      ${(atk.intervalSec || atk.damageFlat) ? `<span class="cxmSrc">${atk.intervalSec ? atk.intervalSec + '초마다' : ''}${atk.damageFlat ? (atk.intervalSec ? ' · ' : '') + '피해 ' + atk.damageFlat + (atk.damagePct ? ' (주장 공격의 ' + atk.damagePct + '%)' : '') : ''}</span>` : ''}
+    </div>`);
+  }
+  if (syn.name) sec.push(`<div class="cxmSection s2"><span class="cxmSectionTitle">인연</span><p class="cxmText"><b>${syn.name}</b><br>${syn.screenDesc || ''}</p></div>`);
+  if (a.unlock && a.unlock.screenText) sec.push(`<div class="cxmSection s3"><span class="cxmSectionTitle">해금</span><p class="cxmText">${a.unlock.screenText}</p></div>`);
+  if (a.historyNote) sec.push(`<span class="cxmSrc">${a.historyNote}</span>`);
+  return sec.join('');
+}
+function cxmPatternHTML(bsp) {
+  if (!bsp) return '<p class="cxmEmpty">패턴 자료가 없다.</p>';
+  const ph = (bsp.phases || []).map((p, i) => {
+    const names = (p.loop || []).map((id) => (bsp.patterns && bsp.patterns[id] ? bsp.patterns[id].name : id)).join(' · ');
+    const hasFinal = (p.loop || []).some((id) => bsp.patterns && bsp.patterns[id] && bsp.patterns[id].final);
+    return `<div class="cxmPhase p${i + 1}">
+      <div class="cxmPhaseTop"><span class="cxmPhaseNo">${p.phase}페이즈</span><span class="cxmPhaseName">${p.name}</span><span class="cxmPhaseHp">체력 ${p.hpFromPct}% → ${p.hpToPct}%</span></div>
+      <p class="cxmPhasePat">${names}</p>
+      ${hasFinal ? '<span class="cxmPhaseNote">25% 이하에서 이 스테이지의 최종 패턴이 열린다.</span>' : ''}
+    </div>`;
+  }).join('');
+  return `<p class="cxmHeadline">${bsp.epithet ? bsp.epithet + ' · ' : ''}3페이즈 패턴</p>
+    ${bsp.identity ? `<p class="cxmText">${bsp.identity}</p>` : ''}
+    ${ph}
+    ${bsp.counterplay ? `<div class="cxmSection s3"><span class="cxmSectionTitle">대처</span><p class="cxmText">${bsp.counterplay}</p></div>` : ''}
+    <span class="cxmSrc">체력 ${fmt(bsp.hp)} · 약점 ${bsp.weak || '-'}${bsp.finalBoss ? ' · 스테이지 최종 우두머리' : ''}</span>`;
+}
+function renderCodexModal() {
+  if (!CXM.type || !CXM.key) return;
+  const tabsDef = CXM_TABS[CXM.type] || [];
+  const tabsEl = $('#cxmTabs'), bodyEl = $('#cxmBody');
+  const art = $('#cxmArt'), img = $('#cxmImg');
+  let tag = '', name = '', hanja = '', sub = '', imgKey = null, artClass = 'cxmArt', parts = {}, keys = [];
+  const chips = [];
+  if (CXM.type === 'boss') {
+    const b = STORY && STORY.boss ? STORY.boss(CXM.key) : null;
+    if (!b) { closeCodexModal(); return; }
+    const bsp = BP && BP.boss ? BP.boss(CXM.key) : null;
+    const c = b.codex || {};
+    tag = b.team === '동탁군' ? '동탁군 대장' : '황건적 두목';
+    artClass += b.team === '동탁군' ? ' t-dongtak' : ' t-hwanggeon';
+    imgKey = (b.portrait && SPRITE_SRC[b.portrait]) ? b.portrait : ((CODEX_BOSSES.find((x) => x.name === b.name) || {}).img || 'boss');
+    name = b.name; hanja = b.hanja || ''; sub = b.epithet || '';
+    if (b.stage) chips.push(b.stage + ' · ' + b.wave + '웨이브');
+    if (bsp && bsp.weak) chips.push('약점 ' + bsp.weak);
+    if (bsp && bsp.finalBoss) chips.push('스테이지 최종 우두머리');
+    keys = c.keywords || [];
+    parts.romance = `<p class="cxmHeadline">${c.heading || b.name + ' 해설'}</p>
+      <p class="cxmText">${c.romance || '연의 해설이 없다.'}</p>
+      <span class="cxmSrc">처음 나온 곳 · ${c.firstAppearance || '기록 없음'}</span>`;
+    parts.history = `<p class="cxmText">${c.history || '정사 기록이 없다.'}</p>
+      <span class="cxmSrc">근거 · ${c.historicalSource || '기록 없음'}</span>`;
+    parts.pattern = cxmPatternHTML(bsp);
+  } else if (CXM.type === 'hero') {
+    const gi = GENERALS.findIndex((g) => g.name === CXM.key);
+    const g = GENERALS[gi];
+    if (!g) { closeCodexModal(); return; }
+    const gd = GN && GN.byName ? GN.byName[g.name] : null;
+    const c = (gd && gd.codex) || {};
+    const kk = KINGDOM[gi] || 'green';
+    tag = (KINGDOM_KO[kk] || '') + ' 장수';
+    artClass += ' t-' + kk;
+    imgKey = g.img;
+    name = g.name; hanja = gd ? (gd.hanja || '') : '';
+    const subBits = [];
+    if (gd && gd.courtesy) subBits.push('자 ' + gd.courtesy + (gd.courtesyHanja ? '(' + gd.courtesyHanja + ')' : ''));
+    if (gd && gd.epithet) subBits.push('호 ' + gd.epithet);
+    sub = subBits.join(' · ');
+    chips.push('고유 무기 ' + g.base.name);
+    if (gd && gd.grade && gd.grade.label) chips.push(gd.grade.label);
+    keys = c.keywords || [];
+    parts.romance = `<p class="cxmHeadline">${c.heading || g.name + ' 열전'}</p>
+      <p class="cxmText">${c.romance || '연의 열전이 없다.'}</p>
+      <span class="cxmSrc">처음 나온 곳 · ${c.firstAppearance || '기록 없음'}</span>`;
+    parts.history = `<p class="cxmText">${c.history || '정사 기록이 없다.'}</p>
+      <span class="cxmSrc">근거 · ${c.historicalSource || '기록 없음'}</span>`;
+    const gr = (GN && GN.growthAt) ? GN.growthAt(g.name, 1) : null;
+    parts.unique = `<div class="cxmSection"><span class="cxmSectionTitle">고유 공격</span>
+        <p class="cxmHeadline">${g.base.name} · ${g.base.attack} (${g.base.attr})</p>
+        <p class="cxmText">${g.base.desc || ''}${gd && gd.base && gd.base.feature ? ' ' + gd.base.feature : ''}</p>
+      </div>
+      <div class="cxmSection s2"><span class="cxmSectionTitle">고유 특성</span>
+        <p class="cxmHeadline">${g.passiveName}</p>
+        <p class="cxmText">${g.passiveEff || ''}</p>
+      </div>
+      ${gr ? `<div class="cxmSection s3"><span class="cxmSectionTitle">1단계 능력치</span><p class="cxmText">공격력 ${gr.attack} · 체력 ${gr.hp}</p></div>` : ''}
+      ${gd && gd.weaponNote ? `<span class="cxmSrc">무기 고증 · ${gd.weaponNote}</span>` : ''}`;
+  } else if (CXM.type === 'mob') {
+    const m = CODEX_MOBS.concat(CODEX_MOBS_DONGZHUO).find((x) => x.name === CXM.key);
+    if (!m) { closeCodexModal(); return; }
+    const kd = (WV && WV.enemyKinds && m.kind) ? WV.enemyKinds[m.kind] : null;
+    tag = m.section === '동탁군' ? '동탁군 몬스터' : '황건적 몬스터';
+    artClass += ' t-mob';
+    imgKey = m.img;
+    name = m.name;
+    sub = kd ? (kd.role || '') : '일반 몬스터';
+    if (kd) {
+      chips.push('체력 ×' + kd.hpMul, '속도 ×' + kd.speedMul);
+      chips.push(kd.ranged ? '원거리 공격' : '탄 없음');
+    }
+    parts.info = cxmMobHTML(m, kd);
+  } else if (CXM.type === 'adj') {
+    const a = (WA && WA.adjutants && WA.adjutants.candidateByName) ? WA.adjutants.candidateByName[CXM.key] : null;
+    if (!a) { closeCodexModal(); return; }
+    tag = '부장 후보';
+    artClass += ' t-adj';
+    name = a.name;
+    sub = '자 ' + (a.courtesy || '-') + ' · ' + (a.team || '') + ' · 무기 ' + (a.weapon || '-');
+    if (a.role) chips.push(a.role);
+    if (a.unlock && a.unlock.screenText) chips.push('해금 ' + a.unlock.screenText);
+    parts.info = cxmAdjHTML(a);
+  } else { closeCodexModal(); return; }
+
+  $('#cxmTag').textContent = tag;
+  $('#cxmName').textContent = name;
+  const hj = $('#cxmHanja'); hj.textContent = hanja || ''; hj.style.display = hanja ? '' : 'none';
+  const sb = $('#cxmSub'); sb.textContent = sub || ''; sb.style.display = sub ? '' : 'none';
+  $('#cxmChips').innerHTML = chips.map((x) => `<span class="cxmChip">${x}</span>`).join('');
+  if (imgKey && SPRITE_SRC[imgKey]) { art.className = artClass; img.src = SPRITE_SRC[imgKey]; img.alt = name; }
+  else { art.className = artClass + ' no-img'; img.removeAttribute('src'); img.alt = ''; }
+  if (tabsDef.length > 1) {
+    tabsEl.style.display = '';
+    tabsEl.innerHTML = tabsDef.map(([id, label]) => `<button type="button" class="cxmTab${id === CXM.tab ? ' on' : ''}" data-cxm-tab="${id}">${label}</button>`).join('');
+  } else { tabsEl.style.display = 'none'; tabsEl.innerHTML = ''; }
+  let html = parts[CXM.tab] || '';
+  if (keys.length) html += `<span class="cxmKeys">키워드 · ${keys.join(' · ')}</span>`;
+  bodyEl.innerHTML = html || '<p class="cxmEmpty">해설이 없다.</p>';
+  bodyEl.scrollTop = 0;
+  injectIcons($('#codexModal'));
+}
+function openCodexModal(type, key) {
+  CXM = { type, key, tab: (CXM_TABS[type] && CXM_TABS[type][0]) ? CXM_TABS[type][0][0] : null };
+  renderCodexModal();
+  $('#codexModal').classList.remove('hidden');
+  sfx('pick');
+}
+function closeCodexModal() {
+  $('#codexModal').classList.add('hidden');
+  CXM = { type: null, key: null, tab: null };
 }
 function codexHTML() {
   const tabs = `<div class="codexTabs">
@@ -684,11 +834,11 @@ function codexHTML() {
     const known = allBosses.filter((b) => b.known).length;
     const pct = Math.round(known / allBosses.length * 100);
     const bossCard = (b) => b.known
-      ? `<div class="cxCard known" data-cx-boss="${b.name}" role="button" title="연의·정사 해설 보기"><div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div><div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`
+      ? `<div class="cxCard known" data-cx-open="boss" data-cx-key="${b.name}" role="button" tabindex="0" title="연의·정사 해설과 패턴 보기"><div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div><div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`
       : `<div class="cxCard unknown"><div class="cxArt"><span class="cxSil"></span><span class="cxQ">?</span></div><div class="cxPlate">${b.name}</div><small class="cxNo">미확인</small></div>`;
     const cards = CODEX_BOSSES.map(bossCard).join('');
     const dongCards = CODEX_BOSSES_DONGZHUO.map(bossCard).join('');
-    const mobCard = (m) => `<div class="cxCard mob"><div class="cxArt"><img src="${SPRITE_SRC[m.img]}" alt="${m.name}"></div><div class="cxPlate">${m.name}</div><small class="cxOk">확인됨</small></div>`;
+    const mobCard = (m) => `<div class="cxCard mob" data-cx-open="mob" data-cx-key="${m.name}" role="button" tabindex="0" title="${m.name} 소개 보기"><div class="cxArt"><img src="${SPRITE_SRC[m.img]}" alt="${m.name}"></div><div class="cxPlate">${m.name}</div><small class="cxOk">확인됨</small></div>`;
     const mobs = CODEX_MOBS.map(mobCard).join('');
     const dzMobs = CODEX_MOBS_DONGZHUO.map(mobCard).join('');
     return `${tabs}
@@ -701,24 +851,26 @@ function codexHTML() {
       <div class="codexGrid mobGrid">${mobs}</div>
       <div class="cxSectionTitle">동탁군 몬스터</div>
       <div class="codexGrid mobGrid">${dzMobs}</div>
-      <div class="cxDetail" id="cxDetail"><span class="cxDetailHint">확인된 두목을 누르면 연의·정사 해설과 페이즈가 열린다.</span></div>`;
+      <p class="cxTapHint">카드를 누르면 큰 그림과 연의·정사 해설, 우두머리 3페이즈 패턴이 열린다.</p>`;
   }
   if (codexTab === 'hero') {
     const cards = GENERALS.map((h, i) => {
       const gd = GN && GN.byName ? GN.byName[h.name] : null;
-      return `<div class="cxHero k-${KINGDOM[i]}">
+      return `<div class="cxHero k-${KINGDOM[i]}" data-cx-open="hero" data-cx-key="${h.name}" role="button" tabindex="0" title="${h.name} 열전 보기">
         <img src="${SPRITE_SRC[h.img]}" alt="${h.name}">
         <b>${h.name}</b><small>${gd ? (gd.courtesy + ' · ') : ''}${h.base.name}</small>
       </div>`;
     }).join('');
     return `${tabs}
       <div class="cxProgress"><span>수집 6 / 6</span><div class="cxTrack"><div class="cxFill" style="width:100%"></div><em>100%</em></div></div>
-      <div class="codexHeroGrid">${cards}</div>`;
+      <div class="codexHeroGrid">${cards}</div>
+      <p class="cxTapHint">장수 카드를 누르면 큰 그림과 연의·정사 열전이 열린다.</p>`;
   }
   const subs = (WA && WA.adjutants && WA.adjutants.candidates) ? WA.adjutants.candidates : [];
   return `${tabs}
     <div class="cxLock"><span class="cxLockArt" data-ic="lock"></span><b>부장 슬롯</b><p>업적을 달성하면 부장 4칸이 열린다.</p></div>
-    ${subs.length ? `<div class="cxSectionTitle">부장 후보</div><div class="cxSubGrid">${subs.map((a) => `<div class="cxSubCard"><b>${a.name}</b><small>${a.courtesy} · ${a.weapon}</small><p>${a.role}</p><em>${a.unlock ? a.unlock.screenText : ''}</em></div>`).join('')}</div>` : ''}`;
+    ${subs.length ? `<div class="cxSectionTitle">부장 후보</div><div class="cxSubGrid">${subs.map((a) => `<div class="cxSubCard" data-cx-open="adj" data-cx-key="${a.name}" role="button" tabindex="0" title="${a.name} 정보 보기"><b>${a.name}</b><small>${a.courtesy} · ${a.weapon}</small><p>${a.role}</p><em>${a.unlock ? a.unlock.screenText : ''}</em></div>`).join('')}</div>` : ''}
+    ${subs.length ? '<p class="cxTapHint">부장 후보 카드를 누르면 공격·인연·해금 정보가 열린다.</p>' : ''}`;
 }
 function buy(id) {
   const item = SHOP.find((s) => s.id === id); if (!item || item.price == null) return;
@@ -2913,12 +3065,86 @@ function moveTo(p) {
 }
 
 /* =========================================================
+   [v74] 연의 컷신 모달 — story_dialogues.js의 stages[stageId].cutscene 사용
+   · 출진 시 그 스테이지를 처음 볼 때 1회 표시(SAVE.cut에 기록)
+   · ?cutscene=1 강제 표시 / ?cutscene=0 · ?wave= QA 직행은 생략
+   · '건너뛰기' 또는 마지막 줄 '출진!' → 바로 전투(newGame)
+   ========================================================= */
+const CUT_PARAM = new URLSearchParams(location.search).get('cutscene');
+let CUT = { lines: [], idx: 0, stageId: null };
+function cutSeen(id) { return !!(SAVE.cut && SAVE.cut[id]); }
+function markCutSeen(id) { SAVE.cut = SAVE.cut || {}; SAVE.cut[id] = 1; saveNow(); }
+function shouldShowCutscene(stageId) {
+  const sd = STORY && STORY.stage ? STORY.stage(stageId) : null;
+  if (!sd || !sd.cutscene || !sd.cutscene.length) return false;
+  if (CUT_PARAM === '0') return false;
+  if (new URLSearchParams(location.search).get('wave')) return false;   // ?wave= QA 직행은 컷신 생략
+  if (CUT_PARAM === '1') return true;
+  return !cutSeen(stageId);
+}
+function cutTeamClass(team) {
+  if (!team || team === '해설') return 'team-narr';
+  if (team.indexOf('동탁') >= 0) return 'team-dongtak';
+  return 'team-hwanggeon';
+}
+function renderCutscene() {
+  const sd = CUT.stage, ln = CUT.lines[CUT.idx], last = CUT.idx >= CUT.lines.length - 1;
+  const art = $('#cutArt');
+  art.className = 'cutArt ' + cutTeamClass(ln.team) + (ln.portrait ? '' : ' is-narr');
+  $('#cutTeam').textContent = ln.team || '해설';
+  const img = $('#cutArtImg');
+  if (ln.portrait && SPRITE_SRC[ln.portrait]) { img.src = SPRITE_SRC[ln.portrait]; img.alt = ln.speaker || ''; }
+  else { img.removeAttribute('src'); img.alt = ''; }
+  $('#cutName').textContent = ln.speaker || '해설';
+  const b = (STORY && ln.speaker && STORY.boss) ? STORY.boss(ln.speaker) : null;
+  $('#cutEpithet').textContent = b ? (b.epithet || '') : (ln.speaker === '해설' ? '전장의 기록' : '');
+  $('#cutLine').textContent = ln.text || '';
+  $('#cutDots').innerHTML = CUT.lines.map((_, i) => `<i class="${i === CUT.idx ? 'on' : ''}"></i>`).join('') + `<span>${CUT.idx + 1} / ${CUT.lines.length}</span>`;
+  $('#cutNext').textContent = last ? '출진!' : '다음 ▶';
+  const p = $('#cutscene .cutPanel');
+  if (p) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = 'cutIn .18s ease-out'; }
+}
+function openCutscene(stageId, onDone) {
+  const sd = STORY && STORY.stage ? STORY.stage(stageId) : null;
+  if (!sd || !sd.cutscene || !sd.cutscene.length) { if (onDone) onDone(); return; }
+  CUT = { lines: sd.cutscene, idx: 0, stageId, onDone, stage: sd };
+  $('#cutSubtitle').textContent = sd.subtitle || sd.id || '';
+  $('#cutMeta').innerHTML = [sd.part, sd.year ? sd.year + '년' : '', sd.place].filter(Boolean).map((t) => `<span>${t}</span>`).join('<i>◆</i>');
+  $('#cutTitle').textContent = sd.title || '';
+  $('#cutEntry').textContent = sd.entryLine || '';
+  renderCutscene();
+  $('#cutscene').classList.remove('hidden');
+}
+function closeCutscene(run) {
+  const done = CUT.onDone;
+  if (CUT.stageId) markCutSeen(CUT.stageId);
+  $('#cutscene').classList.add('hidden');
+  CUT = { lines: [], idx: 0, stageId: null };
+  if (run && done) done();
+}
+function cutNext() {
+  if (CUT.idx < CUT.lines.length - 1) { CUT.idx++; sfx('pick'); renderCutscene(); }
+  else { sfx('pick'); closeCutscene(true); }
+}
+$('#cutNext').addEventListener('click', cutNext);
+$('#cutSkip').addEventListener('click', () => { sfx('pick'); closeCutscene(true); });
+/* [v74] 도감 상세 모달 — 닫기 · 탭 전환 */
+$('#cxmClose').addEventListener('click', () => { sfx('pick'); closeCodexModal(); });
+$('#cxmFoot').addEventListener('click', () => { sfx('pick'); closeCodexModal(); });
+$('#codexModal').addEventListener('click', (e) => { if (e.target === $('#codexModal')) closeCodexModal(); });
+$('#cxmTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-cxm-tab]'); if (!b) return;
+  CXM.tab = b.getAttribute('data-cxm-tab'); renderCodexModal(); sfx('pick');
+});
+
+/* =========================================================
    화면 전환 · 이벤트 배선
    ========================================================= */
 $('#prevGen').addEventListener('click', () => cycleGen(-1));
 $('#nextGen').addEventListener('click', () => cycleGen(1));
 $('#sortie').addEventListener('click', () => {
   sfx('pick');
+  if (shouldShowCutscene(QA_STAGE)) { openCutscene(QA_STAGE, () => newGame()); return; }
   newGame();
 });
 const patrolBtn = $('#patrolBtn');

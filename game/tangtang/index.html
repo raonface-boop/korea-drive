@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=73">
+<link rel="stylesheet" href="style.css?v=74">
 </head>
 <body>
 <div id="frame">
@@ -259,15 +259,65 @@
     </div>
   </div>
 
+  <!-- ===================== [v74] 연의 컷신 모달 (출진 시 · story_dialogues.js cutscene) ===================== -->
+  <div id="cutscene" class="overlay hidden">
+    <div class="cutPanel">
+      <div class="cutRibbon"><span id="cutSubtitle">1-1 황건적 토벌</span></div>
+      <div class="cutMeta" id="cutMeta"></div>
+      <div class="cutTitleRow"><b id="cutTitle">대흥산의 첫 칼</b></div>
+      <p class="cutEntry" id="cutEntry"></p>
+      <div class="cutStageBox">
+        <div class="cutArt" id="cutArt">
+          <span class="cutTeamTag" id="cutTeam">황건</span>
+          <img id="cutArtImg" alt="">
+          <span class="cutArtIcon" id="cutArtIcon" data-ic="scroll"></span>
+        </div>
+        <div class="cutSpeak">
+          <div class="cutNameRow">
+            <span class="cutName" id="cutName">정원지</span>
+            <span class="cutEpithet" id="cutEpithet"></span>
+          </div>
+          <div class="cutLineBox"><p class="cutLine" id="cutLine"></p></div>
+        </div>
+      </div>
+      <div class="cutBottom">
+        <div class="cutDots" id="cutDots"></div>
+        <div class="cutBtns">
+          <button class="d44Btn red cutSkipBtn" id="cutSkip">건너뛰기</button>
+          <button class="d44Btn gold cutNextBtn" id="cutNext">다음</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== [v74] 도감 상세 모달 (장수·부장·몬스터 카드 탭) ===================== -->
+  <div id="codexModal" class="overlay hidden">
+    <div class="cxmPanel" id="cxmPanel">
+      <button class="xBtn cxmClose" id="cxmClose" aria-label="닫기">✕</button>
+      <div class="cxmHead">
+        <div class="cxmArt" id="cxmArt"><img id="cxmImg" alt=""><span class="cxmArtIcon" id="cxmArtIcon" data-ic="general"></span></div>
+        <div class="cxmId">
+          <span class="cxmTag" id="cxmTag">황건적 두목</span>
+          <div class="cxmNameRow"><b id="cxmName">정원지</b><small id="cxmHanja">程遠志</small></div>
+          <div class="cxmSub" id="cxmSub"></div>
+          <div class="cxmChips" id="cxmChips"></div>
+        </div>
+      </div>
+      <div class="cxmTabs" id="cxmTabs"></div>
+      <div class="cxmBody" id="cxmBody"></div>
+      <button class="d44Btn red cxmFoot" id="cxmFoot">닫기</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 </div>
-<script src="data/story_dialogues.js?v=73"></script>
-<script src="data/boss_patterns.js?v=73"></script>
-<script src="data/equipment_data.js?v=73"></script>
-<script src="data/generals_data.js?v=73"></script>
-<script src="data/weapons_adjutants_data.js?v=73"></script>
-<script src="data/waves_data.js?v=73"></script>
+<script src="data/story_dialogues.js?v=74"></script>
+<script src="data/boss_patterns.js?v=74"></script>
+<script src="data/equipment_data.js?v=74"></script>
+<script src="data/generals_data.js?v=74"></script>
+<script src="data/weapons_adjutants_data.js?v=74"></script>
+<script src="data/waves_data.js?v=74"></script>
 <script src="sfx.js?v=3"></script>
-<script src="game.js?v=73"></script>
+<script src="game.js?v=74"></script>
 <div id="fps" style="position:fixed;right:8px;bottom:8px;font-size:11px"></div></body>
 </html>
