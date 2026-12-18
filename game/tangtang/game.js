@@ -89,7 +89,12 @@ const GENERALS = [
   { name: '서황', img: 'xuhuang', weapon: 'daebu', passiveName: '엄정 · 무력90 통솔88', passiveEff: '레벨업 시 체력 회복 · 부장 슬롯(업적 해금)', passive: 'heal' }
 ];
 const BOSSES = { 5: { name: '정원지', hp: 26000 }, 10: { name: '배원소', hp: 62000 }, 15: { name: '장만성', hp: 118000 } };
-const EXP_NEED = [4, 8, 10, 12, 20, 26, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57];
+// W1~W2: 보석(2 exp) 5개 = 10 exp로 첫 레벨업(3택)이 15~20초 안에 반드시 뜨도록 조정
+const EXP_NEED = [10, 12, 16, 20, 26, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60];
+const ENTER_Y = 110;        // 적 상단(e.y-e.r)이 이 선 아래로 완전히 내려와야 피격·자동 타겟팅 (HUD 아래 선제 사살 방지)
+const GEM_VY = 65;          // 경험치 보석 하강 속도 (배경 bg_mid 92px/s의 약 70%)
+const LANE_COUNT = 5;       // 일반몹 고정 레인 수 (탕탕에이스식 수직 종스크롤 대열)
+const SHOT_OFFSET_Y = 42;   // 관우 발사 시작점 앞쪽 오프셋 (캐릭터와 발사체 겹침 방지)
 const ATTRS = ['뇌', '화염', '냉기', '바람', '물리'];
 const SPRITE_SRC = {
   guanyu:       './assets/generals/guanyu_neo_front.webp',
@@ -397,8 +402,8 @@ function newGame() {
     t: 0, wave: 0, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0,
     hitstop: 0, shake: 0, firstLvAt: null,
     weapons: [], supports: [], enemies: [], bullets: [], ebullets: [], gems: [], trails: [],
-    floats: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0,
-    player: { x: W / 2, y: H * .62, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .62, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0 }
+    floats: [], particles: [], rings: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0, spawnIdx: 0, rowSpeed: 0,
+    player: { x: W / 2, y: H * .62, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .62, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0, atkPose: 0, walkT: 0 }
   };
   /* 병량 소모 없음 */
   saveNow();
@@ -417,7 +422,7 @@ function newGame() {
 }
 
 function startWave(n) {
-  S.wave = n; S.spawnT = 0; S.enemies = S.enemies.filter((e) => e.boss); S.ebullets = [];
+  S.wave = n; S.spawnT = 0; S.enemies = S.enemies.filter((e) => e.boss); S.ebullets = []; S.spawnIdx = 0; S.rowSpeed = 0;
   const boss = BOSSES[n];
   if (boss) {
     S.boss = {
@@ -440,16 +445,31 @@ function showBanner() {
   clearTimeout(showBanner._t); showBanner._t = setTimeout(() => b.classList.add('hidden'), 1400);
 }
 
+function waveSpawnInterval(w) {
+  return w === 1 ? 0.55 : w === 2 ? 0.75 : Math.max(0.17, 0.5 - w * 0.022);
+}
+function laneX(lane) {
+  const pad = 46;
+  return pad + (W - pad * 2) * (LANE_COUNT <= 1 ? 0 : lane / (LANE_COUNT - 1));
+}
 function spawnEnemy() {
   const w = S.wave;
   if (S.enemies.length > 60) return;
   const roll = Math.random();
   const kind = w >= 5 && roll < .28 ? 'archer' : (w >= 5 && roll < .5 ? 'shield' : 'grunt');
-  const hp = Math.round((w === 1 ? 140 : w === 2 ? 260 : 760 + w * 430) * (kind === 'shield' ? 1.35 : kind === 'archer' ? .8 : 1));
+  // 일반몹 2방 컷: 관우 기본공격 220 × 2 = 440 (W1 400, W2 430) — 첫 방에 흰 번쩍임·넉백·파편이 보이도록
+  const hp = Math.round((w === 1 ? 400 : w === 2 ? 430 : 760 + w * 430) * (kind === 'shield' ? 1.35 : kind === 'archer' ? .8 : 1));
+  const idx = S.spawnIdx++;
+  const j = idx % LANE_COUNT, row = Math.floor(idx / LANE_COUNT);
+  const lane = row % 2 === 0 ? j : (LANE_COUNT - 1 - j);   // 고정 레인 대열(행마다 좌→우, 우→좌 교차)
+  if (j === 0) S.rowSpeed = rnd(58, 82) + w * 3.8;
+  const speed = S.rowSpeed || (rnd(58, 82) + w * 3.8);
+  // 한 행(5명)이 같은 가로선으로 정렬되어 내려오도록, 늦게 스폰되는 적은 화면 가까운 쪽(y=0에 가깝게)에서 출발
+  const y = -30 - (LANE_COUNT - 1 - j) * speed * waveSpawnInterval(w);
   S.enemies.push({
-    x: rnd(44, W - 30), y: rnd(-90, -30), r: kind === 'shield' ? 16 : 14,
-    hp, maxhp: hp, speed: rnd(58, 82) + w * 3.8, kind, hitT: 0, vx: 0,
-    weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0, hitT: 0, vx: 0
+    x: laneX(lane), lane, y, r: kind === 'shield' ? 16 : 14,
+    hp, maxhp: hp, speed, vy: speed, kind, hitT: 0, hitFlash: 0, vx: 0,
+    weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0
   });
 }
 
@@ -460,9 +480,13 @@ function clampPlayer() {
 }
 
 /* ---------- 무기 발사 ---------- */
+// 진입선(y >= 110) 아래로 완전히 내려온 적만 피격·자동 타겟팅 대상 (HUD 바로 아래 선제 사살 방지)
+function targetable(e) {
+  return !!e.boss || (e.y - e.r) >= ENTER_Y;
+}
 function nearest(x, y) {
   let best = null, bd = Infinity;
-  for (const e of S.enemies) { const d = (e.x - x) ** 2 + (e.y - y) ** 2; if (d < bd) { bd = d; best = e; } }
+  for (const e of S.enemies) { if (!targetable(e)) continue; const d = (e.x - x) ** 2 + (e.y - y) ** 2; if (d < bd) { bd = d; best = e; } }
   return best;
 }
 function hurtMul(wp) {
@@ -476,12 +500,14 @@ function hurtMul(wp) {
 function fire(wp) {
   const p = S.player, tgt = nearest(p.x, p.y);
   p.atkT = 1;
+  p.atkPose = 0.18;   // 공격 포즈 유지 시간(초) — 발사 순간 attack으로 전환 후 자연스럽게 복귀
+  const ox = p.x, oy = p.y - SHOT_OFFSET_Y;   // 발사 시작점을 관우 앞쪽(y-42)으로 띄워 캐릭터와 겹침 방지
 
   const dmg = (150 + wp.stage * 70) * hurtMul(wp);
   const sp = 480;
-  const base = tgt ? Math.atan2(tgt.y - p.y, tgt.x - p.x) : -Math.PI / 2;
+  const base = tgt ? Math.atan2(tgt.y - oy, tgt.x - ox) : -Math.PI / 2;
   const shot = (ang, o = {}) => S.bullets.push(Object.assign({
-    x: p.x, y: p.y - 6, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 6, dmg,
+    x: ox, y: oy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 6, dmg,
     attr: wp.attr, kind: wp.kind, t: 0, rot: Math.random() * 6
   }, o));
   const wide = wp.branch === 'A';
@@ -493,7 +519,7 @@ function fire(wp) {
     case 'slash':
       shot(base - .5, { r: 15, life: .22, pierce: true }); shot(base + .5, { r: 15, life: .22, pierce: true });
       S.ebullets = S.ebullets.filter((b) => Math.hypot(b.x - p.x, b.y - p.y) > 95); break;
-    case 'trail': S.trails.push({ x: p.x, y: p.y, r: wide ? 34 : 26, t: 1.6, dmg: dmg * .55 }); break;
+    case 'trail': S.trails.push({ x: ox, y: oy, r: wide ? 34 : 26, t: 1.6, dmg: dmg * .55 }); break;
     case 'pierce': shot(base, { r: 16, pierce: true }); break;
     case 'fan': {
       const n = wide ? 9 : 7;
@@ -504,8 +530,11 @@ function fire(wp) {
     case 'boomerang': shot(base, { boomerang: true, r: 10 }); break;
     case 'efan': for (let i = -2; i <= 2; i++) shot(base + i * .2, { life: .4, r: 7 }); break;
     case 'rain': {
-      const t = S.enemies[Math.floor(Math.random() * S.enemies.length)];
-      S.bullets.push({ x: t.x, y: t.y - 250, vx: 0, vy: 660, r: 11, dmg: dmg * 1.35, attr: wp.attr, kind: 'rain', t: 0, rot: 0 });
+      const tg = S.enemies.filter(targetable);
+      if (tg.length) {
+        const t = tg[Math.floor(Math.random() * tg.length)];
+        S.bullets.push({ x: t.x, y: t.y - 250, vx: 0, vy: 660, r: 11, dmg: dmg * 1.35, attr: wp.attr, kind: 'rain', t: 0, rot: 0 });
+      }
       break;
     }
   }
@@ -826,11 +855,13 @@ function update(dt) {
   }
   p.hitT = Math.max(0, p.hitT - dt * 5);
   p.atkT = Math.max(0, p.atkT - dt * 6);
+  p.atkPose = Math.max(0, (p.atkPose || 0) - dt);
+  if (p.moveAmt > 0.12) p.walkT = (p.walkT || 0) + dt;   // 이동 중에만 걷기 1↔2 교차
   S.hurtCd = Math.max(0, (S.hurtCd || 0) - dt);
 
   if (S.spawnLeft > 0) {
     S.spawnT -= edt;
-    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = S.wave === 1 ? 0.55 : S.wave === 2 ? 0.75 : Math.max(0.17, 0.5 - S.wave * 0.022); }
+    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = waveSpawnInterval(S.wave); }
   }
   // 무기
   for (const wp of S.weapons) {
@@ -859,22 +890,29 @@ function update(dt) {
   }
   for (const b of S.bullets) { if (b.wallBounce > 0 && (b.x < 8 || b.x > W - 8)) { b.vx = -b.vx; b.x = Math.max(8, Math.min(W - 8, b.x)); b.wallBounce--; } }
   S.bullets = S.bullets.filter((b) => b.x > -40 && b.x < W + 40 && b.y > -60 && b.y < H + 40 && (!b.life || b.t < b.life));
-  // 화염 잔상
+  // 화염 잔상 (진입선 아래로 내려온 적만 피격)
   for (const tr of S.trails) {
     tr.t -= dt;
-    for (const e of S.enemies) if (Math.hypot(e.x - tr.x, e.y - tr.y) < e.r + tr.r) e.hp -= tr.dmg * dt;
+    for (const e of S.enemies) if (targetable(e) && Math.hypot(e.x - tr.x, e.y - tr.y) < e.r + tr.r) e.hp -= tr.dmg * dt;
   }
   S.trails = S.trails.filter((t) => t.t > 0);
   // 적
   for (const e of S.enemies) {
     e.t += edt;
     e.hitT = Math.max(0, (e.hitT || 0) - edt * 5);
+    e.hitFlash = Math.max(0, (e.hitFlash || 0) - edt * 6);
     if (e.push) { e.y += e.push * edt; e.push *= 0.92; }
     const a = Math.atan2(p.y - e.y, p.x - e.x);
-    const stop = e.kind === 'archer' ? 250 : 0;
-    if (e.boss) { if (Math.hypot(p.x - e.x, p.y - e.y) > stop + e.r) { e.vx = Math.cos(a) * e.speed; e.x += e.vx * edt; e.y += Math.sin(a) * e.speed * edt; } else e.vx = 0; }
-    else { e.vx = Math.max(-30, Math.min(30, (p.x - e.x) * .25)); e.x += e.vx * edt; e.y += e.speed * edt; if (e.y > H + 40) e.y = -40; }
-    if (e.kind === 'archer' && e.t > 2.2) {
+    if (e.boss) {
+      const stop = e.kind === 'archer' ? 250 : 0;
+      if (Math.hypot(p.x - e.x, p.y - e.y) > stop + e.r) { e.vx = Math.cos(a) * e.speed; e.x += e.vx * edt; e.y += Math.sin(a) * e.speed * edt; } else e.vx = 0;
+    } else {
+      // 탕탕에이스식 수직 종스크롤: 플레이어 X를 추적하지 않고 고정 레인에서 위→아래로만 하강 (vx = 0, vy > 0)
+      e.vx = 0; e.vy = e.speed;
+      e.y += e.vy * edt;
+      if (e.y > H + 40) { e.y = -e.r - 24; e.hitT = 0; e.hitFlash = 0; }   // 화면 아래로 빠지면 같은 레인 위쪽에서 재진입
+    }
+    if (e.kind === 'archer' && e.t > 2.2 && targetable(e)) {
       e.t = 0;
       S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, r: 6 });
     }
@@ -891,7 +929,7 @@ function update(dt) {
         S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(ba) * 230, vy: Math.sin(ba) * 230, r: 6 });
       }
     }
-    if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r && S.hurtCd <= 0) { hurt(36); S.hurtCd = 0.6; }
+    if (targetable(e) && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r && S.hurtCd <= 0) { hurt(36); S.hurtCd = 0.6; }
   }
   // 적끼리 밀어내기 — 한 점에 겹쳐 쌓이지 않게 한다
   for (let i = 0; i < S.enemies.length; i++) {
@@ -919,14 +957,21 @@ function update(dt) {
   }
   S.ebullets = S.ebullets.filter((b) => !b.dead && b.y < H + 40 && b.y > -40);
 
-  // 충돌
+  // 충돌 (진입선 y>=110 아래로 완전히 내려온 적만 피격)
   for (const b of S.bullets) {
     for (const e of S.enemies) {
+      if (!targetable(e)) continue;
       if (Math.hypot(b.x - e.x, b.y - e.y) < b.r + e.r) {
         let dmg = b.dmg;
         if (b.attr && b.attr === e.weak) dmg *= 1.6;
         if (e.kind === 'shield' && b.y > e.y) dmg *= .35;
-        e.hp -= dmg; e.hitT = 1;
+        e.hp -= dmg; e.hitT = 1; e.hitFlash = 1;
+        // 타격감: 짧은 뒤로 밀림(넉백 y -= 10~14) + 흰 번쩍임 + 타격 파편
+        if (!e.boss) {
+          e.y = Math.max(ENTER_Y + e.r, e.y - rnd(10, 14));
+          e.x = Math.max(30, Math.min(W - 30, e.x));
+        }
+        spawnHitParticles(e.x, e.y, e.r, b.attr);
         const isHeavy = !!e.boss || e.kind === 'shield';
         playHitSfx(isHeavy);
         if (isHeavy) triggerJuice(0.035, e.boss ? 4 : 2.5, 15);
@@ -934,7 +979,7 @@ function update(dt) {
         if (GENERALS[heroIdx].passive === 'knock') e.push = 60;
         if (b.bounce > 0) {
           b.bounce--;
-          const t = S.enemies.filter((x) => x !== e)[0];
+          const t = S.enemies.filter((x) => x !== e && targetable(x))[0];
           if (t) { const a = Math.atan2(t.y - b.y, t.x - b.x); b.vx = Math.cos(a) * 500; b.vy = Math.sin(a) * 500; }
         } else if (!b.pierce) b.dead = true;
         break;
@@ -947,7 +992,8 @@ function update(dt) {
   const dead = S.enemies.filter((e) => e.hp <= 0);
   for (const e of dead) {
     S.kills++;
-    S.gems.push({ x: e.x, y: e.y, v: e.boss ? 40 : (S.wave === 1 ? 2 : 1) });
+    S.gems.push({ x: e.x, y: Math.max(ENTER_Y, e.y), vy: GEM_VY, v: e.boss ? 40 : (S.wave === 1 ? 2 : 1), t: 0 });
+    spawnDeathFx(e.x, e.y, e.r, !!e.boss);   // 짧은 터짐 이펙트(흰 원 + 파편)
     if (e.boss) {
       S.boss = null;
       S.gold += 500;
@@ -956,18 +1002,30 @@ function update(dt) {
   }
   S.enemies = S.enemies.filter((e) => e.hp > 0);
 
-  // 경험치 보석
+  // 경험치 보석: 위→아래로 천천히 하강(GEM_VY=65px/s), 자석 범위 진입 시 흡수, 좌우 이동으로 직접 줍기, 화면 아래로 벗어나면 정리
   const magnet = S.supports.some((s) => s.id === 'gourd') ? 260 : 185;
   for (const g of S.gems) {
+    g.t = (g.t || 0) + dt;
     const d = Math.hypot(p.x - g.x, p.y - g.y);
-    if (d < magnet) { g.x += (p.x - g.x) * dt * 7; g.y += (p.y - g.y) * dt * 7; }
+    if (d < magnet) {
+      const k = Math.min(1, dt * 8);
+      g.x += (p.x - g.x) * k; g.y += (p.y - g.y) * k;
+    } else {
+      g.y += GEM_VY * dt;
+    }
     if (d < 26) { g.dead = true; gainExp(g.v); }
   }
-  S.gems = S.gems.filter((g) => !g.dead);
+  S.gems = S.gems.filter((g) => !g.dead && g.y < H + 20);
 
   // 떠오르는 데미지 숫자
   for (const f of S.floats) { f.t -= dt; f.y -= 46 * dt; }
   S.floats = S.floats.filter((f) => f.t > 0);
+
+  // 타격 파편 · 처치 터짐 링
+  for (const pt of S.particles) { pt.t -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += pt.grav * dt; pt.vx *= 0.92; }
+  S.particles = S.particles.filter((pt) => pt.t > 0);
+  for (const rg of S.rings) rg.t += dt;
+  S.rings = S.rings.filter((rg) => rg.t < rg.life);
 
   // 보급 상자
   if (S.box && Math.hypot(p.x - S.box.x, p.y - S.box.y) < p.r + S.box.r) {
@@ -987,6 +1045,27 @@ function addFloat(x, y, text, color) {
   if (S.floats.length > 70) S.floats.shift();
   S.floats.push({ x, y, text, color, t: .65 });
 }
+/* ---------- 타격 파편 · 처치 터짐 이펙트 ---------- */
+function spawnHitParticles(x, y, r, attr) {
+  const tones = { '뇌': '#ffe066', '화염': '#ff9a4d', '냉기': '#9fe4ff', '바람': '#9ff0c8', '물리': '#fff6d8' };
+  const col = tones[attr] || '#fff6d8';
+  for (let i = 0; i < 5; i++) {
+    const a = Math.random() * Math.PI * 2, sp = rnd(70, 190);
+    const life = rnd(.18, .32);
+    S.particles.push({ x: x + rnd(-4, 4), y: y + rnd(-4, 4), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, grav: 420, size: rnd(2.4, 4.2), color: i % 2 === 0 ? '#ffffff' : col, t: life, maxT: life });
+  }
+  if (S.particles.length > 180) S.particles.splice(0, S.particles.length - 180);
+}
+function spawnDeathFx(x, y, r, boss) {
+  S.rings.push({ x, y, r0: r * 0.5, r1: boss ? 84 : 40, t: 0, life: boss ? 0.36 : 0.26 });
+  const n = boss ? 16 : 9;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = rnd(90, 260);
+    const life = rnd(.22, .42);
+    S.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, grav: 460, size: rnd(2.6, 5), color: i % 3 === 0 ? '#fff2b0' : '#ffffff', t: life, maxT: life });
+  }
+  if (S.particles.length > 180) S.particles.splice(0, S.particles.length - 180);
+}
 function hurt(n) {
   const p = S.player;
   p.hitT = 1; triggerJuice(0.04, 5, 15);
@@ -1005,9 +1084,16 @@ function hurt(n) {
    ========================================================= */
 function drawParallaxLayer(img, speed) {
   if (!img || !img.complete || !img.naturalWidth) return false;
-  const off = ((S.t * speed) % H + H) % H;
-  ctx.drawImage(img, 0, off - H, W, H);
-  ctx.drawImage(img, 0, off, W, H);
+  // 세로 무한 타일: 위·아래 1px 오버랩 + 대칭 미러 루프(scale(1,-1) 교차)로 타일 경계 가로선을 없앤다
+  const scroll = S.t * speed;
+  const base = Math.floor(scroll / H), frac = scroll - base * H;
+  for (let k = 0; k < 2; k++) {
+    const n = base + k, y = k * H - frac;
+    ctx.save();
+    if (n % 2 === 0) ctx.drawImage(img, 0, y, W, H + 1);
+    else { ctx.translate(0, y + H); ctx.scale(1, -1); ctx.drawImage(img, 0, -1, W, H + 1); }
+    ctx.restore();
+  }
   return true;
 }
 function draw() {
@@ -1063,7 +1149,7 @@ function draw() {
     const bob = -Math.abs(step) * (isBoss ? 3 : 4);
     const tilt = step * (isBoss ? .035 : .07) + Math.max(-.08, Math.min(.08, (e.vx || 0) * .0006));
     const hit = e.hitT || 0;
-    const elastic = 1 + Math.sin(hit * Math.PI) * .16;
+    const elastic = 1 + Math.sin(hit * Math.PI) * .2;
     ctx.save();
     ctx.globalAlpha = .18; ctx.fillStyle = '#4a2f14';
     ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * .95, e.r * .9, e.r * .36, 0, 0, 7); ctx.fill();
@@ -1074,10 +1160,15 @@ function draw() {
       ctx.rotate(tilt);
       ctx.scale(elastic, 1 / Math.sqrt(elastic));
       ctx.drawImage(img, -size / 2, -size / 2, size, size);
-      if (hit > 0.2) {
-        ctx.globalAlpha = Math.min(0.75, hit * 0.8);
+      if ((e.hitFlash || 0) > 0.02) {
+        // 첫 방 타격 시 흰 번쩍임(hitFlash)
+        const f = Math.min(1, e.hitFlash);
+        ctx.globalAlpha = 0.85 * f;
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(0, 0, size * 0.34, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, size * 0.44, 0, 7); ctx.fill();
+        ctx.globalAlpha = 0.95 * f;
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, size * 0.5, 0, 7); ctx.stroke();
       }
       ctx.restore();
     } else { ctx.fillStyle = '#FFD93D'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 7); ctx.fill(); }
@@ -1098,6 +1189,27 @@ function draw() {
       ctx.fillStyle = '#ffe08a'; ctx.fillText(e.name, e.x, e.y - 70);
     }
   }
+  // 처치 터짐 링(흰 원)
+  for (const rg of S.rings) {
+    const k = Math.min(1, rg.t / rg.life);
+    const rr = rg.r0 + (rg.r1 - rg.r0) * k;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - k);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, 5 * (1 - k));
+    ctx.shadowColor = 'rgba(255,255,255,.95)'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(rg.x, rg.y, rr, 0, 7); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.32 * (1 - k)).toFixed(2) + ')';
+    ctx.beginPath(); ctx.arc(rg.x, rg.y, rr * 0.55, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  // 타격 파편
+  for (const pt of S.particles) {
+    const a = Math.max(0, Math.min(1, pt.t / pt.maxT));
+    ctx.globalAlpha = a;
+    ctx.fillStyle = pt.color;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size * (0.5 + 0.5 * a), 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
   // 적 탄
   for (const b of S.ebullets) {
     ctx.fillStyle = '#ff7b8f'; ctx.strokeStyle = '#6d0010'; ctx.lineWidth = 2;
@@ -1117,7 +1229,13 @@ function draw() {
   ctx.globalAlpha = .22; ctx.fillStyle = '#1A1A1A';
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 20, 18, 7, 0, 0, 7); ctx.fill();
   ctx.restore();
-  let pimg = IMG[GENERALS[heroIdx].img]; if (GENERALS[heroIdx].img==='guanyu') { pimg = p.atkT > .45 ? IMG.guanyuAttack : (p.moveAmt > .15 ? (Math.sin(S.t*10) > 0 ? IMG.guanyuMove1 : IMG.guanyuMove2) : IMG.guanyuBack); }
+  // 관우 4포즈: 공격 포즈(atkPose) → 이동 중 walk1↔walk2 교차 → 대기(idle)
+  let pimg = IMG[GENERALS[heroIdx].img];
+  if (GENERALS[heroIdx].img === 'guanyu') {
+    if (p.atkPose > 0) pimg = IMG.guanyuAttack;
+    else if (p.moveAmt > 0.12) pimg = (Math.floor((p.walkT || 0) / 0.16) % 2 === 0) ? IMG.guanyuMove1 : IMG.guanyuMove2;
+    else pimg = IMG.guanyuBack;
+  }
   const pSize = 74; // 기존 84px의 약 68%
   const stepP = Math.sin(S.t * 13);
   const bobP = -Math.abs(stepP) * 3.2 * p.moveAmt - Math.abs(Math.sin(S.t * 2.6)) * 1.2;
