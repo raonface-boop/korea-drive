@@ -1309,3 +1309,6 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 setTimeout(() => { if (!hintShown) { const h = $('#dragHint'); if (h) h.style.opacity = '1'; } }, 300);
+
+// 1단계 측정 표시
+setInterval(()=>{const el=document.getElementById('fps');if(el)el.textContent='FPS 측정 중'},1000);
