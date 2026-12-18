@@ -2133,7 +2133,7 @@ function update(dt) {
   /* [v75] QA 전용 — 지정한 보스 예고가 중간에 왔을 때 화면을 멈춘다 (?freeze=aimLine 등) */
   if (QA_FREEZE && S.bossAI && S.boss) {
     const aiSt = S.bossAI.getState();
-    if (aiSt.state === 'telegraph' && aiSt.telegraphKind === QA_FREEZE && aiSt.telegraphT > 0 && aiSt.telegraphT <= aiSt.telegraphDur * 0.55) {
+    if (aiSt.state === 'telegraph' && String(aiSt.telegraphKind || '').toLowerCase() === QA_FREEZE && aiSt.telegraphT > 0 && aiSt.telegraphT <= aiSt.telegraphDur * 0.55) {
       S.state = 'qafreeze';
       return;
     }
