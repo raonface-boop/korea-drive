@@ -1,6 +1,6 @@
-# game/tangtang/data/ — 데이터 모듈 3종 (2026-12-19)
+# game/tangtang/data/ — 데이터 모듈 4종 (2026-12-19)
 
-《삼국질주기》의 스토리·보스 패턴·장비 데이터를 `game.js`와 분리한 독립 JS 모듈이다.
+《삼국질주기》의 스토리·보스 패턴·장비·장수/업적/로드맵 데이터를 `game.js`와 분리한 독립 JS 모듈이다.
 `game.js`·`index.html`·`style.css`·`assets/`는 건드리지 않았다.
 
 ## 파일
@@ -10,6 +10,7 @@
 | `story_dialogues.js` | 1-1 / 1-2 / 1-3 / 2-1(동탁전) 입장 컷신 대사(3줄), 도입 1문장, 결과 화면 한 줄, 보스 11인 등장/격파 대사, 도감용 연의 요약·정사 대비 | `window.TANGTANG_DATA.story` |
 | `boss_patterns.js` | 보스 11인 3페이즈 패턴 스펙(탄 종류 6종, 발사 각도·연사·쿨타임·돌진·소환·원형 장판, 빈틈 설명, 공정함 자동 점검) | `window.TANGTANG_DATA.bossPatterns` |
 | `equipment_data.js` | 방어구 4부위(투구·갑옷·신발·장갑) × 4등급(일반·고급·레어·유니크) 16종, +0~+10 레벨별 스탯, 3개 합성 규칙, 금화 강화 비용표, 상자 가격·확률·천장, 추첨 도우미 | `window.TANGTANG_DATA.equipment` |
+| `generals_data.js` | 출시 6장수(관우·장비·서황·장료·태사자·손책) 세력·해금·고유 공격·제외 변형·1~30단계 성장표·연의/정사 도감, 일일/누적 업적과 비취 수급(D49), 연의 1부~10부 로드맵 | `window.TANGTANG_DATA.generals` |
 
 ## index.html 연결 (한 줄씩, `game.js` 보다 먼저)
 
@@ -17,11 +18,12 @@
 <script src="data/story_dialogues.js?v=1"></script>
 <script src="data/boss_patterns.js?v=1"></script>
 <script src="data/equipment_data.js?v=1"></script>
+<script src="data/generals_data.js?v=1"></script>
 <script src="sfx.js?v=2"></script>
 <script src="game.js?v=72"></script>
 ```
 
-세 파일 모두 `window.TANGTANG_DATA = window.TANGTANG_DATA || {};` 로 시작하므로 순서는 상관없고, 빠져도 나머지 파일은 정상 동작한다.
+네 파일 모두 `window.TANGTANG_DATA = window.TANGTANG_DATA || {};` 로 시작하므로 순서는 상관없고, 빠져도 나머지 파일은 정상 동작한다.
 값이 없을 때를 대비해 `game.js`에서는 `var D = window.TANGTANG_DATA || {};` 로 받는 것을 권한다.
 
 ## game.js 연동 예시
@@ -60,6 +62,13 @@ EQ.canSynthesize('helm_common', 'helm_common', 'helm_common'); // { ok:true, res
 var draw = EQ.drawChest('jade', pityState); // { item, slot, grade, state, pityApplied }
 EQ.chests.jade.rates;                   // [{grade:'common',pct:60}, ...]
 EQ.chests.jade.pity;                    // { rarePlusEvery:30, uniqueEvery:80 }
+
+/* 6) 장수·업적·연의 로드맵 */
+var GN = D.generals;
+GN.growthAt('관우', 10);                     // { lv, stage, attack, hp, passiveValue, passiveText, nextGold }
+GN.byName['관우'].variantRule.allowedIds;    // 제외 변형을 뺀 변형 id 목록
+GN.achievements.jadeSupply;                  // D49 비취 충전·광고·업적 수급 구조
+GN.roadmap.parts;                            // 연의 1부~10부 (+ interlude 십상시·동탁)
 ```
 
 ### 보스 패턴 자료구조 요약
