@@ -2301,15 +2301,20 @@ function draw() {
   ctx.drawImage(sprAura(), p.x - arx, p.y + 8 - ary, arx * 2, ary * 2);
   // [v72] 장수 발밑 부드러운 타원 그림자(radial gradient 캐시 스프라이트)
   drawSoftShadow(p.x, p.y + 22, 33, 13, 0.95);
-  // 관우 4포즈: 공격 포즈(atkPose) → 이동 중 walk1↔walk2 교차 → 대기(idle)
+  // [v73] 장수별 인게임 12시 정후면 4포즈 세트 — 손책 4포즈 추가(관우와 같은 방식, 공격 전용 변환은 관우만)
+  const HERO_SPRITE_SET = {
+    guanyu: { idle: 'guanyuBack', move1: 'guanyuMove1', move2: 'guanyuMove2', attack: 'guanyuAttack', attackSpecial: true },
+    sunce:  { idle: 'sunceBack',  move1: 'sunceMove1',  move2: 'sunceMove2',  attack: 'sunceAttack' }
+  };
+  const hset = HERO_SPRITE_SET[GENERALS[heroIdx].img];
   let pimg = IMG[GENERALS[heroIdx].img];
-  if (GENERALS[heroIdx].img === 'guanyu') {
-    if (p.atkPose > 0) pimg = IMG.guanyuAttack;
-    else if (p.moveAmt > 0.12) pimg = (Math.floor((p.walkT || 0) / 0.16) % 2 === 0) ? IMG.guanyuMove1 : IMG.guanyuMove2;
-    else pimg = IMG.guanyuBack;
+  if (hset) {
+    if (p.atkPose > 0) pimg = IMG[hset.attack];
+    else if (p.moveAmt > 0.12) pimg = (Math.floor((p.walkT || 0) / 0.16) % 2 === 0) ? IMG[hset.move1] : IMG[hset.move2];
+    else pimg = IMG[hset.idle];
   }
   const pSize = 74; // 기존 84px의 약 68%
-  const isAtk = GENERALS[heroIdx].img === 'guanyu' && p.atkPose > 0;
+  const isAtk = !!(hset && hset.attackSpecial && p.atkPose > 0);
   const stepP = Math.sin(S.t * 13);
   const bobP = -Math.abs(stepP) * 3.2 * p.moveAmt - Math.abs(Math.sin(S.t * 2.6)) * 1.2;
   const tiltP = Math.max(-.14, Math.min(.14, p.vx * .00045)) + stepP * .045 * p.moveAmt;
