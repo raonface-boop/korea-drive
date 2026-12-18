@@ -11,6 +11,7 @@
                     연의·정사 열전 도감
    2) achievements — 일일/누적 업적과 비취 수급 구조(D49: 현금 비취 충전 + 무과금 광고/업적)
    3) roadmap     — 연의 1부~10부 마스터 로드맵 + 1부에서 밀려난 십상시·동탁 구간
+   4) futureGenerals — 추후 추가 확정 메인 장수 12명(사장님 확정 2026-12-19)과 보류 3명(강유·방덕·황개) 메타
 
    근거 문서
    - docs/design/spec/02-generals.md   (D29~D31·D37~D39, 6장수 고유 공격·패시브 [제안]·스탯 [제안])
@@ -448,6 +449,63 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
   }
 
   /* ---------------------------------------------------------
+     3-2. 추후 추가 확정 메인 장수 12명 · 보류 3명 (사장님 확정 2026-12-19)
+        - 기존 출시 6장수(관우·장비·손책·태사자·장료·서황)와 합쳐 세력별 6명씩 총 18명 체제
+        - 촉 4명: 조운·황충·마초·위연 / 오 4명: 주유·육손·여몽·감녕 / 위 4명: 하후돈·하후연·장합·조인
+        - 보류 3명: 강유·방덕·황개 (등장 여부 미정)
+        - 확정은 명단과 세력뿐이다. 능력치·고유 공격·해금 조건·에셋은 아직 정하지 않았다.
+     --------------------------------------------------------- */
+  var FUTURE_GENERAL_CONFIRMED = [
+    { id: 'zhaoyun',    name: '조운',   courtesy: '자룡', courtesyHanja: '子龍', kingdom: '촉', status: '확정', note: '부장 [제안]에서 메인 장수로 승격. 184년 황건적 시점에는 아직 등장하지 않는다(07-story-history §5 D3 원칙).' },
+    { id: 'huangzhong', name: '황충',   courtesy: '한승', courtesyHanja: '漢升', kingdom: '촉', status: '확정', note: '부장 [제안]에서 메인 장수로 승격.' },
+    { id: 'machao',     name: '마초',   courtesy: '맹기', courtesyHanja: '孟起', kingdom: '촉', status: '확정', note: '02-generals 출시 후 후보(3부)에 이름이 있던 장수.' },
+    { id: 'weiyan',     name: '위연',   courtesy: '문장', courtesyHanja: '文長', kingdom: '촉', status: '확정', note: '이번에 새로 확정 추가된 촉 장수.' },
+    { id: 'zhouyu',     name: '주유',   courtesy: '공근', courtesyHanja: '公瑾', kingdom: '오', status: '확정', note: 'game.js 손책 문구에 부장 주유(업적 해금)로 이름이 있던 인물.' },
+    { id: 'luxun',      name: '육손',   courtesy: '백언', courtesyHanja: '伯言', kingdom: '오', status: '확정', note: '이번에 새로 확정 추가된 오 장수.' },
+    { id: 'lumeng',     name: '여몽',   courtesy: '자명', courtesyHanja: '子明', kingdom: '오', status: '확정', note: '이번에 새로 확정 추가된 오 장수.' },
+    { id: 'ganning',    name: '감녕',   courtesy: '흥패', courtesyHanja: '興霸', kingdom: '오', status: '확정', note: '02-generals 출시 후 후보(2부)에 이름이 있던 장수.' },
+    { id: 'xiahoudun',  name: '하후돈', courtesy: '원양', courtesyHanja: '元讓', kingdom: '위', status: '확정', note: '02-generals 출시 후 후보(2부)에 이름이 있던 장수.' },
+    { id: 'xiahouyuan', name: '하후연', courtesy: '묘재', courtesyHanja: '妙才', kingdom: '위', status: '확정', note: '이번에 새로 확정 추가된 위 장수.' },
+    { id: 'zhanghe',    name: '장합',   courtesy: '준예', courtesyHanja: '儁乂', kingdom: '위', status: '확정', note: '02-generals 출시 후 후보(3부)에 이름이 있던 장수.' },
+    { id: 'caoren',     name: '조인',   courtesy: '자효', courtesyHanja: '子孝', kingdom: '위', status: '확정', note: '이번에 새로 확정 추가된 위 장수.' }
+  ];
+  var FUTURE_GENERAL_PENDING = [
+    { id: 'jiangwei', name: '강유', courtesy: '백약', courtesyHanja: '伯約', kingdom: '촉', status: '보류', note: '등장 여부 미정 — 사장님 보류 목록.' },
+    { id: 'pangde',   name: '방덕', courtesy: '영명', courtesyHanja: '令明', kingdom: '위', status: '보류', note: '등장 여부 미정 — 사장님 보류 목록.' },
+    { id: 'huanggai', name: '황개', courtesy: '공복', courtesyHanja: '公覆', kingdom: '오', status: '보류', note: '등장 여부 미정 — 사장님 보류 목록. 02-generals 출시 후 후보(3부)에 이름이 있었다.' }
+  ];
+  function buildFutureGeneral(row) {
+    var g = {};
+    for (var k in row) if (Object.prototype.hasOwnProperty.call(row, k)) g[k] = row[k];
+    g.unlock = null;
+    g.specStatus = '명단 확정 — 능력치·고유 공격·해금 조건 미정';
+    g.basis = '사장님 확정 2026-12-19';
+    return g;
+  }
+  var FUTURE_GENERALS_CONFIRMED = FUTURE_GENERAL_CONFIRMED.map(buildFutureGeneral);
+  var FUTURE_GENERALS_PENDING = FUTURE_GENERAL_PENDING.map(buildFutureGeneral);
+  var FUTURE_GENERALS_BY_KINGDOM = { '촉': [], '오': [], '위': [] };
+  var FUTURE_GENERAL_BY_NAME = {};
+  FUTURE_GENERALS_CONFIRMED.concat(FUTURE_GENERALS_PENDING).forEach(function (g) {
+    if (FUTURE_GENERALS_BY_KINGDOM[g.kingdom]) FUTURE_GENERALS_BY_KINGDOM[g.kingdom].push(g);
+    FUTURE_GENERAL_BY_NAME[g.name] = g;
+  });
+  var FUTURE_GENERALS = {
+    basis: '사장님 확정 2026-12-19 — 기존 출시 6장수와 합쳐 세력별 6명씩 총 18명 체제',
+    note: '확정 12명의 명단과 세력만 정해졌다. 능력치·고유 공격·해금 조건·에셋은 아직 정하지 않았다.',
+    confirmed: FUTURE_GENERALS_CONFIRMED,
+    pending: FUTURE_GENERALS_PENDING,
+    byKingdom: FUTURE_GENERALS_BY_KINGDOM,
+    byName: FUTURE_GENERAL_BY_NAME,
+    counts: {
+      launch: GENERALS.length,
+      confirmed: FUTURE_GENERALS_CONFIRMED.length,
+      pending: FUTURE_GENERALS_PENDING.length,
+      totalWithLaunch: GENERALS.length + FUTURE_GENERALS_CONFIRMED.length
+    }
+  };
+
+  /* ---------------------------------------------------------
      4. 일일/누적 업적과 비취 수급 (D49)
         - 비취 업적 지급: 단계마다 20~100비취 (05-progression §6 [제안] 범위)
         - 비취 일일 광고: 1회 10비취, 하루 최대 5회 = 50비취 (05-progression §6 [제안])
@@ -824,7 +882,8 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     '고유 공격 강화 비용: 05-progression(1단계 500금화, 단계마다 +50%, 10단계 누적 57,220금화)과 08-monetization(100~1,500금화 표, 누적 5,360금화)이 다르다(equipment_data.js에 같은 차이를 기록). 이 모듈의 nextGold는 08 표를 1~9단계에만 [참고]로 싣고, 10단계부터는 비용을 두지 않았다.',
     '판 밖 성장 상한: equipment_data.js의 balance.capRule 문구는 "방어구 유니크 +10 풀세트 몫 약 +33%"라고 적었지만, 같은 객체의 계산값(maxLevelSetPctOfBase)은 공격 +11.4%·체력 +12%다. 이 모듈은 계산값 기준으로 10단계 +15%를 잡아 합계 약 +26~27%로 상한 +50% 안에 둔다.',
     '손책 고유 무기 고정도: 연의에서는 아버지 손견의 칼이다. D30 확정대로 손책의 고유 무기로 두고 codex와 weaponNote에 밝혀 적었다.',
-    '부장: 02-generals [제안]은 초기 3명을 조운·황충·전위로 적었고, game.js 장수 탭 문구는 관평·장포·주유를 적는다. 이 모듈은 부장 데이터를 다루지 않는다.',
+    '부장: 사장님 확정(2026-12-19)으로 초기 부장 3명은 관평·장포·전위다(부장 데이터는 weapons_adjutants_data.js). 02-generals [제안]의 조운·황충은 부장에서 빠져 이 모듈의 futureGenerals 확정 12명으로 옮겼고, game.js 장수 탭 문구는 관평·장포·주유를 적는다.',
+    '추후 장수: 사장님 확정(2026-12-19)은 추가 메인 장수 12명(촉 조운·황충·마초·위연 / 오 주유·육손·여몽·감녕 / 위 하후돈·하후연·장합·조인)과 보류 3명(강유·방덕·황개)이다. 02-generals의 옛 "출시 후" 목록(2부 하후돈·허저·감녕, 3부 마초·황개·장합, 장기 제갈량·방통·사마의)과 달라 허저·제갈량·방통·사마의는 확정 12명에 없다. 능력치·고유 공격·해금 조건은 아직 없다. 이 내용은 futureGenerals 에 따로 두었다.',
     'D49: game.js SAVE에는 아직 diamond 필드가 남아 있고, 상점 비취 충전 카드의 지급 비취 수량은 문서·코드에 없다. achievements.jadeSupply.cash.packs에 수량을 확인 필요로 두었다.',
     '십상시·동탁: D46으로 1부에서 빠졌고 07-story-history §3 부별 표에는 부 번호가 비어 있다. roadmap.interlude에 따로 두고, story_dialogues.js의 2-1(동탁전) 구간을 연결했다.',
     '장수 해금 조건: D50은 "스테이지·업적 진행 보상으로 해금" 구조만 확정했고 어떤 장수를 어디서 주는지는 문서에 없다. 이 모듈의 해금 조건(관우 기본, 장비 1-1, 태사자 1-2, 서황 1-3, 장료 적 1,000명, 손책 1부 8보스)은 [제안]이다.'
@@ -834,7 +893,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
      7. 내보내기
      --------------------------------------------------------- */
   T.generals = {
-    version: 1,
+    version: 2,
     updated: '2026-12-19',
     sources: [
       'docs/design/spec/02-generals.md (D29~D31·D37~D39)',
@@ -856,6 +915,11 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       kingdomColorNote: 'game.js KINGDOM·D44 시안 색: 촉 초록, 위 파랑, 오 빨강.',
       part1Cap: PART1_CAP,
       maxLevel: MAX_LEVEL,
+      futureConfirmedGenerals: ['조운', '황충', '마초', '위연', '주유', '육손', '여몽', '감녕', '하후돈', '하후연', '장합', '조인'],
+      pendingGenerals: ['강유', '방덕', '황개'],
+      futureConfirmedCount: FUTURE_GENERALS_CONFIRMED.length,
+      pendingCount: FUTURE_GENERALS_PENDING.length,
+      totalWithFutureCount: GENERALS.length + FUTURE_GENERALS_CONFIRMED.length,
       growthMode: '판 밖 장수 성장은 고유 공격 강화(1~10단계, 1부 상한)와 장수 고유 특성으로 이뤄진다. 판 안 변형 카드는 기본 공격에 누적 중첩된다.'
     },
     playerBase: PLAYER_BASE,
@@ -878,6 +942,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     growthTable: growthTable,
     achievements: ACHIEVEMENTS,
     roadmap: ROADMAP,
+    futureGenerals: FUTURE_GENERALS,
     docVsCode: DOC_VS_CODE
   };
 })();

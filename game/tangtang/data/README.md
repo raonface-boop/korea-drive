@@ -10,8 +10,8 @@
 | `story_dialogues.js` | 1-1 / 1-2 / 1-3 / 2-1(동탁전) 입장 컷신 대사(3줄), 도입 1문장, 결과 화면 한 줄, 보스 11인 등장/격파 대사, 도감용 연의 요약·정사 대비 | `window.TANGTANG_DATA.story` |
 | `boss_patterns.js` | 보스 11인 3페이즈 패턴 스펙(탄 종류 6종, 발사 각도·연사·쿨타임·돌진·소환·원형 장판, 빈틈 설명, 공정함 자동 점검) | `window.TANGTANG_DATA.bossPatterns` |
 | `equipment_data.js` | 방어구 4부위(투구·갑옷·신발·장갑) × 4등급(일반·고급·레어·유니크) 16종, +0~+10 레벨별 스탯, 3개 합성 규칙, 금화 강화 비용표, 상자 가격·확률·천장, 추첨 도우미 | `window.TANGTANG_DATA.equipment` |
-| `generals_data.js` | 출시 6장수(관우·장비·서황·장료·태사자·손책) 세력·해금·고유 공격·제외 변형·1~30단계 성장표·연의/정사 도감, 일일/누적 업적과 비취 수급(D49), 연의 1부~10부 로드맵 | `window.TANGTANG_DATA.generals` |
-| `weapons_adjutants_data.js` | D42·D51 확정 변형 8종(방천화극·자웅일대검·삼첨도·청강검·칠성보도·의천검·장팔사모·청룡언월도) 중첩 1~5중첩별 배율·투사체 수·관통/벽반사/도탄/공속 수치, 1:1 우두머리전 보정, 장수별 제외 규칙, 유물/속성 보류 목록, 부장 마스터(02-generals와 현 코드 차이·초기 후보 3명 스펙·동행 시너지·추후 후보) | `window.TANGTANG_DATA.weaponsAdjutants` |
+| `generals_data.js` | 출시 6장수(관우·장비·서황·장료·태사자·손책) 세력·해금·고유 공격·제외 변형·1~30단계 성장표·연의/정사 도감, 일일/누적 업적과 비취 수급(D49), 연의 1부~10부 로드맵, 추후 추가 확정 메인 장수 12명·보류 3명 메타(futureGenerals) | `window.TANGTANG_DATA.generals` |
+| `weapons_adjutants_data.js` | D42·D51 확정 변형 8종(방천화극·자웅일대검·삼첨도·청강검·칠성보도·의천검·장팔사모·청룡언월도) 중첩 1~5중첩별 배율·투사체 수·관통/벽반사/도탄/공속 수치, 1:1 우두머리전 보정, 장수별 제외 규칙, 유물/속성 보류 목록, 부장 마스터(02-generals와 현 코드 차이·초기 부장 3명 관평·장포·전위(사장님 확정)·동행 시너지·추후 후보) | `window.TANGTANG_DATA.weaponsAdjutants` |
 | `waves_data.js` | 1-1 / 1-2 / 1-3 / 2-1(동탁전) 1~15물결별 출현 수·간격·적 종류 비율·빈 길 보장 수·체력·기본 공격 타수·경험치 보석/첫 승급 곡선·목표 단계, 5·10·15물결 우두머리 처리 규칙 | `window.TANGTANG_DATA.waves` |
 
 ## index.html 연결 (한 줄씩, `game.js` 보다 먼저)
@@ -73,6 +73,8 @@ GN.growthAt('관우', 10);                     // { lv, stage, attack, hp, passi
 GN.byName['관우'].variantRule.allowedIds;    // 제외 변형을 뺀 변형 id 목록
 GN.achievements.jadeSupply;                  // D49 비취 충전·광고·업적 수급 구조
 GN.roadmap.parts;                            // 연의 1부~10부 (+ interlude 십상시·동탁)
+GN.futureGenerals.confirmed;                // 추후 추가 확정 메인 장수 12명(촉·오·위 각 4명)
+GN.futureGenerals.pending;                  // 보류 3명(강유·방덕·황개)
 
 /* 7) 무기 변형 8종(중첩 1~5) · 부장 */
 var WA = D.weaponsAdjutants;
@@ -81,7 +83,7 @@ WA.simulate('관우', { jaung: 2, bangcheon: 1, cheonggang: 1, uicheon: 1 }); //
 WA.allowedFor('장비').allowedIds;           // 장팔사모를 뺀 7종
 WA.bossAdjust.bounce;                       // 1:1 우두머리전 도탄 보정(코드 반영 0.5× 추가 타격)
 WA.reserved.map(function (r) { return r.name; }); // ['태평요술서','화공서','백우선','유도']
-WA.adjutants.candidates[0];                 // 조운 스펙·동행 시너지 [제안]
+WA.adjutants.candidates[0];                 // 관평(초기 부장 3명: 관평·장포·전위, 사장님 확정)
 
 /* 8) 스테이지별 1~15물결 밸런스 */
 var WV = D.waves;
@@ -107,7 +109,7 @@ WV.bossRules;                               // 5·10·15물결 처리 규칙·�
 - `simulate(장수, 중첩표)`는 game.js fireVolley 공식(줄 1÷√줄, 연사 1÷(1+0.35×(연사−1)), 사선 0.62, 부채꼴 발당 0.55, 총중첩 +22, 의천검 0.82^중첩·최하 0.14초, 한 번 발사 56개 상한)을 그대로 옮긴 도우미다.
 - `bossAdjust`: 도탄 보정(우두머리에게 탄 피해 50% 추가 1회)만 코드 반영, 확산(부채꼴 1발을 우두머리 방향으로) 보정은 미반영이다.
 - `reserved`: 태평요술서(번개)·화공서(불)·백우선(속성 미기재)·유도(제외 변형). `legacyCodeSupports`는 game.js에만 남은 구버전 보조 5종.
-- `adjutants`: D38 솔로 0명 시작·협동 주장 2+부장 4·도감 검은 실루엣. 초기 후보 3명(조운·황충·전위)은 02-generals [제안] 표의 역할·해금 조건을 그대로 쓰고 공격·수치·동행 시너지는 [제안]으로 채웠다. game.js 문구(관평·장포·주유)는 이름만 있는 코드 힌트로 따로 적었다.
+- `adjutants`: D38 솔로 0명 시작·협동 주장 2+부장 4·도감 검은 실루엣. 초기 부장 3명은 사장님 확정(2026-12-19)으로 관평·장포·전위이며, 에셋 경로 `assets/adjutants/{guanping,zhangbao_jr,dianwei}/`와 맞췄다. 조운·황충은 부장에서 빠져 `generals.futureGenerals` 확정 메인 장수 12명으로 옮겼다. 전위는 위나라(team '위'), 자(字) 미상(courtesy '')으로 정정했다. 관평·장포의 공격·수치·동행 시너지는 문서에 없어 비워 두었고, 전위의 값은 [제안]이다. game.js 문구의 주유·"부장 슬롯"·"부장 이전"은 코드 힌트로 따로 적었다.
 
 ## 웨이브 밸런스 모듈 요약 (waves_data.js)
 - 4구간(1-1·1-2·1-3·2-1 동탁전) × 15물결. 1-1은 game.js v72 WAVE_COUNT·WAVE_INTERVAL·ENEMY_HP와 같고 1-2(92%)·1-3(108%)·2-1(105%)는 [제안] 배율이다.
@@ -128,7 +130,7 @@ WV.bossRules;                               // 5·10·15물결 처리 규칙·�
 7. **새 보스 초상 키**: 장보·장량·장각은 `bossJangbo`·`bossJangryang`·`bossJanggak` 을 전제했다(`SPRITE_SRC` 키 규칙에 맞춤). 실제 등록 키가 다르면 `story.bosses['장보'].portrait` 등만 고치면 된다.
 8. **치명타**: 현재 `game.js`에는 치명타 계산이 없다. `equipment.playerBase.critPct = 5`, `critMultiplier = 2.0`은 [제안]이다.
 9. **1-2 15웨이브**: 1-2는 보스가 둘(파재·한충)뿐이라(D46 '약' 구간) 15웨이브에 한충이 결전 형태로 다시 나온다고 잡았다(`story.stages['1-2'].repeatFinal = true`, `bossPatterns.bosses['한충'].finalWaveHp = 110000`).
-10. **무기 변형·부장 (`weapons_adjutants_data.js` `docVsCode` 18건)**: 변형 최대 중첩 코드값(자웅3·방천4·삼첨2·장팔3·청강3·칠성2·의천4·청룡3)과 1~5중첩표 차이, 판 안 칸 문서 5칸↔코드 8칸, 동시 탄 문서 60↔코드 56/96개, 연사 감쇠 5중첩 36.4%가 40% 하한 아래, 첫 승급 기본 변형 지정 없음, 우두머리전 확산 보정 미구현, 부장 초기 3명(문서 조운·황충·전위 ↔ 코드 관평·장포·주유), 부장 해금·4칸 문구 차이, 부장 육성 단가표 기준 미정 등.
+10. **무기 변형·부장 (`weapons_adjutants_data.js` `docVsCode` 19건)**: 변형 최대 중첩 코드값(자웅3·방천4·삼첨2·장팔3·청강3·칠성2·의천4·청룡3)과 1~5중첩표 차이, 판 안 칸 문서 5칸↔코드 8칸, 동시 탄 문서 60↔코드 56/96개, 연사 감쇠 5중첩 36.4%가 40% 하한 아래, 첫 승급 기본 변형 지정 없음, 우두머리전 확산 보정 미구현, 부장 초기 3명(사장님 확정 관평·장포·전위, 옛 문서 [제안] 조운·황충·전위 ↔ 코드 관평·장포·주유), 전위 자·세력 오기 정정, 부장 해금·4칸 문구 차이, 부장 육성 단가표 기준 미정 등.
 11. **웨이브 밸런스 (`waves_data.js` `docVsCode` 21건)**: 1~2물결 체력이 D43 '1~2타'와 어긋남(코드 880×0.85=748 → 4방), 스테이지별 표가 없어 1-1만 코드값, 코드 경험치 946개로는 9단계에 그침(문서 목표 13단계), §1 16회↔§7 12~13회 목표 불일치, 1-2 15물결 한충 약점 냉기↔화염, ENTER_Y 주석 68↔상수 124 등.
 
 ## 출처

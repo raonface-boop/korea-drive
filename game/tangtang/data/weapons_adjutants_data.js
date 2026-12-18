@@ -11,7 +11,7 @@
    3) bossAdjust        — 1:1 우두머리전 최소 보정(도탄·확산 등) 문서 규칙과 현재 코드 구현 상태
    4) reserved          — 유물/속성 보류 목록(태평요술서·화공서·백우선·유도)과 구버전 코드 보조 5종
    5) adjutants         — 부장(보조 장수) 마스터: 02-generals.md 와 현 코드 차이, 1부 솔로 0명 시작,
-                          도감 실루엣, 초기 후보 3명 스펙·동행 시너지 [제안], 추후 합류 후보
+                          도감 실루엣, 초기 부장 3명(관평·장포·전위, 사장님 확정) 스펙·동행 시너지 [제안], 추후 합류 후보
    6) docVsCode         — 문서와 game.js v72 가 다른 부분(확인 필요)
 
    근거 문서
@@ -541,11 +541,15 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       tableNote: '08-monetization 에 부장 단가표(장수 단가의 60%)가 있다. 05-progression §6 의 고유 공격 500금화 시작 표와 08 의 100~1,500금화 표가 서로 달라 어느 쪽을 기준으로 할지 확인이 필요하다.'
     },
     synergyStatus: '인연 보너스는 출시 후 [02-generals]',
-    soloSlotProposal: {
+    rosterConfirmed: ['관평', '장포', '전위'],
+    rosterConfirmedNote: '사장님 확정(2026-12-19). 02-generals [제안] 표의 조운·황충·전위에서 조운·황충을 빼고 관평·장포로 교체했다. 조운·황충은 추후 확정 메인 장수 12명으로 옮겼다(generals_data.js futureGenerals).',
+    assetBase: 'assets/adjutants/',
+    assetDirs: { '관평': 'assets/adjutants/guanping/', '장포': 'assets/adjutants/zhangbao_jr/', '전위': 'assets/adjutants/dianwei/' },
+    soloSlotProposal: { 
       basis: '제안 — D38 은 "해금으로 늘린다"만 확정, 상한은 사장님 결정 필요',
       rows: [
         { state: '출진 처음', slots: 0, unlock: '없음' },
-        { state: '1-1 첫 승리', slots: 1, unlock: '조운 합류 [제안]' },
+        { state: '1-1 첫 승리', slots: 1, unlock: '관평 합류 [제안]' },
         { state: '1-2 승리', slots: 2, unlock: '부장 칸 하나 더 열림 [제안]' },
         { state: '1-3 승리', slots: 3, unlock: '부장 칸 하나 더 열림 [제안]' },
         { state: '2-1 동탁전 승리', slots: 4, unlock: '부장 칸 하나 더 열림 [제안]' }
@@ -559,75 +563,68 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     }
   };
 
-  // 초기 부장 후보 3명 — 02-generals.md [제안] 표를 기준으로 스펙·동행 시너지를 채운 것 [제안, 시험판 확인 필요]
+  // 초기 부장 후보 3명 — 사장님 확정(2026-12-19): 관평 · 장포 · 전위.
+  //   이전 02-generals.md [제안] 표의 조운 · 황충은 추후 확정 메인 장수 12명으로 옮겨 부장에서 뺐다(generals_data.js futureGenerals).
+  //   에셋 경로는 이미 제작된 assets/adjutants/{guanping,zhangbao_jr,dianwei}/ 4포즈(idle·walk1·walk2·attack)와 맞췄다.
+  //   공격·동행 시너지 수치는 문서에 없어 관평·장포는 비워 두고(스펙 확인 필요), 전위는 옛 [제안] 값을 유지한다.
   var ADJUTANTS = [
     {
-      id: 'joun', name: '조운', courtesy: '자룡', team: '촉', role: '창 찌르기, 후방 견제',
-      weapon: '창',
+      id: 'guanping', name: '관평', courtesy: '', courtesyNote: '자(字)는 기록에 남아 있지 않다.',
+      team: '촉', relatedTo: '관우', role: '관우의 아들 · 근접 베기 보조 [제안]',
+      weapon: '미정', weaponNote: '무기는 아직 정하지 않았다(스펙 확인 필요).',
+      assetDir: 'assets/adjutants/guanping/',
+      sprites: {
+        idle: 'assets/adjutants/guanping/idle.webp', walk1: 'assets/adjutants/guanping/walk1.webp',
+        walk2: 'assets/adjutants/guanping/walk2.webp', attack: 'assets/adjutants/guanping/attack.webp'
+      },
       unlock: {
-        type: '진행 보상',
-        screenText: '1부 황건 구간 첫 승리',
-        docText: '1부 황건적 구간 첫 클리어',
-        basis: '02-generals [제안]'
+        type: '업적 해금',
+        screenText: '업적 달성 [조건 확인 필요]',
+        docText: '업적 해금 — game.js 문구 "부장 관평(업적 해금)"',
+        basis: 'game.js GENERALS[].passiveEff 문구'
       },
-      status: '미구현 — 후보 [제안]',
-      attack: {
-        name: '창 찌르기', kind: '후방 관통 찌르기',
-        screenDesc: '주장의 뒤쪽으로 오는 적을 먼저 찔러 꿰뚫는다.',
-        targetRule: '주장 아래쪽(후방)의 적 우선, 없으면 가장 가까운 적',
-        intervalSec: 1.2, damagePct: 60, damageFlat: 132,
-        pierceCount: 2, maxTargetsPerHit: 3,
-        rangePx: 260, projectileSpeed: 620
-      },
-      synergy: {
-        name: '뒤를 지키는 창',
-        screenDesc: '조운이 5초 동안 적을 맞히지 못하면 다음 찌르기가 적 2명을 더 꿰뚫는다.',
-        trigger: '부장 편성 중 상시',
-        values: { idleSec: 5, pierceBonus: 2 },
-        basis: '제안'
-      },
-      dpsNote: '한 대상 초당 피해는 기본 공격의 약 23% (132 ÷ 1.2초). 최대 3명을 꿰뚫으면 약 69%.',
-      historyNote: '184년 황건적 시점에는 아직 등장하지 않고 191년 이후 활동한다. 역사 순서와 장수 선택을 분리하는 D3 원칙으로 편성은 허용하고, 도감 연대 표기만 191년 이후로 구분한다(07-story-history §5).'
+      status: '확정 명단 — 역할·공격·시너지 스펙 미정',
+      attack: null,
+      synergy: null,
+      historyNote: '관우의 아들. 정사에서는 219년 임저에서 아버지 관우와 함께 오군에 사로잡혀 죽은 것으로 전한다. 연의에서는 관우를 따라 각지를 누빈다.'
     },
     {
-      id: 'hwangchung', name: '황충', courtesy: '한승', team: '촉', role: '활, 원거리 단일 고화력',
-      weapon: '활',
+      id: 'zhangbao_jr', name: '장포', courtesy: '', courtesyNote: '자(字)는 기록에 남아 있지 않다.',
+      team: '촉', relatedTo: '장비', role: '장비의 아들 · 밀치기 보조 [제안]',
+      weapon: '미정', weaponNote: '무기는 아직 정하지 않았다(스펙 확인 필요).',
+      assetDir: 'assets/adjutants/zhangbao_jr/',
+      sprites: {
+        idle: 'assets/adjutants/zhangbao_jr/idle.webp', walk1: 'assets/adjutants/zhangbao_jr/walk1.webp',
+        walk2: 'assets/adjutants/zhangbao_jr/walk2.webp', attack: 'assets/adjutants/zhangbao_jr/attack.webp'
+      },
       unlock: {
-        type: '진행 보상',
-        screenText: '태사자로 우두머리 3번 격파',
-        docText: '태사자로 보스 3회 격파',
-        basis: '02-generals [제안]'
+        type: '업적 해금',
+        screenText: '업적 달성 [조건 확인 필요]',
+        docText: '업적 해금 — game.js 문구 "부장 장포(업적 해금)"',
+        basis: 'game.js GENERALS[].passiveEff 문구'
       },
-      status: '미구현 — 후보 [제안]',
-      attack: {
-        name: '강궁 사격', kind: '단일 고화력 사격',
-        screenDesc: '가장 단단한 적을 노려 한 발로 꿰뚫는다.',
-        targetRule: '우두머리 우선, 우두머리가 없으면 남은 체력이 가장 많은 적',
-        intervalSec: 1.6, damagePct: 150, damageFlat: 330,
-        pierceCount: 0, maxTargetsPerHit: 1,
-        rangePx: 999, projectileSpeed: 700
-      },
-      synergy: {
-        name: '같은 표적',
-        screenDesc: '황충과 주장이 2초 안에 같은 적을 함께 맞히면 그 적이 받는 피해가 8% 늘어난다(겹치지 않음).',
-        trigger: '부장 편성 중 상시',
-        values: { sameTargetWindowSec: 2, damageTakenPct: 8 },
-        basis: '제안'
-      },
-      dpsNote: '초당 피해는 기본 공격의 약 43% (330 ÷ 1.6초). 한 대상 집중형.',
-      historyNote: '촉의 노장. 정사와 연의 모두 한중 공방전에서 이름을 남겼다. 도감 설명 문구는 별도 확인 필요.'
+      status: '확정 명단 — 역할·공격·시너지 스펙 미정',
+      attack: null,
+      synergy: null,
+      historyNote: '장비의 아들. 정사에는 아버지의 뒤를 이어 촉의 장수가 되었다는 기록이 있고, 연의에서는 이릉대전에서 활약하다 일찍 죽는다.'
     },
     {
-      id: 'jeonwi', name: '전위', courtesy: '문원', team: '촉', role: '쌍철극 부메랑, 광역',
+      id: 'dianwei', name: '전위', courtesy: '', courtesyNote: '자(字)는 기록에 남아 있지 않다. 이전 판의 "문원"은 장료의 자라 오기였다.',
+      team: '위', relatedTo: '조조', role: '쌍철극 부메랑, 광역',
       weapon: '쌍철극',
       weaponNote: '전위의 쌍철극은 부장 고유 공격으로 유지한다 [확정 D26].',
+      assetDir: 'assets/adjutants/dianwei/',
+      sprites: {
+        idle: 'assets/adjutants/dianwei/idle.webp', walk1: 'assets/adjutants/dianwei/walk1.webp',
+        walk2: 'assets/adjutants/dianwei/walk2.webp', attack: 'assets/adjutants/dianwei/attack.webp'
+      },
       unlock: {
         type: '진행 보상',
         screenText: '장비로 체력 20% 이하로 승리',
         docText: '장비로 체력 20% 이하 클리어',
         basis: '02-generals [제안]'
       },
-      status: '미구현 — 후보 [제안]',
+      status: '확정 명단 — 공격·시너지 [제안]',
       attack: {
         name: '쌍철극 부메랑', kind: '왕복 관통 광역',
         screenDesc: '쌍철극 두 자루를 부채꼴로 던져 나갔다가 되돌아오며 적을 쓸어낸다.',
@@ -644,20 +641,20 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
         basis: '제안'
       },
       dpsNote: '한 대상이 왕복 두 번을 맞으면 초당 피해는 기본 공격의 약 34% (154 × 2 ÷ 1.8초). 적이 모이면 훨씬 커진다.',
-      historyNote: '연의에서 장비와 함께 장판교를 막은 맹장. 쌍철극은 연의 무기다.'
+      historyNote: '연의에서 장비와 함께 장판교를 막은 맹장. 쌍철극은 연의 무기다. 조조를 섬긴 위나라 장수다.'
     }
   ];
 
   // [코드 문구에만 이름이 나오는 부장] — game.js GENERALS[].passiveEff. 스펙·역할·공격 데이터는 문서에 없다.
+  //   관평·장포는 2026-12-19 사장님 확정으로 초기 부장 후보(ADJUTANTS)로 옮겨 이 목록에서 뺐다.
   var CODE_HINTED = [
-    { name: '관평', relatedTo: '관우', codeText: '약점 피해 +20% · 부장 관평(업적 해금)', status: '이름만 있음 — 스펙·역할 확인 필요', note: '관우의 아들.' },
-    { name: '장포', relatedTo: '장비', codeText: '적을 밀쳐낸다 · 부장 장포(업적 해금)', status: '이름만 있음 — 스펙·역할 확인 필요', note: '장비의 아들.' },
-    { name: '주유', relatedTo: '손책', codeText: '화염 피해 +20% · 부장 주유(업적 해금)', status: '이름만 있음 — 스펙·역할 확인 필요', note: '손책의 벗. 오의 도독.' },
+    { name: '주유', relatedTo: '손책', codeText: '화염 피해 +20% · 부장 주유(업적 해금)', status: '이름만 있음 — 스펙·역할 확인 필요', note: '손책의 벗. 오의 도독. 추후 확정 메인 장수 12명(오)에도 이름이 있다(generals_data.js futureGenerals).' },
     { name: '부장 슬롯', relatedTo: '태사자·서황', codeText: '부장 슬롯(업적 해금)', status: '이름 없는 슬롯 문구', note: '이름이 정해지지 않고 슬롯 표시만 있다.' },
     { name: '부장 이전', relatedTo: '장료', codeText: '부장 이전(업적 해금)', status: '원문 그대로 — 뜻 확인 필요', note: '장료의 문구 "부장 이전"은 다른 장수 문구(부장 슬롯)와 달리 이름처럼 읽힌다. 오기인지 인물 이름인지 확인 필요.' }
   ];
 
-  // 추후 합류 후보 — 02-generals.md "출시 후" 목록. 이름과 계획 부만 있고 역할·스펙은 없다.
+  // 추후 합류 후보 — 02-generals.md "출시 후" 목록(옛 부장 후보). 이름과 계획 부만 있고 역할·스펙은 없다.
+  //   사장님 확정 메인 장수 12명과 보류 3명은 generals_data.js futureGenerals·pendingGenerals 를 본다(2026-12-19).
   var FUTURE_POOL = [
     { name: '하후돈', plannedPart: '2부', role: null, status: '문서에 이름만 있음 — 역할·스펙 확인 필요' },
     { name: '허저', plannedPart: '2부', role: null, status: '문서에 이름만 있음 — 역할·스펙 확인 필요' },
@@ -698,19 +695,20 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     '총중첩 공격력 보너스: game.js fireVolley 는 변형 총중첩 1당 공격력 +22(220 + 22 × 총중첩)를 더한다. 문서에 없는 코드 전용 보정이다.',
     '칠성보도 발사 각도: game.js 는 반사가 보이도록 좌우 교차 ±0.6 라디안(약 ±34.4°)으로 꺾어 쏜다. 문서는 좌우 경계 반사만 적었다.',
     '구버전 보조 5종(명마 안장·화타의 약초·손자병법·팔진도·표주박): game.js SUPPORTS 에 남아 있어 D51 변형 8종과 함께 카드 풀에 나온다. 문서 D51 에는 없는 구버전 항목이다. 팔진도는 문구만 있고 동작이 없다.',
-    '부장 초기 3명: 02-generals [제안]은 조운·황충·전위인데 game.js GENERALS[].passiveEff 는 관우=관평, 장비=장포, 손책=주유, 태사자·서황="부장 슬롯", 장료="부장 이전"으로 적는다(업적 해금 문구).',
+    '부장 초기 3명: 사장님 확정(2026-12-19)은 관평·장포·전위다. 02-generals [제안] 표의 조운·황충은 추후 확정 메인 장수 12명으로 옮겼고, game.js GENERALS[].passiveEff 는 관우=관평, 장비=장포, 손책=주유, 태사자·서황="부장 슬롯", 장료="부장 이전"으로 적는다(업적 해금 문구).',
+    '전위 오기 정정: 이전 판의 전위 courtesy "문원", team "촉" 은 오기였다(문원은 장료의 자). 사장님 확정으로 전위는 team "위", 자(字)는 기록에 없어 courtesy 를 비웠다.',
     '부장 해금 방식: 문서 D31·D38 은 "장수도감 해금", game.js 도감 부장 탭은 "업적을 달성하면 부장 4칸이 열린다"는 잠금 화면 하나뿐이다. 실제 부장 편성·전투 구현은 없고 SAVE 에도 부장 칸이 없다.',
     '부장 솔로 칸: 문서 D38 은 "처음 0명, 해금으로 증가"인데 game.js 문구는 4칸이 한 번에 열린다. 4칸은 협동 부장 4칸(D31) 수와 같아 솔로 칸인지 협동 칸인지 확인이 필요하다.',
     '부장 육성: 08-monetization 은 "부장 육성 Lv1→10, 장수 단가의 60%"라 적었지만 05-progression §6 표(500금화 시작)와 08 표(100~1,500금화)가 서로 달라 기준이 하나로 정해지지 않았다. 부장 전용 단가표는 없다.',
-    '부장 역할·시너지·수치: 02-generals 에는 역할 한 줄(조운 "창 찌르기, 후방 견제" 등)만 있고 공격 주기·피해·시너지 수치는 없다. 이 모듈의 attack·synergy 값은 전부 [제안]이다.',
-    '초기 부장 조운 연대: 07-story-history §5 는 184년 시점에 조운이 없음을 밝히고 D3 원칙으로 편성은 허용, 도감 연대만 191년 이후로 적는다.'
+    '부장 역할·시너지·수치: 02-generals 에는 옛 [제안] 3명(조운·황충·전위)의 역할 한 줄만 있고 공격 주기·피해·시너지 수치는 없다. 확정 명단 관평·장포는 스펙이 문서에 없어 attack·synergy 를 비워 두었고, 전위의 attack·synergy 값은 [제안]이다.',
+    '초기 부장 조운 연대: 조운은 부장에서 빠져 추후 확정 메인 장수 12명으로 옮겼다. 07-story-history §5 는 184년 시점에 조운이 없음을 밝히고 D3 원칙으로 편성은 허용, 도감 연대만 191년 이후로 적는다(조운을 메인 장수로 낼 때 참고).'
   ];
 
   /* ---------------------------------------------------------
      8. 내보내기
      --------------------------------------------------------- */
   T.weaponsAdjutants = {
-    version: 1,
+    version: 2,
     updated: '2026-12-19',
     sources: [
       'docs/design/spec/03-weapons.md (D41·D42·D51)',
@@ -730,7 +728,11 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       stackRange: [1, 5],
       generalOrder: GENERAL_ORDER,
       variantCount: VARIANTS.length,
-      adjutantCandidateCount: ADJUTANTS.length
+      adjutantCandidateCount: ADJUTANTS.length,
+      adjutantCandidateNames: ADJUTANTS.map(function (a) { return a.name; }),
+      adjutantRosterConfirmed: ['관평', '장포', '전위'],
+      adjutantAssetBase: 'assets/adjutants/',
+      adjutantAssetDirs: { '관평': 'assets/adjutants/guanping/', '장포': 'assets/adjutants/zhangbao_jr/', '전위': 'assets/adjutants/dianwei/' }
     },
     base: BASE,
     caps: CAPS,
@@ -749,9 +751,15 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       candidates: ADJUTANTS,
       codeHinted: CODE_HINTED,
       futurePool: FUTURE_POOL,
+      assetBase: 'assets/adjutants/',
       candidateByName: (function () {
         var m = {};
         ADJUTANTS.forEach(function (a) { m[a.name] = a; });
+        return m;
+      })(),
+      candidateById: (function () {
+        var m = {};
+        ADJUTANTS.forEach(function (a) { m[a.id] = a; });
         return m;
       })()
     },
