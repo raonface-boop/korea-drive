@@ -1,14 +1,121 @@
-window.SFX={muted:localStorage.getItem('sfx_muted')==='1',ctx:null,
-init(){if(!this.ctx){this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.comp=this.ctx.createDynamicsCompressor();this.comp.connect(this.ctx.destination)}if(this.ctx.state==='suspended')this.ctx.resume()},
-tone(f,d,type='sine',v=.15,slide=0){this.init();const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(this.comp);o.start(t);o.stop(t+d)},
-play(n){if(this.muted)return;const r=1+(Math.random()-.5)*.12;
-if(n==='shoot')this.tone(900*r,.12,'sawtooth',.06,-600);
-else if(n==='hit')this.tone(160*r,.09,'square',.18,-80);
-else if(n==='kill')this.tone(90,.25,'sine',.3,-50);
-else if(n==='boss_warn'){[0,.25,.5].forEach((d,i)=>setTimeout(()=>this.tone(220,.2,'square',.2),d*1000))}
-else if(n==='levelup'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.tone(f,.18,'triangle',.18),i*90))}
-else if(n==='pick')this.tone(700,.06,'square',.12);
-else if(n==='gem')this.tone(1320*r,.12,'sine',.12,300);
-else if(n==='boss_kill')this.tone(60,.6,'sine',.4,-30)},
-toggle(){this.muted=!this.muted;localStorage.setItem('sfx_muted',this.muted?'1':'0');return this.muted}};
-document.addEventListener('pointerdown',()=>window.SFX.init(),{once:true});
+/* 《삼국질주기》 사운드 모듈 — WebAudio 합성 효과음 8종 (외부 파일 없음)
+   사용법: SFX.play('shoot'|'hit'|'kill'|'boss_warn'|'levelup'|'pick'|'gem'|'boss_kill')
+   음소거: SFX.muted = true/false 또는 SFX.toggle() — localStorage에 저장됨 */
+(function () {
+  'use strict';
+  var store = {
+    get: function () { try { return localStorage.getItem('sfx_muted') === '1'; } catch (e) { return false; } },
+    set: function (v) { try { localStorage.setItem('sfx_muted', v ? '1' : '0'); } catch (e) {} }
+  };
+  var muted = store.get();
+  var ctx = null, master = null, noiseBuf = null;
+
+  function init() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 24; comp.ratio.value = 8;
+      comp.attack.value = 0.002; comp.release.value = 0.12;
+      master = ctx.createGain(); master.gain.value = 0.9;
+      master.connect(comp); comp.connect(ctx.destination);
+      var len = ctx.sampleRate; // 1초 화이트노이즈 버퍼 재사용
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx.state === 'running';
+  }
+  // 첫 터치/클릭/키 입력에서 잠금 해제 (안드로이드·iOS 공통)
+  ['pointerdown', 'touchend', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, function unlock() {
+      init();
+      if (ctx && ctx.state === 'running') {
+        ['pointerdown', 'touchend', 'keydown'].forEach(function (e2) {
+          document.removeEventListener(e2, unlock);
+        });
+      }
+    });
+  });
+
+  function tone(at, f0, f1, dur, type, vol) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(Math.max(30, f0), at);
+    if (f1) o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), at + dur);
+    g.gain.setValueAtTime(vol, at);
+    g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+    o.connect(g); g.connect(master);
+    o.start(at); o.stop(at + dur + 0.02);
+  }
+  function noise(at, dur, fType, f0, f1, vol, q) {
+    var s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    var flt = ctx.createBiquadFilter(); flt.type = fType; flt.Q.value = q || 0.8;
+    flt.frequency.setValueAtTime(f0, at);
+    if (f1) flt.frequency.exponentialRampToValueAtTime(Math.max(40, f1), at + dur);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(vol, at);
+    g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+    s.connect(flt); flt.connect(g); g.connect(master);
+    s.start(at, Math.random() * 0.5); s.stop(at + dur + 0.02);
+  }
+
+  var sounds = {
+    shoot: function (t) { // 바람 가르기: 밴드패스 노이즈 하강 + 가벼운 톤
+      noise(t, 0.12, 'bandpass', 3200, 700, 0.16, 1.4);
+      tone(t, 880, 320, 0.1, 'sawtooth', 0.035);
+    },
+    hit: function (t) { // 둔탁한 타격: 노이즈 버스트 + 낮은 사각파, 피치 랜덤
+      var r = 1 + (Math.random() - 0.5) * 0.16;
+      noise(t, 0.07, 'lowpass', 1600 * r, 300, 0.22);
+      tone(t, 170 * r, 80, 0.09, 'square', 0.16);
+    },
+    kill: function (t) { // 짧고 묵직한 펑: 노이즈 + 저음 하강 (휴대폰에서도 들리는 대역 포함)
+      noise(t, 0.22, 'lowpass', 2400, 160, 0.3);
+      tone(t, 220, 55, 0.24, 'sine', 0.32);
+      tone(t, 440, 110, 0.12, 'triangle', 0.1);
+    },
+    boss_warn: function (t) { // 북 3박 + 낮은 경고음
+      [0, 0.28, 0.56].forEach(function (dt) {
+        tone(t + dt, 150, 60, 0.22, 'sine', 0.4);
+        noise(t + dt, 0.1, 'lowpass', 900, 200, 0.14);
+      });
+      tone(t, 196, 196, 0.8, 'sawtooth', 0.05);
+      tone(t + 0.02, 185, 185, 0.8, 'sawtooth', 0.05);
+    },
+    levelup: function (t) { // 상승 팡파르
+      [523, 659, 784, 1046].forEach(function (f, i) {
+        tone(t + i * 0.09, f, f, 0.2, 'triangle', 0.18);
+        tone(t + i * 0.09, f * 2, f * 2, 0.12, 'sine', 0.05);
+      });
+    },
+    pick: function (t) { tone(t, 740, 980, 0.06, 'square', 0.1); },
+    gem: function (t) { // 맑은 딩, 피치 랜덤으로 연속 획득이 단조롭지 않게
+      var f = 1180 * (1 + Math.random() * 0.35);
+      tone(t, f, f * 1.25, 0.12, 'sine', 0.1);
+      tone(t, f * 2, f * 2.5, 0.07, 'sine', 0.03);
+    },
+    boss_kill: function (t) { // 대형 폭발: 긴 노이즈 하강 + 저음 + 여진 타격
+      noise(t, 0.7, 'lowpass', 3600, 90, 0.42);
+      tone(t, 160, 38, 0.7, 'sine', 0.45);
+      tone(t + 0.18, 110, 45, 0.4, 'sine', 0.3);
+      noise(t + 0.18, 0.3, 'lowpass', 1200, 120, 0.2);
+    }
+  };
+
+  window.SFX = {
+    init: init,
+    play: function (name) {
+      if (muted || !sounds[name]) return;
+      if (!init()) return; // 잠금 해제 전이면 쌓아두지 않고 버림 (해제 순간 몰아 울림 방지)
+      sounds[name](ctx.currentTime);
+    },
+    toggle: function () { this.muted = !muted; return muted; }
+  };
+  Object.defineProperty(window.SFX, 'muted', {
+    get: function () { return muted; },
+    set: function (v) { muted = !!v; store.set(muted); }
+  });
+})();
