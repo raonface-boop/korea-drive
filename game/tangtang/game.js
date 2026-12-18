@@ -200,6 +200,9 @@ const SPRITE_SRC = {
   bgFar:        './assets/parallax/bg_far.webp',
   bgMid:        './assets/parallax/bg_mid.webp',
   bgNear:       './assets/parallax/bg_near.webp',
+  bgFarDz:      './assets/parallax/dongzhuo/bg_far.webp',
+  bgMidDz:      './assets/parallax/dongzhuo/bg_mid.webp',
+  bgNearDz:     './assets/parallax/dongzhuo/bg_near.webp',
   fxGuanyuSlash:'./assets/fx/fx_guanyu_slash.webp',
   fxMuzzle:'./assets/fx/fx_muzzle.webp',
   fxHitSpark:'./assets/fx/fx_hit_spark.webp',
@@ -229,6 +232,18 @@ const BOSS_ART = {
 const QA_BOSS = (new URLSearchParams(location.search).get('boss') || '').toLowerCase();
 const QA_BOSS_NAME = { pajae: '파재', hanchung: '한충', hwaeung: '화웅', seoyeong: '서영', dongtak: '동탁' };
 const DONGZHUO_BOSSES = ['화웅', '서영', '동탁'];   // [v71] 동탁전 보스 3인(D8·D36) — 이후 부 편성, 1-1 황건 전투 흐름과 분리
+/* [v72] 스테이지 테마별 패럴랙스(3겹) 매핑 — 기본 1-1은 황건적편 유지, ?map=dongzhuo 로 동탁전편(낙양 성곽) QA */
+const MAP_THEMES = {
+  yellowturban: { label: '황건적편', far: 'bgFar',   mid: 'bgMid',   near: 'bgNear' },
+  dongzhuo:     { label: '동탁전편', far: 'bgFarDz', mid: 'bgMidDz', near: 'bgNearDz' }
+};
+let MAP_THEME = ((new URLSearchParams(location.search).get('map') || '').toLowerCase() === 'dongzhuo') ? 'dongzhuo' : 'yellowturban';
+function setMapTheme(name) {
+  MAP_THEME = MAP_THEMES[name] ? name : 'yellowturban';
+  if (typeof _plx !== 'undefined') { _plx.far = _plx.mid = _plx.near = null; }   // 테마 교체 시 패럴랙스 타일 캐시 무효화
+  return MAP_THEME;
+}
+window.setMapTheme = setMapTheme;
 /* Leira PixelFX 무료 에셋(MIT:pixelfx.io / CC0:OpenGameArt)을 가로 스프라이트 스트립 WebP로 변환한 타격 연출 시트 */
 const FX_DEFS = {
   muzzle:       { key: 'fxMuzzle',          frames: 15, cw: 84,  ch: 71,  dur: 0.22, ax: 0.50, ay: 0.50 },
@@ -1806,6 +1821,9 @@ let _sprTrail = null, _sprAura = null, _sprHomingGlow = null, _sprHomingTail = n
 const _sprShock = [];
 const _sprGlowByColor = {};
 const _linGrads = {};
+/* [v72] 부드러운 2D 카툰용 캐시 스프라이트 — 발밑 그림자·피격 글로우·둥근 링·경험치 보석 (전부 1회 생성, shadowBlur 미사용) */
+let _sprShadow = null, _sprHitGlow = null, _sprGem = null, _sprGemBig = null;
+const _sprRingByColor = {};
 function sprTrail() { return _sprTrail || (_sprTrail = makeGlowSprite(48, [[0, 'rgba(255,240,170,.9)'], [.5, 'rgba(255,150,40,.55)'], [1, 'rgba(220,60,10,0)']])); }
 function sprAura() { return _sprAura || (_sprAura = makeGlowSprite(64, [[0, 'rgba(255,217,61,.55)'], [.6, 'rgba(255,217,61,.22)'], [1, 'rgba(255,217,61,0)']])); }
 function sprHomingGlow() { return _sprHomingGlow || (_sprHomingGlow = makeGlowSprite(48, [[0, 'rgba(255,246,176,.5)'], [.38, 'rgba(110,255,150,.28)'], [1, 'rgba(60,200,90,0)']])); }
@@ -1819,6 +1837,89 @@ function sprGlow(color) {
   let s = _sprGlowByColor[color];
   if (!s) s = _sprGlowByColor[color] = makeGlowSprite(48, [[0, hexRgba(color, .5)], [.45, hexRgba(color, .2)], [1, hexRgba(color, 0)]]);
   return s;
+}
+/* [v72] 부드러운 발밑 타원 그림자(radial gradient) — 1회 캐시 후 타원 스케일 drawImage */
+function sprShadow() {
+  if (_sprShadow) return _sprShadow;
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const rad = g.createRadialGradient(64, 64, 2, 64, 64, 62);
+  rad.addColorStop(0, 'rgba(16,10,4,.70)');
+  rad.addColorStop(.46, 'rgba(16,10,4,.44)');
+  rad.addColorStop(.76, 'rgba(16,10,4,.17)');
+  rad.addColorStop(1, 'rgba(16,10,4,0)');
+  g.fillStyle = rad; g.fillRect(0, 0, 128, 128);
+  _sprShadow = c; return c;
+}
+function drawSoftShadow(x, y, rx, ry, alpha) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.drawImage(sprShadow(), x - rx, y - ry, rx * 2, ry * 2);
+  ctx.restore();
+}
+/* [v72] 부드러운 흰 피격 글로우(중심 밝음 → 가장자리 0) */
+function sprHitGlow() {
+  if (_sprHitGlow) return _sprHitGlow;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const rad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rad.addColorStop(0, 'rgba(255,255,255,.95)');
+  rad.addColorStop(.42, 'rgba(255,250,232,.55)');
+  rad.addColorStop(.78, 'rgba(255,244,214,.16)');
+  rad.addColorStop(1, 'rgba(255,240,200,0)');
+  g.fillStyle = rad; g.fillRect(0, 0, 64, 64);
+  _sprHitGlow = c; return c;
+}
+/* [v72] 색상별 둥근 링 스프라이트 — 거친 stroke 대신 부드러운 띠(radial gradient) 1회 캐시 */
+function sprRing(color) {
+  let s = _sprRingByColor[color];
+  if (!s) {
+    s = _sprRingByColor[color] = makeGlowSprite(96, [
+      [0, hexRgba(color, 0)], [.55, hexRgba(color, 0)], [.68, hexRgba(color, .5)],
+      [.8, hexRgba(color, .95)], [.9, hexRgba(color, .34)], [1, hexRgba(color, 0)]
+    ]);
+  }
+  return s;
+}
+/* [v72] 경험치 보석 — 둥글고 반짝이는 부드러운 2D 벡터 카툰 보석(그라디언트 + 하이라이트 + 스파클) */
+function buildGemSprite(big) {
+  const S0 = 96, c = document.createElement('canvas'); c.width = c.height = S0;
+  const g = c.getContext('2d');
+  g.scale(S0 / 64, S0 / 64);
+  const gem = (pts) => {
+    g.beginPath();
+    g.moveTo((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2);
+    for (let i = 1; i <= pts.length; i++) {
+      const a = pts[i % pts.length], b = pts[(i + 1) % pts.length];
+      g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    }
+    g.closePath();
+  };
+  const shape = [[32, 7], [53, 24], [32, 57], [11, 24]];
+  const lg = g.createLinearGradient(12, 8, 52, 56);
+  lg.addColorStop(0, big ? '#d9ffe4' : '#c9ffd8');
+  lg.addColorStop(.42, big ? '#6ff09a' : '#62e58c');
+  lg.addColorStop(1, big ? '#1f9e52' : '#22a35a');
+  gem(shape); g.fillStyle = lg; g.fill();
+  g.save(); g.clip();
+  g.beginPath(); g.moveTo(32, 7); g.lineTo(11, 24); g.lineTo(32, 34); g.closePath();
+  g.fillStyle = 'rgba(255,255,255,.34)'; g.fill();
+  g.beginPath(); g.moveTo(32, 7); g.lineTo(53, 24); g.lineTo(32, 34); g.closePath();
+  g.fillStyle = 'rgba(9,80,40,.16)'; g.fill();
+  g.restore();
+  gem(shape); g.lineJoin = 'round'; g.lineWidth = 3.4; g.strokeStyle = '#0e6b31'; g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.92)';
+  g.beginPath(); g.ellipse(24, 19, 4.6, 2.9, -0.7, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(18, 28, 1.7, 0, Math.PI * 2); g.fill();
+  g.save(); g.translate(46, 14); g.fillStyle = 'rgba(255,255,255,.95)';
+  g.beginPath();
+  g.moveTo(0, -7); g.quadraticCurveTo(1.4, -1.4, 7, 0); g.quadraticCurveTo(1.4, 1.4, 0, 7);
+  g.quadraticCurveTo(-1.4, 1.4, -7, 0); g.quadraticCurveTo(-1.4, -1.4, 0, -7); g.closePath(); g.fill();
+  g.restore();
+  return c;
+}
+function sprGem(big) {
+  if (big) return _sprGemBig || (_sprGemBig = buildGemSprite(true));
+  return _sprGem || (_sprGem = buildGemSprite(false));
 }
 /* 선형 그라디언트는 좌표가 사용 시점의 변환(CTM)을 따르므로 한 번 만들어 재사용한다 */
 function linGrad(key, x0, y0, x1, y1, stops) {
@@ -1840,14 +1941,15 @@ function draw() {
   if (S.shake > 0) {
     ctx.translate((Math.random() - 0.5) * S.shake * 2, (Math.random() - 0.5) * S.shake * 2);
   }
-  const hasFar = drawParallaxLayer('far', IMG.bgFar, 14);
-  const hasMid = drawParallaxLayer('mid', IMG.bgMid, 92);
+  const th = MAP_THEMES[MAP_THEME] || MAP_THEMES.yellowturban;
+  const hasFar = drawParallaxLayer('far', IMG[th.far], 14);
+  const hasMid = drawParallaxLayer('mid', IMG[th.mid], 92);
   if (!hasMid && !hasFar) {
     if (bg) ctx.drawImage(bg, 0, 0, W, H);
     drawFieldDecor();
   }
   // 사이드 구조물(목책·깃발·풀숲)은 적·보석·플레이어·투사체보다 아래(배경 레이어)에 깐다 — 몹 위에 떠 보이지 않게
-  drawParallaxLayer('near', IMG.bgNear, 128);
+  drawParallaxLayer('near', IMG[th.near], 128);
   drawSpeedLines();
   const p = S.player;
 
@@ -1862,17 +1964,19 @@ function draw() {
     }
     ctx.globalAlpha = 1;
   }
-  // 경험치 보석 ([v58] shadowBlur 제거 → 캐시 발광 스프라이트 반투명 1겹)
+  // 경험치 보석 ([v72] 둥글고 반짝이는 부드러운 2D 벡터 카툰 보석 — 캐시 발광 + 캐시 보석 스프라이트)
   if (S.gems.length) {
     const gemGlow = sprGemGlow();
     for (const g of S.gems) {
-      const s = g.v > 5 ? 11 : 7;
-      const gr = s * 2.1;
-      ctx.save(); ctx.translate(g.x, g.y);
+      const big = g.v > 5;
+      const gr = big ? 27 : 19;
+      const gs = big ? 26 : 18;
+      const bobG = Math.sin(S.t * 5 + g.x * 0.05) * 1.2;
+      ctx.save(); ctx.translate(g.x, g.y + bobG);
+      ctx.globalCompositeOperation = 'lighter';
       ctx.drawImage(gemGlow, -gr, -gr, gr * 2, gr * 2);
-      ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = '#7bf79a'; ctx.strokeStyle = '#0f7a34'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.rect(-s / 2, -s / 2, s, s); ctx.fill(); ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(sprGem(big), -gs / 2, -gs / 2, gs, gs);
       ctx.restore();
     }
   }
@@ -1927,14 +2031,8 @@ function draw() {
     }
     const hit = e.hitT || 0;
     const elastic = 1 + Math.sin(hit * Math.PI) * .2;
-    // 짙은 타원형 바닥 그림자(바깥 옅은 확산 + 안쪽 진한 그림자)
-    ctx.save();
-    ctx.fillStyle = '#120a03';
-    ctx.globalAlpha = .22;
-    ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 1.0, e.r * 1.35, e.r * .48, 0, 0, 7); ctx.fill();
-    ctx.globalAlpha = .42;
-    ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 1.0, e.r * .95, e.r * .32, 0, 0, 7); ctx.fill();
-    ctx.restore();
+    // [v72] 부드러운 발밑 타원 그림자(radial gradient) — 졸병·궁수·창병·정예·보스 공통
+    drawSoftShadow(e.x, e.y + e.r * 1.0, e.r * 1.62, e.r * .62, isBoss ? 0.95 : 0.88);
     // [v70] 돌격 속도선 — 졸병·창병이 가속 구간에 있을 때 몸 뒤쪽(위)으로 짧은 잔선
     if (!isBoss && dash > 0.45 && !winding) {
       ctx.save();
@@ -1952,14 +2050,18 @@ function draw() {
       ctx.scale(elastic * sx, (1 / Math.sqrt(elastic)) * sy);
       ctx.drawImage(img, -size / 2, -size / 2, size, size);
       if ((e.hitFlash || 0) > 0.02) {
-        // 타격 순간 흰 번쩍임(hitFlash) — 연타로 적이 하얗게 날아가지 않도록 옅게만
+        // [v72] 타격 순간 부드러운 흰 글로우 + 둥근 흰 링(캐시 radial 스프라이트, 하드 도형 대신)
         const f = Math.min(1, e.hitFlash);
-        ctx.globalAlpha = 0.42 * f;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(0, 0, size * 0.44, 0, 7); ctx.fill();
-        ctx.globalAlpha = 0.55 * f;
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.arc(0, 0, size * 0.5, 0, 7); ctx.stroke();
+        const hs = size * 1.28;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.50 * f;
+        ctx.drawImage(sprHitGlow(), -hs / 2, -hs / 2, hs, hs);
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = 0.60 * f;
+        ctx.drawImage(sprRing('#ffffff'), -hs / 2, -hs / 2, hs, hs);
+        ctx.restore();
       }
       ctx.restore();
     } else { ctx.fillStyle = '#FFD93D'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 7); ctx.fill(); }
@@ -1982,40 +2084,31 @@ function draw() {
   }
   // [v57] 적 발사 전 예고(일반=무기 끝 흰 섬광 · 보스 조준=얇은 빨간 예고선) → 처치 링보다 위, 탄보다 아래
   drawTelegraphs();
-  // 처치 터짐 링(흰 원) — [v58] shadowBlur 제거 → 반투명 넓은 흰 테두리 1겹으로 발광 대체
+  // [v72] 처치 터짐 링 — 캐시한 부드러운 둥근 흰 링 스프라이트 + 글로우(거친 stroke 대신)
   for (const rg of S.rings) {
     const k = Math.min(1, rg.t / rg.life);
     const rr = rg.r0 + (rg.r1 - rg.r0) * k;
-    const lw = Math.max(1.6, 3.4 * (1 - k));
+    const fade = Math.max(0, 1 - k);
     ctx.save();
-    ctx.globalAlpha = Math.max(0, 1 - k) * 0.35;
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = lw * 2.6;
-    ctx.beginPath(); ctx.arc(rg.x, rg.y, rr, 0, 7); ctx.stroke();
-    ctx.globalAlpha = Math.max(0, 1 - k);
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = lw;
-    ctx.beginPath(); ctx.arc(rg.x, rg.y, rr, 0, 7); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,' + (0.14 * (1 - k)).toFixed(2) + ')';
-    ctx.beginPath(); ctx.arc(rg.x, rg.y, rr * 0.55, 0, 7); ctx.fill();
+    ctx.globalAlpha = fade * 0.95;
+    ctx.drawImage(sprRing('#ffffff'), rg.x - rr, rg.y - rr, rr * 2, rr * 2);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = fade * 0.30;
+    ctx.drawImage(sprHitGlow(), rg.x - rr * 0.9, rg.y - rr * 0.9, rr * 1.8, rr * 1.8);
     ctx.restore();
   }
-  // [D51 청룡언월도] 범위 충격 파동 (확장하는 금록색 파동 링) — [v58] 그라디언트 스프라이트 캐시 + shadowBlur 제거
+  // [D51 청룡언월도] 범위 충격 파동 (확장하는 금록색 둥근 파동 링) — [v72] 캐시 스프라이트 2겹
   for (const sh of S.shocks || []) {
     const k = Math.min(1, sh.t / sh.life), ease = 1 - (1 - k) * (1 - k);
     const rr = sh.r * (0.25 + 0.75 * ease);
-    const lw = Math.max(1.8, 4.5 * (1 - k));
+    const fade = Math.max(0, 1 - k);
     ctx.save();
-    ctx.globalAlpha = Math.max(0, 1 - k);
     ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = fade;
     ctx.drawImage(sprShock(sh.stack), sh.x - rr, sh.y - rr, rr * 2, rr * 2);
-    ctx.strokeStyle = '#ffd93d'; ctx.lineWidth = lw;
-    ctx.beginPath(); ctx.arc(sh.x, sh.y, rr, 0, 7); ctx.stroke();
-    // shadowBlur 대체: 반투명 넓은 금색 테두리 1겹
-    ctx.globalAlpha = Math.max(0, 1 - k) * 0.32;
-    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = lw * 2.6;
-    ctx.beginPath(); ctx.arc(sh.x, sh.y, rr, 0, 7); ctx.stroke();
-    ctx.globalAlpha = Math.max(0, 1 - k);
-    ctx.strokeStyle = '#4fd47a'; ctx.lineWidth = Math.max(1.2, 2.4 * (1 - k));
-    ctx.beginPath(); ctx.arc(sh.x, sh.y, rr * 0.72, 0, 7); ctx.stroke();
+    ctx.drawImage(sprRing('#ffe066'), sh.x - rr, sh.y - rr, rr * 2, rr * 2);
+    ctx.globalAlpha = fade * 0.75;
+    ctx.drawImage(sprRing('#4fd47a'), sh.x - rr * 0.72, sh.y - rr * 0.72, rr * 1.44, rr * 1.44);
     ctx.restore();
   }
   // 타격 파편
@@ -2040,14 +2133,8 @@ function draw() {
   // [v58] 장수 오라: 캐시 스프라이트(타원 스케일) — 매 프레임 createRadialGradient 제거
   const arx = 34 * pulse, ary = 19 * pulse;
   ctx.drawImage(sprAura(), p.x - arx, p.y + 8 - ary, arx * 2, ary * 2);
-  // 장수 발밑 짙은 타원형 바닥 그림자
-  ctx.save();
-  ctx.fillStyle = '#0d0702';
-  ctx.globalAlpha = .20;
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 21, 27, 10, 0, 0, 7); ctx.fill();
-  ctx.globalAlpha = .42;
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 21, 20, 7.5, 0, 0, 7); ctx.fill();
-  ctx.restore();
+  // [v72] 장수 발밑 부드러운 타원 그림자(radial gradient 캐시 스프라이트)
+  drawSoftShadow(p.x, p.y + 22, 33, 13, 0.95);
   // 관우 4포즈: 공격 포즈(atkPose) → 이동 중 walk1↔walk2 교차 → 대기(idle)
   let pimg = IMG[GENERALS[heroIdx].img];
   if (GENERALS[heroIdx].img === 'guanyu') {
