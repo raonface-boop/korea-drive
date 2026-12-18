@@ -1121,7 +1121,7 @@ function update(dt) {
     b.x += b.vx * edt; b.y += b.vy * edt;
     if (!b.trail) b.trail = [];
     b.trailT = (b.trailT || 0) + edt;
-    if (b.trailT >= 0.028) { b.trailT = 0; b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 8) b.trail.shift(); }
+    if (b.trailT >= 0.034) { b.trailT = 0; b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 6) b.trail.shift(); }
     if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r && S.hurtCd <= 0) { hurt(b.dmg || 38); S.hurtCd = 0.45; b.dead = true; }
   }
   S.ebullets = S.ebullets.filter((b) => !b.dead && b.x > -60 && b.x < W + 60 && b.y < H + 40 && b.y > -40);
@@ -1595,29 +1595,31 @@ function drawTelegraphs() {
     const k = Math.max(0, Math.min(1, 1 - e.wind / (e.windMax || 1)));   // 0(예고 시작) → 1(발사 직전)
     const blink = 0.72 + 0.28 * Math.sin(S.t * 30);                      // 깜빡임(최소 0.44 — 항상 보이게)
     const alpha = (0.6 + 0.4 * k) * blink;
-    const ray = (ang, len, w, a) => {
+    const ray = (ang, len, w, a, light) => {
       const x2 = e.x + Math.cos(ang) * len, y2 = e.y + Math.sin(ang) * len;
       ctx.save();
       ctx.lineCap = 'round';
-      // 위험 통로(붉은 반투명 띠 + 발광)
-      ctx.globalAlpha = Math.min(1, a * 0.34);
-      ctx.strokeStyle = '#ff2b1f'; ctx.lineWidth = w * 3.4 + 4;
-      ctx.shadowColor = '#ff2b1f'; ctx.shadowBlur = 14;
+      // 위험 통로(붉은 반투명 띠 — shadowBlur 없이 넓은 반투명 선으로 발광 효과)
+      ctx.globalAlpha = Math.min(1, a * 0.30);
+      ctx.strokeStyle = '#ff3a22'; ctx.lineWidth = w * 3.2 + 5;
       ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
-      ctx.shadowBlur = 0;
-      // 검은 외곽선
-      ctx.globalAlpha = Math.min(1, a * 0.72);
-      ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = w + 4.5;
-      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
+      if (!light) {
+        // 검은 외곽선
+        ctx.globalAlpha = Math.min(1, a * 0.72);
+        ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = w + 4.5;
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
+      }
       // 붉은 몸통(행진하는 점선)
       ctx.globalAlpha = Math.min(1, a);
       ctx.strokeStyle = '#ff2b1f'; ctx.lineWidth = w;
       ctx.setLineDash([16, 8]); ctx.lineDashOffset = -S.t * 140;
       ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
-      // 밝은 심
-      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = Math.max(1.4, w * 0.36);
-      ctx.setLineDash([16, 8]); ctx.lineDashOffset = -S.t * 140;
-      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
+      if (!light) {
+        // 밝은 심
+        ctx.strokeStyle = '#ffe066'; ctx.lineWidth = Math.max(1.4, w * 0.36);
+        ctx.setLineDash([16, 8]); ctx.lineDashOffset = -S.t * 140;
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
+      }
       ctx.restore();
     };
     ctx.save();
@@ -1625,7 +1627,7 @@ function drawTelegraphs() {
     else if (e.pattern === 'rock') ray(e.aimA, 280, 3.6, alpha * 0.85);
     else if (e.pattern === 'shock') { ray(e.aimA - 0.26, 1100, 5, alpha * 0.8); ray(e.aimA, 1100, 6.5, alpha); ray(e.aimA + 0.26, 1100, 5, alpha * 0.8); }
     else if (e.pattern === 'boss') {
-      for (let i = 0; i < e.ringN; i++) ray(e.ringOff + i / e.ringN * Math.PI * 2, 190, 4, alpha * 0.75);
+      for (let i = 0; i < e.ringN; i++) ray(e.ringOff + i / e.ringN * Math.PI * 2, 190, 4, alpha * 0.8, true);
       if (S.wave >= 10) for (let i = -1; i <= 1; i++) ray(e.aimA + i * 0.22, 1100, 6, alpha);
       ctx.globalAlpha = Math.min(1, alpha);
       ctx.strokeStyle = '#ff2b1f'; ctx.lineWidth = 5;
@@ -1644,18 +1646,31 @@ function drawTelegraphs() {
     ctx.restore();
   }
 }
+/* [v54] 적 탄 발광 스프라이트(1회 캐시) — 탄마다 그라디언트를 새로 만들지 않아 부하 절감 */
+let _enemyGlowCv = null;
+function enemyGlowSprite() {
+  if (_enemyGlowCv) return _enemyGlowCv;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const rad = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+  rad.addColorStop(0, 'rgba(255,230,140,.9)'); rad.addColorStop(.4, 'rgba(255,110,50,.5)'); rad.addColorStop(1, 'rgba(255,60,20,0)');
+  g.fillStyle = rad; g.fillRect(0, 0, 64, 64);
+  _enemyGlowCv = c; return c;
+}
 /* [v52] 적 탄 렌더: 굵은 검은 테두리 + 선명한 색 + 발광 + 꼬리 잔상 */
 function drawEnemyBullet(b) {
   const ang = Math.atan2(b.vy, b.vx);
   const r = b.r || 9;
+  const glow = enemyGlowSprite();
   ctx.save();
   // 꼬리 잔상 (지나온 자리)
   if (b.trail && b.trail.length > 1) {
     ctx.save(); ctx.lineCap = 'round';
-    for (let i = 1; i < b.trail.length; i++) {
-      const p0 = b.trail[i - 1], p1 = b.trail[i], f = i / b.trail.length;
+    const tr = b.trail, n = tr.length;
+    ctx.strokeStyle = b.kind === 'rock' ? '#ffe0a0' : b.kind === 'arrow' ? '#ff5a3c' : '#ff8a3c';
+    for (let i = 1; i < n; i++) {
+      const p0 = tr[i - 1], p1 = tr[i], f = i / n;
       ctx.globalAlpha = 0.08 + 0.4 * f;
-      ctx.strokeStyle = b.kind === 'rock' ? '#ffe0a0' : b.kind === 'arrow' ? '#ff5a3c' : '#ff8a3c';
       ctx.lineWidth = r * (0.35 + 0.85 * f);
       ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
     }
@@ -1664,9 +1679,7 @@ function drawEnemyBullet(b) {
   if (b.kind === 'arrow') {
     ctx.translate(b.x, b.y); ctx.rotate(ang);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const gl = ctx.createRadialGradient(0, 0, 1, 0, 0, 26);
-    gl.addColorStop(0, 'rgba(255,120,70,.55)'); gl.addColorStop(1, 'rgba(255,60,30,0)');
-    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, 26, 0, 7); ctx.fill();
+    ctx.drawImage(glow, -26, -26, 52, 52);
     ctx.restore();
     const body = () => { ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(6, -7); ctx.lineTo(-17, -5); ctx.lineTo(-17, 5); ctx.lineTo(6, 7); ctx.closePath(); };
     ctx.lineJoin = 'round';
@@ -1688,9 +1701,7 @@ function drawEnemyBullet(b) {
   } else {
     // 충격구/보스 구체: 발광 + 굵은 검은 링 + 밝은 심 + 회전 고리
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, r * 2.7);
-    g.addColorStop(0, 'rgba(255,230,140,.65)'); g.addColorStop(.45, 'rgba(255,110,50,.4)'); g.addColorStop(1, 'rgba(255,60,20,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, r * 2.7, 0, 7); ctx.fill();
+    ctx.drawImage(glow, b.x - r * 2.7, b.y - r * 2.7, r * 5.4, r * 5.4);
     ctx.restore();
     ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 7); ctx.fillStyle = '#ff6a2a'; ctx.fill();
     ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = 4.5; ctx.stroke();
