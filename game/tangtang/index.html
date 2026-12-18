@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#F4F1DE">
+<meta name="theme-color" content="#F3E2B8">
 <title>삼국질주기 — 제1장 황건적 토벌 (184년)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=61">
+<link rel="stylesheet" href="style.css?v=62">
 </head>
 <body>
 <div id="frame">
@@ -31,34 +31,31 @@
         </div>
       </div>
       <div class="res gold">
-        <span class="resIcon" data-ic="coin"></span>
+        <img class="resIcon" src="./assets/ui/icon_gold.webp" alt="">
         <b id="goldTxt">12,345</b>
         <button class="plus" data-plus="gold" aria-label="금화 충전">+</button>
       </div>
       <div class="res jade">
-        <span class="resIcon" data-ic="gem"></span>
+        <img class="resIcon" src="./assets/ui/icon_jade.webp" alt="">
         <b id="diamondTxt">0</b>
       </div>
     </div>
 
     <div class="heroStage">
-      <div class="stageSky" aria-hidden="true"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i><i class="hill h1"></i><i class="hill h2"></i><i class="ground"></i></div>
-      <div class="stageFrame" aria-hidden="true"></div>
-
       <div class="weaponTag" id="genWeapon">청룡언월도 · 뇌</div>
 
       <div class="quickMenu">
-        <button class="qmBtn" data-qm="업적"><span class="qmIcon" data-ic="trophy"></span><b>업적</b></button>
-        <button class="qmBtn" data-qm="퀘스트"><span class="qmIcon" data-ic="scroll"></span><b>퀘스트</b></button>
-        <button class="qmBtn" data-qm="이벤트"><span class="qmIcon" data-ic="gift"></span><b>이벤트</b></button>
+        <button class="qmBtn" data-qm="업적"><img class="qmIcon" src="./assets/ui/icon_trophy.webp" alt=""><b>업적</b></button>
+        <button class="qmBtn" data-qm="퀘스트"><img class="qmIcon" src="./assets/ui/icon_scroll.webp" alt=""><b>퀘스트</b></button>
+        <button class="qmBtn" data-qm="이벤트"><img class="qmIcon" src="./assets/ui/icon_gift.webp" alt=""><b>이벤트</b></button>
         <button class="qmBtn" id="settingsBtn" aria-label="설정"><span class="qmIcon" data-ic="gear"></span><b>설정</b></button>
       </div>
 
       <button class="arrow left" id="prevGen" aria-label="이전 장수">
-        <svg viewBox="0 0 48 56" aria-hidden="true"><path d="M38 4 L12 28 L38 52 Z" fill="#FFD93D" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 48 56" aria-hidden="true"><path d="M38 4 L12 28 L38 52 Z" fill="#FFD93D" stroke="#2a1708" stroke-width="5" stroke-linejoin="round"/></svg>
       </button>
       <button class="arrow right" id="nextGen" aria-label="다음 장수">
-        <svg viewBox="0 0 48 56" aria-hidden="true"><path d="M10 4 L36 28 L10 52 Z" fill="#FFD93D" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 48 56" aria-hidden="true"><path d="M10 4 L36 28 L10 52 Z" fill="#FFD93D" stroke="#2a1708" stroke-width="5" stroke-linejoin="round"/></svg>
       </button>
 
       <div class="heroArt" id="heroArt">
@@ -87,22 +84,22 @@
     </div>
 
     <div class="lobbyActions">
-      <button class="actBtn blue" id="patrolBtn"><span class="actIcon" data-ic="map"></span><b>순찰</b></button>
-      <button class="actBtn red" id="sortie"><span class="actIcon" data-ic="swords"></span><b>출진</b></button>
+      <button class="actBtn patrol" id="patrolBtn"><span class="actIcon" data-ic="map"></span><b>순찰</b></button>
+      <button class="actBtn battle" id="sortie"><span class="actIcon" data-ic="swords"></span><b>출진</b></button>
     </div>
 
     <div class="stageMeta">
       <span class="metaPower"><span data-ic="swords"></span>5,000</span>
-      <span class="metaReward"><span data-ic="coin"></span>x2,000</span>
-      <span class="metaReward"><span data-ic="gem"></span>x500</span>
-      <span class="metaChest" data-ic="chest"></span>
+      <span class="metaReward"><img src="./assets/ui/icon_gold.webp" alt="">x2,000</span>
+      <span class="metaReward"><img src="./assets/ui/icon_jade.webp" alt="">x500</span>
+      <img class="metaChest" src="./assets/ui/icon_chest_free.webp" alt="">
     </div>
 
     <nav class="tabs">
-      <button class="tab" data-tab="shop"><span class="tabIcon red" data-ic="shop"></span><b>상점</b></button>
-      <button class="tab" data-tab="gear"><span class="tabIcon blue" data-ic="armor"></span><b>장비</b></button>
-      <button class="tab" data-tab="hero"><span class="tabIcon green" data-ic="general"></span><b>장수</b></button>
-      <button class="tab" data-tab="book"><span class="tabIcon gold" data-ic="book"></span><b>도감</b></button>
+      <button class="tab" data-tab="shop"><img class="tabImg" src="./assets/ui/tab_shop.webp" alt=""><b>상점</b></button>
+      <button class="tab" data-tab="gear"><img class="tabImg" src="./assets/ui/tab_gear.webp" alt=""><b>장비</b></button>
+      <button class="tab" data-tab="hero"><img class="tabImg" src="./assets/ui/tab_hero.webp" alt=""><b>장수</b></button>
+      <button class="tab" data-tab="book"><img class="tabImg" src="./assets/ui/tab_book.webp" alt=""><b>도감</b></button>
     </nav>
   </section>
 
@@ -130,8 +127,11 @@
       <span class="srOnly" id="expNum">0/7</span>
     </div>
     <div class="bossRow hidden" id="bossRow">
-      <span class="bossTag" id="bossName">정원지</span>
-      <div class="track boss"><div class="fill" id="bossFill"></div></div>
+      <span class="bossSkull" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 6 c15 0 24 10 24 23 0 9 -5 13 -7 15 v10 h-34 v-10 c-2 -2 -7 -6 -7 -15 0 -13 9 -23 24 -23 Z" fill="#f5e9c8" stroke="#2a1708" stroke-width="5" stroke-linejoin="round"/><circle cx="22" cy="30" r="6" fill="#2a1708"/><circle cx="42" cy="30" r="6" fill="#2a1708"/><path d="M28 43 h8 l-4 6 z" fill="#2a1708"/><path d="M25 52 v6 M32 52 v6 M39 52 v6" stroke="#2a1708" stroke-width="3.4"/></svg></span>
+      <div class="bossBarWrap">
+        <span class="bossTag" id="bossName">정원지</span>
+        <div class="track boss"><div class="fill" id="bossFill"></div></div>
+      </div>
     </div>
 
     <div class="slotPanel" id="slotPanel"></div>
@@ -139,21 +139,29 @@
 
     <div class="slowTag hidden" id="slowTag">천천히 · 손을 떼면 느려진다</div>
     <div class="dragHint" id="dragHint">화면 아무 데나 끌어서 이동</div>
-    <div class="banner hidden" id="banner"><span>강적 출현</span></div>
+    <div class="banner hidden" id="banner">
+      <div class="bannerStripe top"></div>
+      <div class="bannerBody">
+        <div class="bannerWarn">⚠ 보스 출현!</div>
+        <small>BOSS WARNING</small>
+        <div class="bannerName" id="bannerName">황건 대장 정원지</div>
+      </div>
+      <div class="bannerStripe bottom"></div>
+    </div>
   </section>
 
   <!-- ===================== 화면 3 · 레벨업 ===================== -->
   <div id="levelup" class="overlay hidden">
-    <div class="ribbon">
-      <svg class="ribbonSvg" viewBox="0 0 420 132" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M8 66 L64 40 L64 6 L356 6 L356 40 L412 66 L356 92 L356 126 L64 126 L64 92 Z" fill="#c3111b" stroke="#6d0007" stroke-width="6" stroke-linejoin="round"/>
-        <path d="M70 66 L64 40 L356 40 L350 66 L356 92 L64 92 Z" fill="#e8402e" opacity=".75"/>
-      </svg>
-      <span class="ribbonTxt">전술 선택!</span>
+    <div class="ribbon goldRibbon">
+      <i class="ribbonTail left"></i>
+      <i class="ribbonTail right"></i>
+      <div class="ribbonBand"><span class="ribbonTxt">레벨 업!</span></div>
       <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
     </div>
-    <div class="cards" id="levelCards"></div>
-    <div class="overlayFoot">원하는 전술을 선택하세요!</div>
+    <div class="luSub">무기 변형을 선택하세요</div>
+    <div class="luFrame">
+      <div class="cards" id="levelCards"></div>
+    </div>
   </div>
 
   <!-- ===================== 화면 4 · 보급 룰렛 ===================== -->
@@ -168,68 +176,90 @@
       </div>
     </div>
     <div class="rouletteMsg" id="rouletteMsg"></div>
-    <button class="glossBtn green big" id="rouletteBtn">보급 받기!</button>
+    <button class="d44Btn green big" id="rouletteBtn">보급 받기!</button>
   </div>
 
   <!-- ===================== 일시정지 ===================== -->
   <div id="pause" class="overlay hidden">
-    <div class="parchment pauseCard">
-      <h2 class="pTitle">일시정지</h2>
-      <button class="glossBtn orange" id="resumeBtn">계속하기</button>
-      <button class="glossBtn ghost" id="quitBtn">로비로 나가기</button>
+    <div class="d44Panel pauseCard">
+      <div class="d44Ribbon blue"><i></i><span>일시정지</span><i></i></div>
+      <div class="pauseInner">
+        <div class="pSechead">현재 보유 무기</div>
+        <div class="pUnique" id="pauseUnique"></div>
+        <div class="pSlots" id="pauseSlots"></div>
+      </div>
+      <div class="pauseToggles">
+        <label class="pToggle"><span>효과음</span><input type="checkbox" id="pauseSfx" checked><i></i></label>
+        <label class="pToggle"><span>배경음</span><input type="checkbox" id="pauseBgm" checked><i></i></label>
+      </div>
+      <div class="pauseBtns">
+        <button class="d44Btn green" id="resumeBtn">계속하기</button>
+        <button class="d44Btn blue" id="restartBtn">다시 시작</button>
+        <button class="d44Btn red" id="quitBtn">로비로</button>
+      </div>
     </div>
   </div>
 
   <!-- ===================== 부활 ===================== -->
   <div id="revive" class="overlay hidden">
-    <div class="parchment pauseCard">
-      <h2 class="pTitle">화타가 왔다</h2>
+    <div class="d44Panel pauseCard">
+      <div class="d44Ribbon red"><i></i><span>화타가 왔다</span><i></i></div>
       <p class="pDesc">한 판에 한 번, 체력 60%로 다시 일어난다.</p>
-      <button class="glossBtn green" id="reviveBtn">부활하기</button>
-      <button class="glossBtn ghost" id="giveupBtn">부활 없이 종료</button>
+      <div class="pauseBtns">
+        <button class="d44Btn green" id="reviveBtn">부활하기</button>
+        <button class="d44Btn red" id="giveupBtn">부활 없이 종료</button>
+      </div>
     </div>
   </div>
 
   <!-- ===================== 결과 ===================== -->
   <div id="result" class="overlay hidden">
-    <div class="parchment resultCard">
-      <h2 class="pTitle" id="resultTitle">황건적 토벌 성공</h2>
-      <p class="pDesc" id="resultFlavor"></p>
+    <div class="d44Panel resultCard" id="resultCard">
+      <div class="d44Ribbon red resultRibbon"><i></i><span id="resultTitle">승리!</span><i></i></div>
+      <div class="resultScroll"><span id="resultFlavor">1-1 황건적 토벌</span></div>
       <ul class="stats" id="resultStats"></ul>
+      <div class="rewardBox">
+        <div class="rewardHead">획득 보상</div>
+        <div class="rewardRow" id="resultRewards"></div>
+      </div>
       <div class="row2">
-        <button class="glossBtn orange" id="againBtn">다시 출진</button>
-        <button class="glossBtn ghost" id="toLobbyBtn">로비로</button>
+        <button class="d44Btn blue" id="toLobbyBtn">로비로</button>
+        <button class="d44Btn red" id="againBtn">다시 도전</button>
       </div>
     </div>
   </div>
 
   <!-- ===================== 탭 시트 ===================== -->
   <div id="sheet" class="overlay hidden">
-    <div class="parchment sheetCard" id="sheetCard">
-      <div class="sheetHead">
-        <h2 class="pTitle" id="sheetTitle">상점</h2>
-        <button class="xBtn dark" id="sheetClose" aria-label="닫기">✕</button>
+    <div class="sheetCard" id="sheetCard">
+      <div class="sheetFrame">
+        <div class="sheetHead">
+          <button class="backBtn" id="sheetClose" aria-label="뒤로">◀</button>
+          <h2 class="pTitle" id="sheetTitle">상점</h2>
+          <div class="headOrn left" aria-hidden="true">❖</div>
+          <div class="headOrn right" aria-hidden="true">❖</div>
+        </div>
+        <div class="sheetBody" id="sheetBody"></div>
       </div>
-      <div class="sheetBody" id="sheetBody"></div>
     </div>
   </div>
 
   <!-- ===================== 설정 ===================== -->
   <div id="settings" class="overlay hidden">
-    <div class="parchment pauseCard">
-      <h2 class="pTitle">설정</h2>
+    <div class="d44Panel pauseCard">
+      <div class="d44Ribbon blue"><i></i><span>설정</span><i></i></div>
       <label class="toggle"><span>배경 음악</span><input type="checkbox" id="setBgm" checked><i></i></label>
       <label class="toggle"><span>효과음</span><input type="checkbox" id="setSfx" checked><i></i></label>
       <label class="toggle"><span>진동</span><input type="checkbox" id="setVib"><i></i></label>
       <p class="pDesc small" id="dragRecords">기록 보기: 아직 기록 없음</p>
       <p class="pDesc small">삼국지 탕탕 v2 · 제1장 체험판<br>세로형 · 변형 8종 15웨이브</p>
-      <button class="glossBtn orange" id="settingsClose">닫기</button>
+      <button class="d44Btn gold" id="settingsClose">닫기</button>
     </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
 </div>
 <script src="sfx.js?v=1"></script>
-<script src="game.js?v=61"></script>
+<script src="game.js?v=62"></script>
 <div id="fps" style="position:fixed;right:8px;bottom:8px;font-size:11px"></div></body>
 </html>

@@ -293,15 +293,16 @@ function bindSheet(kind, body) {
   }
 }
 function shopHTML() {
+  const ui = (n, cls = 'dealArt') => `<img class="${cls}" src="assets/ui/${n}.webp" alt="">`;
   const deal = [
-    { ic: 'potion', name: '회복약', price: 100, cur: 'coin' },
-    { ic: 'sword', name: '청룡도', price: 1200, cur: 'coin' },
-    { ic: 'jade', name: '옥패', price: 50, cur: 'jade' }
+    { ic: 'icon_potion', name: '회복약', price: 100, cur: 'gold' },
+    { ic: 'icon_sword', name: '청룡도', price: 1200, cur: 'gold' },
+    { ic: 'icon_jade_token', name: '옥패', price: 50, cur: 'jade' }
   ];
   const deals = deal.map((d) => `<button class="dealCard" data-shop="${d.name}">
       <b class="dealName">${d.name}</b>
-      <span class="dealArt" data-ic="${d.ic}"></span>
-      <span class="priceTag ${d.cur}"><i data-ic="${d.cur === 'coin' ? 'coin' : 'jade'}"></i>${fmt(d.price)}</span>
+      <span class="dealArtWrap">${ui(d.ic)}</span>
+      <span class="priceTag ${d.cur}">${ui(d.cur === 'gold' ? 'icon_gold' : 'icon_jade', 'curIcon')}${fmt(d.price)}</span>
     </button>`).join('');
   return `
     <div class="shopSec">
@@ -312,19 +313,19 @@ function shopHTML() {
       <div class="secRibbon red">보물 상자</div>
       <div class="chestRow">
         <div class="chestCard gold">
-          <b>황금 상자</b>
-          <span class="chestArt" data-ic="chest"></span>
+          <b class="chestName">황금 상자</b>
+          <span class="chestArtWrap">${ui('icon_chest_free', 'chestArt')}</span>
           <div class="chestBtns">
-            <button class="buyBtn gold" data-shop="황금 상자 1회 열기">1회 열기<small>무료 / <i data-ic="coin"></i>10</small></button>
-            <button class="buyBtn gold" data-shop="황금 상자 10회 열기">10회 열기<small><i data-ic="coin"></i>90</small></button>
+            <button class="buyBtn gold" data-shop="황금 상자 1회 열기"><span>1회 열기</span><small>무료 / ${ui('icon_gold', 'curIcon')}10</small></button>
+            <button class="buyBtn gold" data-shop="황금 상자 10회 열기"><span>10회 열기</span><small>${ui('icon_gold', 'curIcon')}90</small></button>
           </div>
         </div>
         <div class="chestCard jade">
-          <b>비취 상자</b>
-          <span class="chestArt" data-ic="chest"></span>
+          <b class="chestName">비취 상자</b>
+          <span class="chestArtWrap">${ui('icon_chest_jade', 'chestArt')}</span>
           <div class="chestBtns">
-            <button class="buyBtn jade" data-shop="비취 상자 1회 열기">1회 열기<small><i data-ic="jade"></i>200</small></button>
-            <button class="buyBtn jade" data-shop="비취 상자 10회 열기">10회 열기<small><i data-ic="jade"></i>1800</small></button>
+            <button class="buyBtn jade" data-shop="비취 상자 1회 열기"><span>1회 열기</span><small>${ui('icon_jade', 'curIcon')}200</small></button>
+            <button class="buyBtn jade" data-shop="비취 상자 10회 열기"><span>10회 열기</span><small>${ui('icon_jade', 'curIcon')}1800</small></button>
           </div>
         </div>
       </div>
@@ -332,43 +333,50 @@ function shopHTML() {
     <div class="shopSec">
       <div class="secRibbon red">비취 충전</div>
       <div class="jadeRow">
-        <button class="jadeCard" data-shop="비취 주머니"><b>비취 주머니</b><span class="jadeArt" data-ic="jade"></span><em>1,500원</em></button>
-        <button class="jadeCard" data-shop="비취 상자"><b>비취 상자</b><span class="jadeArt" data-ic="chest"></span><em>6,000원</em></button>
-        <button class="jadeCard" data-shop="매일 광고"><b>매일 광고</b><span class="jadeArt" data-ic="gift"></span><em>무료 획득</em></button>
+        <button class="jadeCard" data-shop="비취 주머니"><b>비취 주머니</b><span class="jadeArtWrap">${ui('icon_jade_bag', 'jadeArt')}</span><em>1,500원</em></button>
+        <button class="jadeCard" data-shop="비취 상자"><b>비취 상자</b><span class="jadeArtWrap">${ui('icon_chest_jade', 'jadeArt')}</span><em>6,000원</em></button>
+        <button class="jadeCard" data-shop="매일 광고"><b>매일 광고</b><span class="jadeArtWrap">${ui('icon_ad', 'jadeArt')}</span><em>무료 획득</em></button>
       </div>
     </div>`;
 }
 function gearHTML() {
   const g = GENERALS[heroIdx];
   const slots = [
-    { ic: 'helmet', name: '투구', tone: 'blue' },
-    { ic: 'armor', name: '갑옷', tone: 'gold' },
-    { ic: 'boots', name: '신발', tone: 'red' },
-    { ic: 'gloves', name: '장갑', tone: 'green' }
+    { ic: 'equip_helm', name: '투구', rarity: 'rare', rank: '레어' },
+    { ic: 'equip_armor', name: '갑옷', rarity: 'unique', rank: '유니크' },
+    { ic: 'equip_boots', name: '신발', rarity: 'advanced', rank: '고급' },
+    { ic: 'equip_gloves', name: '장갑', rarity: 'rare', rank: '레어' }
   ];
-  const slotHTML = (sl) => `<div class="gearSlot ${sl.tone}"><span class="gsArt" data-ic="${sl.ic}"></span><div class="gsPlate">${sl.name}</div><em>미착용</em></div>`;
-  const vCards = VARIANTS.map((v) => `<div class="gCard tone-${v.tone}" data-kind="variant" title="${v.desc}">
+  const slotHTML = (sl) => `<div class="gearSlot r-${sl.rarity}">
+      <span class="gsArt"><img src="assets/ui/${sl.ic}.webp" alt="${sl.name}"></span>
+      <div class="gsPlate">${sl.name}</div>
+      <em>${sl.rank} · 미착용</em>
+    </div>`;
+  const rankOf = (tone) => tone === 'gold' ? ['unique', '유니크'] : tone === 'green' ? ['advanced', '고급'] : (tone === 'blue' || tone === 'purple') ? ['rare', '레어'] : ['common', '일반'];
+  const vCards = VARIANTS.map((v) => { const rk = rankOf(v.tone); return `<div class="gCard r-${rk[0]}" data-kind="variant" title="${v.desc}">
       <span class="gArt"><img src="${v.icon}" alt="${v.name}"></span>
-      <b>${v.name}</b><small>${v.tag}</small>
-    </div>`).join('');
-  const sCards = SUPPORTS.map((p) => `<div class="gCard tone-support" data-kind="support" title="${p.desc}">
+      <b>${v.name}</b><small>${v.tag}</small><i class="rankTag">${rk[1]}</i>
+    </div>`; }).join('');
+  const sCards = SUPPORTS.map((p) => `<div class="gCard r-common" data-kind="support" title="${p.desc}">
       <span class="gArt">${ICONS[p.icon] || ICONS.gem}</span>
-      <b>${p.name}</b><small>${p.owner}</small>
+      <b>${p.name}</b><small>${p.owner}</small><i class="rankTag">일반</i>
     </div>`).join('');
   return `
-    <div class="gearHero">
-      ${slotHTML(slots[0])}
-      <div class="gearChar"><img src="${SPRITE_SRC[g.img]}" alt="${g.name}"><b>${g.name}</b></div>
-      ${slotHTML(slots[1])}
-      ${slotHTML(slots[2])}
-      ${slotHTML(slots[3])}
+    <div class="gearHeroWrap">
+      <div class="gearHero">
+        ${slotHTML(slots[0])}
+        <div class="gearChar"><img src="${SPRITE_SRC[g.img]}" alt="${g.name}"><b>${g.name}</b></div>
+        ${slotHTML(slots[1])}
+        ${slotHTML(slots[2])}
+        ${slotHTML(slots[3])}
+      </div>
     </div>
     <div class="statChips">
       <span class="chip atk"><i data-ic="sword"></i>공격력 <b>220</b></span>
       <span class="chip hp"><i data-ic="heart"></i>체력 <b>1200</b></span>
     </div>
     <div class="gearList">
-      <div class="secRibbon dark">보유 장비 · 변형 보물</div>
+      <div class="gearListHead">보유 장비</div>
       <div class="filterRow">
         <button class="fChip on" data-filter="all">전체</button>
         <button class="fChip" data-filter="variant">변형 8종</button>
@@ -381,10 +389,12 @@ function gearHTML() {
 function heroSheetHTML() {
   const g = GENERALS[heroIdx];
   const kc = KINGDOM[heroIdx];
+  const KN = { green: '촉', blue: '위', red: '오' };
   const cards = HERO_ORDER.map((i) => {
     const h = GENERALS[i];
     const k = KINGDOM[i];
     return `<button class="heroCard k-${k} ${i === heroIdx ? 'sel' : ''}" data-hero="${i}">
+      <span class="hcKingdom k-${k}">${KN[k]}</span>
       <span class="hcStars">${starRow(3)}</span>
       <img src="${SPRITE_SRC[h.img]}" alt="${h.name}">
       <span class="hcPlate">${h.name}</span>
@@ -417,6 +427,12 @@ const CODEX_BOSSES = [
   { name: '파재', known: false }, { name: '한충', known: false }, { name: '장보', known: false },
   { name: '장량', known: false }, { name: '장각', known: false }
 ];
+const CODEX_MOBS = [
+  { name: '황건 졸병', img: 'enemy' },
+  { name: '황건 창병', img: 'enemySpear' },
+  { name: '황건 궁수', img: 'enemyArcher' },
+  { name: '방패 정예', img: 'enemyElite' }
+];
 function codexHTML() {
   const tabs = `<div class="codexTabs">
       <button class="cxTab ${codexTab === 'hero' ? 'on' : ''}" data-cx="hero">장수</button>
@@ -428,10 +444,14 @@ function codexHTML() {
     const pct = Math.round(known / CODEX_BOSSES.length * 100);
     const cards = CODEX_BOSSES.map((b) => b.known
       ? `<div class="cxCard known"><div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div><div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`
-      : `<div class="cxCard unknown"><div class="cxArt"><span class="cxQ">?</span></div><div class="cxPlate">${b.name}</div><small class="cxNo">미확인</small></div>`).join('');
+      : `<div class="cxCard unknown"><div class="cxArt"><span class="cxSil"></span><span class="cxQ">?</span></div><div class="cxPlate">${b.name}</div><small class="cxNo">미확인</small></div>`).join('');
+    const mobs = CODEX_MOBS.map((m) => `<div class="cxCard mob"><div class="cxArt"><img src="${SPRITE_SRC[m.img]}" alt="${m.name}"></div><div class="cxPlate">${m.name}</div><small class="cxOk">확인됨</small></div>`).join('');
     return `${tabs}
       <div class="cxProgress"><span>수집 ${known} / ${CODEX_BOSSES.length}</span><div class="cxTrack"><div class="cxFill" style="width:${pct}%"></div><em>${pct}%</em></div></div>
-      <div class="codexGrid">${cards}</div>`;
+      <div class="cxSectionTitle">황건적 두목</div>
+      <div class="codexGrid">${cards}</div>
+      <div class="cxSectionTitle">일반 몬스터</div>
+      <div class="codexGrid mobGrid">${mobs}</div>`;
   }
   if (codexTab === 'hero') {
     const cards = GENERALS.map((h, i) => `<div class="cxHero k-${KINGDOM[i]}">
@@ -666,8 +686,12 @@ function startWave(n) {
   syncHUD();
 }
 function showBanner() {
-  const b = $('#banner'); b.classList.remove('hidden');
-  clearTimeout(showBanner._t); showBanner._t = setTimeout(() => b.classList.add('hidden'), 1400);
+  const b = $('#banner');
+  const nmEl = $('#bannerName');
+  if (nmEl) nmEl.textContent = (S && S.boss && S.boss.name) ? ('황건 대장 ' + S.boss.name) : '강적 출현';
+  b.classList.remove('hidden');
+  b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+  clearTimeout(showBanner._t); showBanner._t = setTimeout(() => b.classList.add('hidden'), 2200);
 }
 
 function waveSpawnInterval(w) {
@@ -977,11 +1001,10 @@ function cardHTML(c) {
   const hitWeak = isVariant && d.attr && weak === d.attr;
   let cls = 'blue', badge = '', desc = '', stars = 1, art = '', nm = d.name, suffix = '';
   if (isVariant) {
-    cls = c.type === 'variantUp' && nextStack >= 3 ? 'gold' : 'blue';
+    cls = d.tone === 'green' ? 'green' : d.tone === 'gold' ? 'gold' : d.tone === 'purple' ? 'purple' : d.tone === 'red' ? 'red' : 'blue';
     stars = nextStack;
     const tone = attrTone[d.attr] || attrTone['물리'];
     badge = `<span class="badge attr" style="background:linear-gradient(${tone[0]},${tone[1]})">${d.attr}</span>`;
-    badge += `<span class="badge sup">${d.tag}</span>`;
     badge += c.type === 'variantUp' ? `<span class="badge grow">중첩 ${cur}→${nextStack}</span>` : '<span class="badge grow">신규 변형</span>';
     if (hitWeak) badge += '<span class="badge weak">▲ 유리</span>';
     desc = d.desc;
@@ -1000,14 +1023,14 @@ function cardHTML(c) {
   }
   const st = [];
   for (let i = 0; i < 3; i++) st.push(i < Math.min(3, stars) ? ICONS.star : ICONS.starOff);
+  const tagline = suffix || (c.type === 'support' ? '＋ 보조' : '＋ 보조 강화');
   return `<div class="card ${cls}" data-card>
     <div class="art">${art}</div>
-    <div class="info">
-      <div class="nm">${nm}${suffix ? ' <span style="font-size:14px;color:#7a4a00">' + suffix + '</span>' : ''}</div>
-      <div class="badges">${badge}</div>
-      <div class="desc">${desc}</div>
-      <div class="starRow">${st.join('')}</div>
-    </div>
+    <div class="nm">${nm}</div>
+    <div class="tagline">${tagline}</div>
+    <div class="badges">${badge}</div>
+    <div class="desc">${desc}</div>
+    <div class="starRow">${st.join('')}</div>
   </div>`;
 }
 function showLevelUp() {
@@ -1055,7 +1078,7 @@ function openRoulette() {
   for (let i = 0; i < 16; i++) {
     if (!order.includes(i + 1)) continue;
     const it = picked[order.indexOf(i + 1) % picked.length];
-    const ic = it.img ? `<img src="${it.icon}" alt="">` : (ICONS[it.icon] || '');
+    const ic = it.img ? `<img src="${it.icon}" alt="">` : (it.icon === 'coin' ? '<img src="assets/ui/icon_gold.webp" alt="">' : (ICONS[it.icon] || ''));
     html += `<div class="wcell ${it.tone}" data-cell><div class="wcellArt">${ic}</div><span>${it.label}</span></div>`;
   }
   html += `<div class="dial"><div class="dialGlow"></div><div class="dialRow g">1칸</div><div class="dialRow b">3칸</div><div class="dialRow p">5칸</div></div>`;
@@ -2394,15 +2417,19 @@ function endGame(win) {
   SAVE.wins += win ? 1 : 0;
   SAVE.bestWave = Math.max(SAVE.bestWave, S.wave);
   saveNow();
-  $('#resultTitle').textContent = win ? '황건적 토벌 성공!' : '패배';
+  $('#resultTitle').textContent = win ? '승리!' : '패배';
+  const rc = $('#resultCard'); if (rc) rc.classList.toggle('lose', !win);
   $('#resultFlavor').textContent = win
-    ? '184년, 황건적의 난. 광종의 불길을 껐다. 제1장 클리어.'
-    : '제1장은 아직 멀다. 무기를 조합해 다시 도전하자.';
+    ? '1-1 황건적 토벌 · 184년 광종의 불길을 껐다'
+    : '1-1 황건적 토벌 · 제1장은 아직 멀다';
+  const secT = Math.floor(S.t), mm = Math.floor(secT / 60), ss = String(secT % 60).padStart(2, '0');
   $('#resultStats').innerHTML = `
     <li><span>도달 웨이브</span><b>${S.wave} / 15</b></li>
-    <li><span>처치</span><b>${S.kills}</b></li>
-    <li><span>레벨</span><b>Lv.${S.player.level}</b></li>
-    <li><span>획득 금화</span><b>${fmt(goldGain)}</b></li>`;
+    <li><span>처치 수</span><b>${S.kills}</b></li>
+    <li><span>생존 시간</span><b>${mm}:${ss}</b></li>
+    <li><span>레벨</span><b>Lv.${S.player.level}</b></li>`;
+  const rw = $('#resultRewards');
+  if (rw) rw.innerHTML = `<div class="rewardCard"><span class="rewardArt"><img src="assets/ui/icon_gold.webp" alt="금화"></span><b>+${fmt(goldGain)}</b><small>금화</small></div>`;
   $('#result').classList.remove('hidden');
   renderLobby();
 }
@@ -2508,13 +2535,40 @@ $$('[data-plus]').forEach((b) => b.addEventListener('click', () => {
   const k = b.getAttribute('data-plus');
   toast('금화는 전투 보상으로 모인다');
 }));
+function renderPause() {
+  if (!S) return;
+  const g = GENERALS[heroIdx];
+  const uq = $('#pauseUnique');
+  if (uq) uq.innerHTML = `<div class="pUniqueSlot"><img src="${SPRITE_SRC[g.img]}" alt="${g.name}"><span>고유</span></div><b>${g.base.name}</b>`;
+  const sl = $('#pauseSlots');
+  if (sl) {
+    const owned = VARIANTS.filter((v) => (S.variants[v.id] || 0) > 0);
+    let h = '';
+    for (let i = 0; i < 5; i++) {
+      const v = owned[i];
+      if (v) h += `<div class="pSlotItem"><div class="pSlot"><img src="${v.icon}" alt=""><span class="stg">×${S.variants[v.id] || 0}</span></div><span>${v.name}</span></div>`;
+      else h += '<div class="pSlotItem"><div class="pSlot empty"></div><span class="dim">빈 칸</span></div>';
+    }
+    sl.innerHTML = h;
+  }
+  const sfxEl = $('#pauseSfx'), bgmEl = $('#pauseBgm');
+  if (sfxEl) sfxEl.checked = !!SAVE.sfx;
+  if (bgmEl) bgmEl.checked = !!SAVE.bgm;
+}
 $('#pauseBtn').addEventListener('click', () => {
   if (!S || S.state !== 'play') return;
   S.state = 'pause'; drag = null;
+  renderPause();
   $('#pause').classList.remove('hidden');
 });
 $('#resumeBtn').addEventListener('click', () => { $('#pause').classList.add('hidden'); if (S) S.state = 'play'; });
+$('#restartBtn').addEventListener('click', () => { $('#pause').classList.add('hidden'); newGame(); });
 $('#quitBtn').addEventListener('click', () => { $('#pause').classList.add('hidden'); toLobby(); });
+$('#pauseSfx').addEventListener('change', (e) => {
+  SAVE.sfx = e.target.checked; saveNow();
+  if (window.SFX) window.SFX.muted = !e.target.checked;
+});
+$('#pauseBgm').addEventListener('change', (e) => { SAVE.bgm = e.target.checked; saveNow(); });
 $('#rouletteClose').addEventListener('click', () => closeRoulette());
 $('#reviveBtn').addEventListener('click', () => {
   $('#revive').classList.add('hidden');
