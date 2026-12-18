@@ -1318,3 +1318,89 @@ img{display:block}
 
 @keyframes cutIn{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}
 .cutPanel{animation:cutIn .18s ease-out}
+
+/* =========================================================
+   [v75] 마일스톤 3 본체 연동 — 장비 보유 목록 · 업적 · 구간 선택 · 부장 카드 · 2부 도감
+   ========================================================= */
+.stageRibbon{cursor:pointer}
+.gearSlot.canTap{cursor:pointer}
+.gearSlot.canTap:active{transform:translate(1px,1px)}
+.chip.spd b,.chip.crit b{font-size:13px}
+.cxmArt.t-part2{background:radial-gradient(circle at 50% 32%,#ffe9e2 0%,#f0a08a 48%,#a83a2a 100%)}
+.cxInitial{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans',sans-serif;font-size:34px;color:#5a2a0c;text-shadow:0 2px 0 rgba(255,255,255,.5)}
+/* 보유 방어구 목록 */
+.invList{display:flex;flex-direction:column;gap:5px}
+.gearEmpty{margin:0;padding:8px 6px;text-align:center;font-size:11px;font-weight:700;color:#6a4a22;background:#f7e3c2;border:1.5px dashed #b98a45;border-radius:8px}
+.invCard{display:flex;gap:6px;align-items:center;padding:4px 6px 5px;border:2.5px solid var(--line);border-radius:10px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4), 2px 2px 0 var(--line)}
+.invCard.r-common{background:linear-gradient(#f3ead6,#d9cdb2)}
+.invCard.r-advanced{background:linear-gradient(#b5e8b5,#7acb85)}
+.invCard.r-rare{background:linear-gradient(#b3d1f7,#7ba6e4)}
+.invCard.r-unique{background:linear-gradient(#ffedb0,#f4c65a)}
+.invCard.eq{box-shadow:inset 0 0 0 2px #ffe262, 2px 2px 0 var(--line)}
+.invArt{flex:0 0 44px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:#fff8e2;border:2px solid rgba(42,23,8,.35);border-radius:8px;overflow:hidden}
+.invArt img{width:100%;height:100%;object-fit:contain;display:block;padding:2px;box-sizing:border-box}
+.invMain{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.invTop{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.invTop b{font-family:'Jua',sans-serif;font-size:13px;color:#2a1708;line-height:1.15}
+.invRank{font-style:normal;font-size:9px;font-weight:900;padding:0 5px;border-radius:5px;background:rgba(42,23,8,.85);color:#ffe58a;line-height:1.5}
+.invEq{font-style:normal;font-size:9px;font-weight:900;padding:0 5px;border-radius:5px;background:#2c8a3a;color:#fff;line-height:1.5}
+.invSub{font-size:9.5px;line-height:1.25;color:#3a2a14;font-weight:700;word-break:keep-all}
+.invBtns{display:flex;gap:4px;flex-wrap:wrap;margin-top:1px}
+.invBtn{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border:2px solid var(--line);border-radius:7px;font-family:'Jua',sans-serif;font-size:11px;line-height:1.2;font-weight:700;color:#fff;cursor:pointer;text-shadow:0 1px 0 rgba(0,0,0,.35);box-shadow:0 2px 0 var(--line)}
+.invBtn:active{transform:translate(1px,1px);box-shadow:none}
+.invBtn small{font-size:9px;opacity:.95}
+.invBtn.green{background:linear-gradient(#8fdc72,#3f9a44)}
+.invBtn.blue{background:linear-gradient(#7db4ff,#2f63be)}
+.invBtn.gold{background:linear-gradient(#fff0a0,#e8a41e);color:#3a1b05;text-shadow:none}
+.invBtn.purple{background:linear-gradient(#c9a8ff,#7a4bc4)}
+.invBtn.red{background:linear-gradient(#f58876,#b3261e)}
+.invMax{align-self:center;font-size:10px;font-weight:900;color:#6a4a22}
+/* 업적 */
+.achHead{flex:none;display:flex;align-items:center;gap:8px;justify-content:center;padding:4px 8px;background:linear-gradient(#fff6dc,#f0dfb4);border:2px solid #b98a45;border-radius:9px}
+.achHead b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:15px;color:#3a220c}
+.achHead span{font-size:11px;font-weight:900;color:#a2291b}
+.achAllBtn{margin-left:auto;padding:4px 10px;border:2px solid var(--line);border-radius:8px;background:linear-gradient(#fff0a0,#ffd34d 45%,#e8a41e);font-family:'Jua',sans-serif;font-size:12px;color:#3a1b05;cursor:pointer;box-shadow:0 2px 0 var(--line)}
+.achGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.achCard{display:flex;flex-direction:column;gap:3px;padding:5px 6px;background:linear-gradient(#fbf2dc,#ecd9b1);border:2.5px solid var(--line);border-radius:9px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4), 2px 2px 0 var(--line);min-width:0}
+.achCard.done{background:linear-gradient(#fff0b8,#f3c964)}
+.achCard.claimed{filter:saturate(.7);opacity:.82}
+.achTop{display:flex;align-items:center;gap:4px}
+.achTop b{font-family:'Jua',sans-serif;font-size:12px;color:#2a1708;line-height:1.2}
+.achCat{margin-left:auto;font-size:8.5px;font-weight:900;padding:0 5px;border-radius:5px;background:#5a9a5f;color:#fff;line-height:1.5;white-space:nowrap}
+.achDesc{margin:0;font-size:9.5px;line-height:1.3;color:#4a3418;font-weight:700;word-break:keep-all}
+.achProg{display:flex;align-items:center;gap:4px}
+.achTrack{flex:1;height:8px;border:1.5px solid var(--line);border-radius:99px;background:#d9c8a4;overflow:hidden}
+.achFill{height:100%;background:linear-gradient(#8fdc72,#3f9a44)}
+.achProg em{font-style:normal;font-size:9px;font-weight:900;color:#3a220c;white-space:nowrap}
+.achFoot{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:1px}
+.achReward{font-size:9.5px;font-weight:900;color:#1f6b3a}
+.achGen{font-size:9px;font-weight:900;color:#7a3b12}
+.achState{margin-left:auto;font-size:9.5px;font-weight:900;color:#6a4a22}
+.achBtn{margin-left:auto;padding:3px 8px;border:2px solid var(--line);border-radius:7px;background:linear-gradient(#fff0a0,#e8a41e);font-family:'Jua',sans-serif;font-size:11px;color:#3a1b05;cursor:pointer;box-shadow:0 2px 0 var(--line)}
+.achBtn:active{transform:translate(1px,1px);box-shadow:none}
+/* 구간 선택 */
+.stgHead{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px;background:linear-gradient(#fff6dc,#f0dfb4);border:2px solid #b98a45;border-radius:9px}
+.stgHead b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:15px;color:#3a220c}
+.stgHead span{font-size:11px;font-weight:900;color:#1f4f8a}
+.stgList{display:flex;flex-direction:column;gap:6px}
+.stgCard{display:flex;flex-direction:column;gap:2px;text-align:left;padding:6px 9px 7px;border:2.5px solid var(--line);border-radius:10px;cursor:pointer;box-shadow:2px 2px 0 var(--line);font-family:'Jua',sans-serif;color:#2a1708}
+.stgCard.open{background:linear-gradient(#fff8e4,#f0dcaa)}
+.stgCard.locked{background:linear-gradient(#6e6252,#3a332a);color:#f1e6c8;opacity:.85}
+.stgCard.cur{box-shadow:inset 0 0 0 2px #ffe262, 2px 2px 0 var(--line)}
+.stgCard:active{transform:translate(1px,1px);box-shadow:none}
+.stgTop{display:flex;align-items:center;gap:6px}
+.stgNo{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:18px;flex:0 0 auto;min-width:44px;text-align:center;padding:1px 8px;border-radius:7px;background:#8a5a22;color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.stgCard.locked .stgNo{background:#2a241c}
+.stgTag{margin-left:auto;font-size:10px;font-weight:900;padding:1px 7px;border-radius:99px;background:#2c8a3a;color:#fff}
+.stgCard.locked .stgTag{background:#8a3a12;color:#ffe6b8}
+.stgCard.cur .stgTag{background:#b3261e}
+.stgTitle{font-size:15px;font-weight:700;line-height:1.2}
+.stgMeta{font-size:10.5px;line-height:1.3;opacity:.85;font-weight:700}
+.stgRec{font-size:10px;line-height:1.3;font-weight:800;color:#6a4a22}
+.stgCard.locked .stgRec{color:#d9c8a4}
+/* 부장 카드 그림 · 잠긴 장수 */
+.cxSubArt{width:100%;height:78px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#f4f8ff 0%,#c6d8f6 55%,#7f9ad0 100%);border:2px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:2px}
+.cxSubArt img{width:100%;height:100%;object-fit:contain;display:block;padding:2px;box-sizing:border-box}
+.heroCard.locked{filter:grayscale(.75) brightness(.8)}
+.heroCard.locked .hcPlate{color:#e6dcc6}
+.hcLock{background:linear-gradient(#e8dcc0,#b9a98a);font-size:11px}

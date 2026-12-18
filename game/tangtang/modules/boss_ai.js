@@ -7,7 +7,8 @@
 
    무엇을 하나
    - data/boss_patterns.js 의 window.TANGTANG_DATA.bossPatterns 를 읽어
-     우두머리 11인(정원지·배원소·장만성·파재·한충·장보·장량·장각·화웅·서영·동탁)의
+     우두머리 11인(정원지·배원소·장만성·파재·한충·장보·장량·장각·화웅·서영·동탁)과
+     [v75] data/part2_guandu_data.js 의 2부·3부 우두머리 7인(장패·진궁·여포·안량·문추·순우경·원소)의
      3페이즈(100~50% / 50~25% / 25~0%) 전환과
      일곱 가지 공격 패턴(fan · volley · aimLine · sweep · groundZone · dash · summon)을
      실제 게임 루프에서 굴리는 순수 자바스크립트 상태 기계(state machine)다.
@@ -97,6 +98,22 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
 
   function data() { return window.TANGTANG_DATA || {}; }
   function patternsData() { return data().bossPatterns || null; }
+  /* [v75] 2부 여포전·3부 관도대전 7인은 part2_guandu_data.js 의 patterns 를 같은 모양으로 읽는다 */
+  function part2Data() { return data().part2Guandu || null; }
+  function findBossDef(bossName) {
+    var B = patternsData();
+    if (B && B.bosses && B.bosses[bossName]) return B.bosses[bossName];
+    var P2 = part2Data();
+    if (P2 && P2.patterns && P2.patterns[bossName]) return P2.patterns[bossName];
+    return null;
+  }
+  function phaseForName(bossName, ratio) {
+    var B = patternsData();
+    if (B && typeof B.phaseFor === 'function') { var p = B.phaseFor(bossName, ratio); if (p) return p; }
+    var P2 = part2Data();
+    if (P2 && typeof P2.phaseFor === 'function') { var q = P2.phaseFor(bossName, ratio); if (q) return q; }
+    return null;
+  }
   function num(v, d) { return (typeof v === 'number' && isFinite(v)) ? v : d; }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function round1(v) { return Math.round(v * 10) / 10; }
@@ -149,7 +166,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     var B = patternsData();
     this.bossName = bossName;
     this.dataRef = B;
-    this.boss = (B && B.bosses && B.bosses[bossName]) || null;
+    this.boss = findBossDef(bossName);
     this.valid = !!(this.boss && this.boss.patterns && this.boss.phases && this.boss.phases.length >= 1);
 
     var conv = (B && B.conventions) || {};
@@ -424,7 +441,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     }
     var B = this.dataRef;
     var ph = null;
-    if (B && typeof B.phaseFor === 'function') ph = B.phaseFor(this.bossName, ratio);
+    if (typeof ratio === 'number' && !isNaN(ratio)) ph = phaseForName(this.bossName, ratio);
     if (!ph) {
       var pct = clamp(ratio * 100, 0, 100);
       for (var i = 0; i < this.boss.phases.length; i++) {
@@ -1161,9 +1178,14 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
 
   function list() {
     var B = patternsData();
-    if (B && B.bossOrder) return B.bossOrder.slice();
-    if (B && B.bosses) return Object.keys(B.bosses);
-    return [];
+    var P2 = part2Data();
+    var out = [];
+    if (B && B.bossOrder) out = B.bossOrder.slice();
+    else if (B && B.bosses) out = Object.keys(B.bosses);
+    if (P2 && P2.bossOrder) {
+      for (var i = 0; i < P2.bossOrder.length; i++) if (out.indexOf(P2.bossOrder[i]) < 0) out.push(P2.bossOrder[i]);
+    }
+    return out;
   }
 
   window.TANGTANG_MODULES.BossAI = {
@@ -1176,9 +1198,9 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     simulate: simulate,
     list: list,
     boss: function (name) {
-      var B = patternsData();
-      return (B && B.boss && B.boss(name)) || (B && B.bosses && B.bosses[name]) || null;
+      return findBossDef(name);
     },
+    phaseFor: function (name, ratio) { return phaseForName(name, ratio); },
     audit: function () {
       var B = patternsData();
       return (B && B.audit) || null;

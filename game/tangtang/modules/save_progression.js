@@ -52,6 +52,8 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
   function eqData() { return data().equipment || null; }
   function gnData() { return data().generals || null; }
   function stData() { return data().story || null; }
+  /* [v75] 2부 여포전·3부 관도대전 구간(2-2·3-1·3-2)은 part2_guandu_data.js 에서 읽는다 */
+  function p2Data() { return data().part2Guandu || null; }
   function num(v, d) { return (typeof v === 'number' && isFinite(v)) ? v : d; }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function round1(v) { return Math.round(v * 10) / 10; }
@@ -296,16 +298,38 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
   };
   Progression.prototype.stageOrder = function () {
     var st = stData();
+    var p2 = p2Data();
+    var ids = [];
     if (st && isObj(st.stages)) {
-      var ids = Object.keys(st.stages);
-      ids.sort(function (a, b) {
+      var sids = Object.keys(st.stages);
+      sids.sort(function (a, b) {
         var oa = (st.stages[a] && typeof st.stages[a].order === 'number') ? st.stages[a].order : 99;
         var ob = (st.stages[b] && typeof st.stages[b].order === 'number') ? st.stages[b].order : 99;
         return oa - ob;
       });
-      if (ids.length) return ids;
+      ids = sids;
     }
+    if (p2 && isObj(p2.stages)) {
+      var pids = Object.keys(p2.stages);
+      for (var i = 0; i < pids.length; i++) if (ids.indexOf(pids[i]) < 0) ids.push(pids[i]);
+      ids.sort(function (a, b) {
+        var da = (st && st.stages && st.stages[a]) || (p2.stages && p2.stages[a]);
+        var db = (st && st.stages && st.stages[b]) || (p2.stages && p2.stages[b]);
+        var oa = (da && typeof da.order === 'number') ? da.order : 99;
+        var ob = (db && typeof db.order === 'number') ? db.order : 99;
+        return oa - ob;
+      });
+    }
+    if (ids.length) return ids;
     return ['1-1', '1-2', '1-3', '2-1'];
+  };
+  /* [v75] 1부·동탁전(story) → 2부·3부(part2Guandu) 순으로 구간 정의를 찾는다 */
+  Progression.prototype._stageDef = function (stageId) {
+    var st = stData();
+    if (st && typeof st.stage === 'function') { var s = st.stage(stageId); if (s) return s; }
+    var p2 = p2Data();
+    if (p2 && typeof p2.stage === 'function') { var q = p2.stage(stageId); if (q) return q; }
+    return null;
   };
   Progression.prototype._part1Stages = function () {
     var st = stData();
@@ -769,20 +793,15 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
      스테이지 클리어 · 해금
      --------------------------------------------------------- */
   Progression.prototype.isStageUnlocked = function (stageId) {
-    var st = stData();
-    var id = stageId;
-    if (st && typeof st.stage === 'function') {
-      var s = st.stage(stageId);
-      if (s) id = s.id;
-    }
+    var def = this._stageDef(stageId);
+    var id = def ? def.id : stageId;
     return this.state.stages.unlocked.indexOf(id) >= 0;
   };
 
   Progression.prototype.getUnlockedStages = function () { return this.state.stages.unlocked.slice(); };
 
   Progression.prototype.getStageInfo = function (stageId) {
-    var st = stData();
-    var def = st && typeof st.stage === 'function' ? st.stage(stageId) : null;
+    var def = this._stageDef(stageId);
     var id = def ? def.id : stageId;
     var rec = this.state.stages.best[id] || null;
     return {
@@ -792,6 +811,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       subtitle: def ? def.subtitle : null,
       part: def ? def.part : null,
       place: def ? def.place : null,
+      year: def ? def.year : null,
       unlocked: this.state.stages.unlocked.indexOf(id) >= 0,
       cleared: !!this.state.stages.firstClears[id],
       firstClear: !!this.state.stages.firstClears[id],
@@ -811,8 +831,9 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     this._ensureDaily();
     info = info || {};
     var st = stData();
-    var def = st && typeof st.stage === 'function' ? st.stage(stageId) : null;
-    if (st && !def) return { ok: false, error: '없는 구간이다', stageId: stageId };
+    var p2 = p2Data();
+    var def = this._stageDef(stageId);
+    if (!def && (st || p2)) return { ok: false, error: '없는 구간이다', stageId: stageId };
     var id = def ? def.id : stageId;
     var order = this.stageOrder();
     if (order.indexOf(id) < 0) return { ok: false, error: '없는 구간이다', stageId: id };

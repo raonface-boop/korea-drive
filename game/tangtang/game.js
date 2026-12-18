@@ -28,6 +28,12 @@ const EQ = TD.equipment || null;
 const GN = TD.generals || null;
 const WA = TD.weaponsAdjutants || null;
 const WV = TD.waves || null;
+/* [v75] 마일스톤 3 본체 연동 — 2부·3부 데이터 + 실행 모듈 3종 (boss_ai / save_progression / cutscene_ui) */
+const P2 = TD.part2Guandu || null;
+const TM = window.TANGTANG_MODULES || {};
+const BossAI = TM.BossAI || null;
+const PROG_MOD = TM.Progression || null;
+const CUTUI = TM.CutsceneUI || null;
 
 /* ---------------------- 아이콘 (전부 손그림 SVG) ---------------------- */
 const ICONS = {
@@ -120,23 +126,102 @@ const GENERALS = [
   { name: '장료', img: 'zhangliao', base: { name: '장료지제', attack: '직선 돌파/연타', kind: 'laser', attr: '냉기', desc: '곧게 뻗는 직선 돌파/연타' }, passiveName: '돌격 · 무력92 통솔94', passiveEff: '경험치 +15% · 부장 이전(업적 해금)', passive: 'exp' },
   { name: '서황', img: 'xuhuang', base: { name: '대부', attack: '부채꼴 베기', kind: 'boomerang', attr: '물리', desc: '돌아오는 도끼 부메랑' }, passiveName: '엄정 · 무력90 통솔88', passiveEff: '레벨업 시 체력 회복 · 부장 슬롯(업적 해금)', passive: 'heal' }
 ];
-/* [v73] 데이터 모듈 연동 — 스테이지 QA ?stage=1-2|1-3|2-1 이면 story_dialogues·boss_patterns의 보스 편성/체력을 쓴다 (기본 1-1은 기존 값 그대로) */
-const QA_STAGE = (function () {
-  const q = (new URLSearchParams(location.search).get('stage') || '');
-  return (STORY && STORY.stages && STORY.stages[q]) ? q : '1-1';
+/* [v75] 속성 유물 3종(보류 유물) — assets/weapons/relic_{taiping,hwagong,baeguseon}.webp */
+const RELICS = [
+  { id: 'taiping', name: '태평요술서', attr: '뇌', img: 'relicTaiping', desc: '태평요술서 — 번개(뇌) 속성 부여 (보류 유물)' },
+  { id: 'hwagong', name: '화공서', attr: '화염', img: 'relicHwagong', desc: '화공서 — 불(화염) 속성 부여 (보류 유물)' },
+  { id: 'baeguseon', name: '백우선', attr: '바람', img: 'relicBaeguseon', desc: '백우선 — 속성 부여 (보류 유물)' }
+];
+/* [v75] 부장 3인 — 오소리 님 지시로 조운·황충 대신 관평·장포·전위로 교체(2026-12-19 2e8780f 데이터 확정).
+   에셋은 assets/adjutants/{guanping,zhangbao_jr,dianwei} */
+const ADJUTANT_SPRITE_KEY = { guanping: 'adjGuanping', zhangbao_jr: 'adjZhangbao', dianwei: 'adjDianwei' };
+const ADJUTANT_CODEX = (function () {
+  const waList = (WA && WA.adjutants && WA.adjutants.candidates) ? WA.adjutants.candidates : [];
+  if (waList.length) {
+    return waList.map((a) => ({
+      name: a.name, img: ADJUTANT_SPRITE_KEY[a.id] || null, team: a.team || '',
+      role: a.role || '', weapon: a.weapon || '', relatedTo: a.relatedTo || '',
+      unlockText: (a.unlock && a.unlock.screenText) || '업적 해금'
+    }));
+  }
+  return [
+    { name: '관평', img: 'adjGuanping', team: '촉', role: '관우의 아들', weapon: '미정', relatedTo: '관우', unlockText: '업적 해금' },
+    { name: '장포', img: 'adjZhangbao', team: '촉', role: '장비의 아들', weapon: '미정', relatedTo: '장비', unlockText: '업적 해금' },
+    { name: '전위', img: 'adjDianwei', team: '위', role: '쌍철극 부메랑, 광역', weapon: '쌍철극', relatedTo: '조조', unlockText: '진행 보상' }
+  ];
 })();
-const STAGE_DATA = STORY && STORY.stage ? STORY.stage(QA_STAGE) : null;
-const BOSSES = (function () {
+function adjutantInfo(name) {
+  const ui = ADJUTANT_CODEX.find((a) => a.name === name);
+  const wa = (WA && WA.adjutants && WA.adjutants.candidateByName) ? WA.adjutants.candidateByName[name] : null;
+  if (!ui && !wa) return null;
+  const base = wa ? Object.assign({}, wa) : {};
+  if (!wa) { base.unlock = {}; base.courtesy = ''; }
+  if (ui) {
+    base.name = ui.name; base.team = ui.team || base.team; base.courtesy = base.courtesy || '';
+    base.weapon = base.weapon || ui.weapon || ''; base.role = base.role || ui.role || ''; base.img = ui.img; base.relation = ui.relatedTo || '';
+    if (!base.unlock) base.unlock = {};
+    if (!base.unlock.screenText) base.unlock.screenText = ui.unlockText;
+  }
+  return base;
+}
+/* [v73] 데이터 모듈 연동 — 스테이지 QA ?stage=1-2|1-3|2-1 이면 story_dialogues·boss_patterns의 보스 편성/체력을 쓴다 (기본 1-1은 기존 값 그대로)
+   [v75] 2부 여포전·3부 관도대전(2-2·3-1·3-2)을 part2_guandu_data.js 에서 이어 읽고, 로비에서 해금된 구간을 골라 출진한다 */
+const STAGE_ALIAS_ALL = {
+  dongtak: '2-1', '동탁전': '2-1',
+  yeopo: '2-2', '여포전': '2-2', habi: '2-2', '하비': '2-2', '하비성': '2-2',
+  baima: '3-1', '백마': '3-1', yeonjin: '3-1', '연진': '3-1', '백마연진': '3-1',
+  guandu: '3-2', '관도': '3-2', '관도대전': '3-2', oso: '3-2', '오소': '3-2', '관도결전': '3-2'
+};
+function normStageId(id) {
+  if (id == null) return null;
+  const k = String(id).trim();
+  if (!k) return null;
+  if (STAGE_ALIAS_ALL[k]) return STAGE_ALIAS_ALL[k];
+  const kl = k.toLowerCase();
+  if (STAGE_ALIAS_ALL[kl]) return STAGE_ALIAS_ALL[kl];
+  if (STORY && STORY.stages && STORY.stages[k]) return k;
+  if (P2 && P2.stages && P2.stages[k]) return k;
+  return null;
+}
+function stageDefOf(id) {
+  const k = normStageId(id) || '1-1';
+  if (STORY && STORY.stage) { const s = STORY.stage(k); if (s) return s; }
+  if (P2 && P2.stage) { const s = P2.stage(k); if (s) return s; }
+  return null;
+}
+const STAGE_ORDER = (function () {
+  const ids = [];
+  if (STORY && STORY.stages) Object.keys(STORY.stages).forEach((k) => { if (ids.indexOf(k) < 0) ids.push(k); });
+  if (P2 && P2.stages) Object.keys(P2.stages).forEach((k) => { if (ids.indexOf(k) < 0) ids.push(k); });
+  ids.sort((a, b) => { const da = stageDefOf(a), db = stageDefOf(b); return ((da && da.order) || 99) - ((db && db.order) || 99); });
+  return ids;
+})();
+const URL_STAGE = normStageId(new URLSearchParams(location.search).get('stage'));
+let ACTIVE_STAGE = URL_STAGE || '1-1';
+let STAGE_DATA = null, BOSSES = null, WAVE_DATA = null, WAVE_COUNT = null, WAVE_INTERVAL = null, ENEMY_HP = null;
+function applyStage(id) {
+  const k = normStageId(id) || '1-1';
+  ACTIVE_STAGE = k;
+  STAGE_DATA = stageDefOf(k);
   const fallback = { 5: { name: '정원지', hp: 26000 }, 10: { name: '배원소', hp: 62000 }, 15: { name: '장만성', hp: 118000 } };
-  if (!STAGE_DATA || !STAGE_DATA.bossWaves || QA_STAGE === '1-1') return fallback;
-  const out = {};
-  [5, 10, 15].forEach((w) => {
-    const nm = STAGE_DATA.bossWaves[w] || fallback[w].name;
-    const spec = BP && BP.bosses && BP.bosses[nm];
-    out[w] = { name: nm, hp: (spec && spec.hp) || fallback[w].hp };
-  });
-  return out;
-})();
+  if (!STAGE_DATA || !STAGE_DATA.bossWaves || k === '1-1') {
+    BOSSES = fallback;
+  } else {
+    const out = {};
+    [5, 10, 15].forEach((w) => {
+      const nm = STAGE_DATA.bossWaves[w] || fallback[w].name;
+      const spec = (BP && BP.bosses && BP.bosses[nm]) || (P2 && P2.patterns ? P2.patterns[nm] : null);
+      out[w] = { name: nm, hp: (spec && spec.hp) || fallback[w].hp };
+    });
+    BOSSES = out;
+  }
+  /* [v73] waves_data.js — QA 스테이지(1-2·1-3·2-1)는 물결별 출현 수·간격·체력(.hp.code)을 모듈에서 읽는다. 기본 1-1은 기존 코드 값 그대로 */
+  WAVE_DATA = (k !== '1-1' && WV && WV.stage) ? ((WV.stage(k) || {}).waves || null) : null;
+  WAVE_COUNT = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => w.spawnCount) : WAVE_COUNT_FB;
+  WAVE_INTERVAL = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => w.spawnInterval) : WAVE_INTERVAL_FB;
+  ENEMY_HP = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => (w.hp && w.hp.code) || 1000) : ENEMY_HP_FB;
+  return STAGE_DATA;
+}
 // [v56] 성장 곡선: 첫 레벨업(Lv.2) 20~25초대 템포 — W1 보석 exp 1 · Lv.2 요구 10 (W1 10번째 보석에서 첫 레벨업, 실측 19~26초)
 // 이후 요구량은 기존보다 20~40% 상향해 시작 직후 폭풍 업그레이드를 막는다 (W5 Lv.5 · W10 Lv.7~8 · W15 Lv.9~10)
 const EXP_NEED = [10, 30, 54, 82, 114, 140, 160, 175, 185, 195, 205, 215, 225, 235, 245, 255];
@@ -145,11 +230,7 @@ const EXP_NEED = [10, 30, 54, 82, 114, 140, 160, 175, 185, 195, 205, 215, 225, 2
 const WAVE_COUNT_FB = [20, 20, 44, 48, 31, 54, 60, 64, 70, 46, 74, 78, 78, 78, 61];
 const WAVE_INTERVAL_FB = [0.38, 0.55, 0.38, 0.36, 0.35, 0.33, 0.31, 0.29, 0.27, 0.26, 0.25, 0.24, 0.23, 0.22, 0.21];
 const ENEMY_HP_FB = [880, 920, 980, 1060, 1120, 1280, 1490, 1570, 1660, 1650, 1950, 2340, 2500, 2670, 2900];
-/* [v73] waves_data.js — QA 스테이지(1-2·1-3·2-1)는 물결별 출현 수·간격·체력(.hp.code)을 모듈에서 읽는다. 기본 1-1은 기존 코드 값 그대로 */
-const WAVE_DATA = (QA_STAGE !== '1-1' && WV && WV.stage) ? ((WV.stage(QA_STAGE) || {}).waves || null) : null;
-const WAVE_COUNT = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => w.spawnCount) : WAVE_COUNT_FB;
-const WAVE_INTERVAL = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => w.spawnInterval) : WAVE_INTERVAL_FB;
-const ENEMY_HP = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => (w.hp && w.hp.code) || 1000) : ENEMY_HP_FB;
+applyStage(ACTIVE_STAGE);
 const ENTER_Y = 124;        // [v59] 적 상단(e.y-e.r)이 이 선 아래로 내려오면 피격·자동 타겟팅 — 커진 D44 HUD+슬롯 줄(약 108px) + 여유 16px
 const SPAWN_Y = -20;        // [v52] 적 스폰은 화면 밖 바로 위(y=-20) 기준 — 화면에 보이자마자 조준선(68px)으로 들어온다
 const GEM_VY = 65;          // 경험치 보석 하강 속도 (배경 bg_mid 92px/s의 약 70%)
@@ -256,6 +337,23 @@ const SPRITE_SRC = {
   pDagger:      './assets/projectiles/proj_dagger.webp',
   pOrb:         './assets/projectiles/proj_orb.webp',
   pRock:        './assets/projectiles/proj_rock.webp',
+  /* [v75] 부장 3인(관평·장포·전위) 4포즈 — assets/adjutants/{guanping,zhangbao_jr,dianwei} */
+  adjGuanping:    './assets/adjutants/guanping/idle.webp',
+  adjGuanpingW1:  './assets/adjutants/guanping/walk1.webp',
+  adjGuanpingW2:  './assets/adjutants/guanping/walk2.webp',
+  adjGuanpingAtk: './assets/adjutants/guanping/attack.webp',
+  adjZhangbao:    './assets/adjutants/zhangbao_jr/idle.webp',
+  adjZhangbaoW1:  './assets/adjutants/zhangbao_jr/walk1.webp',
+  adjZhangbaoW2:  './assets/adjutants/zhangbao_jr/walk2.webp',
+  adjZhangbaoAtk: './assets/adjutants/zhangbao_jr/attack.webp',
+  adjDianwei:     './assets/adjutants/dianwei/idle.webp',
+  adjDianweiW1:   './assets/adjutants/dianwei/walk1.webp',
+  adjDianweiW2:   './assets/adjutants/dianwei/walk2.webp',
+  adjDianweiAtk:  './assets/adjutants/dianwei/attack.webp',
+  /* [v75] 속성 유물 3종(태평요술서·화공서·백우선) — 보류 유물 아이콘 */
+  relicTaiping:  './assets/weapons/relic_taiping.webp',
+  relicHwagong:  './assets/weapons/relic_hwagong.webp',
+  relicBaeguseon:'./assets/weapons/relic_baeguseon.webp',
   bgFar:        './assets/parallax/bg_far.webp',
   bgMid:        './assets/parallax/bg_mid.webp',
   bgNear:       './assets/parallax/bg_near.webp',
@@ -297,9 +395,33 @@ const BOSS_ART = {
   '서영':   { idle: 'bossSeoyeong',      walk1: 'bossSeoyeongWalk1',     walk2: 'bossSeoyeongWalk2',     attack: 'bossSeoyeongAttack' },
   '동탁':   { idle: 'bossDongtak',       walk1: 'bossDongtakWalk1',      walk2: 'bossDongtakWalk2',      attack: 'bossDongtakAttack' }
 };
+/* [v75] 2부 보스 4인(여포·안량·문추·원소) 아트 — 에셋 묶음 B(boss_{lvbu,anliang,wenchou,yuanshao}) 합류 시 켜진다 */
+const PART2_BOSS_ART_READY = false;
+const PART2_BOSS_ART_MAP = {
+  '여포': { key: 'bossLvbu', base: 'boss_lvbu', portrait: 'bossYeopo' },
+  '안량': { key: 'bossAnliang', base: 'boss_anliang', portrait: 'bossAnryang' },
+  '문추': { key: 'bossWenchou', base: 'boss_wenchou', portrait: 'bossMunchou' },
+  '원소': { key: 'bossYuanshao', base: 'boss_yuanshao', portrait: 'bossWonso' }
+};
+if (PART2_BOSS_ART_READY) {
+  Object.keys(PART2_BOSS_ART_MAP).forEach((nm) => {
+    const m = PART2_BOSS_ART_MAP[nm];
+    SPRITE_SRC[m.key] = './assets/enemies/' + m.base + '/idle.webp';
+    SPRITE_SRC[m.key + 'Walk1'] = './assets/enemies/' + m.base + '/walk1.webp';
+    SPRITE_SRC[m.key + 'Walk2'] = './assets/enemies/' + m.base + '/walk2.webp';
+    SPRITE_SRC[m.key + 'Attack'] = './assets/enemies/' + m.base + '/attack.webp';
+    BOSS_ART[nm] = { idle: m.key, walk1: m.key + 'Walk1', walk2: m.key + 'Walk2', attack: m.key + 'Attack' };
+  });
+  if (CUTUI && CUTUI.portraits) {
+    Object.keys(PART2_BOSS_ART_MAP).forEach((nm) => {
+      const m = PART2_BOSS_ART_MAP[nm];
+      CUTUI.portraits[m.portrait] = './assets/enemies/' + m.base + '/idle.webp';
+    });
+  }
+}
 /* QA: ?wave=5&boss=pajae 처럼 1-2 황건 보스(파재·한충)와 동탁전 보스(화웅·서영·동탁) 아트를 바로 확인할 수 있다 */
 const QA_BOSS = (new URLSearchParams(location.search).get('boss') || '').toLowerCase();
-const QA_BOSS_NAME = { pajae: '파재', hanchung: '한충', jangbo: '장보', jangryang: '장량', janggak: '장각', hwaeung: '화웅', seoyeong: '서영', dongtak: '동탁' };
+const QA_BOSS_NAME = { pajae: '파재', hanchung: '한충', jangbo: '장보', jangryang: '장량', janggak: '장각', hwaeung: '화웅', seoyeong: '서영', dongtak: '동탁', lvbu: '여포', yeopo: '여포', anliang: '안량', wenchou: '문추', yuanshao: '원소', jangpae: '장패', jingung: '진궁', sunugyeong: '순우경' };
 const DONGZHUO_BOSSES = ['화웅', '서영', '동탁'];   // [v71] 동탁전 보스 3인(D8·D36) — 이후 부 편성, 1-1 황건 전투 흐름과 분리
 /* [v72] 스테이지 테마별 패럴랙스(3겹) 매핑 — 기본 1-1은 황건적편 유지, ?map=dongzhuo 로 동탁전편(낙양 성곽) QA */
 const MAP_THEMES = {
@@ -330,12 +452,53 @@ Object.keys(SPRITE_SRC).forEach((k) => { const im = new Image(); im.src = SPRITE
 
 /* ---------------------- 저장 ---------------------- */
 const SAVE_KEY = 'tangtang.v2.save';
-try { if (new URLSearchParams(location.search).has('reset')) localStorage.removeItem(SAVE_KEY); } catch (e) { /* 저장소 없음 */ }
+try { if (new URLSearchParams(location.search).has('reset')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('tangtang.v2.progression'); } } catch (e) { /* 저장소 없음 */ }
 let SAVE = { gold: 12345, diamond: 0, rice: 30, riceMax: 30, hero: 0, wins: 0, bestWave: 0, bgm: true, sfx: true, vib: false };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { /* 저장소 없음 */ }
 function saveNow() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { /* 무시 */ } }
 
+/* [v75] 진행·세이브 모듈(save_progression.js) — 금화·비취는 모듈 세이브(tangtang.v2.progression)가 기준이고
+   기존 SAVE(tangtang.v2.save)의 gold·diamond 는 화면 표시와 구세이브 이관용으로만 동기화한다. */
+let PROG = (function () {
+  if (!PROG_MOD || !PROG_MOD.create) return null;
+  try {
+    const p = PROG_MOD.create({ key: 'tangtang.v2.progression', startingGold: SAVE.gold, startingJade: SAVE.diamond || 0 });
+    SAVE.gold = p.getGold();
+    SAVE.diamond = p.getJade();
+    return p;
+  } catch (e) { return null; }
+})();
+function syncCurrencyFromProg() {
+  if (!PROG) return;
+  SAVE.gold = PROG.getGold();
+  SAVE.diamond = PROG.getJade();
+  saveNow();
+}
+function grantGold(n) {
+  n = Math.max(0, Math.round(n || 0));
+  if (PROG) { PROG.addGold(n); SAVE.gold = PROG.getGold(); } else SAVE.gold += n;
+  saveNow();
+}
+function reportProgUnlocks(res) {
+  if (!res) return;
+  if (res.newlyUnlockedGenerals && res.newlyUnlockedGenerals.length) toast('장수 해금 · ' + res.newlyUnlockedGenerals.join(', '), 2200);
+}
+
 let heroIdx = Math.max(0, Math.min(GENERALS.length - 1, SAVE.hero | 0));
+if (PROG && PROG.isGeneralUnlocked && !PROG.isGeneralUnlocked(GENERALS[heroIdx].name)) {
+  const ui = GENERALS.findIndex((g) => PROG.isGeneralUnlocked(g.name));
+  if (ui >= 0) heroIdx = ui;
+}
+/* [v75] 해금된 구간 중 저장된 구간(또는 URL ?stage= QA)으로 시작 */
+(function initActiveStage() {
+  if (URL_STAGE) { applyStage(URL_STAGE); return; }
+  let st = normStageId(SAVE.stage) || '1-1';
+  if (PROG && !PROG.isStageUnlocked(st)) {
+    const un = PROG.getUnlockedStages();
+    st = un.length ? un[un.length - 1] : '1-1';
+  }
+  applyStage(st);
+})();
 
 /* ---------------------- 공통 UI ---------------------- */
 function toast(msg, ms = 1600) {
@@ -369,9 +532,18 @@ function renderLobby() {
   $('#genPassiveEff').textContent = g.passiveEff;
   $('#passiveIcon').innerHTML = `<img src="${SPRITE_SRC[g.img]}" alt="${g.name}">`;
   SAVE.hero = heroIdx; saveNow();
+  /* [v75] 로비 구간 표시 — 지금 고른 구간(해금 목록은 구간 배너를 눌러 고른다) */
+  const sd = STAGE_DATA || stageDefOf(ACTIVE_STAGE);
+  if (sd) {
+    const sn = $('.stageNum'); if (sn) sn.textContent = sd.id;
+    const ss = $('.stageSub'); if (ss) ss.innerHTML = (sd.title || sd.subtitle || '') + ' <small>' + [sd.part, sd.year ? sd.year + '년' : ''].filter(Boolean).join(' · ') + '</small>';
+  }
 }
 function cycleGen(dir) {
-  heroIdx = (heroIdx + dir + GENERALS.length) % GENERALS.length;
+  for (let k = 1; k <= GENERALS.length; k++) {
+    const i = (heroIdx + dir * k + GENERALS.length * 2) % GENERALS.length;
+    if (!PROG || PROG.isGeneralUnlocked(GENERALS[i].name)) { heroIdx = i; break; }
+  }
   renderLobby();
   const art = $('#heroArt');
   art.style.animation = 'none'; void art.offsetWidth; art.style.animation = '';
@@ -395,8 +567,9 @@ let codexTab = 'monster';
    [v59] D44 한글 시안 톤 4탭(상점·장비·장수·도감)
    위(파랑)·촉(초록)·오(빨강) 삼국 컬러 + 네오 브루탈(굵은 검정 외곽선·하드 그림자·고대비 배지)
    ========================================================= */
+const SHEET_TITLES = { shop: '상점', gear: '장비', hero: '장수', book: '도감', ach: '업적', stage: '구간 선택' };
 function openSheet(kind) {
-  const title = { shop: '상점', gear: '장비', hero: '장수', book: '도감' }[kind];
+  const title = SHEET_TITLES[kind] || '';
   const sc = $('#sheetCard');
   sc.className = 'parchment sheetCard ' + kind;
   $('#sheetTitle').textContent = title;
@@ -405,6 +578,8 @@ function openSheet(kind) {
   if (kind === 'shop') body.innerHTML = shopHTML();
   else if (kind === 'gear') body.innerHTML = gearHTML();
   else if (kind === 'hero') body.innerHTML = heroSheetHTML();
+  else if (kind === 'ach') body.innerHTML = achievementsHTML();
+  else if (kind === 'stage') body.innerHTML = stageListHTML();
   else { codexTab = 'monster'; body.innerHTML = codexHTML(); }
   injectIcons(body);
   $$('.tab').forEach((t) => t.classList.toggle('on', t.getAttribute('data-tab') === kind));
@@ -422,8 +597,27 @@ function closeSheet() {
 function bindSheet(kind, body) {
   if (kind === 'shop') {
     $$('[data-shop]', body).forEach((b) => b.addEventListener('click', () => {
+      const key = b.getAttribute('data-shop') || '';
+      const m = /^(황금|비취) 상자 (\d+)회 열기$/.exec(key);
+      if (m && PROG) {
+        const chestKind = m[1] === '황금' ? 'gold' : 'jade';
+        const count = parseInt(m[2], 10) === 10 ? 10 : 1;
+        const res = PROG.drawChest(chestKind, count);
+        if (!res.ok) {
+          sfx('pick');
+          toast(res.error + (res.need != null ? ' · 필요 ' + fmt(res.need) + ' / 보유 ' + fmt(res.have != null ? res.have : 0) : ''), 2000);
+          return;
+        }
+        syncCurrencyFromProg();
+        sfx('levelup');
+        reportProgUnlocks(res);
+        if (CUTUI && CUTUI.openChestResult) CUTUI.openChestResult(res, { kind: chestKind });
+        renderLobby();
+        openSheet('shop');
+        return;
+      }
       sfx('pick');
-      toast(b.getAttribute('data-shop') + ' · 체험판에서는 다음 장에서 열린다');
+      toast(key + ' · 체험판에서는 다음 장에서 열린다');
     }));
   } else if (kind === 'gear') {
     $$('[data-filter]', body).forEach((b) => b.addEventListener('click', () => {
@@ -432,15 +626,53 @@ function bindSheet(kind, body) {
       $$('.gearGroup', body).forEach((g) => g.classList.toggle('hidden', g.getAttribute('data-group') !== f));
       sfx('pick');
     }));
+    $$('[data-gact]', body).forEach((b) => b.addEventListener('click', () => {
+      gearAction(b.getAttribute('data-gact'), b.getAttribute('data-uid'), b.getAttribute('data-slot'), b.getAttribute('data-grade'));
+    }));
   } else if (kind === 'hero') {
     $$('[data-hero]', body).forEach((el) => el.addEventListener('click', () => {
-      heroIdx = +el.getAttribute('data-hero');
+      const idx = +el.getAttribute('data-hero');
+      const g = GENERALS[idx];
+      if (PROG && g && !PROG.isGeneralUnlocked(g.name)) {
+        sfx('pick'); toast(g.name + ' 장수는 아직 잠겨 있다 — 업적을 달성하면 열린다', 1900); return;
+      }
+      heroIdx = idx;
       sfx('pick'); renderLobby(); openSheet('hero');
     }));
     $$('[data-hero-act]', body).forEach((b) => b.addEventListener('click', () => {
       if (b.getAttribute('data-hero-act') === 'upgrade') toast('강화는 다음 장에서 열린다');
       else toast(GENERALS[heroIdx].name + ' 출전 준비 완료!');
       sfx('pick');
+    }));
+  } else if (kind === 'ach') {
+    $$('[data-claim]', body).forEach((b) => b.addEventListener('click', () => {
+      if (!PROG) return;
+      const r = PROG.claimAchievement(b.getAttribute('data-claim'));
+      if (!r.ok) { toast(r.error || '아직 받을 수 없다'); return; }
+      syncCurrencyFromProg();
+      sfx('levelup');
+      toast('비취 +' + fmt(r.jade) + (r.general ? ' · 장수 해금 ' + r.general : ''), 1800);
+      renderLobby(); openSheet('ach');
+    }));
+    const all = $('[data-claim-all]', body);
+    if (all) all.addEventListener('click', () => {
+      if (!PROG) return;
+      const r = PROG.claimAllAchievements();
+      syncCurrencyFromProg();
+      if (r.count > 0) { sfx('levelup'); toast(r.count + '개 업적 보상 · 비취 +' + fmt(r.jade), 1900); }
+      renderLobby(); openSheet('ach');
+    });
+  } else if (kind === 'stage') {
+    $$('[data-stage]', body).forEach((b) => b.addEventListener('click', () => {
+      const id = b.getAttribute('data-stage');
+      if (PROG && !PROG.isStageUnlocked(id)) {
+        sfx('pick'); toast('아직 열리지 않은 구간이다 — 앞 구간을 먼저 클리어하면 열린다', 1800); return;
+      }
+      applyStage(id);
+      SAVE.stage = ACTIVE_STAGE; saveNow();
+      sfx('pick');
+      closeSheet(); renderLobby();
+      toast((STAGE_DATA ? STAGE_DATA.id + ' ' + (STAGE_DATA.title || '') : id) + ' 선택', 1400);
     }));
   } else {
     $$('[data-cx]', body).forEach((b) => b.addEventListener('click', () => {
@@ -451,6 +683,74 @@ function bindSheet(kind, body) {
       openCodexModal(el.getAttribute('data-cx-open'), el.getAttribute('data-cx-key'));
     }));
   }
+}
+/* [v75] 장비 탭 동작 — 장착·해제·강화·3합성·분해 (save_progression.js) */
+function gearAction(act, uid, slot, grade) {
+  if (!PROG) return;
+  let r = null, msg = '';
+  if (act === 'equip') { r = PROG.equip(uid); msg = r.ok ? '장착 완료' : r.error; }
+  else if (act === 'unequip') { r = PROG.unequip(uid); msg = r.ok ? '장착 해제' : r.error; }
+  else if (act === 'enhance') {
+    const before = PROG.getItem(uid);
+    r = PROG.enhance(uid);
+    msg = r.ok ? (before ? before.name : '장비') + ' +' + r.level + ' 강화! (금화 -' + fmt(r.cost) + ')' : r.error;
+  } else if (act === 'synth') {
+    r = PROG.synthesizeBySlot(slot, grade);
+    msg = r.ok ? '합성 성공 · ' + r.result.name + ' 획득' : (r.error || '합성할 수 없다');
+  } else if (act === 'dismantle') {
+    const before = PROG.getItem(uid);
+    r = PROG.dismantle(uid);
+    msg = r.ok ? (before ? before.name : '장비') + ' 분해 · 금화 +' + fmt(r.gold) : r.error;
+  }
+  if (r && r.ok) {
+    sfx('levelup');
+    if (r.newlyUnlockedGenerals && r.newlyUnlockedGenerals.length) msg += ' · 장수 해금 ' + r.newlyUnlockedGenerals.join(', ');
+  } else sfx('pick');
+  syncCurrencyFromProg();
+  toast(msg, 1800);
+  renderLobby();
+  openSheet('gear');
+}
+/* [v75] 업적 24종(일일 3 + 누적 21) — 완료·수령 가능 상태와 비취 보상(D49) */
+function achievementsHTML() {
+  if (!PROG) return '<p class="sheetNote">진행 모듈을 읽지 못했다.</p>';
+  const list = PROG.getAchievements();
+  const daily = list.filter((a) => a.isDaily);
+  const cum = list.filter((a) => !a.isDaily);
+  const claimable = list.filter((a) => a.claimable).length;
+  const card = (a) => {
+    const pct = Math.max(0, Math.min(100, Math.round(a.progress / a.target * 100)));
+    return `<div class="achCard ${a.completed ? 'done' : ''} ${a.claimed ? 'claimed' : ''}">
+      <div class="achTop"><b>${a.name}</b><span class="achCat">${a.isDaily ? '일일' : '누적'}</span></div>
+      <p class="achDesc">${a.desc || ''}</p>
+      <div class="achProg"><div class="achTrack"><div class="achFill" style="width:${pct}%"></div></div><em>${fmt(a.progress)} / ${fmt(a.target)}${a.unit || ''}</em></div>
+      <div class="achFoot"><span class="achReward">비취 ${a.reward && a.reward.jade ? a.reward.jade : 0}</span>
+        ${a.reward && a.reward.unlockGeneral ? `<span class="achGen">장수 해금 · ${a.reward.unlockGeneral}</span>` : ''}
+        ${a.claimed ? '<span class="achState">수령 완료</span>' : a.claimable ? `<button class="achBtn" data-claim="${a.id}">보상 받기</button>` : '<span class="achState">진행 중</span>'}
+      </div></div>`;
+  };
+  return `<div class="achHead"><b>진행 보상</b><span>수령 가능 ${claimable}개</span>${claimable ? '<button class="achAllBtn" data-claim-all="1">모두 받기</button>' : ''}</div>
+    <div class="cxSectionTitle">일일 업적</div><div class="achGrid">${daily.map(card).join('')}</div>
+    <div class="cxSectionTitle">누적 업적</div><div class="achGrid">${cum.map(card).join('')}</div>`;
+}
+/* [v75] 구간 선택 — 1-1 → 1-2 → 1-3 → 2-1 → 2-2 → 3-1 → 3-2 자동 해금 */
+function stageListHTML() {
+  const cards = STAGE_ORDER.map((id) => {
+    const d = stageDefOf(id);
+    if (!d) return '';
+    const info = PROG ? PROG.getStageInfo(id) : { unlocked: true, cleared: false, clears: 0, best: null };
+    const cur = id === ACTIVE_STAGE;
+    const rec = info.best && info.best.timeSec != null ? '최고 ' + Math.floor(info.best.timeSec / 60) + ':' + String(Math.floor(info.best.timeSec % 60)).padStart(2, '0') : '';
+    return `<button class="stgCard ${info.unlocked ? 'open' : 'locked'} ${cur ? 'cur' : ''}" data-stage="${id}">
+      <div class="stgTop"><b class="stgNo">${d.id}</b><span class="stgTag">${info.unlocked ? (info.cleared ? '클리어' : '도전 가능') : '잠김'}</span></div>
+      <div class="stgTitle">${d.title || d.subtitle || ''}</div>
+      <small class="stgMeta">${[d.part, d.place].filter(Boolean).join(' · ')}</small>
+      <span class="stgRec">${info.unlocked ? (info.clears ? '클리어 ' + info.clears + '회' + (rec ? ' · ' + rec : '') : (d.difficulty ? '난이도 ' + d.difficulty : '')) : '앞 구간을 클리어하면 열린다'}</span>
+    </button>`;
+  }).join('');
+  return `<div class="stgHead"><b>구간 선택</b><span>해금 ${PROG ? PROG.getUnlockedStages().length : STAGE_ORDER.length} / ${STAGE_ORDER.length}</span></div>
+    <div class="stgList">${cards}</div>
+    <p class="sheetNote">구간을 클리어하면 다음 구간이 자동으로 열린다.</p>`;
 }
 function shopHTML() {
   const ui = (n, cls = 'dealArt') => `<img class="${cls}" src="assets/ui/${n}.webp" alt="">`;
@@ -520,28 +820,54 @@ function gearHTML() {
   /* [v73] 방어구 4부위 — equipment_data.js 아이템 아이콘(assets/equip/{slot}_{grade}.webp) 사용 */
   const gradeName = (gr) => (EQ && EQ.grades && EQ.grades[gr]) ? EQ.grades[gr].name : ({ common: '일반', advanced: '고급', rare: '레어', unique: '유니크' }[gr] || gr);
   const eqItem = (id) => (EQ && EQ.item ? EQ.item(id) : null);
-  const slotDefs = [
-    { slot: 'helm', rarity: 'rare' },
-    { slot: 'armor', rarity: 'unique' },
-    { slot: 'boots', rarity: 'advanced' },
-    { slot: 'gloves', rarity: 'rare' }
-  ];
-  const slots = slotDefs.map((s) => {
-    const id = s.slot + '_' + s.rarity;
-    const it = eqItem(id);
-    const sname = (EQ && EQ.slots && EQ.slots[s.slot]) ? EQ.slots[s.slot].name : ({ helm: '투구', armor: '갑옷', boots: '신발', gloves: '장갑' }[s.slot]);
-    return { icon: it ? it.icon : 'assets/equip/' + id + '.webp', name: sname, itemName: it ? it.name : '', rarity: s.rarity, rank: gradeName(s.rarity) };
+  const slotDefs = ['helm', 'armor', 'boots', 'gloves'];
+  const equipMap = PROG ? PROG.getEquipped() : {};
+  const tot = PROG ? PROG.getTotalStats() : null;
+  const inv = PROG ? PROG.getInventory() : [];
+  const slots = slotDefs.map((slot) => {
+    const sname = (EQ && EQ.slots && EQ.slots[slot]) ? EQ.slots[slot].name : ({ helm: '투구', armor: '갑옷', boots: '신발', gloves: '장갑' }[slot]);
+    const item = equipMap[slot] || null;
+    const uid = item ? item.uid : null;
+    const base = eqItem(slot + '_common');
+    if (item) return { slot, uid, icon: item.icon, name: sname, itemName: item.name, rarity: item.grade, rank: item.gradeName, level: item.level };
+    return { slot, uid: null, icon: base ? base.icon : 'assets/equip/' + slot + '_common.webp', name: sname, itemName: '', rarity: 'common', rank: '비어 있음', level: 0 };
   });
-  const slotHTML = (sl) => `<div class="gearSlot r-${sl.rarity}">
+  const slotHTML = (sl) => `<div class="gearSlot r-${sl.rarity}${sl.uid ? ' canTap' : ''}"${sl.uid ? ` data-gact="unequip" data-uid="${sl.uid}" title="누르면 장착 해제"` : ''}>
       <span class="gsArt"><img src="${sl.icon}" alt="${sl.itemName || sl.name}"></span>
       <div class="gsPlate">${sl.name}</div>
-      <em>${sl.rank}${sl.itemName ? ' · ' + sl.itemName : ''}</em>
+      <em>${sl.uid ? sl.rank + ' · ' + sl.itemName + ' +' + sl.level : sl.rank}</em>
     </div>`;
+  const stTxtOf = (st) => Object.keys(st || {}).map((k) => (EQ && EQ.statLabels && EQ.statLabels[k] ? EQ.statLabels[k] : k) + ' +' + st[k] + ((EQ && EQ.statUnits && EQ.statUnits[k]) || '')).join(' · ');
+  /* [v75] 보유 방어구 — 장착·해제·강화(+0~+10)·삼합성(같은 부위·등급 3개)·분해 */
+  const invHTML = inv.length ? inv.map((it) => {
+    const cost = PROG.getEnhanceCost(it.uid);
+    const syn = PROG.findSynthesizeCandidates(it.slot, it.grade);
+    const canSyn = syn && syn.ok && it.grade !== 'unique' && !it.equipped;
+    const stTxt = stTxtOf(it.stats);
+    return `<div class="invCard r-${it.grade}${it.equipped ? ' eq' : ''}">
+      <span class="invArt"><img src="${it.icon}" alt="${it.name}"></span>
+      <div class="invMain">
+        <div class="invTop"><b>${it.name}</b><i class="invRank">${it.gradeName}</i>${it.equipped ? '<em class="invEq">장착 중</em>' : ''}</div>
+        <small class="invSub">${it.slotName} · +${it.level}${stTxt ? ' · ' + stTxt : ''}</small>
+        <div class="invBtns">
+          ${it.equipped ? `<button class="invBtn blue" data-gact="unequip" data-uid="${it.uid}">해제</button>` : `<button class="invBtn green" data-gact="equip" data-uid="${it.uid}">장착</button>`}
+          ${cost != null ? `<button class="invBtn gold" data-gact="enhance" data-uid="${it.uid}">강화 +${it.level + 1}<small>${fmt(cost)}</small></button>` : '<span class="invMax">최고 강화</span>'}
+          ${canSyn ? `<button class="invBtn purple" data-gact="synth" data-slot="${it.slot}" data-grade="${it.grade}">합성 ${syn.count}/3</button>` : ''}
+          ${it.equipped ? '' : `<button class="invBtn red" data-gact="dismantle" data-uid="${it.uid}">분해</button>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('') : `<p class="gearEmpty">아직 방어구가 없다. 상점의 황금 상자·비취 상자에서 뽑는다.</p>`;
   const rankOf = (tone) => tone === 'gold' ? ['unique', '유니크'] : tone === 'green' ? ['advanced', '고급'] : (tone === 'blue' || tone === 'purple') ? ['rare', '레어'] : ['common', '일반'];
   const vCards = VARIANTS.map((v) => { const rk = rankOf(v.tone); return `<div class="gCard r-${rk[0]}" data-kind="variant" title="${v.desc}">
       <span class="gArt"><img src="${v.icon}" alt="${v.name}"></span>
       <b>${v.name}</b><small>${v.tag}</small><i class="rankTag">${rk[1]}</i>
     </div>`; }).join('');
+  /* [v75] 속성 유물 3종 — 보류 유물(변형 카드 풀에 넣지 않음), 아이콘·도감만 연결 */
+  const relicCards = RELICS.map((r) => `<div class="gCard r-unique" data-kind="relic" title="${r.desc}">
+      <span class="gArt"><img src="${SPRITE_SRC[r.img]}" alt="${r.name}"></span>
+      <b>${r.name}</b><small>속성 유물 · 보류</small><i class="rankTag">유물</i>
+    </div>`).join('');
   const sCards = SUPPORTS.map((p) => `<div class="gCard r-common" data-kind="support" title="${p.desc}">
       <span class="gArt">${ICONS[p.icon] || ICONS.gem}</span>
       <b>${p.name}</b><small>${p.owner}</small><i class="rankTag">${p.owner === '일반' ? '공용' : '일반'}</i>
@@ -550,17 +876,19 @@ function gearHTML() {
   const eCards = (EQ && EQ.items ? EQ.items : []).map((it) => {
     const slotName = (EQ && EQ.slots && EQ.slots[it.slot]) ? EQ.slots[it.slot].name : it.slot;
     const st = (it.levels && it.levels[0]) ? it.levels[0] : (it.stats || {});
-    const stTxt = Object.keys(st).map((k) => (EQ.statLabels && EQ.statLabels[k] ? EQ.statLabels[k] : k) + ' +' + st[k] + ((EQ.statUnits && EQ.statUnits[k]) || '')).join(' · ');
+    const stTxt = stTxtOf(st);
     return `<div class="gCard r-${it.grade}" data-kind="equip" title="${it.name}(${it.hanja || ''}) · +0 ${stTxt} — ${it.desc || ''}">
       <span class="gArt"><img src="${it.icon}" alt="${it.name}"></span>
       <b>${it.name}</b><small>${slotName} · +0</small><i class="rankTag">${gradeName(it.grade)}</i>
     </div>`;
   }).join('');
   const gd = GN && GN.growthAt ? GN.growthAt(g.name, 1) : null;   // [v73] generals_data.js 1단계 기본 스탯
-  const gAtk = gd ? gd.attack : 220, gHp = gd ? gd.hp : 1200;
+  const fin = tot ? tot.final : null;
+  const gAtk = fin ? fin.attack : (gd ? gd.attack : 220), gHp = fin ? fin.hp : (gd ? gd.hp : 1200);
+  const gSpd = fin ? fin.moveSpeedPx : 250, gCrit = fin ? fin.critPct : 5;
   return `
     <div class="gearHeroWrap">
-      <div class="gearHeroTitle">장착 장비 · 4부위</div>
+      <div class="gearHeroTitle">장착 장비 · 4부위${tot ? ' · ' + tot.equippedCount + '/4' : ''}</div>
       <div class="gearHero">
         ${slotHTML(slots[0])}
         <div class="gearChar"><img src="${SPRITE_SRC[g.img]}" alt="${g.name}"><b>${g.name}</b></div>
@@ -572,17 +900,25 @@ function gearHTML() {
     <div class="statChips">
       <span class="chip atk"><i data-ic="sword"></i>공격력 <b>${gAtk}</b></span>
       <span class="chip hp"><i data-ic="heart"></i>체력 <b>${gHp}</b></span>
+      <span class="chip spd"><i data-ic="map"></i>이동 <b>${Math.round(gSpd)}</b></span>
+      <span class="chip crit"><i data-ic="star"></i>치명 <b>${gCrit}%</b></span>
     </div>
     <div class="gearList">
-      <div class="gearListHead">보유 장비</div>
+      <div class="gearListHead">보유 방어구 ${inv.length}개</div>
+      <div class="invList">${invHTML}</div>
       <div class="filterRow">
         <button class="fChip on" data-filter="variant">변형 무기 8종</button>
+        <button class="fChip" data-filter="relic">속성 유물 3종</button>
         <button class="fChip" data-filter="equip">방어구 16종</button>
         <button class="fChip" data-filter="support">보조 5종</button>
       </div>
       <div class="gearGroup" data-group="variant">
         <p class="gearGroupNote">주무기에 누적 중첩되는 변형 무기 8종</p>
         <div class="gearGrid">${vCards}</div>
+      </div>
+      <div class="gearGroup hidden" data-group="relic">
+        <p class="gearGroupNote">속성 부여 유물 3종 — 지금은 보류(변형 카드 풀에 넣지 않는다)</p>
+        <div class="gearGrid">${relicCards}</div>
       </div>
       <div class="gearGroup hidden" data-group="equip">
         <p class="gearGroupNote">방어구 4부위(투구·갑옷·신발·장갑) × 4등급(일반·고급·레어·유니크) 16종</p>
@@ -592,7 +928,7 @@ function gearHTML() {
         <p class="gearGroupNote legacy">구버전 보조 아이템 · 변형 무기 8종과 별도 구분</p>
         <div class="gearGrid">${sCards}</div>
       </div>
-      <p class="sheetNote">방어구 16종은 장착·강화·상자 개봉으로 얻는다(상점 상자 확률은 상점 탭).</p>
+      <p class="sheetNote">방어구는 상점 상자에서 얻고, 같은 부위·같은 등급 세 개를 묶어 한 단계 높은 등급으로 삼합성한다.</p>
     </div>`;
 }
 function heroSheetHTML() {
@@ -602,12 +938,13 @@ function heroSheetHTML() {
   const cards = HERO_ORDER.map((i) => {
     const h = GENERALS[i];
     const k = KINGDOM[i];
-    return `<button class="heroCard k-${k} ${i === heroIdx ? 'sel' : ''}" data-hero="${i}">
+    const locked = !!(PROG && PROG.isGeneralUnlocked && !PROG.isGeneralUnlocked(h.name));
+    return `<button class="heroCard k-${k} ${i === heroIdx ? 'sel' : ''}${locked ? ' locked' : ''}" data-hero="${i}"${locked ? ' aria-disabled="true"' : ''}>
       <span class="hcKingdom k-${k}">${KN[k]}</span>
       <span class="hcStars">${starRow(3)}</span>
       <span class="hcArt"><img src="${SPRITE_SRC[h.img]}" alt="${h.name}"></span>
-      <span class="hcPlate">${h.name}</span>
-      ${i === heroIdx ? '<i class="hcCheck">✓</i>' : ''}
+      <span class="hcPlate">${locked ? '잠김 · ' + h.name : h.name}</span>
+      ${locked ? '<i class="hcCheck hcLock">🔒</i>' : (i === heroIdx ? '<i class="hcCheck">✓</i>' : '')}
     </button>`;
   }).join('');
   return `
@@ -643,6 +980,16 @@ const CODEX_BOSSES_DONGZHUO = [
   { name: '화웅', img: 'bossHwaeung', known: false },
   { name: '서영', img: 'bossSeoyeong', known: false },
   { name: '동탁', img: 'bossDongtak', known: false }
+];
+/* [v75] 2부 여포전·3부 관도대전 우두머리 7인 — part2_guandu_data.js (전용 그림은 에셋 묶음 B 합류 시 연결) */
+const CODEX_BOSSES_PART2 = [
+  { name: '장패', img: null, part2: true },
+  { name: '진궁', img: null, part2: true },
+  { name: '여포', img: PART2_BOSS_ART_MAP['여포'].key, part2: true },
+  { name: '안량', img: PART2_BOSS_ART_MAP['안량'].key, part2: true },
+  { name: '문추', img: PART2_BOSS_ART_MAP['문추'].key, part2: true },
+  { name: '순우경', img: null, part2: true },
+  { name: '원소', img: PART2_BOSS_ART_MAP['원소'].key, part2: true }
 ];
 const CODEX_MOBS = [
   { name: '황건 졸병', img: 'enemy', kind: 'grunt', section: '황건' },
@@ -682,11 +1029,14 @@ function cxmMobHTML(m, kd) {
 function cxmAdjHTML(a) {
   const atk = a.attack || {}, syn = a.synergy || {};
   const sec = [];
+  if (a.weaponNote) sec.push(`<span class="cxmSrc">무기 · ${a.weaponNote}</span>`);
   if (atk.name) {
     sec.push(`<div class="cxmSection"><span class="cxmSectionTitle">공격</span>
       <p class="cxmText"><b>${atk.name}</b>${atk.kind ? ' · ' + atk.kind : ''}<br>${atk.screenDesc || ''}</p>
       ${(atk.intervalSec || atk.damageFlat) ? `<span class="cxmSrc">${atk.intervalSec ? atk.intervalSec + '초마다' : ''}${atk.damageFlat ? (atk.intervalSec ? ' · ' : '') + '피해 ' + atk.damageFlat + (atk.damagePct ? ' (주장 공격의 ' + atk.damagePct + '%)' : '') : ''}</span>` : ''}
     </div>`);
+  } else if (a.role) {
+    sec.push(`<div class="cxmSection"><span class="cxmSectionTitle">역할</span><p class="cxmText">${a.role}</p><span class="cxmSrc">공격·시너지 수치는 스펙 확인 중이다.</span></div>`);
   }
   if (syn.name) sec.push(`<div class="cxmSection s2"><span class="cxmSectionTitle">인연</span><p class="cxmText"><b>${syn.name}</b><br>${syn.screenDesc || ''}</p></div>`);
   if (a.unlock && a.unlock.screenText) sec.push(`<div class="cxmSection s3"><span class="cxmSectionTitle">해금</span><p class="cxmText">${a.unlock.screenText}</p></div>`);
@@ -718,13 +1068,21 @@ function renderCodexModal() {
   let tag = '', name = '', hanja = '', sub = '', imgKey = null, artClass = 'cxmArt', parts = {}, keys = [];
   const chips = [];
   if (CXM.type === 'boss') {
-    const b = STORY && STORY.boss ? STORY.boss(CXM.key) : null;
+    const bInStory = STORY && STORY.boss ? STORY.boss(CXM.key) : null;
+    const b = bInStory || (P2 && P2.boss ? P2.boss(CXM.key) : null);
     if (!b) { closeCodexModal(); return; }
-    const bsp = BP && BP.boss ? BP.boss(CXM.key) : null;
+    const bsp = (BP && BP.boss ? BP.boss(CXM.key) : null) || (P2 && P2.patterns ? P2.patterns[CXM.key] : null);
     const c = b.codex || {};
-    tag = b.team === '동탁군' ? '동탁군 대장' : '황건적 두목';
-    artClass += b.team === '동탁군' ? ' t-dongtak' : ' t-hwanggeon';
-    imgKey = (b.portrait && SPRITE_SRC[b.portrait]) ? b.portrait : ((CODEX_BOSSES.find((x) => x.name === b.name) || {}).img || 'boss');
+    const isPart2 = !bInStory;
+    const isDong = b.team === '동탁군';
+    tag = isPart2 ? ((b.team || '우두머리') + ' 대장') : (isDong ? '동탁군 대장' : '황건적 두목');
+    artClass += isDong ? ' t-dongtak' : isPart2 ? ' t-part2' : ' t-hwanggeon';
+    imgKey = null;
+    if (b.portrait && SPRITE_SRC[b.portrait]) imgKey = b.portrait;
+    else if (isPart2) {
+      const cd = CODEX_BOSSES_PART2.find((x) => x.name === b.name);
+      imgKey = (cd && cd.img && SPRITE_SRC[cd.img]) ? cd.img : null;
+    } else imgKey = (CODEX_BOSSES.find((x) => x.name === b.name) || {}).img || 'boss';
     name = b.name; hanja = b.hanja || ''; sub = b.epithet || '';
     if (b.stage) chips.push(b.stage + ' · ' + b.wave + '웨이브');
     if (bsp && bsp.weak) chips.push('약점 ' + bsp.weak);
@@ -785,12 +1143,13 @@ function renderCodexModal() {
     }
     parts.info = cxmMobHTML(m, kd);
   } else if (CXM.type === 'adj') {
-    const a = (WA && WA.adjutants && WA.adjutants.candidateByName) ? WA.adjutants.candidateByName[CXM.key] : null;
+    const a = adjutantInfo(CXM.key);
     if (!a) { closeCodexModal(); return; }
     tag = '부장 후보';
     artClass += ' t-adj';
+    imgKey = (a.img && SPRITE_SRC[a.img]) ? a.img : null;
     name = a.name;
-    sub = '자 ' + (a.courtesy || '-') + ' · ' + (a.team || '') + ' · 무기 ' + (a.weapon || '-');
+    sub = [a.team || '', a.weapon ? '무기 ' + a.weapon : '', a.relation || ''].filter(Boolean).join(' · ');
     if (a.role) chips.push(a.role);
     if (a.unlock && a.unlock.screenText) chips.push('해금 ' + a.unlock.screenText);
     parts.info = cxmAdjHTML(a);
@@ -830,14 +1189,22 @@ function codexHTML() {
       <button class="cxTab ${codexTab === 'monster' ? 'on' : ''}" data-cx="monster">몬스터</button>
     </div>`;
   if (codexTab === 'monster') {
-    const allBosses = CODEX_BOSSES.concat(CODEX_BOSSES_DONGZHUO);
-    const known = allBosses.filter((b) => b.known).length;
+    const allBosses = CODEX_BOSSES.concat(CODEX_BOSSES_DONGZHUO, CODEX_BOSSES_PART2);
+    const known = allBosses.filter((b) => b.known || b.part2).length;
     const pct = Math.round(known / allBosses.length * 100);
-    const bossCard = (b) => b.known
-      ? `<div class="cxCard known" data-cx-open="boss" data-cx-key="${b.name}" role="button" tabindex="0" title="연의·정사 해설과 패턴 보기"><div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div><div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`
-      : `<div class="cxCard unknown"><div class="cxArt"><span class="cxSil"></span><span class="cxQ">?</span></div><div class="cxPlate">${b.name}</div><small class="cxNo">미확인</small></div>`;
+    const bossCard = (b) => {
+      if (b.part2) {
+        const hasArt = b.img && SPRITE_SRC[b.img];
+        const art = hasArt ? `<img src="${SPRITE_SRC[b.img]}" alt="${b.name}">` : `<span class="cxInitial">${b.name.charAt(0)}</span>`;
+        return `<div class="cxCard known part2" data-cx-open="boss" data-cx-key="${b.name}" role="button" tabindex="0" title="${b.name} 연의·정사 해설과 패턴 보기"><div class="cxArt">${art}</div><div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">2부·3부</small></div>`;
+      }
+      return b.known
+        ? `<div class="cxCard known" data-cx-open="boss" data-cx-key="${b.name}" role="button" tabindex="0" title="연의·정사 해설과 패턴 보기"><div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div><div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`
+        : `<div class="cxCard unknown"><div class="cxArt"><span class="cxSil"></span><span class="cxQ">?</span></div><div class="cxPlate">${b.name}</div><small class="cxNo">미확인</small></div>`;
+    };
     const cards = CODEX_BOSSES.map(bossCard).join('');
     const dongCards = CODEX_BOSSES_DONGZHUO.map(bossCard).join('');
+    const p2Cards = CODEX_BOSSES_PART2.map(bossCard).join('');
     const mobCard = (m) => `<div class="cxCard mob" data-cx-open="mob" data-cx-key="${m.name}" role="button" tabindex="0" title="${m.name} 소개 보기"><div class="cxArt"><img src="${SPRITE_SRC[m.img]}" alt="${m.name}"></div><div class="cxPlate">${m.name}</div><small class="cxOk">확인됨</small></div>`;
     const mobs = CODEX_MOBS.map(mobCard).join('');
     const dzMobs = CODEX_MOBS_DONGZHUO.map(mobCard).join('');
@@ -847,6 +1214,8 @@ function codexHTML() {
       <div class="codexGrid">${cards}</div>
       <div class="cxSectionTitle">동탁 토벌</div>
       <div class="codexGrid">${dongCards}</div>
+      <div class="cxSectionTitle">2부 여포전 · 3부 관도대전</div>
+      <div class="codexGrid">${p2Cards}</div>
       <div class="cxSectionTitle">일반 몬스터</div>
       <div class="codexGrid mobGrid">${mobs}</div>
       <div class="cxSectionTitle">동탁군 몬스터</div>
@@ -866,11 +1235,15 @@ function codexHTML() {
       <div class="codexHeroGrid">${cards}</div>
       <p class="cxTapHint">장수 카드를 누르면 큰 그림과 연의·정사 열전이 열린다.</p>`;
   }
-  const subs = (WA && WA.adjutants && WA.adjutants.candidates) ? WA.adjutants.candidates : [];
+  /* [v75] 부장 탭 — 관평·장포·전위 3인(에셋 assets/adjutants/{guanping,zhangbao_jr,dianwei}) */
+  const subs = ADJUTANT_CODEX;
   return `${tabs}
     <div class="cxLock"><span class="cxLockArt" data-ic="lock"></span><b>부장 슬롯</b><p>업적을 달성하면 부장 4칸이 열린다.</p></div>
-    ${subs.length ? `<div class="cxSectionTitle">부장 후보</div><div class="cxSubGrid">${subs.map((a) => `<div class="cxSubCard" data-cx-open="adj" data-cx-key="${a.name}" role="button" tabindex="0" title="${a.name} 정보 보기"><b>${a.name}</b><small>${a.courtesy} · ${a.weapon}</small><p>${a.role}</p><em>${a.unlock ? a.unlock.screenText : ''}</em></div>`).join('')}</div>` : ''}
-    ${subs.length ? '<p class="cxTapHint">부장 후보 카드를 누르면 공격·인연·해금 정보가 열린다.</p>' : ''}`;
+    <div class="cxSectionTitle">부장 후보</div>
+    <div class="cxSubGrid">${subs.map((a) => `<div class="cxSubCard" data-cx-open="adj" data-cx-key="${a.name}" role="button" tabindex="0" title="${a.name} 정보 보기">
+        <span class="cxSubArt"><img src="${SPRITE_SRC[a.img]}" alt="${a.name}"></span>
+        <b>${a.name}</b><small>${a.team} · ${a.weapon}</small><p>${a.role}</p><em>${a.unlockText}</em></div>`).join('')}</div>
+    <p class="cxTapHint">부장 카드를 누르면 공격·인연·해금 정보가 열린다.</p>`;
 }
 function buy(id) {
   const item = SHOP.find((s) => s.id === id); if (!item || item.price == null) return;
@@ -1049,12 +1422,20 @@ function triggerJuice(hitstopSec, shakePx, vibMs) {
 }
 function newGame() {
   S = {
-    t: 0, wave: 0, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0,
-    hitstop: 0, shake: 0, firstLvAt: null,
+    t: 0, wave: 0, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0, hitTaken: 0, bossKills: [],
+    hitstop: 0, shake: 0, firstLvAt: null, bossAI: null, burnZones: [],
     variants: {}, supports: [], enemies: [], bullets: [], ebullets: [], ebursts: [], gems: [], trails: [], volleys: [], shocks: [],
     floats: [], particles: [], rings: [], vfx: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0, spawnIdx: 0, rowSpeed: 0, rowPlan: null, atkCd: 0,
     player: { x: W / 2, y: H * .62, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .62, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0, atkPose: 0, walkT: 0, recoil: 0 }
   };
+  /* [v75] 장비 스탯(장착 4부위 합산)을 전투 시작 체력·공격력에 반영한다 */
+  if (PROG && PROG.getTotalStats) {
+    const fin = PROG.getTotalStats().final;
+    if (fin) {
+      S.player.maxhp = Math.round(1200 + (fin.hp - 1200));
+      S.player.hp = S.player.maxhp;
+    }
+  }
   /* 병량 소모 없음 */
   saveNow();
   if (GENERALS[heroIdx].passive === 'spd') S.player.speed *= 1.12;
@@ -1088,17 +1469,33 @@ function startWave(n) {
     S.boss = {
       x: W / 2, y: 190, r: 30, hp: boss.hp, maxhp: boss.hp, name: bname,
       boss: true, speed: n === 15 ? 46 : 36, weak: ['뇌', '화염', '냉기'][Math.max(0, Math.min(2, n / 5 - 1))], t: 0, seed: Math.random() * 9,
-      wind: 0, windMax: 0, pattern: null, aimA: Math.PI / 2, cd: 2.0, bossAlt: false,
+      wind: 0, windMax: 0, pattern: null, aimA: Math.PI / 2, cd: 2.0, bossAlt: false, phase: 1, phaseName: '',
       walkT: rnd(0, 2), fireKick: 0, dash: 0, vx: 0, vy: 0,
       ringN: n >= 15 ? 14 : n >= 10 ? 12 : 10, ringOff: Math.random() * Math.PI * 2
     };
     S.enemies.push(S.boss);
     S.spawnLeft = WAVE_COUNT[n - 1];
+    /* [v75] 우두머리 AI 모듈 연결 — 3페이즈·7패턴·예고·탄 상한 120발 (보스 11인 + 2부·3부 7인) */
+    S.bossAI = null;
+    if (BossAI && BossAI.create) {
+      const ai = BossAI.create(bname, {
+        screenW: W, screenH: H, playerRadius: S.player.r,
+        getBulletCount: function () { return S && S.ebullets ? S.ebullets.length : 0; },
+        getSummonAlive: function () { return S && S.enemies ? S.enemies.filter((x) => x.summoned).length : 0; }
+      });
+      if (ai && ai.valid) {
+        S.bossAI = ai;
+        const ph = ai.getPhase();
+        if (ph) { S.boss.phase = ph.phase; S.boss.phaseName = ph.name; }
+      }
+    }
     showBanner();
     sfx('boss_warn');
     if (window.BGM) window.BGM.setScene('boss');   // [v73] 보스 등장 → 보스전 전용 BGM(bgm_boss)으로 전환
   } else {
     S.boss = null;
+    S.bossAI = null;
+    S.burnZones = [];
     S.spawnLeft = WAVE_COUNT[n - 1];
   }
   if ([4, 8, 12].includes(n)) S.box = { x: rnd(60, W - 60), y: rnd(170, H * .6), r: 20 };
@@ -1109,13 +1506,98 @@ function showBanner() {
   const b = $('#banner');
   const nmEl = $('#bannerName');
   const bn = (S && S.boss) ? S.boss.name : '';
-  const bstory = (STORY && bn) ? STORY.boss(bn) : null;
+  const bstory = ((STORY && STORY.boss) ? STORY.boss(bn) : null) || ((P2 && P2.boss) ? P2.boss(bn) : null);
+  /* [v75] 2부·3부 우두머리(여포·안량·문추·원소·장패·진궁·순우경)는 CutsceneUI 띠로 별칭·대사 1줄을 보여 준다 */
+  if (P2 && P2.boss && P2.boss(bn)) {
+    b.classList.add('hidden');
+    if (CUTUI && CUTUI.showBossBanner) CUTUI.showBossBanner(bn);
+    return;
+  }
   if (nmEl) nmEl.textContent = bn ? ((DONGZHUO_BOSSES.includes(bn) ? '동탁군 대장 ' : '황건 대장 ') + bn) : '강적 출현';
   const lineEl = $('#bannerLine');   // [v73] D15 보스 등장 띠 대사 1줄 (story_dialogues.js)
   if (lineEl) lineEl.textContent = (bstory && bstory.intro) ? bstory.intro : '';
   b.classList.remove('hidden');
   b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
   clearTimeout(showBanner._t); showBanner._t = setTimeout(() => b.classList.add('hidden'), 2200);
+}
+
+/* =========================================================
+   [v75] 우두머리 AI 모듈(boss_ai.js) 연동
+   · fire -> 적 탄 추가 / bulletPurge -> 오래된 탄 정리
+   · telegraph -> 공격 자세·예고(wind) / groundBurst·burnStart·playerHit·summon 처리
+   · drawTelegraphs 는 drawTelegraphs() 안에서 호출
+   ========================================================= */
+const EBULLET_CAP = 120;   // [v75] boss_patterns·part2 conventions.globalProjectileCap
+function spawnGroundBurstFx(x, y, radius, kind) {
+  if (!S) return;
+  const r = radius || 44;
+  S.rings.push({ x, y, r0: r * 0.35, r1: r * 1.15, t: 0, life: 0.34 });
+  const d = FX_DEFS.explosionSmall;
+  addVfx({ type: 'sprite', def: d, x, y, t: 0, dur: d.dur, scale: Math.max(0.7, r / 60) });
+  addVfx({ type: 'glow', x, y, r: r * 1.4, color: '#ff8a3d', t: 0, dur: 0.24 });
+  for (let i = 0; i < 10; i++) {
+    const a = Math.random() * Math.PI * 2, sp = rnd(80, 240), life = rnd(0.2, 0.4);
+    addParticle({ x: x + Math.cos(a) * r * 0.4, y: y + Math.sin(a) * r * 0.4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, grav: 380, size: rnd(2.4, 4.6), color: i % 2 ? '#ffd27a' : '#ff7a3c', t: life, maxT: life });
+  }
+  sfx('hit', 90);
+  if (S.shake < 3) S.shake = 3;
+}
+function spawnMinion(unit, x, y, lifeSec) {
+  if (!S) return;
+  if (S.enemies.filter((e) => e.summoned).length >= 8) return;
+  const w = S.wave;
+  const baseHp = ENEMY_HP[Math.max(0, Math.min(ENEMY_HP.length - 1, w - 1))];
+  const hp = Math.round(baseHp * 0.8);
+  S.enemies.push({
+    x: Math.max(30, Math.min(W - 30, x)), lane: 2, y: Math.max(ENTER_Y + 24, y + 26), r: 14, hp, maxhp: hp,
+    speed: rnd(42, 60), vy: 0, kind: 'grunt', hitT: 0, hitFlash: 0, vx: 0, weak: ATTRS[Math.floor(Math.random() * ATTRS.length)],
+    t: 0, seed: rnd(0, 9), push: 0, wind: 0, windMax: 0, pattern: null, aimA: Math.PI / 2, walkT: rnd(0, 2), fireKick: 0, dash: 0, cd: 999,
+    summoned: true, life: (typeof lifeSec === 'number' && lifeSec > 0) ? lifeSec : 12
+  });
+}
+function onBossEvent(ev) {
+  if (!S || !ev) return;
+  const boss = S.boss;
+  switch (ev.type) {
+    case 'phase':
+      if (boss) { boss.phase = ev.to; boss.phaseName = ev.name || ''; }
+      toast(ev.to + '페이즈 · ' + (ev.name || ''), 1400);
+      break;
+    case 'telegraph':
+      if (boss) { boss.wind = ev.duration; boss.windMax = ev.duration; boss.pattern = 'mod_' + ev.patternType; }
+      sfx('shoot', 160);
+      break;
+    case 'fire': {
+      const b = ev.bullet;
+      if (!b) break;
+      S.ebullets.push({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, r: b.r, dmg: b.dmg, kind: b.kind, t: 0, trail: [] });
+      if (boss) boss.fireKick = 1;
+      break;
+    }
+    case 'bulletPurge': {
+      const n = Math.min(S.ebullets.length, Math.max(0, ev.count | 0));
+      if (n > 0) S.ebullets.splice(0, n);
+      break;
+    }
+    case 'groundBurst':
+      spawnGroundBurstFx(ev.x, ev.y, ev.radius, ev.projectileKind);
+      break;
+    case 'burnStart':
+      S.burnZones = S.burnZones || [];
+      S.burnZones.push({ x: ev.x, y: ev.y, radius: ev.radius, dmg: ev.damage, dur: ev.duration, t: ev.duration, tick: 0 });
+      break;
+    case 'burnEnd':
+      if (S.burnZones) S.burnZones = S.burnZones.filter((z) => !(Math.abs(z.x - ev.x) < 2 && Math.abs(z.y - ev.y) < 2));
+      break;
+    case 'playerHit':
+      if (ev.source === 'dash' || ev.source === 'groundZone') hurt(ev.damage);
+      break;
+    case 'summon':
+      (ev.spawns || []).forEach((sp) => spawnMinion(sp.unit || sp.fallbackUnit, sp.x, sp.y, sp.lifetimeSec));
+      break;
+    default:
+      break;
+  }
 }
 
 function waveSpawnInterval(w) {
@@ -1466,7 +1948,7 @@ function showLevelUp() {
   S.state = 'levelup';
   const picks = pickCards(3);
   if (!picks.length) {   // 고를 것이 없으면 금화로 바꾼다
-    S.gold += 400; SAVE.gold += 400; saveNow();
+    S.gold += 400; grantGold(400);
     S.state = 'play';
     return;
   }
@@ -1554,24 +2036,24 @@ function spinRoulette(picked, btn) {
 
 /* 룰렛 보상 지급 — 이미 가진 것은 강화로 바꾼다 */
 function awardItem(it) {
-  if (it.kind === 'gold') { S.gold += it.amount; SAVE.gold += it.amount; return '금화 ' + fmt(it.amount); }
+  if (it.kind === 'gold') { S.gold += it.amount; grantGold(it.amount); return '금화 ' + fmt(it.amount); }
   if (it.kind === 'variant') {
     const v = it.def;
-    if (v.excl.includes(GENERALS[heroIdx].name)) { S.gold += 800; SAVE.gold += 800; return '금화 800'; }
+    if (v.excl.includes(GENERALS[heroIdx].name)) { S.gold += 800; grantGold(800); return '금화 800'; }
     const cur = S.variants[v.id] || 0;
     if (cur > 0) {
       if (cur < v.max) { S.variants[v.id] = cur + 1; renderSlots(); syncHUD(); return v.name + ' 중첩 ' + (cur + 1); }
-      S.gold += 800; SAVE.gold += 800; return '금화 800';
+      S.gold += 800; grantGold(800); return '금화 800';
     }
     if (variantCount() < VARIANT_MAX_SLOTS) {
       S.variants[v.id] = 1; renderSlots(); syncHUD(); return v.name;
     }
-    S.gold += 800; SAVE.gold += 800; return '금화 800';
+    S.gold += 800; grantGold(800); return '금화 800';
   }
   const have = S.supports.find((s) => s.id === it.def.id);
   if (have) {
     if ((have.stage || 1) < 5) { have.stage = (have.stage || 1) + 1; renderSlots(); return have.name + ' ' + have.stage + '단계'; }
-    S.gold += 600; SAVE.gold += 600; return '금화 600';
+    S.gold += 600; grantGold(600); return '금화 600';
   }
   if (S.supports.length < 4) {
     S.supports.push({ ...it.def, stage: 1 });
@@ -1579,7 +2061,7 @@ function awardItem(it) {
     if (it.def.id === 'saddle') S.player.speed += 32;
     renderSlots(); syncHUD(); return it.def.name;
   }
-  S.gold += 600; SAVE.gold += 600; return '금화 600';
+  S.gold += 600; grantGold(600); return '금화 600';
 }
 
 /* =========================================================
@@ -1759,7 +2241,25 @@ function update(dt) {
     e.fireKick = Math.max(0, (e.fireKick || 0) - edt * 4.2);   // [v70] 발사 반동(0.24초)
     if (e.push) { e.y += e.push * edt; e.push *= 0.92; }
     // [v52] 발사 전 예고(텔레그래프) 중에는 멈춰서 발사한다 — 예고를 보고 피할 틈을 준다
-    if (e.wind > 0) {
+    if (e.boss && S.bossAI) {
+      /* [v75] 우두머리 AI 모듈(boss_ai.js) — 3페이즈·7패턴·예고·탄 상한 120발 */
+      if (e.wind > 0) e.wind = Math.max(0, e.wind - edt);
+      if (!S.bossAI.isDashing()) {
+        // 보스 상단 고정 구역(y 140~240px)을 2차 사인파로 오간다; 돌진 중에는 모듈이 x·y 를 잡는다
+        const bx0 = e.x, by0 = e.y;
+        const cx = W / 2 + Math.sin(e.t * 0.9 + e.seed) * Math.max(40, W / 2 - 78) + Math.sin(e.t * 1.9 + e.seed * 2.1) * 14;
+        const cy = 190 + Math.sin(e.t * 0.62 + e.seed * 1.7) * 50;
+        e.x += (Math.max(46, Math.min(W - 46, cx)) - e.x) * Math.min(1, edt * 3.2);
+        e.y += (Math.max(BOSS_Y_MIN, Math.min(BOSS_Y_MAX, cy)) - e.y) * Math.min(1, edt * 2.6);
+        e.y = Math.max(BOSS_Y_MIN, Math.min(BOSS_Y_MAX, e.y));
+        e.vx = (e.x - bx0) / Math.max(edt, 0.001);
+        e.vy = (e.y - by0) / Math.max(edt, 0.001);
+      } else { e.vx = 0; e.vy = 0; }
+      e.walkT = (e.walkT || 0) + (Math.hypot(e.vx, e.vy) / (e.r * 1.5)) * edt;
+      S.bossAI.update(edt, e, S.player, onBossEvent);
+      const ph = S.bossAI.getPhase();
+      if (ph) { e.phase = ph.phase; e.phaseName = ph.name; }
+    } else if (e.wind > 0) {
       e.wind -= edt;
       e.vx = 0;
       if (e.wind <= 0) {
@@ -1769,8 +2269,7 @@ function update(dt) {
         e.cd = e.boss ? 2.1 * (e.phaseCdMul || 1) : e.kind === 'archer' ? rnd(1.8, 2.6) : e.kind === 'shield' ? rnd(4.2, 5.6) : 999;
       }
     } else if (e.boss) {
-      // [v59] 보스 상단 고정 구역(y 140~240px) — 좌우·상하로 패턴 이동하며 공격만 한다(플레이어 추격 없음)
-      // [v70] 이동을 더 크게·민첩하게(2차 사인파 궤적) 만들고 실제 속도(vx·vy)를 기록해 상체 기울임·보행 위상에 반영
+      // [v59] 보스 상단 고정 구역(y 140~240px) — 보스 AI 모듈이 없는 경우의 기존 사인 이동
       const bx0 = e.x, by0 = e.y;
       const cx = W / 2 + Math.sin(e.t * 0.9 + e.seed) * Math.max(40, W / 2 - 78) + Math.sin(e.t * 1.9 + e.seed * 2.1) * 14;
       const cy = 190 + Math.sin(e.t * 0.62 + e.seed * 1.7) * 50;   // 140 ~ 240
@@ -1779,8 +2278,7 @@ function update(dt) {
       e.y = Math.max(BOSS_Y_MIN, Math.min(BOSS_Y_MAX, e.y));
       e.vx = (e.x - bx0) / Math.max(edt, 0.001);
       e.vy = (e.y - by0) / Math.max(edt, 0.001);
-      e.walkT = (e.walkT || 0) + (Math.hypot(e.vx, e.vy) / (e.r * 1.5)) * edt;   // 보스 상단 이동 속도 비례 보행
-      // [v73] boss_patterns 페이즈(체력 100~50/50~25/25~0%)의 탄속·발사간격 배율을 엔진에 반영
+      e.walkT = (e.walkT || 0) + (Math.hypot(e.vx, e.vy) / (e.r * 1.5)) * edt;
       if (BP && BP.bosses && BP.bosses[e.name]) {
         const ph = BP.phaseFor(e.name, e.hp / e.maxhp);
         if (ph) { e.phase = ph.phase; e.phaseName = ph.name; e.phaseSpeedMul = ph.speedMul || 1; e.phaseCdMul = ph.cooldownMul || 1; }
@@ -1797,12 +2295,18 @@ function update(dt) {
       e.vx = 0; e.vy = e.speed * (1 + dashBonus);
       e.y += e.vy * edt;
       e.walkT = (e.walkT || 0) + (e.vy / (e.r * 2.2)) * edt;   // [v70] 실제 이동 속도에 비례한 walk1↔walk2 프레임 교차
-      if (e.y > H + 40) { e.y = SPAWN_Y; e.hitT = 0; e.hitFlash = 0; e.wind = 0; e.pattern = null; e.dash = 0; }   // 화면 아래로 빠지면 같은 레인 위쪽(SPAWN_Y)에서 재진입
+      if (e.y > H + 40) {
+        if (e.summoned) { e.hp = 0; e.expired = true; }   // [v75] 소환수는 화면 아래로 나가면 사라진다
+        else { e.y = SPAWN_Y; e.hitT = 0; e.hitFlash = 0; e.wind = 0; e.pattern = null; e.dash = 0; }   // 화면 아래로 빠지면 같은 레인 위쪽(SPAWN_Y)에서 재진입
+      }
     }
-    // [v59] 적 공격 예고 시작
-    //  · 궁수 = 0.3초(무기 끝 흰 섬광) / 방패 정예 = 0.3초(짧은 전방 1발) / 졸병·창병 = 발사 없음
-    //  · 보스 = 패턴별 0.5~0.9초, 플레이어를 지나친 일반 적은 발사 금지(canEnemyFire)
-    if (e.wind <= 0) {
+    /* [v75] 소환수 수명 — 다하면 소리 없이 사라진다 */
+    if (e.summoned) {
+      e.life -= edt;
+      if (e.life <= 0) { e.hp = 0; e.expired = true; }
+    }
+    // [v59] 적 공격 예고 시작 (보스 AI 모듈이 있는 보스는 모듈이 패턴을 잡는다)
+    if (!(e.boss && S.bossAI) && e.wind <= 0) {
       if (e.boss) {
         if (targetable(e)) {
           e.cd -= edt;
@@ -1821,6 +2325,16 @@ function update(dt) {
       }
     }
     if (targetable(e) && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r && S.hurtCd <= 0) { hurt(DMG_CONTACT); S.hurtCd = 0.6; }
+  }
+  /* [v75] 불길 장판(burnStart) — 원 안에 서 있으면 0.35초마다 피해 */
+  if (S.burnZones && S.burnZones.length) {
+    for (const z of S.burnZones) {
+      z.t -= edt;
+      z.tick = (z.tick || 0) - edt;
+      const inside = Math.hypot(S.player.x - z.x, S.player.y - z.y) <= z.radius + S.player.r * 0.3;
+      if (inside && z.tick <= 0) { z.tick = 0.35; hurt(Math.round(z.dmg * 0.28)); }
+    }
+    S.burnZones = S.burnZones.filter((z) => z.t > 0);
   }
   // 적끼리 밀어내기 — 한 점에 겹쳐 쌓이지 않게 한다
   for (let i = 0; i < S.enemies.length; i++) {
@@ -1851,7 +2365,7 @@ function update(dt) {
     if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r && S.hurtCd <= 0) { hurt(b.dmg || DMG_ARROW); S.hurtCd = 0.45; b.dead = true; }
   }
   pruneArr(S.ebullets, (b) => !b.dead && b.x > -60 && b.x < W + 60 && b.y < H + 40 && b.y > -40);
-  if (S.ebullets.length > 48) S.ebullets.splice(0, S.ebullets.length - 48);
+  if (S.ebullets.length > EBULLET_CAP) S.ebullets.splice(0, S.ebullets.length - EBULLET_CAP);
 
   // [v52] 충돌 (진입선 ENTER_Y=68 아래로 내려온 적만 피격)
   for (const b of S.bullets) {
@@ -1916,6 +2430,7 @@ function update(dt) {
   for (let i = 0; i < S.enemies.length; i++) {
     const e = S.enemies[i];
     if (e.hp > 0) { S.enemies[aliveN++] = e; continue; }
+    if (e.expired) { spawnDeathFx(e.x, e.y, e.r, false, e.kind); continue; }   // [v75] 소환수 수명 만료 — 처치 수·보석 없음
     S.kills++;
     if (e.boss) sfx('boss_kill'); else sfx('kill', 40);
     S.gems.push({ x: e.x, y: Math.max(ENTER_Y, e.y), vy: GEM_VY, v: e.boss ? 40 : 1, t: 0 });   // [v52] 보석 exp 1 (W1 2→1) — 첫 레벨업 20~25초대 템포
@@ -1923,9 +2438,19 @@ function update(dt) {
     // [v59] 적이 처치되거나 화면 밖으로 나가도 이미 발사된 적 탄막(S.ebullets)은 건드리지 않는다 — 독립 유지(끝까지 날아간다)
     if (e.boss) {
       S.boss = null;
+      S.bossAI = null;
+      S.burnZones = [];
+      S.bossKills.push(e.name);
+      /* [v75] 우두머리 격파 기록·도감 등록·장수 해금(save_progression.js) */
+      let killNote = '';
+      if (PROG && PROG.recordBossKill) {
+        const r = PROG.recordBossKill(e.name);
+        if (r && r.newlyUnlockedGenerals && r.newlyUnlockedGenerals.length) killNote = ' · 장수 해금 ' + r.newlyUnlockedGenerals.join(', ');
+      }
       S.gold += 500;
-      const bdef = STORY && STORY.boss ? STORY.boss(e.name) : null;
-      if (bdef && bdef.defeat) toast(bdef.defeat, 2400);   // [v73] 격파 대사 1줄
+      const bdef = ((STORY && STORY.boss) ? STORY.boss(e.name) : null) || ((P2 && P2.boss) ? P2.boss(e.name) : null);
+      if (bdef && bdef.defeat) toast(bdef.defeat + killNote, 2400);   // [v73] 격파 대사 1줄 · [v75] 2부·3부 대사
+      else if (killNote) toast(killNote.slice(3), 2000);
       if (S.wave === 15) { endGame(true); return; }
       if (window.BGM) window.BGM.setScene('battle');   // [v73] 보스 처치 → 일반 전투 BGM 복귀
     }
@@ -2084,6 +2609,7 @@ function hurt(n) {
   const p = S.player;
   p.hitT = 1; triggerJuice(0, 5, 15);   // [v59] 피격 hitstop 0 — 흔들림·진동만
   if (S.supports.some((s) => s.id === 'paljin') && Math.random() < .15) { sfx('pick', 80); return; }
+  S.hitTaken = (S.hitTaken || 0) + 1;   // [v75] 무피격 승리 업적(noHitStageClear) 판정용
   p.hp -= n; sfx('hit', 90);
   if (p.hp <= 0) {
     p.hp = 0;
@@ -2309,6 +2835,20 @@ function draw() {
     ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.roundRect(-6, -8 + bob, 12, 12, 3); ctx.fill(); ctx.stroke();
     ctx.restore();
   }
+  // [v75] 불길 장판(burnStart) — 적·플레이어 아래, 바닥 위에 불길 원을 깐다
+  if (S.burnZones && S.burnZones.length) {
+    for (const z of S.burnZones) {
+      const fl = 0.5 + 0.5 * Math.sin(S.t * 17 + z.x * 0.05);
+      ctx.save();
+      ctx.globalAlpha = 0.30 + 0.16 * fl;
+      ctx.fillStyle = '#ff7a26';
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.radius * (0.9 + 0.08 * fl), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
   // 적 ([v70] 이동 속도 비례 walk1↔walk2 교차 + 좌우 갸우뚱·상하 바운스 + 발사 반동 + 돌격 가속 + 보스 전조 모션)
   for (const e of S.enemies) {
     const isBoss = !!e.boss;
@@ -2507,10 +3047,13 @@ function draw() {
    · 일반 적(궁수·정예 방패병·졸병 돌): 예고선 없이 발사 0.3초 전 무기 끝(발사 지점)이 하얗게 반짝(작고 선명한 흰 십자 섬광) → 발사
    · 보스: 조준 공격(W10~) 1줄에만 얇고 반투명한 빨간 예고선. 방사형 다수 줄·충전 링은 생략 */
 function drawTelegraphs() {
+  /* [v75] 우두머리 AI 모듈의 예고 — 조준선·돌진 띠·원형 장판·소환진·머즐 섬광 */
+  if (S.bossAI && S.boss) S.bossAI.drawTelegraphs(ctx);
   for (const e of S.enemies) {
     if (!e.wind || e.wind <= 0 || !e.pattern) continue;
     const k = Math.max(0, Math.min(1, 1 - e.wind / (e.windMax || 1)));   // 0(예고 시작) → 1(발사 직전)
     if (e.boss) {
+      if (S.bossAI) continue;   // [v75] 모듈이 예고를 그린다 (기존 고정 예고선·섬광 생략)
       // [v59] 장만성의 '얇은 예고선 1줄 후 탄막' 패턴에만: 보스 상단 고정 위치에서 전방 하향(↓) 얇은 빨간 점선 1줄
       if (e.pattern === 'boss_aim') {
         const blink = 0.85 + 0.15 * Math.sin(S.t * 22);
@@ -2982,9 +3525,28 @@ function endGame(win) {
   S.state = 'end';
   if (win) sfx('levelup'); else sfx('kill');   // [v59] 클리어=팡파르 · 패배=둔탁한 종료음 (SFX 8종 내 연결)
   const goldGain = Math.round(S.gold + (win ? 2000 : 0) + S.kills * 6);
-  SAVE.gold += goldGain;
+  grantGold(goldGain);
   SAVE.wins += win ? 1 : 0;
   SAVE.bestWave = Math.max(SAVE.bestWave, S.wave);
+  /* [v75] 진행 저장(save_progression.js) — 처치 누적 · 구간 클리어(다음 구간 자동 해금) · 업적 24종 */
+  let clearRes = null, claimable = 0;
+  const newAch = [];
+  if (PROG) {
+    if (S.kills > 0) {
+      const kr = PROG.recordKill(S.kills);
+      if (kr && kr.newlyCompleted) kr.newlyCompleted.forEach((a) => newAch.push(a));
+    }
+    if (win) {
+      clearRes = PROG.recordStageClear(ACTIVE_STAGE, {
+        timeSec: S.t, kills: S.kills, noHit: !(S.hitTaken > 0), hero: GENERALS[heroIdx].name,
+        bossKills: (S.bossKills && S.bossKills.length) ? S.bossKills.slice() : undefined
+      });
+      if (clearRes && clearRes.newlyCompleted) clearRes.newlyCompleted.forEach((a) => newAch.push(a));
+    }
+    const list = PROG.getAchievements();
+    claimable = list.filter((a) => a.claimable).length;
+    PROG.save();
+  }
   saveNow();
   $('#resultTitle').textContent = win ? '승리!' : '패배';
   const rc = $('#resultCard'); if (rc) rc.classList.toggle('lose', !win);
@@ -3000,7 +3562,14 @@ function endGame(win) {
     <li><span>생존 시간</span><b>${mm}:${ss}</b></li>
     <li><span>레벨</span><b>Lv.${S.player.level}</b></li>`;
   const rw = $('#resultRewards');
-  if (rw) rw.innerHTML = `<div class="rewardCard"><span class="rewardArt"><img src="assets/ui/icon_gold.webp" alt="금화"></span><b>+${fmt(goldGain)}</b><small>금화</small></div>`;
+  if (rw) {
+    let extra = `<div class="rewardCard"><span class="rewardArt"><img src="assets/ui/icon_gold.webp" alt="금화"></span><b>+${fmt(goldGain)}</b><small>금화</small></div>`;
+    if (clearRes && clearRes.ok && clearRes.newStageUnlocked) extra += `<div class="rewardCard"><b>${clearRes.newStageUnlocked}</b><small>새 구간 해금</small></div>`;
+    if (clearRes && clearRes.ok && clearRes.newlyUnlockedGenerals && clearRes.newlyUnlockedGenerals.length) extra += `<div class="rewardCard"><b>${clearRes.newlyUnlockedGenerals.join(' · ')}</b><small>장수 해금</small></div>`;
+    if (newAch.length) extra += `<div class="rewardCard"><b>${newAch.length}개</b><small>업적 달성</small></div>`;
+    if (claimable > 0) extra += `<button class="rewardCard" data-result-claim="1"><b>비취</b><small>업적 보상 ${claimable}개</small></button>`;
+    rw.innerHTML = extra;
+  }
   $('#result').classList.remove('hidden');
   if (window.BGM) window.BGM.setScene('lobby');   // [v70] 결과 화면에서는 로비 테마로 복귀
   renderLobby();
@@ -3075,7 +3644,7 @@ let CUT = { lines: [], idx: 0, stageId: null };
 function cutSeen(id) { return !!(SAVE.cut && SAVE.cut[id]); }
 function markCutSeen(id) { SAVE.cut = SAVE.cut || {}; SAVE.cut[id] = 1; saveNow(); }
 function shouldShowCutscene(stageId) {
-  const sd = STORY && STORY.stage ? STORY.stage(stageId) : null;
+  const sd = stageDefOf(stageId);
   if (!sd || !sd.cutscene || !sd.cutscene.length) return false;
   if (CUT_PARAM === '0') return false;
   if (new URLSearchParams(location.search).get('wave')) return false;   // ?wave= QA 직행은 컷신 생략
@@ -3105,6 +3674,13 @@ function renderCutscene() {
   if (p) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = 'cutIn .18s ease-out'; }
 }
 function openCutscene(stageId, onDone) {
+  /* [v75] CutsceneUI 모듈(modules/cutscene_ui.js) — 1부·동탁전·2부·3부 구간 입장 이야기 3줄을 모두 읽는다 */
+  if (CUTUI && CUTUI.playStageIntro) {
+    const sd = stageDefOf(stageId);
+    if (!sd || !sd.cutscene || !sd.cutscene.length) { if (onDone) onDone(); return; }
+    const h = CUTUI.playStageIntro(stageId, () => { markCutSeen(stageId); if (onDone) onDone(); });
+    if (h) return;
+  }
   const sd = STORY && STORY.stage ? STORY.stage(stageId) : null;
   if (!sd || !sd.cutscene || !sd.cutscene.length) { if (onDone) onDone(); return; }
   CUT = { lines: sd.cutscene, idx: 0, stageId, onDone, stage: sd };
@@ -3144,15 +3720,37 @@ $('#prevGen').addEventListener('click', () => cycleGen(-1));
 $('#nextGen').addEventListener('click', () => cycleGen(1));
 $('#sortie').addEventListener('click', () => {
   sfx('pick');
-  if (shouldShowCutscene(QA_STAGE)) { openCutscene(QA_STAGE, () => newGame()); return; }
+  if (PROG && !URL_STAGE && !PROG.isStageUnlocked(ACTIVE_STAGE)) {
+    toast('아직 열리지 않은 구간이다 — 앞 구간을 먼저 클리어하면 열린다', 1800); return;
+  }
+  if (shouldShowCutscene(ACTIVE_STAGE)) { openCutscene(ACTIVE_STAGE, () => newGame()); return; }
   newGame();
 });
 const patrolBtn = $('#patrolBtn');
 if (patrolBtn) patrolBtn.addEventListener('click', () => { sfx('pick'); toast('순찰은 다음 장에서 열린다'); });
 $$('[data-qm]').forEach((b) => b.addEventListener('click', () => {
+  const kind = b.getAttribute('data-qm');
   sfx('pick');
-  toast(b.getAttribute('data-qm') + '은(는) 다음 장에서 열린다');
+  if (kind === '업적') { openSheet('ach'); return; }
+  toast(kind + '은(는) 다음 장에서 열린다');
 }));
+/* [v75] 로비 구간 배너를 누르면 해금된 구간 목록(구간 선택)을 끝다 */
+const stageRibbonEl = $('.stageRibbon');
+if (stageRibbonEl) {
+  stageRibbonEl.setAttribute('role', 'button');
+  stageRibbonEl.setAttribute('tabindex', '0');
+  stageRibbonEl.addEventListener('click', () => { sfx('pick'); openSheet('stage'); });
+}
+/* [v75] 전투 결과 화면의 업적 보상 받기 버튼 */
+const resultRewardsEl = $('#resultRewards');
+if (resultRewardsEl) resultRewardsEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-result-claim]');
+  if (!btn || !PROG) return;
+  const r = PROG.claimAllAchievements();
+  syncCurrencyFromProg();
+  if (r.count > 0) { sfx('levelup'); toast('업적 ' + r.count + '개 보상 · 비취 +' + fmt(r.jade), 1900); }
+  btn.remove(); renderLobby();
+});
 $$('.tab').forEach((t) => t.addEventListener('click', () => {
   const kind = t.getAttribute('data-tab');
   if (kind === 'lobby') { sfx('pick'); closeSheet(); }
