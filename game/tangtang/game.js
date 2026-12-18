@@ -3859,5 +3859,16 @@ function loop(now) {
 requestAnimationFrame(loop);
 setTimeout(() => { if (!hintShown) { const h = $('#dragHint'); if (h) h.style.opacity = '1'; } }, 300);
 window._fps=60;
+/* [v75] QA·검증용 읽기 전용 상태 훅 — 보스 AI 모듈·탄 상한·장판 상태를 밖에서 읽는다 (게임에는 쓰지 않는다) */
+window.__ttState = function () {
+  if (!S) return null;
+  const ai = S.bossAI ? S.bossAI.getState() : null;
+  return {
+    wave: S.wave, state: S.state, t: Math.round(S.t * 100) / 100,
+    boss: S.boss ? { name: S.boss.name, hp: S.boss.hp, maxhp: S.boss.maxhp, phase: S.boss.phase } : null,
+    ai: ai ? { state: ai.state, patternId: ai.patternId, patternType: ai.patternType, telegraphKind: ai.telegraphKind, telegraphT: ai.telegraphT, telegraphDur: ai.telegraphDur, bulletCount: ai.bulletCount, cap: ai.cap, zones: ai.zoneCount, summons: ai.summonsAlive, stats: ai.stats } : null,
+    ebullets: S.ebullets.length, enemies: S.enemies.length, burnZones: (S.burnZones || []).length
+  };
+};
 
 const PARALLAX=['./assets/parallax/bg_far.webp','./assets/parallax/bg_mid.webp','./assets/parallax/bg_near.webp'];const FX_SLASH='./assets/fx/fx_guanyu_slash.webp';

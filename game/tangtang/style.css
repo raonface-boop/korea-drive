@@ -1404,3 +1404,8 @@ img{display:block}
 .heroCard.locked{filter:grayscale(.75) brightness(.8)}
 .heroCard.locked .hcPlate{color:#e6dcc6}
 .hcLock{background:linear-gradient(#e8dcc0,#b9a98a);font-size:11px}
+/* [v75] 장비 탭 스탯 칩 4개 — 줄바꿈 없이 한 줄에 들어가게 압축 */
+.statChips{flex-wrap:wrap;gap:5px}
+.statChips .chip{padding:2px 8px 2px 6px;font-size:10.5px;gap:3px;white-space:nowrap}
+.statChips .chip i{width:13px;height:13px}
+.statChips .chip b{font-size:12.5px}
