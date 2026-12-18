@@ -1135,8 +1135,8 @@ function spawnDeathFx(x, y, r, boss, kind) {
     triggerJuice(0.07, 7, 80);
   } else {
     const d = FX_DEFS.explosionSmall;
-    S.vfx.push({ type: 'sprite', def: d, x, y: y + r * 0.25, t: 0, dur: d.dur, scale: kind === 'shield' ? 0.86 : 0.72 });
-    S.vfx.push({ type: 'glow', x, y, r: 42, color: '#ffd27a', t: 0, dur: 0.18 });
+    S.vfx.push({ type: 'sprite', def: d, x, y: y + r * 0.25, t: 0, dur: d.dur, scale: kind === 'shield' ? 0.98 : 0.86 });
+    S.vfx.push({ type: 'glow', x, y, r: 52, color: '#ffd27a', t: 0, dur: 0.18 });
   }
   S.rings.push({ x, y, r0: r * 0.5, r1: boss ? 94 : 44, t: 0, life: boss ? 0.36 : 0.26 });
   const n = boss ? 20 : 11;
@@ -1386,10 +1386,10 @@ function drawSpeedLines() {
     const len = 26 + (i % 5) * 16;
     const speed = 520 + (i % 4) * 110;
     const y = ((S.t * speed + seed * 8.3) % (H + 160)) - 130;
-    const alpha = 0.05 + (i % 3) * 0.045;
+    const alpha = 0.08 + (i % 3) * 0.05;
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = i % 4 === 0 ? '#fff3c4' : '#ffffff';
-    ctx.lineWidth = i % 3 === 0 ? 2.2 : 1.3;
+    ctx.lineWidth = i % 3 === 0 ? 2.6 : 1.5;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + len); ctx.stroke();
   }
   ctx.restore();
