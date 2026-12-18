@@ -1,8 +1,17 @@
 'use strict';
 /* =========================================================
-   삼국지 탕탕 v2 · UI 전면 교체판
-   - 화면 1 로비 / 2 인게임 / 3 레벨업(전술) / 4 보급 룰렛
-   - 12무기 · 5지원 · 15웨이브 · 보스 5/10/15
+   삼국질주기 (삼국지 탕탕 v2) · D51 주무기 누적 중첩 엔진
+   - 화면 1 로비 / 2 인게임 / 3 레벨업(전술 3택) / 4 보급 룰렛 / 일시정지·부활·결과
+   - [D51] 기본 공격 1개(장수 고유) + 변형 보물 8종 누적 중첩 + 보조 5종 · 15웨이브 · 보스 5/10/15
+   ---------------------------------------------------------
+   구조 지도 (새 한글판 UI 10종 시안 2단계 조립용)
+   1) ICONS·attrTone ........ 공통 SVG 아이콘 (보조/재화/UI)
+   2) 데이터 ................. VARIANTS(변형 8) · SUPPORTS(보조 5) · GENERALS(고유 기본 공격)
+   3) 로비·탭 시트 .......... renderLobby / openSheet('shop'|'gear'|'hero'|'book')
+   4) 전투 엔진 .............. newGame / fireBasic·fireVolley(D51) / update / 충돌 / 충격 파동
+   5) 카드·룰렛 .............. cardPool / cardHTML / showLevelUp / openRoulette
+   6) HUD·그리기 ............. syncHUD / renderSlots / draw / drawBulletPath / drawBullet
+   7) 입력·화면 전환 ......... pointer / 버튼 배선 / loop
    ========================================================= */
 window.__errors = [];
 window.addEventListener('error', (e) => { window.__errors.push(String(e.message || e.error)); });
@@ -61,18 +70,20 @@ const attrTone = {
 };
 
 /* ---------------------- 데이터 ---------------------- */
-const WEAPONS = [
-  { id: 'cheongryong', name: '청룡언월도 [범위/파동]', owner: '관우의 것', attr: '뇌', kind: 'homing', icon: 'cheongryong', tone: 'green', desc: '청룡이 적을 쫓아가는 유도 참격' },
-  { id: 'jangpal', name: '장팔사모 [도탄]', owner: '장비의 것', attr: '물리', kind: 'bounce', icon: 'jangpal', tone: 'blue', desc: '적 둘을 튕겨 넘어가는 사모' },
-  { id: 'ssangcheol', name: '방천화극 [다중발사]', owner: '전위의 것', attr: '물리', kind: 'diag', icon: 'ssangcheol', tone: 'green', desc: '양쪽 대각선으로 갈라지는 공격' },
-  { id: 'cheonggang', name: '청강검 [관통]', owner: '조조의 보검', attr: '냉기', kind: 'laser', icon: 'cheonggang', tone: 'blue', desc: '곧게 뻗는 냉기 레이저' },
-  { id: 'jaung', name: '자웅일대검 [전방 쌍발]', owner: '유비의 것', attr: '바람', kind: 'slash', icon: 'jaung', tone: 'purple', desc: '좌우 교차 베기, 탄막 소거' },
-  { id: 'gojeong', name: '고정도', owner: '손견의 것', attr: '화염', kind: 'trail', icon: 'gojeong', tone: 'green', desc: '지나간 자리에 불꽃이 남는다' },
-  { id: 'sugeuk', name: '삼첨도 [사선/확산]', owner: '태사자의 것', attr: '바람', kind: 'fan', icon: 'sugeuk', tone: 'blue', desc: '7갈래 부채꼴 멀티샷' },
-  { id: 'cheolsae', name: '칠성보도 [좌우 벽반사]', owner: '감녕의 것', attr: '냉기', kind: 'orbit', icon: 'cheolsae', tone: 'purple', desc: '좌우 벽에 튕기는 투사체' },
-  { id: 'daebu', name: '대부 [폭발]', owner: '서황의 것', attr: '물리', kind: 'boomerang', icon: 'daebu', tone: 'green', desc: '돌아오는 도끼 부메랑' },
-  { id: 'uicheon', name: '의천검 [연타/공속]', owner: '조조의 것', attr: '화염', kind: 'rain', icon: 'uicheon', tone: 'gold', desc: '하늘에서 꽂히는 검격 폭격' }
+/* [D51] 변형 보물 8종 — 별도 보조 무기가 아니라 내 장수 기본 공격 자체에 누적 중첩된다.
+   카드/UI 문구는 D51 정의로 통일(구버전 문구 폐기). 아이콘은 assets/weapons/ WebP. */
+const VARIANT_MAX_SLOTS = 5;   // HUD 변형 5칸(서로 다른 변형 종류 상한, 중첩은 칸 안에서 누적)
+const VARIANTS = [
+  { id: 'jaung',       name: '자웅일대검', tag: '전방 쌍발', attr: '바람', tone: 'blue',   icon: 'assets/weapons/jaung.webp',       max: 3, excl: [],               desc: '주무기 전방 발사 줄 수 +1 (중첩 시 2줄→3줄→4줄)' },
+  { id: 'bangcheon',   name: '방천화극',   tag: '다중 연사', attr: '물리', tone: 'green',  icon: 'assets/weapons/bangcheon.webp',   max: 4, excl: [],               desc: '한 번 공격 시 연속 발사 횟수 +1 (멀티샷)' },
+  { id: 'samcheom',    name: '삼첨도',     tag: '사선 발사', attr: '바람', tone: 'blue',   icon: 'assets/weapons/samcheom.webp',    max: 2, excl: [],               desc: '주무기 좌우 대각선(+30°/-30°) 발사 추가' },
+  { id: 'jangpal',     name: '장팔사모',   tag: '도탄',      attr: '물리', tone: 'blue',   icon: 'assets/weapons/jangpal.webp',     max: 3, excl: ['장비'],         desc: '내 주무기가 적 명중 시 옆 적으로 튕김 (장비 제외, 중첩 시 튕김 횟수↑)' },
+  { id: 'cheonggang',  name: '청강검',     tag: '관통',      attr: '냉기', tone: 'blue',   icon: 'assets/weapons/cheonggang.webp',  max: 3, excl: [],               desc: '내 주무기가 적을 뚫고 뒤 적까지 관통' },
+  { id: 'chilseong',   name: '칠성보도',   tag: '벽 반사',   attr: '냉기', tone: 'purple', icon: 'assets/weapons/chilseong.webp',   max: 2, excl: ['장료', '서황'], desc: '내 주무기가 좌우 화면 경계에서 반사' },
+  { id: 'uicheon',     name: '의천검',     tag: '신속 연타', attr: '화염', tone: 'gold',   icon: 'assets/weapons/uicheon.webp',     max: 4, excl: [],               desc: '공격 속도 대폭 상승 (중첩 시 레이저처럼 연속 사출)' },
+  { id: 'cheongryong', name: '청룡언월도', tag: '충격 파동', attr: '뇌',   tone: 'green',  icon: 'assets/weapons/cheongryong.webp', max: 3, excl: ['관우'],         desc: '적 명중 시 주변 범위 폭발 파동 추가 (관우 제외)' }
 ];
+const VARIANT_MAP = Object.fromEntries(VARIANTS.map((v) => [v.id, v]));
 const SUPPORTS = [
   { id: 'saddle', name: '명마 안장', owner: '일반', icon: 'saddle', desc: '이동 속도가 빨라진다' },
   { id: 'herb', name: '화타의 약초', owner: '화타의 것', icon: 'herb', desc: '최대 체력 증가와 회복' },
@@ -80,13 +91,14 @@ const SUPPORTS = [
   { id: 'paljin', name: '팔진도', owner: '진법', icon: 'paljin', desc: '피격을 15% 확률로 흘린다' },
   { id: 'gourd', name: '표주박', owner: '술법사의 것', icon: 'gourd', desc: '경험치 자석 범위 증가' }
 ];
+/* 장수 고유 기본 공격(D39). D51 변형 8종은 이 기본 공격 자체에 누적 중첩된다. */
 const GENERALS = [
-  { name: '관우', img: 'guanyu', weapon: 'cheongryong', passiveName: '청룡의 가호 · 무력97 통솔93', passiveEff: '약점 피해 +20% · 부장 관평(업적 해금)', passive: 'atk' },
-  { name: '장비', img: 'zhangfei', weapon: 'jangpal', passiveName: '호통 · 무력98 통솔80', passiveEff: '적을 밀쳐낸다 · 부장 장포(업적 해금)', passive: 'knock' },
-  { name: '손책', img: 'sunce', weapon: 'gojeong', passiveName: '소패왕 · 무력92 통솔91', passiveEff: '화염 피해 +20% · 부장 주유(업적 해금)', passive: 'fire' },
-  { name: '태사자', img: 'taishici', weapon: 'sugeuk', passiveName: '신궁 · 무력93 통솔76', passiveEff: '이동 속도 +12% · 부장 슬롯(업적 해금)', passive: 'spd' },
-  { name: '장료', img: 'zhangliao', weapon: 'cheonggang', passiveName: '돌격 · 무력92 통솔94', passiveEff: '경험치 +15% · 부장 이전(업적 해금)', passive: 'exp' },
-  { name: '서황', img: 'xuhuang', weapon: 'daebu', passiveName: '엄정 · 무력90 통솔88', passiveEff: '레벨업 시 체력 회복 · 부장 슬롯(업적 해금)', passive: 'heal' }
+  { name: '관우', img: 'guanyu', base: { name: '청룡언월도', attack: '유도 참격', kind: 'homing', attr: '뇌', desc: '청룡이 적을 쫓아가는 유도 참격' }, passiveName: '청룡의 가호 · 무력97 통솔93', passiveEff: '약점 피해 +20% · 부장 관평(업적 해금)', passive: 'atk' },
+  { name: '장비', img: 'zhangfei', base: { name: '장팔사모', attack: '도탄 창', kind: 'bounce', attr: '물리', desc: '적을 맞추면 튕겨 다른 적에게 가는 도탄 창' }, passiveName: '호통 · 무력98 통솔80', passiveEff: '적을 밀쳐낸다 · 부장 장포(업적 해금)', passive: 'knock' },
+  { name: '손책', img: 'sunce', base: { name: '고정도', attack: '확률 폭발', kind: 'trail', attr: '화염', desc: '지나간 자리에 불꽃이 남는다' }, passiveName: '소패왕 · 무력92 통솔91', passiveEff: '화염 피해 +20% · 부장 주유(업적 해금)', passive: 'fire' },
+  { name: '태사자', img: 'taishici', base: { name: '활', attack: '멀티샷', kind: 'fan', attr: '바람', desc: '7갈래 부채꼴 멀티샷' }, passiveName: '신궁 · 무력93 통솔76', passiveEff: '이동 속도 +12% · 부장 슬롯(업적 해금)', passive: 'spd' },
+  { name: '장료', img: 'zhangliao', base: { name: '장료지제', attack: '직선 돌파/연타', kind: 'laser', attr: '냉기', desc: '곧게 뻗는 직선 돌파/연타' }, passiveName: '돌격 · 무력92 통솔94', passiveEff: '경험치 +15% · 부장 이전(업적 해금)', passive: 'exp' },
+  { name: '서황', img: 'xuhuang', base: { name: '대부', attack: '부채꼴 베기', kind: 'boomerang', attr: '물리', desc: '돌아오는 도끼 부메랑' }, passiveName: '엄정 · 무력90 통솔88', passiveEff: '레벨업 시 체력 회복 · 부장 슬롯(업적 해금)', passive: 'heal' }
 ];
 const BOSSES = { 5: { name: '정원지', hp: 26000 }, 10: { name: '배원소', hp: 62000 }, 15: { name: '장만성', hp: 118000 } };
 // W1~W2: 보석(2 exp) 5개 = 10 exp로 첫 레벨업(3택)이 15~20초 안에 반드시 뜨도록 조정
@@ -161,7 +173,7 @@ function starRow(n, total = 3) {
   return s;
 }
 function iconOf(id) {
-  const w = WEAPONS.find((x) => x.id === id); if (w) return ICONS[w.icon] || '';
+  const v = VARIANT_MAP[id]; if (v) return `<img src="${v.icon}" alt="${v.name}">`;
   const p = SUPPORTS.find((x) => x.id === id); if (p) return ICONS[p.icon] || '';
   return ICONS.gem;
 }
@@ -169,15 +181,14 @@ function iconOf(id) {
 /* ---------------------- 로비 ---------------------- */
 function renderLobby() {
   const g = GENERALS[heroIdx];
-  const w = WEAPONS.find((x) => x.id === g.weapon);
   $('#goldTxt').textContent = fmt(SAVE.gold);
   $('#genName').textContent = g.name;
   $('#genStars').innerHTML = starRow(3);
-  $('#genWeapon').textContent = w.name + ' · ' + w.attr;
+  $('#genWeapon').textContent = g.base.name + ' · ' + g.base.attack + ' · ' + g.base.attr;
   $('#heroImg').src = SPRITE_SRC[g.img];
   $('#genPassiveName').textContent = g.passiveName;
   $('#genPassiveEff').textContent = g.passiveEff;
-  $('#passiveIcon').innerHTML = ICONS[w.icon] || '';
+  $('#passiveIcon').innerHTML = `<img src="${SPRITE_SRC[g.img]}" alt="${g.name}">`;
   SAVE.hero = heroIdx; saveNow();
 }
 function cycleGen(dir) {
@@ -209,25 +220,26 @@ function openSheet(kind) {
       <div class="listItem">
         <div class="liIcon">${ICONS[s.icon] || ''}</div>
         <div class="liBody"><b>${s.name}</b><span>${s.desc}</span></div>
-        <button class="liBuy" data-buy="${s.id}" ${s.price == null ? 'disabled style="filter:grayscale(.6);cursor:default"' : './assets/generals/guanyu_idle.webp'}>${s.price == null ? '준비 중' : fmt(s.price) + '<small>금화</small>'}</button>
+        <button class="liBuy" data-buy="${s.id}" ${s.price == null ? 'disabled style="filter:grayscale(.6);cursor:default"' : ''}>${s.price == null ? '준비 중' : fmt(s.price) + '<small>금화</small>'}</button>
       </div>`).join('');
     $$('[data-buy]', body).forEach((btn) => btn.addEventListener('click', () => buy(btn.getAttribute('data-buy'))));
   } else if (kind === 'gear') {
-    body.innerHTML = WEAPONS.map((w) => {
-      const t = attrTone[w.attr] || attrTone['물리'];
-      return `<div class="listItem ${w.locked ? 'locked' : './assets/generals/guanyu_idle.webp'}">
-        <div class="liIcon">${ICONS[w.icon]}</div>
-        <div class="liBody"><b>${w.name} <span style="font-size:11px;color:${t[1]}">${w.attr}</span></b>
-        <span>${w.owner} · ${w.desc}${w.locked ? ' · 보스 해금' : './assets/generals/guanyu_idle.webp'}</span></div>
+    // [D51] 변형 보물 8종 — 주무기 중첩 기준 설명 + 새 WebP 아이콘
+    body.innerHTML = VARIANTS.map((v) => {
+      const t = attrTone[v.attr] || attrTone['물리'];
+      const ex = v.excl.length && !v.desc.includes('제외') ? ' · 사용 불가: ' + v.excl.join('·') : '';
+      return `<div class="listItem">
+        <div class="liIcon"><img src="${v.icon}" alt="${v.name}"></div>
+        <div class="liBody"><b>${v.name} [${v.tag}] <span style="font-size:11px;color:${t[1]}">${v.attr}</span></b>
+        <span>${v.desc}${ex}</span></div>
       </div>`;
     }).join('');
   } else if (kind === 'hero') {
     body.innerHTML = '<div class="heroGrid">' + GENERALS.map((g, i) => {
-      const w = WEAPONS.find((x) => x.id === g.weapon);
-      return `<div class="heroTile ${i === heroIdx ? 'sel' : './assets/generals/guanyu_idle.webp'}" data-hero="${i}">
+      return `<div class="heroTile ${i === heroIdx ? 'sel' : ''}" data-hero="${i}">
         <img src="${SPRITE_SRC[g.img]}" alt="${g.name}">
-        <b>${g.name}</b><span>${w.name}</span>
-        ${i === heroIdx ? '<i class="tag">선택</i>' : './assets/generals/guanyu_idle.webp'}
+        <b>${g.name}</b><span>${g.base.name} · ${g.base.attack}</span>
+        ${i === heroIdx ? '<i class="tag">선택</i>' : ''}
       </div>`;
     }).join('') + '</div>';
     $$('[data-hero]', body).forEach((el) => el.addEventListener('click', () => {
@@ -265,7 +277,6 @@ const ctx = cv.getContext('2d');
 let W = 430, H = 932, DPR = 1;
 let bg = null;
 let S = null;
-let previewMode = null;   // 'lv' | 'rou' : 일시정지에서 미리보기
 let lastT = performance.now();
 let hintShown = false;
 
@@ -419,14 +430,12 @@ function newGame() {
   S = {
     t: 0, wave: 0, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0,
     hitstop: 0, shake: 0, firstLvAt: null,
-    weapons: [], supports: [], enemies: [], bullets: [], ebullets: [], gems: [], trails: [],
-    floats: [], particles: [], rings: [], vfx: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0, spawnIdx: 0, rowSpeed: 0,
+    variants: {}, supports: [], enemies: [], bullets: [], ebullets: [], gems: [], trails: [], volleys: [], shocks: [],
+    floats: [], particles: [], rings: [], vfx: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0, spawnIdx: 0, rowSpeed: 0, atkCd: 0,
     player: { x: W / 2, y: H * .62, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .62, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0, atkPose: 0, walkT: 0, recoil: 0 }
   };
   /* 병량 소모 없음 */
   saveNow();
-  const start = WEAPONS.find((w) => w.id === GENERALS[heroIdx].weapon);
-  S.weapons.push({ ...start, stage: 1, cd: 0, branch: null });
   if (GENERALS[heroIdx].passive === 'spd') S.player.speed *= 1.12;
   startWave(1);
   // QA용: ?wave=5 처럼 웨이브를 지정해 보스 화면을 바로 확인할 수 있다
@@ -507,61 +516,114 @@ function nearest(x, y) {
   for (const e of S.enemies) { if (!targetable(e)) continue; const d = (e.x - x) ** 2 + (e.y - y) ** 2; if (d < bd) { bd = d; best = e; } }
   return best;
 }
-function hurtMul(wp) {
+function hurtMul(attr) {
   const g = GENERALS[heroIdx].passive;
   let m = 1;
-  if (g === 'atk' && wp && wp.attr && wp.attr === currentWeak()) m *= 1.2;
-  if (g === 'fire' && wp && wp.attr === '화염') m *= 1.2;
+  if (g === 'atk' && attr && attr === currentWeak()) m *= 1.2;
+  if (g === 'fire' && attr === '화염') m *= 1.2;
   return m;
 }
+/* ========== [D51] 주무기 누적 중첩 엔진 ==========
+   변형 보물 8종은 별도 무기가 아니라 장수의 기본 공격 자체에 누적 중첩된다.
+   - 자웅일대검: 발사 줄 수 +1 (2줄→3줄→4줄, 나란히 발사)
+   - 방천화극: 한 번 공격에 연속 발사 횟수 +1 (멀티샷, 연속 볼리)
+   - 삼첨도: 좌우 대각선 ±30°(2중첩 ±60°) 발사 추가
+   - 장팔사모: 적 명중 시 옆 적으로 튕김 (장비 제외, 중첩 시 튕김 횟수↑)
+   - 청강검: 적을 뚫고 뒤 적까지 관통
+   - 칠성보도: 좌우 화면 경계에서 반사
+   - 의천검: 공격 속도 대폭 상승 (중첩 시 레이저처럼 연속 사출)
+   - 청룡언월도: 적 명중 시 주변 범위 폭발 파동 (관우 제외) */
+function vstack(id) { return (S && S.variants && S.variants[id]) || 0; }
+function attackInterval() {
+  const ui = vstack('uicheon');
+  return Math.max(0.06, 0.46 * Math.pow(0.68, ui));
+}
+let _wallSide = 1;
 
-function fire(wp) {
-  const p = S.player, tgt = nearest(p.x, p.y);
-  p.atkT = 1;
-  p.atkPose = 0.18;   // 공격 포즈 유지 시간(초) — 발사 순간 attack으로 전환 후 자연스럽게 복귀
-  const ox = p.x, oy = p.y - SHOT_OFFSET_Y;   // 발사 시작점을 관우 앞쪽(y-42)으로 띄워 캐릭터와 겹침 방지
-
-  const dmg = (150 + wp.stage * 70) * hurtMul(wp);
-  const sp = 480;
-  const base = tgt ? Math.atan2(tgt.y - oy, tgt.x - ox) : -Math.PI / 2;
-  const shot = (ang, o = {}) => { const v = o.sp || sp; return S.bullets.push(Object.assign({
-    x: ox, y: oy, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: 6, dmg,
-    attr: wp.attr, kind: wp.kind, t: 0, rot: Math.random() * 6
-  }, o)); };
-  const wide = wp.branch === 'A';
-  // 발사 순간 머즐 플래시(Leira MIT muzzle) + 총구 발광 + 살짝 반동
-  if (wp.kind !== 'rain') { p.recoil = 1; spawnMuzzleFx(ox, oy, base, wp.attr); }
-  switch (wp.kind) {
-    case 'homing':
-      // 저속 출발 → 가속하며 회전·잔상 궤적을 남기고 적을 추적한다
-      shot(base, { homing: true, r: 8, sp: 320, accel: 1900, maxSp: 630, hist: [], spin: 20 });
-      if (wp.stage >= 7) shot(base + .35, { homing: true, r: 7, sp: 320, accel: 1850, maxSp: 610, hist: [], spin: 20, scale: 0.88 });
-      break;
-    case 'bounce': shot(base, { bounce: wide ? 4 : 2, r: 8 }); break;
-    case 'diag': shot(-Math.PI / 2 - (wide ? .45 : .6), { r: 8 }); shot(-Math.PI / 2 + (wide ? .45 : .6), { r: 8 }); break;
-    case 'laser': shot(base, { r: 9, pierce: true, life: .32 }); break;
-    case 'slash':
-      shot(base - .5, { r: 15, life: .22, pierce: true }); shot(base + .5, { r: 15, life: .22, pierce: true });
-      S.ebullets = S.ebullets.filter((b) => Math.hypot(b.x - p.x, b.y - p.y) > 95); break;
-    case 'trail': S.trails.push({ x: ox, y: oy, r: wide ? 34 : 26, t: 1.6, dmg: dmg * .55 }); break;
-    case 'pierce': shot(base, { r: 16, pierce: true }); break;
-    case 'fan': {
-      const n = wide ? 9 : 7;
-      for (let i = 0; i < n; i++) shot(base + (i - (n - 1) / 2) * .17, { r: 6 });
-      break;
-    }
-    case 'orbit': shot(base, { wallBounce: 3, r: 8 }); break;
-    case 'boomerang': shot(base, { boomerang: true, r: 10 }); break;
-    case 'efan': for (let i = -2; i <= 2; i++) shot(base + i * .2, { life: .4, r: 7 }); break;
-    case 'rain': {
-      const tg = S.enemies.filter(targetable);
-      if (tg.length) {
-        const t = tg[Math.floor(Math.random() * tg.length)];
-        S.bullets.push({ x: t.x, y: t.y - 250, vx: 0, vy: 660, r: 11, dmg: dmg * 1.35, attr: wp.attr, kind: 'rain', t: 0, rot: 0 });
-      }
-      break;
-    }
+function fireBasic() {
+  const p = S.player;
+  const bursts = 1 + vstack('bangcheon');   // 방천화극: 연속 발사 횟수 +1 (멀티샷)
+  S.volleys = S.volleys || [];
+  for (let k = 0; k < bursts; k++) {
+    if (k === 0) fireVolley();
+    else S.volleys.push({ t: k * 0.075 });
   }
+  p.atkT = 1;
+  p.atkPose = 0.18;   // 공격 포즈 유지 시간(초)
+  p.recoil = 1;
+}
+
+function fireVolley() {
+  const p = S.player, g = GENERALS[heroIdx], base = g.base;
+  const ox = p.x, oy = p.y - SHOT_OFFSET_Y;   // 발사 시작점을 장수 앞쪽(y-42)으로 띄워 겹침 방지
+  const tgt = nearest(p.x, p.y);
+  const sp = 480;
+  const aim = tgt ? Math.atan2(tgt.y - oy, tgt.x - ox) : -Math.PI / 2;
+  const totalStacks = Object.values(S.variants || {}).reduce((a, c) => a + c, 0);
+  const dmg = (220 + totalStacks * 22) * hurtMul(base.attr);
+  const nLines = 1 + vstack('jaung');      // 자웅일대검: 발사 줄 수 2→3→4
+  const sam = vstack('samcheom');          // 삼첨도: 사선 발사
+  const jp = vstack('jangpal');            // 장팔사모: 도탄
+  const cg = vstack('cheonggang');         // 청강검: 관통
+  const cs = vstack('chilseong');          // 칠성보도: 벽 반사
+  const shock = vstack('cheongryong');     // 청룡언월도: 충격 파동
+  const ui = vstack('uicheon');            // 의천검: 신속 연타
+  const baseBounce = base.kind === 'bounce' ? 2 : 0;
+  const angleOffs = [0];
+  if (sam >= 1) angleOffs.push(-Math.PI / 6, Math.PI / 6);      // +30° / -30°
+  if (sam >= 2) angleOffs.push(-Math.PI / 3, Math.PI / 3);
+  const perp = aim + Math.PI / 2;
+  const spacing = 24;
+  const maxVolleyBullets = 56;
+  let made = 0;
+  const pushShot = (ang, x, y, extra) => {
+    if (made >= maxVolleyBullets) return;
+    const b = Object.assign({
+      x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 6, dmg,
+      attr: base.attr, kind: base.kind, t: 0, rot: Math.random() * 6,
+      pierceLeft: cg, pierceMax: cg,
+      bounce: baseBounce + jp, bounceMax: baseBounce + jp,
+      wallBounce: cs * 2, wallMax: cs * 2,
+      shock, uicheon: ui, jaung: nLines > 1 ? nLines : 0, samcheom: sam,
+      path: [], pathT: 0, hitSet: null
+    }, extra || {});
+    S.bullets.push(b); made++;
+  };
+  const fireLine = (ang, x, y) => {
+    switch (base.kind) {
+      case 'homing':
+        // 저속 출발 → 가속하며 회전·잔상 궤적을 남기고 적을 추적한다
+        pushShot(ang, x, y, { homing: true, r: 8, sp: 320, accel: 1900, maxSp: 630, hist: [], spin: 20 });
+        break;
+      case 'bounce': pushShot(ang, x, y, { r: 8 }); break;
+      case 'laser': pushShot(ang, x, y, { r: 9, life: 0.36, pierceLeft: 2 + cg, pierceMax: 2 + cg }); break;
+      case 'fan': {
+        const n = 7;
+        for (let i = 0; i < n; i++) pushShot(ang + (i - (n - 1) / 2) * 0.17, x, y, { r: 6, dmg: dmg * 0.55 });
+        break;
+      }
+      case 'boomerang': pushShot(ang, x, y, { boomerang: true, r: 10 }); break;
+      case 'trail':
+      default: pushShot(ang, x, y, { r: 7 }); break;
+    }
+  };
+  for (let li = 0; li < nLines; li++) {
+    // 자웅일대검: 전방 발사 줄을 좌우로 나란히(평행) 배치
+    const off = (li - (nLines - 1) / 2) * spacing;
+    const bx = ox + Math.cos(perp) * off, by = oy + Math.sin(perp) * off;
+    for (const da of angleOffs) {
+      let ang = aim + da;
+      // 칠성보도: 좌우 벽 반사가 뚜렷이 보이도록 좌우 교차 사선 궤적 부여
+      if (cs > 0 && da === 0) ang = -Math.PI / 2 + _wallSide * 0.6 + (aim + Math.PI / 2) * 0.25;
+      fireLine(ang, bx, by);
+    }
+    if (cs > 0) _wallSide = -_wallSide;
+  }
+  // 발사 연출
+  spawnMuzzleFx(ox, oy, aim, base.attr);
+  if (base.kind === 'trail') S.trails.push({ x: ox, y: oy, r: 28, t: 1.4, dmg: dmg * 0.55, attr: base.attr });
+  if (ui >= 2) spawnMuzzleFx(ox + rnd(-5, 5), oy + rnd(-5, 5), aim, '화염');   // 의천검 중첩: 연속 사출 잔불
+  if (S.bullets.length > 180) S.bullets.splice(0, S.bullets.length - 180);
 }
 
 /* ---------- 경험치/카드 ---------- */
@@ -583,18 +645,28 @@ function currentWeak() {
   const e = S.enemies.find((x) => !x.boss);
   return e ? e.weak : null;
 }
+function variantCount() { return Object.keys(S.variants || {}).filter((id) => S.variants[id] > 0).length; }
 function cardPool() {
-  const owned = S.weapons.map((w) => w.id);
+  const hero = GENERALS[heroIdx].name;
   const pool = [];
-  const EXCLUDE={서황:['cheolsae'],관우:['chilseong','cheongryong'],장비:['jangpal']}; const excl=EXCLUDE[GENERALS[heroIdx].name]||[]; if (S.weapons.length < 6) for (const w of WEAPONS) if (!w.locked && !owned.includes(w.id) && !excl.includes(w.id)) pool.push({ type: 'weapon', def: w, weight: 1 });
-  for (const w of S.weapons) if (w.stage < 10) pool.push({ type: 'upgrade', def: w, weight: 2.2 });
-  if (S.supports.length < 4) for (const s of SUPPORTS) if (!S.supports.some((x) => x.id === s.id)) pool.push({ type: 'support', def: s, weight: 1 });
-  for (const s of S.supports) if ((s.stage || 1) < 5) pool.push({ type: 'supupgrade', def: s, weight: 1.8 });
+  const distinct = variantCount();
+  for (const v of VARIANTS) {
+    if (v.excl.includes(hero)) continue;   // 장비=장팔사모 제외, 관우=청룡언월도 제외, 장료·서황=칠성보도 제외
+    const st = S.variants[v.id] || 0;
+    if (st === 0) { if (distinct < VARIANT_MAX_SLOTS) pool.push({ type: 'variant', def: v, weight: 1.25 }); }
+    else if (st < v.max) pool.push({ type: 'variantUp', def: v, weight: 2.2 });
+  }
+  if (S.supports.length < 4) for (const s of SUPPORTS) if (!S.supports.some((x) => x.id === s.id)) pool.push({ type: 'support', def: s, weight: 0.85 });
+  for (const s of S.supports) if ((s.stage || 1) < 5) pool.push({ type: 'supupgrade', def: s, weight: 1.4 });
   return pool;
 }
 function pickCards(n) {
   const pool = cardPool(); const out = [];
-  if (S.player.level === 2) { const wi = pool.findIndex(c=>c.type==='weapon'); if (wi>=0) out.push(pool.splice(wi,1)[0]); }
+  // D41: 첫 레벨업(레벨 2) 카드 3장 중 1장은 새 변형 카드 보장
+  if (S.player.level === 2) {
+    const wi = pool.findIndex((c) => c.type === 'variant');
+    if (wi >= 0) out.push(pool.splice(wi, 1)[0]);
+  }
   while (out.length < n && pool.length) {
     const total = pool.reduce((a, c) => a + c.weight, 0);
     let r = Math.random() * total, i = 0;
@@ -604,7 +676,8 @@ function pickCards(n) {
   return out;
 }
 function applyCard(c) {
-  if (c.type === 'weapon') S.weapons.push({ ...c.def, stage: 1, cd: 0, branch: null });
+  if (c.type === 'variant') S.variants[c.def.id] = 1;
+  else if (c.type === 'variantUp') S.variants[c.def.id] = Math.min(c.def.max, (S.variants[c.def.id] || 0) + 1);
   else if (c.type === 'support') {
     S.supports.push({ ...c.def, stage: 1 });
     if (c.def.id === 'herb') { S.player.maxhp += 260; S.player.hp += 260; }
@@ -613,94 +686,69 @@ function applyCard(c) {
     c.def.stage = (c.def.stage || 1) + 1;
     if (c.def.id === 'herb') { S.player.maxhp += 160; S.player.hp += 160; }
     if (c.def.id === 'saddle') S.player.speed += 18;
-  } else {
-    c.def.stage++;
-    if (c.def.stage === 4 && !c.def.branch) { openBranch(c.def); }
   }
   renderSlots(); syncHUD();
 }
 
-/* ---------- 레벨업 카드 ---------- */
+/* ---------- 레벨업 3택 카드 (D51 변형: 새 WebP 아이콘 + 누적 중첩 설명) ---------- */
 function cardHTML(c) {
   const d = c.def;
   const weak = currentWeak();
-  const isUp = c.type === 'upgrade' || c.type === 'supupgrade';
-  const nextStage = isUp ? (d.stage || 1) + 1 : 1;
-  const hitWeak = d.attr && weak === d.attr;
-  let cls = 'blue', badge = '', desc = '', stars = 1;
-  if (c.type === 'weapon') {
-    cls = 'blue'; stars = 1;
-    badge = `<span class="badge attr" style="background:linear-gradient(${(attrTone[d.attr] || attrTone['물리'])[0]},${(attrTone[d.attr] || attrTone['물리'])[1]})">${d.attr}</span>`;
+  const isVariant = c.type === 'variant' || c.type === 'variantUp';
+  const cur = isVariant ? (S.variants[d.id] || 0) : 0;
+  const nextStack = isVariant ? cur + 1 : (c.type === 'supupgrade' ? (d.stage || 1) + 1 : 1);
+  const hitWeak = isVariant && d.attr && weak === d.attr;
+  let cls = 'blue', badge = '', desc = '', stars = 1, art = '', nm = d.name, suffix = '';
+  if (isVariant) {
+    cls = c.type === 'variantUp' && nextStack >= 3 ? 'gold' : 'blue';
+    stars = nextStack;
+    const tone = attrTone[d.attr] || attrTone['물리'];
+    badge = `<span class="badge attr" style="background:linear-gradient(${tone[0]},${tone[1]})">${d.attr}</span>`;
+    badge += `<span class="badge sup">${d.tag}</span>`;
+    badge += c.type === 'variantUp' ? `<span class="badge grow">중첩 ${cur}→${nextStack}</span>` : '<span class="badge grow">신규 변형</span>';
     if (hitWeak) badge += '<span class="badge weak">▲ 유리</span>';
-    desc = d.owner + ' · ' + d.desc;
+    desc = d.desc;
+    art = `<img src="${d.icon}" alt="${d.name}">`;
+    suffix = `[${d.tag}]`;
   } else if (c.type === 'support') {
-    cls = 'purple'; stars = 1;
+    cls = 'purple';
     badge = '<span class="badge sup">＋ 보조</span>';
     desc = d.owner + ' · ' + d.desc;
-  } else if (c.type === 'supupgrade') {
-    cls = 'purple'; stars = nextStage;
-    badge = '<span class="badge sup">＋ 보조 강화</span>';
-    desc = d.name + ' ' + nextStage + '단계 · ' + d.desc;
+    art = ICONS[d.icon] || ICONS.gem;
   } else {
-    cls = nextStage >= 4 ? 'gold' : 'blue'; stars = nextStage;
-    badge = `<span class="badge attr" style="background:linear-gradient(${(attrTone[d.attr] || attrTone['물리'])[0]},${(attrTone[d.attr] || attrTone['물리'])[1]})">${d.attr}</span>`;
-    badge += hitWeak ? '<span class="badge weak">↑ 유리</span>' : '<span class="badge grow">↑ 강화</span>';
-    desc = d.name + ' ' + nextStage + '단계';
+    cls = 'purple'; stars = nextStack;
+    badge = '<span class="badge sup">＋ 보조 강화</span>';
+    desc = d.name + ' ' + nextStack + '단계 · ' + d.desc;
+    art = ICONS[d.icon] || ICONS.gem;
   }
   const st = [];
   for (let i = 0; i < 3; i++) st.push(i < Math.min(3, stars) ? ICONS.star : ICONS.starOff);
   return `<div class="card ${cls}" data-card>
-    <div class="art">${ICONS[d.icon] || ICONS.gem}</div>
+    <div class="art">${art}</div>
     <div class="info">
-      <div class="nm">${d.name}${isUp ? ' <span style="font-size:14px;color:#7a4a00">' + (nextStage >= 4 ? '돌파' : '강화') + '</span>' : ''}</div>
+      <div class="nm">${nm}${suffix ? ' <span style="font-size:14px;color:#7a4a00">' + suffix + '</span>' : ''}</div>
       <div class="badges">${badge}</div>
       <div class="desc">${desc}</div>
       <div class="starRow">${st.join('')}</div>
     </div>
   </div>`;
 }
-function showLevelUp(preview) {
-  if (!preview && S && S.firstLvAt === null) { S.firstLvAt = Number(S.t.toFixed(1)); }
+function showLevelUp() {
+  if (S && S.firstLvAt === null) { S.firstLvAt = Number(S.t.toFixed(1)); }
   if (S) triggerJuice(0.05, 4, 15);
   S.state = 'levelup';
-  previewMode = preview ? 'lv' : null;
   const picks = pickCards(3);
-  if (!picks.length) {  // 고를 것이 없으면 금화로 바꾼다
+  if (!picks.length) {   // 고를 것이 없으면 금화로 바꾼다
     S.gold += 400; SAVE.gold += 400; saveNow();
-    if (previewMode === 'lv') { previewMode = null; S.state = 'pause'; $('#pause').classList.remove('hidden'); }
-    else S.state = 'play';
+    S.state = 'play';
     return;
   }
   const box = $('#levelCards');
   box.innerHTML = picks.map(cardHTML).join('');
   $$('[data-card]', box).forEach((el, i) => el.addEventListener('click', () => {
     applyCard(picks[i]);
-    if (S.state === 'branch') return;   // 돌파 갈래 화면이 이어받는다
     $('#levelup').classList.add('hidden');
-    if (previewMode === 'lv') { previewMode = null; S.state = 'pause'; $('#pause').classList.remove('hidden'); return; }
-    if (S.pending > 0) { S.pending--; showLevelUp(false); }
-    else S.state = 'play';
-  }));
-  $('#levelup').classList.remove('hidden');
-}
-
-/* ---------- 돌파 갈래 선택 ---------- */
-function openBranch(wp) {
-  S.state = 'branch';
-  const box = $('#levelCards');
-  const opts = [
-    { t: 'A 갈래', n: '범위·관통', d: wp.name + '의 사거리와 관통이 늘어난다' },
-    { t: 'B 갈래', n: '연사·개수', d: wp.name + '의 공격 속도와 탄 수가 늘어난다' }
-  ];
-  box.innerHTML = opts.map((o) => `<div class="card gold" data-branch>
-    <div class="art">${ICONS[wp.icon]}</div>
-    <div class="info"><div class="nm">${o.t}</div><div class="badges"><span class="badge weak">돌파</span></div>
-    <div class="desc">${o.d}</div></div></div>`).join('');
-  $$('[data-branch]', box).forEach((el, i) => el.addEventListener('click', () => {
-    wp.branch = i === 0 ? 'A' : 'B';
-    $('#levelup').classList.add('hidden');
-    if (previewMode === 'lv') { previewMode = null; S.state = 'pause'; $('#pause').classList.remove('hidden'); }
-    else if (S.pending > 0) { S.pending--; showLevelUp(false); }
+    if (S.pending > 0) { S.pending--; showLevelUp(); }
     else S.state = 'play';
   }));
   $('#levelup').classList.remove('hidden');
@@ -710,15 +758,14 @@ function openBranch(wp) {
    보급 룰렛
    ========================================================= */
 const ROULETTE_POOL = [
-  ...WEAPONS.filter((w) => !w.locked).map((w) => ({ kind: 'weapon', def: w, label: w.name, icon: w.icon, tone: w.tone })),
+  ...VARIANTS.map((v) => ({ kind: 'variant', def: v, label: v.name, icon: v.icon, img: true, tone: v.tone })),
   ...SUPPORTS.map((s) => ({ kind: 'support', def: s, label: s.name, icon: s.icon, tone: 'purple' })),
   { kind: 'gold', amount: 2000, label: '2,000', icon: 'coin', tone: 'gold' },
   { kind: 'gold', amount: 5000, label: '5,000', icon: 'coin', tone: 'gold' },
   { kind: 'gold', amount: 10000, label: '10,000', icon: 'coin', tone: 'gold' }
 ];
-function openRoulette(preview) {
+function openRoulette() {
   S.state = 'roulette';
-  previewMode = preview ? 'rou' : null;
   const gridEl = $('#wheelGrid');
   // 4x4 격자, 가운데 2x2는 다이얼
   const order = [1, 2, 3, 4, 5, 8, 9, 12, 13, 14, 15, 16];
@@ -729,7 +776,8 @@ function openRoulette(preview) {
   for (let i = 0; i < 16; i++) {
     if (!order.includes(i + 1)) continue;
     const it = picked[order.indexOf(i + 1) % picked.length];
-    html += `<div class="wcell ${it.tone}" data-cell><div style="width:100%;height:62%;display:flex;align-items:center;justify-content:center">${ICONS[it.icon]}</div><span>${it.label}</span></div>`;
+    const ic = it.img ? `<img src="${it.icon}" alt="">` : (ICONS[it.icon] || '');
+    html += `<div class="wcell ${it.tone}" data-cell><div class="wcellArt">${ic}</div><span>${it.label}</span></div>`;
   }
   html += `<div class="dial"><div class="dialGlow"></div><div class="dialRow g">1칸</div><div class="dialRow b">3칸</div><div class="dialRow p">5칸</div></div>`;
   gridEl.innerHTML = html;
@@ -742,8 +790,7 @@ function openRoulette(preview) {
 }
 function closeRoulette() {
   $('#roulette').classList.add('hidden');
-  if (previewMode === 'rou') { previewMode = null; S.state = 'pause'; $('#pause').classList.remove('hidden'); }
-  else S.state = 'play';
+  S.state = 'play';
 }
 function spinRoulette(picked, btn) {
   btn.disabled = true;
@@ -780,15 +827,16 @@ function spinRoulette(picked, btn) {
 /* 룰렛 보상 지급 — 이미 가진 것은 강화로 바꾼다 */
 function awardItem(it) {
   if (it.kind === 'gold') { S.gold += it.amount; SAVE.gold += it.amount; return '금화 ' + fmt(it.amount); }
-  if (it.kind === 'weapon') {
-    const have = S.weapons.find((w) => w.id === it.def.id);
-    if (have) {
-      if (have.stage < 10) { have.stage++; renderSlots(); return have.name + ' ' + have.stage + '단계'; }
+  if (it.kind === 'variant') {
+    const v = it.def;
+    if (v.excl.includes(GENERALS[heroIdx].name)) { S.gold += 800; SAVE.gold += 800; return '금화 800'; }
+    const cur = S.variants[v.id] || 0;
+    if (cur > 0) {
+      if (cur < v.max) { S.variants[v.id] = cur + 1; renderSlots(); syncHUD(); return v.name + ' 중첩 ' + (cur + 1); }
       S.gold += 800; SAVE.gold += 800; return '금화 800';
     }
-    if (S.weapons.length < 6) {
-      S.weapons.push({ ...it.def, stage: 1, cd: 0, branch: null });
-      renderSlots(); syncHUD(); return it.def.name;
+    if (variantCount() < VARIANT_MAX_SLOTS) {
+      S.variants[v.id] = 1; renderSlots(); syncHUD(); return v.name;
     }
     S.gold += 800; SAVE.gold += 800; return '금화 800';
   }
@@ -833,17 +881,20 @@ function syncHUD() {
   const fill = $('#wbFill'); if (fill) fill.style.height = Math.min(100, (S.wave - 1) / 14 * 100) + '%';
   const now = $('#wbNow'); if (now) now.textContent = S.wave;
 }
-function tierClass(stage) { return stage >= 7 ? 't3' : stage >= 4 ? 't2' : 't1'; }
+function tierClass(stage) { return stage >= 3 ? 't3' : stage >= 2 ? 't2' : 't1'; }
 function renderSlots() {
   if (!S) return;
   const panel = $('#slotPanel');
+  const g = GENERALS[heroIdx];
   let html = '<div class="slotRow"><span class="slotTag">고유</span>';
-  const own = S.weapons[0];
-  html += own ? `<div class="slot ${tierClass(own.stage)}">${ICONS[own.icon]}<span class="stg">${own.stage}</span></div>` : `<div class="slot empty">${ICONS.lock}</div>`;
+  html += `<div class="slot t1" title="${g.base.name} · ${g.base.attack}"><img src="${SPRITE_SRC[g.img]}" alt=""></div>`;
   html += '<span class="slotGap"></span><span class="slotTag supTag">변형</span>';
-  for (let i = 1; i < 6; i++) {
-    const w = S.weapons[i];
-    html += w ? `<div class="slot ${tierClass(w.stage)}">${ICONS[w.icon]}<span class="stg">${w.stage}</span></div>` : `<div class="slot empty">${ICONS.plus}</div>`;
+  const order = VARIANTS.map((v) => v.id).filter((id) => (S.variants[id] || 0) > 0);
+  for (let i = 0; i < VARIANT_MAX_SLOTS; i++) {
+    const id = order[i], n = id ? S.variants[id] : 0;
+    html += id
+      ? `<div class="slot ${tierClass(n)}" title="${VARIANT_MAP[id].name} ×${n}"><img src="${VARIANT_MAP[id].icon}" alt=""><span class="stg">×${n}</span></div>`
+      : `<div class="slot empty">${ICONS.plus}</div>`;
   }
   html += '</div>';
   panel.innerHTML = html;
@@ -888,11 +939,16 @@ function update(dt) {
     S.spawnT -= edt;
     if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = waveSpawnInterval(S.wave); }
   }
-  // 무기
-  for (const wp of S.weapons) {
-    wp.cd -= dt;
-    const rate = wp.branch === 'B' ? 0.32 : 0.46;
-    if (wp.cd <= 0) { fire(wp); wp.cd = rate; }
+  // [D51] 기본 공격 1개 + 변형 8종 누적 중첩 (의천검이 공격 간격을 줄인다)
+  S.atkCd = (S.atkCd || 0) - dt;
+  if (S.atkCd <= 0) { fireBasic(); S.atkCd = attackInterval(); }
+  if (S.volleys && S.volleys.length) {
+    for (const v of S.volleys) v.t -= dt;
+    const ready = S.volleys.filter((v) => v.t <= 0).length;
+    if (ready > 0) {
+      S.volleys = S.volleys.filter((v) => v.t > 0);
+      for (let i = 0; i < ready; i++) fireVolley();   // 방천화극: 연속 발사(멀티샷)
+    }
   }
   // 탄
   for (const b of S.bullets) {
@@ -917,6 +973,11 @@ function update(dt) {
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
     b.rot += dt * 12;
+    // 변형 궤적(도탄·벽반사·관통·연사) 기록
+    if (b.path) {
+      b.pathT = (b.pathT || 0) + dt;
+      if (b.pathT >= 0.022) { b.pathT = 0; b.path.push({ x: b.x, y: b.y }); if (b.path.length > 54) b.path.shift(); }
+    }
     if (b.kind === 'homing') {
       // 잔상 궤적(리본)용 최근 위치 기록 + 회전하는 참격의 잔상(에코)
       if (!b.hist) b.hist = [];
@@ -930,8 +991,14 @@ function update(dt) {
       }
     }
   }
-  for (const b of S.bullets) { if (b.wallBounce > 0 && (b.x < 8 || b.x > W - 8)) { b.vx = -b.vx; b.x = Math.max(8, Math.min(W - 8, b.x)); b.wallBounce--; } }
-  S.bullets = S.bullets.filter((b) => b.x > -40 && b.x < W + 40 && b.y > -60 && b.y < H + 40 && (!b.life || b.t < b.life));
+  // [D51 칠성보도] 좌우 화면 경계에서 반사 (상하 반사 없음)
+  for (const b of S.bullets) {
+    if (b.wallBounce > 0) {
+      if (b.x < 10) { b.x = 10; b.vx = Math.abs(b.vx); b.wallBounce--; b.path.push({ x: 10, y: b.y }); spawnWallFx(10, b.y); }
+      else if (b.x > W - 10) { b.x = W - 10; b.vx = -Math.abs(b.vx); b.wallBounce--; b.path.push({ x: W - 10, y: b.y }); spawnWallFx(W - 10, b.y); }
+    }
+  }
+  S.bullets = S.bullets.filter((b) => b.x > -40 && b.x < W + 40 && b.y > (b.wallBounce > 0 ? -H * 0.5 : -60) && b.y < H + 40 && (!b.life || b.t < b.life));
   // 화염 잔상 (진입선 아래로 내려온 적만 피격)
   for (const tr of S.trails) {
     tr.t -= dt;
@@ -999,36 +1066,59 @@ function update(dt) {
   }
   S.ebullets = S.ebullets.filter((b) => !b.dead && b.y < H + 40 && b.y > -40);
 
-  // 충돌 (진입선 y>=110 아래로 완전히 내려온 적만 피격)
+  // [D51] 충돌 (진입선 y>=110 아래로 완전히 내려온 적만 피격)
   for (const b of S.bullets) {
+    if (b.dead) continue;
     for (const e of S.enemies) {
       if (!targetable(e)) continue;
-      if (Math.hypot(b.x - e.x, b.y - e.y) < b.r + e.r) {
-        let dmg = b.dmg;
-        if (b.attr && b.attr === e.weak) dmg *= 1.6;
-        if (e.kind === 'shield' && b.y > e.y) dmg *= .35;
-        e.hp -= dmg; e.hitT = 1; e.hitFlash = 1;
-        // 타격감: 짧은 뒤로 밀림(넉백 y -= 10~14) + 흰 번쩍임 + 타격 파편
-        if (!e.boss) {
-          e.y = Math.max(ENTER_Y + e.r, e.y - rnd(10, 14));
-          e.x = Math.max(30, Math.min(W - 30, e.x));
-        }
-        const isHeavy = !!e.boss || e.kind === 'shield';
-        const hitAng = Math.atan2(b.vy, b.vx);
-        spawnHitFx(e.x, e.y, e.r, b.attr, hitAng, isHeavy, b.attr === e.weak);
-        spawnHitParticles(e.x, e.y, e.r, b.attr, hitAng);
-        playHitSfx(isHeavy);
-        if (isHeavy) triggerJuice(0.035, e.boss ? 4 : 2.5, 15);
-        else if (b.kind === 'homing') triggerJuice(0, 1.6, 0);
-        addFloat(e.x, e.y - e.r - 6, '-' + Math.round(dmg), b.attr === e.weak ? '#ffe066' : '#ffffff');
-        if (GENERALS[heroIdx].passive === 'knock') e.push = 60;
-        if (b.bounce > 0) {
-          b.bounce--;
-          const t = S.enemies.filter((x) => x !== e && targetable(x))[0];
-          if (t) { const a = Math.atan2(t.y - b.y, t.x - b.x); b.vx = Math.cos(a) * 500; b.vy = Math.sin(a) * 500; }
-        } else if (!b.pierce) b.dead = true;
-        break;
+      if (b.hitSet && b.hitSet.has(e)) continue;
+      if (Math.hypot(b.x - e.x, b.y - e.y) >= b.r + e.r) continue;
+      let dmg = b.dmg;
+      const isWeak = !!(b.attr && b.attr === e.weak);
+      if (isWeak) dmg *= 1.6;
+      if (e.kind === 'shield' && b.y > e.y) dmg *= .35;
+      e.hp -= dmg; e.hitT = 1; e.hitFlash = 1;
+      // 타격감: 짧은 뒤로 밀림(넉백 y -= 10~14) + 흰 번쩍임 + 타격 파편
+      if (!e.boss) {
+        e.y = Math.max(ENTER_Y + e.r, e.y - rnd(10, 14));
+        e.x = Math.max(30, Math.min(W - 30, e.x));
       }
+      const isHeavy = !!e.boss || e.kind === 'shield';
+      const hitAng = Math.atan2(b.vy, b.vx);
+      spawnHitFx(e.x, e.y, e.r, b.attr, hitAng, isHeavy, isWeak);
+      spawnHitParticles(e.x, e.y, e.r, b.attr, hitAng);
+      playHitSfx(isHeavy);
+      if (isHeavy) triggerJuice(0.035, e.boss ? 4 : 2.5, 15);
+      else if (b.kind === 'homing') triggerJuice(0, 1.6, 0);
+      addFloat(e.x, e.y - e.r - 6, '-' + Math.round(dmg), isWeak ? '#ffe066' : '#ffffff');
+      if (GENERALS[heroIdx].passive === 'knock') e.push = 60;
+      // [D51 청룡언월도] 적 명중 시 주변 범위 폭발 파동 추가
+      if (b.shock > 0) spawnShockwave(e.x, e.y, b.shock, b.dmg, b.attr);
+      if (!b.hitSet) b.hitSet = new Set();
+      b.hitSet.add(e);
+      // [D51 장팔사모/장비 기본] 적 명중 시 옆 적으로 튕김 (중첩 시 튕김 횟수↑)
+      if (b.bounce > 0) {
+        const next = pickBounceTarget(b, e);
+        if (next) {
+          const a = Math.atan2(next.y - b.y, next.x - b.x);
+          const spd = Math.max(430, Math.min(540, Math.hypot(b.vx, b.vy)));
+          b.vx = Math.cos(a) * spd; b.vy = Math.sin(a) * spd;
+          b.bounce--;
+          b.path.push({ x: b.x, y: b.y });   // 꺾임 궤적 꼭짓점
+          spawnHitFx(b.x, b.y, 8, '#ffb020', a, false, false);
+          continue;   // 관통도 함께 있으면 뒤 적까지 계속
+        }
+        b.bounce = 0;
+        // 1:1 보스전 보정(D41): 튈 대상이 없으면 보스에게 최소 1회 추가 타격
+        if (S.boss && e === S.boss && b.idx === undefined) {
+          const extra = b.dmg * 0.5;
+          e.hp -= extra; addFloat(e.x, e.y - e.r - 24, '-' + Math.round(extra), '#ffd93d');
+        }
+      }
+      // [D51 청강검] 적을 뚫고 뒤 적까지 관통
+      if (b.pierceLeft > 0) { b.pierceLeft--; b.r = Math.max(5, b.r - 0.4); continue; }
+      b.dead = true;
+      break;
     }
   }
   S.bullets = S.bullets.filter((b) => !b.dead);
@@ -1071,6 +1161,9 @@ function update(dt) {
   S.particles = S.particles.filter((pt) => pt.t > 0);
   for (const rg of S.rings) rg.t += dt;
   S.rings = S.rings.filter((rg) => rg.t < rg.life);
+  // [D51 청룡언월도] 충격 파동
+  for (const sh of S.shocks || []) sh.t += dt;
+  S.shocks = (S.shocks || []).filter((sh) => sh.t < sh.life);
   // 발광·스프라이트 연출(머즐/피격/폭발/잔상)
   for (const v of S.vfx) v.t += dt;
   if (S.vfx.length > 70) S.vfx.splice(0, S.vfx.length - 70);
@@ -1078,10 +1171,10 @@ function update(dt) {
 
   // 보급 상자
   if (S.box && Math.hypot(p.x - S.box.x, p.y - S.box.y) < p.r + S.box.r) {
-    S.box = null; openRoulette(false); return;
+    S.box = null; openRoulette(); return;
   }
   // 레벨업
-  if (S.pending > 0 && S.state === 'play') { S.pending--; showLevelUp(false); return; }
+  if (S.pending > 0 && S.state === 'play') { S.pending--; showLevelUp(); return; }
   // 웨이브 진행
   if (S.spawnLeft <= 0 && S.enemies.length === 0) {
     if (S.wave >= 15) endGame(true);
@@ -1126,6 +1219,44 @@ function spawnHitParticles(x, y, r, attr, ang) {
     S.particles.push({ x: x + rnd(-4, 4), y: y + rnd(-4, 4), vx: Math.cos(a) * sp + Math.cos(back) * bk, vy: Math.sin(a) * sp + Math.sin(back) * bk - 30, grav: 420, size: rnd(2.4, 4.6), color: i % 3 === 0 ? '#ffffff' : col, t: life, maxT: life });
   }
   if (S.particles.length > 180) S.particles.splice(0, S.particles.length - 180);
+}
+/* [D51] 도탄 대상 선택: 아직 맞지 않은 가장 가까운 적 */
+function pickBounceTarget(b, e) {
+  let best = null, bd = Infinity;
+  for (const x of S.enemies) {
+    if (x === e || !targetable(x) || x.hp <= 0) continue;
+    if (b.hitSet && b.hitSet.has(x)) continue;
+    const d = (x.x - b.x) ** 2 + (x.y - b.y) ** 2;
+    if (d < bd) { bd = d; best = x; }
+  }
+  return best;
+}
+/* [D51] 청룡언월도 충격 파동: 적 명중 지점에서 주변 범위 폭발 */
+function spawnShockwave(x, y, stack, dmg, attr) {
+  const r = 58 + stack * 22;
+  S.shocks = S.shocks || [];
+  S.shocks.push({ x, y, r, t: 0, life: 0.34, stack });
+  for (const e of S.enemies) {
+    if (!targetable(e)) continue;
+    if (Math.hypot(e.x - x, e.y - y) > r + e.r) continue;
+    const dd = dmg * (0.30 + 0.12 * stack);
+    e.hp -= dd; e.hitT = Math.max(e.hitT || 0, 0.6); e.hitFlash = 1;
+    if (!e.boss) e.y = Math.max(ENTER_Y + e.r, e.y - rnd(4, 8));
+    addFloat(e.x, e.y - e.r - 14, '-' + Math.round(dd), '#9ff0c8');
+  }
+  spawnHitFx(x, y, 20, '뇌', 0, true, false);
+  playHitSfx(true);
+  triggerJuice(0.025, 3, 10);
+}
+/* [D51 칠성보도] 좌우 벽 반사 스파크 */
+function spawnWallFx(x, y) {
+  for (let i = 0; i < 6; i++) {
+    const a = rnd(-Math.PI, Math.PI), sp = rnd(60, 180);
+    S.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, grav: 120, size: rnd(2, 3.6), color: '#9fe4ff', t: .25, maxT: .25 });
+  }
+  S.vfx.push({ type: 'glow', x, y, r: 26, color: '#7bd0ff', t: 0, dur: 0.16 });
+  if (S.particles.length > 180) S.particles.splice(0, S.particles.length - 180);
+  if (S.vfx.length > 70) S.vfx.splice(0, S.vfx.length - 70);
 }
 function spawnDeathFx(x, y, r, boss, kind) {
   if (boss) {
@@ -1289,6 +1420,25 @@ function draw() {
     ctx.beginPath(); ctx.arc(rg.x, rg.y, rr * 0.55, 0, 7); ctx.fill();
     ctx.restore();
   }
+  // [D51 청룡언월도] 범위 충격 파동 (확장하는 금록색 파동 링)
+  for (const sh of S.shocks || []) {
+    const k = Math.min(1, sh.t / sh.life), ease = 1 - (1 - k) * (1 - k);
+    const rr = sh.r * (0.25 + 0.75 * ease);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - k);
+    ctx.globalCompositeOperation = 'lighter';
+    const sg = ctx.createRadialGradient(sh.x, sh.y, rr * 0.45, sh.x, sh.y, rr);
+    sg.addColorStop(0, 'rgba(79,212,122,0)');
+    sg.addColorStop(0.75, 'rgba(120,255,170,' + (0.22 + 0.22 * sh.stack).toFixed(2) + ')');
+    sg.addColorStop(1, 'rgba(255,217,61,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sh.x, sh.y, rr, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#ffd93d'; ctx.lineWidth = Math.max(2.5, 7 * (1 - k));
+    ctx.shadowColor = 'rgba(255,217,61,.95)'; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(sh.x, sh.y, rr, 0, 7); ctx.stroke();
+    ctx.strokeStyle = '#4fd47a'; ctx.lineWidth = Math.max(1.5, 4 * (1 - k));
+    ctx.beginPath(); ctx.arc(sh.x, sh.y, rr * 0.72, 0, 7); ctx.stroke();
+    ctx.restore();
+  }
   // 타격 파편
   for (const pt of S.particles) {
     const a = Math.max(0, Math.min(1, pt.t / pt.maxT));
@@ -1304,8 +1454,9 @@ function draw() {
     ctx.fillStyle = '#ff7b8f'; ctx.strokeStyle = '#6d0010'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); ctx.stroke();
   }
-  // 아군 탄 잔상 궤적(호밍 참격) → 탄 본체
+  // 아군 탄 잔상 궤적(호밍 참격 · D51 변형 궤적) → 탄 본체
   for (const b of S.bullets) if (b.kind === 'homing') drawHomingTrail(b);
+  for (const b of S.bullets) drawBulletPath(b);
   for (const b of S.bullets) drawBullet(b);
   // 궤도 사슬
   // 플레이어
@@ -1455,6 +1606,48 @@ function drawVfx() {
     }
   }
 }
+/* [D51] 변형 궤적 시각 구분: 관통(냉기 잔상) · 도탄(꺾임 점선) · 벽반사(사선 궤적) · 의천검(화염 잔광) */
+function drawBulletPath(b) {
+  const path = b.path;
+  if (!path || path.length < 2) return;
+  ctx.save();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (b.kind === 'homing') { ctx.restore(); return; }   // 호밍은 전용 리본 트레일 사용
+  if (b.pierceMax > 0 || b.kind === 'laser') {   // 청강검: 관통 잔상
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 1; i < path.length; i++) {
+      const f = i / path.length;
+      ctx.globalAlpha = 0.08 + 0.32 * f * f;
+      ctx.strokeStyle = '#9fe4ff';
+      ctx.lineWidth = (b.kind === 'laser' ? 7 : 4) * (0.35 + 0.65 * f);
+      ctx.beginPath(); ctx.moveTo(path[i - 1].x, path[i - 1].y); ctx.lineTo(path[i].x, path[i].y); ctx.stroke();
+    }
+  }
+  if (b.bounceMax > 0) {   // 장팔사모: 도탄 꺾임 궤적
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 0.8; ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 4;
+    ctx.setLineDash([9, 6]);
+    ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
+    for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#fff3c0'; ctx.beginPath(); ctx.arc(path[0].x, path[0].y, 3.2, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.arc(b.x, b.y, 3.6, 0, 7); ctx.fill();
+  }
+  if (b.wallMax > 0) {   // 칠성보도: 좌우 벽 반사 궤적
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.55; ctx.strokeStyle = '#c0b0ff'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
+    for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+    ctx.stroke();
+  }
+  if (b.uicheon > 0) {   // 의천검: 신속 연타 화염 잔광
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.4; ctx.strokeStyle = '#ff9a4d'; ctx.lineWidth = 5 + b.uicheon;
+    const n = path.length;
+    ctx.beginPath(); ctx.moveTo(path[n - 2].x, path[n - 2].y); ctx.lineTo(path[n - 1].x, path[n - 1].y); ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawBullet(b) {
   ctx.save(); ctx.translate(b.x, b.y);
   const spin = b.rot || 0;
@@ -1564,6 +1757,17 @@ function drawBullet(b) {
       ctx.beginPath(); ctx.arc(0, 0, b.r, 0, 7); ctx.fill(); ctx.stroke();
     }
   }
+  // [D51] 자웅일대검: 나란한 쌍검 표식 / 청룡언월도: 금빛 파동 고리
+  if (b.jaung) {
+    ctx.save(); ctx.rotate(Math.atan2(b.vy, b.vx) + Math.PI / 2);
+    ctx.strokeStyle = '#7bd0ff'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-5, -10); ctx.lineTo(-5, 6); ctx.moveTo(5, -10); ctx.lineTo(5, 6); ctx.stroke();
+    ctx.restore();
+  }
+  if (b.shock > 0) {
+    ctx.save(); ctx.strokeStyle = '#ffd93d'; ctx.globalAlpha = .75; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(0, 0, b.r + 5 + Math.sin(b.t * 18) * 1.6, 0, 7); ctx.stroke(); ctx.restore();
+  }
   ctx.restore();
 }
 
@@ -1593,7 +1797,7 @@ function endGame(win) {
 function toLobby() {
   ['#result', '#pause', '#revive', '#levelup', '#roulette', '#battle'].forEach((s) => $(s).classList.add('hidden'));
   $('#lobby').classList.remove('hidden');
-  S = null; previewMode = null;
+  S = null;
   renderLobby();
 }
 
@@ -1685,14 +1889,6 @@ $('#pauseBtn').addEventListener('click', () => {
   $('#pause').classList.remove('hidden');
 });
 $('#resumeBtn').addEventListener('click', () => { $('#pause').classList.add('hidden'); if (S) S.state = 'play'; });
-$('#previewLvBtn').addEventListener('click', () => {
-  $('#pause').classList.add('hidden');
-  S.state = 'levelup'; showLevelUp(true); S.state = 'levelup';
-});
-$('#previewRouBtn').addEventListener('click', () => {
-  $('#pause').classList.add('hidden');
-  openRoulette(true);
-});
 $('#quitBtn').addEventListener('click', () => { $('#pause').classList.add('hidden'); toLobby(); });
 $('#rouletteClose').addEventListener('click', () => closeRoulette());
 $('#reviveBtn').addEventListener('click', () => {
