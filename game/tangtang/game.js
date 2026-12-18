@@ -1012,18 +1012,18 @@ function cardHTML(c) {
     suffix = `[${d.tag}]`;
   } else if (c.type === 'support') {
     cls = 'purple';
-    badge = '<span class="badge sup">＋ 보조</span>';
+    badge = '';
     desc = d.owner + ' · ' + d.desc;
     art = ICONS[d.icon] || ICONS.gem;
   } else {
     cls = 'purple'; stars = nextStack;
-    badge = '<span class="badge sup">＋ 보조 강화</span>';
+    badge = '';
     desc = d.name + ' ' + nextStack + '단계 · ' + d.desc;
     art = ICONS[d.icon] || ICONS.gem;
   }
   const st = [];
   for (let i = 0; i < 3; i++) st.push(i < Math.min(3, stars) ? ICONS.star : ICONS.starOff);
-  const tagline = suffix || (c.type === 'support' ? '＋ 보조' : '＋ 보조 강화');
+  const tagline = suffix || (c.type === 'support' ? '[보조]' : '[보조 강화]');
   return `<div class="card ${cls}" data-card>
     <div class="art">${art}</div>
     <div class="nm">${nm}</div>
