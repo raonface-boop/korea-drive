@@ -492,10 +492,12 @@ function spawnEnemy() {
   if (S.enemies.length > 60) return;
   const idx = S.spawnIdx++;
   const roll = Math.random();
-  // W1부터 궁병이 섞여 들어와 초반 몹들도 원거리 공격을 한다 (첫 줄 가운데 칸은 궁병 보장)
-  const archerRate = w <= 2 ? 0.18 : 0.28;
+  // W1부터 궁병이 섞여 들어와 초반 몹들도 원거리 공격을 한다 (W1~W2 첫 줄 가운데 칸은 궁병 보장)
+  const archerRate = w <= 4 ? 0.16 : 0.28;
   let kind = roll < archerRate ? 'archer' : (w >= 5 && roll < 0.5 ? 'shield' : 'grunt');
-  if (w <= 4 && idx < LANE_COUNT && idx === 2) kind = 'archer';
+  if (w <= 2 && idx < LANE_COUNT && idx === 2) kind = 'archer';
+  // 돌 던지기: 궁병을 뺀 절반(idx 짝수)만, 화면 안에 들어온 뒤 5.5~8.5초 간격으로
+  const thrower = kind !== 'archer' && idx % 2 === 0;
   // 웨이브별 기본 HP × 병종 보정 (W1~W2는 기본공격 2방 컷, 이후는 성장 곡선에 맞춰 완만하게 상승)
   const baseHp = ENEMY_HP[Math.max(0, Math.min(ENEMY_HP.length - 1, w - 1))];
   const hp = Math.round(baseHp * (kind === 'shield' ? 1.35 : kind === 'archer' ? .8 : 1));
@@ -509,7 +511,7 @@ function spawnEnemy() {
     x: laneX(lane), lane, y, r: kind === 'shield' ? 16 : 14,
     hp, maxhp: hp, speed, vy: speed, kind, hitT: 0, hitFlash: 0, vx: 0,
     weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0,
-    rockT: rnd(1.2, 2.6)
+    thrower, rockT: rnd(1.5, 3.0)
   });
 }
 
@@ -1047,12 +1049,12 @@ function update(dt) {
       e.t = 0;
       S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, r: 6, dmg: 38, kind: 'arrow' });
     }
-    // 일반몹(졸병·방패병)도 화면 안(y >= 130)에 들어오면 일정 주기로 돌을 던져 초반부터 공격이 오간다
-    if (!e.boss && e.kind !== 'archer' && e.y >= 130 && targetable(e)) {
+    // 일반몹(돌 던지는 졸병·방패병)도 화면 안(y >= 130)에 들어오면 일정 주기로 돌을 던져 초반부터 공격이 오간다
+    if (e.thrower && e.y >= 130 && targetable(e)) {
       e.rockT -= edt;
       if (e.rockT <= 0) {
-        e.rockT = rnd(4.8, 7.2);
-        S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 165, vy: Math.sin(a) * 165, r: 6, dmg: 16, kind: 'rock' });
+        e.rockT = rnd(5.5, 8.5);
+        S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, r: 6, dmg: 14, kind: 'rock' });
       }
     }
     if (e.boss && e.t > 2.9) {
