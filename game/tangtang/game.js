@@ -135,13 +135,24 @@ const RELICS = [
 /* [v75] 부장 3인 — 오소리 님 지시로 조운·황충 대신 관평·장포·전위로 교체(2026-12-19 2e8780f 데이터 확정).
    에셋은 assets/adjutants/{guanping,zhangbao_jr,dianwei} */
 const ADJUTANT_SPRITE_KEY = { guanping: 'adjGuanping', zhangbao_jr: 'adjZhangbao', dianwei: 'adjDianwei' };
+/* [v76] 부장 도감 표시 문구 정리 — 내부 검토용 메타 문구([제안]·[조건 확인 필요]·[확정 D26] 등)는 화면에 내보내지 않는다. */
+function cleanAdjutantText(s) {
+  return String(s == null ? '' : s)
+    .replace(/\s*\[[^\]]*\]/g, '')
+    .replace(/\s*\([^)]*확인 필요[^)]*\)/g, '')
+    .replace(/\s*\([^)]*스펙 확인 중[^)]*\)?/g, '')
+    .replace(/\s+([.,])/g, '$1')
+    .replace(/\s*[·\-]\s*$/, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
 const ADJUTANT_CODEX = (function () {
   const waList = (WA && WA.adjutants && WA.adjutants.candidates) ? WA.adjutants.candidates : [];
   if (waList.length) {
     return waList.map((a) => ({
       name: a.name, img: ADJUTANT_SPRITE_KEY[a.id] || null, team: a.team || '',
-      role: a.role || '', weapon: a.weapon || '', relatedTo: a.relatedTo || '',
-      unlockText: (a.unlock && a.unlock.screenText) || '업적 해금'
+      role: cleanAdjutantText(a.role || ''), weapon: a.weapon || '', relatedTo: a.relatedTo || '',
+      unlockText: cleanAdjutantText((a.unlock && a.unlock.screenText) || '업적 해금')
     }));
   }
   return [
@@ -162,6 +173,10 @@ function adjutantInfo(name) {
     if (!base.unlock) base.unlock = {};
     if (!base.unlock.screenText) base.unlock.screenText = ui.unlockText;
   }
+  /* [v76] 표시 문구에서 메타 표기 제거 */
+  base.role = cleanAdjutantText(base.role || '');
+  if (base.weaponNote) base.weaponNote = cleanAdjutantText(base.weaponNote);
+  if (base.unlock) base.unlock.screenText = cleanAdjutantText(base.unlock.screenText || '');
   return base;
 }
 /* [v73] 데이터 모듈 연동 — 스테이지 QA ?stage=1-2|1-3|2-1 이면 story_dialogues·boss_patterns의 보스 편성/체력을 쓴다 (기본 1-1은 기존 값 그대로)
@@ -1040,14 +1055,14 @@ function cxmMobHTML(m, kd) {
 function cxmAdjHTML(a) {
   const atk = a.attack || {}, syn = a.synergy || {};
   const sec = [];
-  if (a.weaponNote) sec.push(`<span class="cxmSrc">무기 · ${a.weaponNote}</span>`);
+  if (a.weaponNote) sec.push(`<span class="cxmSrc">${a.weaponNote}</span>`);
   if (atk.name) {
     sec.push(`<div class="cxmSection"><span class="cxmSectionTitle">공격</span>
       <p class="cxmText"><b>${atk.name}</b>${atk.kind ? ' · ' + atk.kind : ''}<br>${atk.screenDesc || ''}</p>
       ${(atk.intervalSec || atk.damageFlat) ? `<span class="cxmSrc">${atk.intervalSec ? atk.intervalSec + '초마다' : ''}${atk.damageFlat ? (atk.intervalSec ? ' · ' : '') + '피해 ' + atk.damageFlat + (atk.damagePct ? ' (주장 공격의 ' + atk.damagePct + '%)' : '') : ''}</span>` : ''}
     </div>`);
   } else if (a.role) {
-    sec.push(`<div class="cxmSection"><span class="cxmSectionTitle">역할</span><p class="cxmText">${a.role}</p><span class="cxmSrc">공격·시너지 수치는 스펙 확인 중이다.</span></div>`);
+    sec.push(`<div class="cxmSection"><span class="cxmSectionTitle">역할</span><p class="cxmText">${a.role}</p></div>`);
   }
   if (syn.name) sec.push(`<div class="cxmSection s2"><span class="cxmSectionTitle">인연</span><p class="cxmText"><b>${syn.name}</b><br>${syn.screenDesc || ''}</p></div>`);
   if (a.unlock && a.unlock.screenText) sec.push(`<div class="cxmSection s3"><span class="cxmSectionTitle">해금</span><p class="cxmText">${a.unlock.screenText}</p></div>`);
@@ -1160,7 +1175,7 @@ function renderCodexModal() {
     artClass += ' t-adj';
     imgKey = (a.img && SPRITE_SRC[a.img]) ? a.img : null;
     name = a.name;
-    sub = [a.team || '', a.weapon ? '무기 ' + a.weapon : '', a.relation || ''].filter(Boolean).join(' · ');
+    sub = [a.team || '', (a.weapon && a.weapon !== '미정') ? '무기 ' + a.weapon : '', a.relation || ''].filter(Boolean).join(' · ');
     if (a.role) chips.push(a.role);
     if (a.unlock && a.unlock.screenText) chips.push('해금 ' + a.unlock.screenText);
     parts.info = cxmAdjHTML(a);
@@ -1253,7 +1268,7 @@ function codexHTML() {
     <div class="cxSectionTitle">부장 후보</div>
     <div class="cxSubGrid">${subs.map((a) => `<div class="cxSubCard" data-cx-open="adj" data-cx-key="${a.name}" role="button" tabindex="0" title="${a.name} 정보 보기">
         <span class="cxSubArt"><img src="${SPRITE_SRC[a.img]}" alt="${a.name}"></span>
-        <b>${a.name}</b><small>${a.team} · ${a.weapon}</small><p>${a.role}</p><em>${a.unlockText}</em></div>`).join('')}</div>
+        <b>${a.name}</b><small>${a.team}${a.weapon && a.weapon !== '미정' ? ' · ' + a.weapon : ''}</small><p>${a.role}</p><em>${a.unlockText}</em></div>`).join('')}</div>
     <p class="cxTapHint">부장 카드를 누르면 공격·인연·해금 정보가 열린다.</p>`;
 }
 function buy(id) {
@@ -2088,7 +2103,7 @@ function syncHUD() {
   $('#hudTime').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   const pct = Math.max(0, p.hp / p.maxhp);
   $('#hpFill').style.width = (pct * 100).toFixed(1) + '%';
-  $('#hpFill').style.background = pct > .5 ? '#46C94F' : pct > .25 ? '#FFD93D' : '#FF6B6B';
+  $('#hpFill').style.background = pct > .5 ? 'linear-gradient(#b8ff8a,#46C94F 55%,#2f9a3a)' : pct > .25 ? 'linear-gradient(#fff0a0,#FFD93D 55%,#d99a22)' : 'linear-gradient(#ffb0a0,#FF6B6B 55%,#c8352a)';
   $('#hpNum').textContent = Math.max(0, Math.round(p.hp)) + '/' + Math.round(p.maxhp);
   const need = p.level <= 16 ? EXP_NEED[p.level - 1] : 1;
   $('#expFill').style.width = Math.min(100, (p.exp / need) * 100).toFixed(1) + '%';

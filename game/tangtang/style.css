@@ -1409,3 +1409,458 @@ img{display:block}
 .statChips .chip{padding:2px 8px 2px 6px;font-size:10.5px;gap:3px;white-space:nowrap}
 .statChips .chip i{width:13px;height:13px}
 .statChips .chip b{font-size:12.5px}
+
+
+/* =========================================================
+   [v76] 고화질 2D UI 이미지 에셋 전면 적용
+   — CSS 그라데이션 박스 대신 images CLI 로 뽑은 2D UI 에셋
+     (리본·나무/양피지 패널·금테 3D 버튼·상하단 바·HUD·카드 프레임)을
+     border-image 9-slice / background-image 로 교체.
+     레이아웃(상하단 바 고정·여백 0%·방어구 16종 무잘림)은 그대로 유지.
+   ========================================================= */
+
+/* ---------- 0. 장식용 CSS 꼬리·모서리 제거 (에셋에 이미 포함) ---------- */
+.d44Ribbon i, .ribbonTail, .srTail,
+.secRibbon::before, .secRibbon::after,
+.sheetBanner::before, .sheetBanner::after,
+.heroRibbon::before, .heroRibbon::after,
+.srBand::before, .srBand::after,
+.dealCard::before, .dealCard::after,
+.chestCard::before, .chestCard::after,
+.heroCard::before, .heroCard::after,
+.luFrame::before, .luFrame::after,
+.sheetHead::before, .sheetHead::after,
+#sheet::before, .actBtn.battle::before, .actBtn.battle::after {
+  display: none !important; content: none !important;
+}
+
+/* ---------- 1. 리본 배너 ---------- */
+.d44Ribbon, .cutRibbon, .secRibbon, .sheetBanner, .heroRibbon, .srBand, .supBanner {
+  background-repeat: no-repeat !important; background-position: center !important; background-size: 100% 100% !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+
+/* 모달 머리 리본 (일시정지=파랑 · 부활/결과=빨강 · 설정=파랑) */
+.d44Panel { position: relative; }
+.d44Ribbon {
+  top: -50px; width: min(88%, 350px); min-width: 0; max-width: 92%; height: 70px;
+  padding: 0 17% 12px; display: flex; align-items: center; justify-content: center;
+  background-image: url('./assets/ui/ribbon_blue.webp');
+  font-size: 25px; letter-spacing: 2px; color: #fff;
+  text-shadow: 0 2px 0 rgba(8, 18, 52, .75), 1px 1px 0 rgba(8, 18, 52, .75);
+}
+.d44Ribbon.blue { background-image: url('./assets/ui/ribbon_blue.webp'); padding-bottom: 12px; }
+.d44Ribbon.red  { background-image: url('./assets/ui/ribbon_red.webp');  padding-bottom: 8px;  color: #ffe15a;
+  text-shadow: 0 2px 0 #5a120c, 1px 1px 0 #5a120c; }
+.d44Ribbon.gold { background-image: url('./assets/ui/ribbon_gold.webp'); padding-bottom: 12px; color: #4a2206;
+  text-shadow: 0 1px 0 rgba(255, 248, 200, .8); }
+
+/* 결과 화면 리본 (크게) */
+.resultCard { padding-top: 36px !important; }
+.resultCard .resultRibbon { top: -56px; width: min(92%, 360px); height: 88px; padding-bottom: 10px; font-size: 31px; letter-spacing: 3px; }
+.resultCard.lose .resultRibbon { background-image: url('./assets/ui/ribbon_red.webp'); filter: saturate(.2) brightness(.82); }
+
+/* 섹션 리본 (상점: 오늘의 특가 / 보물 상자 / 비취 충전) */
+.secRibbon {
+  min-width: 208px; height: 50px; padding: 0 40px 9px; margin: 2px auto;
+  background-image: url('./assets/ui/ribbon_blue.webp');
+  font-size: 16.5px; letter-spacing: 1.5px; color: #fff;
+  text-shadow: 0 2px 0 rgba(8, 18, 52, .65), 1px 1px 0 rgba(8, 18, 52, .65);
+}
+.secRibbon.blue { background-image: url('./assets/ui/ribbon_blue.webp'); }
+.secRibbon.red  { background-image: url('./assets/ui/ribbon_red.webp'); padding-bottom: 6px; color: #ffe15a; text-shadow: 0 2px 0 #5a120c, 1px 1px 0 #5a120c; }
+.secRibbon.dark { background-image: url('./assets/ui/ribbon_wood.webp'); padding-bottom: 0; color: #ffe9b4; text-shadow: 0 2px 0 #3a1b08; }
+
+/* 시트 머리 배너 (상점=빨강 · 장비=파랑 · 장수=나무 · 도감=금) */
+.sheetBanner {
+  width: 212px; min-width: 0; max-width: 82%; height: 58px; padding: 0 14% 8px; z-index: 2;
+  background-image: url('./assets/ui/ribbon_blue.webp');
+}
+.sheetBanner h2, .sheetBanner .pTitle {
+  font-size: 27px; letter-spacing: 4px; line-height: 1; padding-left: 4px; color: #fff;
+  -webkit-text-stroke: 0; text-shadow: 0 2px 0 rgba(8, 18, 52, .75), 1px 1px 0 rgba(8, 18, 52, .75);
+}
+.sheetCard.shop .sheetBanner { width: 224px; background-image: url('./assets/ui/ribbon_red.webp'); padding-bottom: 6px; }
+.sheetCard.shop .sheetBanner h2 { color: #ffe15a; -webkit-text-stroke: 0; text-shadow: 0 2px 0 #5a120c, 1px 1px 0 #5a120c; }
+.sheetCard.gear .sheetBanner { background-image: url('./assets/ui/ribbon_blue.webp'); }
+.sheetCard.gear .sheetBanner h2 { color: #fff; }
+.sheetCard.hero .sheetBanner { width: 224px; background-image: url('./assets/ui/ribbon_wood.webp'); padding-bottom: 0; }
+.sheetCard.hero .sheetBanner h2 { color: #ffe9b4; -webkit-text-stroke: 0; text-shadow: 0 2px 0 #3a1b08; }
+.sheetCard.book .sheetBanner { width: 230px; background-image: url('./assets/ui/ribbon_gold.webp'); padding-bottom: 8px; }
+.sheetCard.book .sheetBanner h2 { font-size: 31px; letter-spacing: 6px; color: #4a2206; -webkit-text-stroke: 0; text-shadow: 0 1px 0 rgba(255, 248, 200, .85); }
+
+/* 장수 탭 정보 리본 */
+.heroRibbon {
+  width: 100%; height: 46px; padding: 0 15%; z-index: 1; font-size: 22px; letter-spacing: 2px;
+  background-image: url('./assets/ui/ribbon_wood.webp'); color: #ffe9b4;
+  -webkit-text-stroke: 0; text-shadow: 0 2px 0 #3a1b08, 1px 1px 0 #3a1b08;
+}
+.heroRibbon.k-green, .heroRibbon.k-blue, .heroRibbon.k-red { background-image: url('./assets/ui/ribbon_wood.webp'); }
+
+/* 로비 스테이지 리본 (초록 현수막) */
+.stageRibbon { cursor: pointer; }
+.srBand {
+  width: min(292px, 80%); height: 76px; margin-top: 6px; padding: 0 18% 15px;
+  background-image: url('./assets/ui/ribbon_green.webp');
+  display: flex; align-items: center; justify-content: center;
+}
+.stageNum {
+  font-size: 34px; letter-spacing: 1px; color: #ffe15a;
+  -webkit-text-stroke: 1.5px #3a2004; text-shadow: 0 3px 0 #6b3c0c, 2px 2px 0 #3a2004;
+}
+.stageSub {
+  margin-top: -13px; padding: 3px 26px 4px; z-index: 2;
+}
+
+/* 룰렛 보급 배너 */
+.supBanner {
+  width: 100%; max-width: 400px; height: 92px; padding-bottom: 11px;
+  background-image: url('./assets/ui/ribbon_red.webp');
+}
+.supTxt {
+  font-size: 35px; letter-spacing: 2px; color: #ffe15a;
+  -webkit-text-stroke: 2.5px #3a1b05; text-shadow: 0 3px 0 #3a1b05, 2px 2px 0 #3a1b05;
+}
+.supBanner .xBtn { right: 2px; top: -6px; }
+
+/* ---------- 2. 상단 재화 바 · 하단 5탭 바 질감 ---------- */
+.lbTop {
+  background: url('./assets/ui/topbar_wood.webp') center/100% 100% no-repeat;
+  box-shadow: none; border-bottom: 0;
+}
+.lbTop.theme-lobby { background: linear-gradient(rgba(126, 82, 36, .30), rgba(60, 34, 12, .44)), url('./assets/ui/topbar_wood.webp') center/100% 100% no-repeat; box-shadow: none; }
+.lbTop.theme-shop { background: linear-gradient(rgba(250, 228, 174, .70), rgba(214, 176, 104, .76)), url('./assets/ui/topbar_wood.webp') center/100% 100% no-repeat; box-shadow: none; }
+.lbTop.theme-gear, .lbTop.theme-book { background: url('./assets/ui/topbar_wood.webp') center/100% 100% no-repeat; box-shadow: none; }
+.lbTop.theme-hero { background: linear-gradient(rgba(30, 88, 66, .74), rgba(10, 42, 30, .82)), url('./assets/ui/topbar_wood.webp') center/100% 100% no-repeat; box-shadow: none; }
+
+/* 장수 카드 · 재화 칸 = 에셋 플레이트 9-slice */
+.lbHeroCard {
+  height: 50px; padding: 2px 12px 3px 4px; border: 0; border-radius: 0; box-shadow: none; background: transparent;
+  border-image: url('./assets/ui/btn_blue.webp') 55 70 75 70 fill / 8px 13px / 0 stretch;
+}
+.lbPortrait { border-width: 2.5px; }
+.res {
+  height: 36px; padding: 0 9px 2px 5px; border: 0; border-radius: 0; box-shadow: none; background: transparent;
+  border-image: url('./assets/ui/plate_navy.webp') 50 64 56 64 fill / 7px 11px / 0 stretch;
+}
+.res.jade { padding-right: 10px; }
+.lbTop.theme-shop .res, .lbTop.theme-gear .res, .lbTop.theme-hero .res, .lbTop.theme-book .res {
+  background: transparent; box-shadow: none;
+  border-image: url('./assets/ui/plate_navy.webp') 50 64 56 64 fill / 7px 11px / 0 stretch;
+}
+.lbTop.theme-shop .res b, .lbTop.theme-gear .res b, .lbTop.theme-hero .res b, .lbTop.theme-book .res b { color: #fff8e0; }
+.res .plus { width: 21px; height: 21px; margin-left: 1px; }
+
+.tabs {
+  height: var(--tabH); border-top: 0; box-shadow: none;
+  background: url('./assets/ui/tabbar_navy.webp') center/100% 100% no-repeat;
+}
+.tabs.theme-gear, .tabs.theme-book, .tabs.theme-hero {
+  background: url('./assets/ui/tabbar_wood.webp') center/100% 100% no-repeat; box-shadow: none;
+}
+.tab { height: 72px; padding: 9px 0 4px; border-right: 1px solid rgba(10, 15, 25, .3); }
+.tab.on, .tab.tabLobby.on {
+  border-right: 0; background: transparent; box-shadow: none; color: #fff;
+  border-image: url('./assets/ui/btn_blue.webp') 55 70 75 70 fill / 6px 9px / 0 stretch;
+}
+.tabs.theme-hero .tab.on {
+  background: transparent; box-shadow: none; color: #4a2206;
+  border-image: url('./assets/ui/btn_gold.webp') 55 70 75 70 fill / 6px 9px / 0 stretch;
+}
+.tabs.theme-hero .tab.on b { color: #4a2206; text-shadow: 0 1px 0 rgba(255, 248, 200, .7); }
+.tabs.theme-book .tab.on {
+  background: transparent; box-shadow: none; color: #fff;
+  border-image: url('./assets/ui/btn_green.webp') 55 70 75 70 fill / 6px 9px / 0 stretch;
+}
+.tab.on .tabImg { filter: drop-shadow(0 2px 0 rgba(10, 20, 40, .45)) brightness(1.08); }
+.tabs.theme-hero .tab.on .tabImg { filter: drop-shadow(0 2px 0 rgba(90, 50, 5, .5)); }
+
+/* ---------- 3. 로비 메인 버튼 (순찰=파랑 · 출진=빨강) ---------- */
+.actBtn {
+  height: 56px; padding: 0 16px 3px; border: 0; border-radius: 0;
+  box-shadow: none; background: transparent; color: #fff;
+  border-image: url('./assets/ui/btn_blue.webp') 55 70 75 70 fill / 10px 16px / 0 stretch;
+  text-shadow: 0 2px 0 rgba(8, 18, 52, .7), 1px 1px 0 rgba(8, 18, 52, .7);
+}
+.actBtn.patrol { background: transparent; border-image-source: url('./assets/ui/btn_blue.webp'); color: #fff; }
+.actBtn.battle { background: transparent; border-image-source: url('./assets/ui/btn_red.webp'); color: #ffe07a; text-shadow: 0 2px 0 #5a120c, 1px 1px 0 #5a120c; }
+.actBtn:active { transform: translateY(3px); box-shadow: none; filter: brightness(.94); }
+
+/* ---------- 4. 공용 9-slice 패널 · 카드 프레임 ---------- */
+.d44Panel {
+  max-width: 378px; padding: 24px 8px 16px; gap: 9px;
+  border: 28px solid transparent; border-radius: 0;
+  border-image: url('./assets/ui/panel_parchment.webp') 150 fill / 28px / 0 stretch;
+  background: transparent; box-shadow: 5px 5px 0 var(--line);
+}
+.pauseCard { padding-top: 26px !important; }
+
+/* 내부 양피지 박스 = 카드 프레임 9-slice (배경색은 유지) */
+.pauseInner, .rewardBox, .gearHeroWrap, .heroSheetTop, .gearList, .cxmBody, .cxDetail, .cxLock,
+.pToggle, .toggle, .resultScroll, .stats li, .pSechead, .cxmHead {
+  border: 0 !important; border-radius: 0 !important;
+  border-image: url('./assets/ui/frame_card.webp') 100 fill / 8px / 0 stretch;
+  box-shadow: 2px 2px 0 rgba(42, 23, 8, .35);
+}
+.pauseInner, .rewardBox, .gearHeroWrap, .heroSheetTop, .gearList, .cxLock, .pToggle, .toggle, .pSechead { padding: 10px 12px; }
+.pSechead { padding: 4px 12px; }
+.gearList { padding: 8px 8px 8px; }
+.cxmBody { padding: 10px 11px; }
+.cxDetail { padding: 10px 11px; }
+.pauseInner { gap: 6px; }
+.pToggle, .toggle { padding: 7px 12px; }
+
+/* 버튼 공통 9-slice */
+.d44Btn {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  border-image: url('./assets/ui/btn_green.webp') 55 70 75 70 fill / 9px 14px / 0 stretch;
+  padding: 10px 20px 13px; color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .42), 1px 1px 0 rgba(0, 0, 0, .35);
+  transition: transform .06s ease, filter .06s ease;
+}
+.d44Btn:active { transform: translateY(3px); box-shadow: none; filter: brightness(.92); }
+.d44Btn.green { background: transparent; border-image-source: url('./assets/ui/btn_green.webp'); color: #fff; text-shadow: 0 2px 0 rgba(0, 40, 0, .5), 1px 1px 0 rgba(0, 40, 0, .4); }
+.d44Btn.blue { background: transparent; border-image-source: url('./assets/ui/btn_blue.webp'); color: #fff; text-shadow: 0 2px 0 rgba(8, 18, 52, .7), 1px 1px 0 rgba(8, 18, 52, .7); }
+.d44Btn.red { background: transparent; border-image-source: url('./assets/ui/btn_red.webp'); color: #ffe07a; text-shadow: 0 2px 0 #5a120c, 1px 1px 0 #5a120c; }
+.d44Btn.gold { background: transparent; border-image-source: url('./assets/ui/btn_gold.webp'); color: #4a2206; text-shadow: 0 1px 0 rgba(255, 248, 200, .75); }
+.d44Btn.big { font-size: 25px; padding: 12px 28px 16px; letter-spacing: 2px; }
+
+/* 닫기 X 버튼 */
+.xBtn {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #fff;
+  border-image: url('./assets/ui/btn_red.webp') 55 70 75 70 fill / 6px 8px / 0 stretch;
+  text-shadow: 0 1px 0 #5a120c;
+}
+.xBtn:active { transform: translate(1px, 1px); filter: brightness(.92); box-shadow: none; }
+.cxmClose { top: -34px !important; right: -30px !important; }
+
+/* ---------- 5. 카드류 = 카드 프레임 9-slice (등급 배경은 그대로) ---------- */
+.dealCard, .chestCard, .jadeCard, .heroCard, .cxCard, .cxHero, .cxSubCard, .gCard, .invCard,
+.rewardCard, .achCard, .achHead, .stgHead, .stgCard, .card, .gearSlot, .pSlot, .slot {
+  border: 0; border-radius: 0;
+  border-image: url('./assets/ui/frame_card.webp') 100 fill / 9px / 0 stretch;
+  box-shadow: 2px 2px 0 rgba(28, 13, 4, .5);
+}
+.gCard, .pSlot, .slot { border-image-width: 7px; }
+.gCard { min-height: 80px; padding: 5px 4px 5px; }
+.invCard { border-image-width: 8px; padding: 6px 9px 7px; }
+.rewardCard { border-image-width: 8px; }
+.achCard, .stgCard { border-image-width: 8px; }
+.card { border-image-width: 10px; padding: 9px 7px 10px; box-shadow: 2px 2px 0 rgba(28, 13, 4, .5); }
+.card.blue { background: linear-gradient(#f4f9ff, #d8e8ff); box-shadow: 2px 2px 0 rgba(28, 13, 4, .5); }
+.card.green { background: linear-gradient(#f4fff4, #d6f0d6); box-shadow: 2px 2px 0 rgba(28, 13, 4, .5); }
+.card.red { background: linear-gradient(#fff6f4, #ffdcd6); box-shadow: 2px 2px 0 rgba(28, 13, 4, .5); }
+.card.gold { background: linear-gradient(#fffdf0, #ffeeb8); box-shadow: 2px 2px 0 rgba(28, 13, 4, .5); }
+.card.purple { background: linear-gradient(#faf6ff, #e8dcff); box-shadow: 2px 2px 0 rgba(28, 13, 4, .5); }
+.heroCard.sel { box-shadow: 0 0 0 3px #ffe262, 0 0 0 5px var(--line), 2px 2px 0 var(--line), inset 0 0 0 2px #fff3c8; }
+.cxArt, .cxmArt, .cutArt, .cxSubArt { border: 0; border-radius: 0; border-image: url('./assets/ui/frame_card.webp') 100 fill / 6px / 0 stretch; box-shadow: none; }
+.cxArt { padding: 0; }
+
+/* ---------- 6. 시트(상점·장비·장수·도감) ---------- */
+#sheet {
+  border: 0; border-image: url('./assets/ui/panel_parchment.webp') 150 fill / 12px / 0 stretch;
+  background: transparent; padding: 0 3px 5px;
+}
+.sheetHead {
+  height: 68px; border-bottom: 0; box-shadow: none;
+  background: url('./assets/ui/topbar_wood.webp') center/100% 100% no-repeat;
+}
+.sheetCard.shop .sheetHead, .sheetCard.book .sheetHead {
+  background: url('./assets/ui/topbar_wood.webp') center/100% 100% no-repeat; box-shadow: none;
+}
+.backBtn {
+  width: 38px; height: 34px; left: 12px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  border-image: url('./assets/ui/btn_gold.webp') 55 70 75 70 fill / 5px 8px / 0 stretch;
+  color: #4a2206; font-size: 14px;
+}
+.backBtn:active { transform: translateY(-50%) translateY(1px); filter: brightness(.92); box-shadow: none; }
+
+/* 상점 카드 / 가격표 / 구매 버튼 */
+.dealCard { padding: 26px 6px 26px; }
+.chestCard { border-image-width: 10px; padding: 12px 10px 11px; }
+.jadeCard { padding: 9px 5px 20px; }
+.priceTag, .jadeCard em {
+  border: 0; border-radius: 0; box-shadow: none; background: transparent; min-width: 0; padding: 2px 12px 4px;
+  border-image: url('./assets/ui/btn_gold.webp') 55 70 75 70 fill / 5px 9px / 0 stretch;
+}
+.priceTag.gold { background: transparent; color: #3a1b05; text-shadow: 0 1px 0 rgba(255, 248, 200, .7); }
+.priceTag.jade { background: transparent; border-image-source: url('./assets/ui/btn_green.webp'); color: #fff; text-shadow: 0 1px 0 rgba(0, 50, 0, .55); }
+.jadeCard em { background: transparent; border-image-source: url('./assets/ui/btn_blue.webp'); color: #fff; text-shadow: 0 1px 0 rgba(8, 18, 52, .6); }
+.buyBtn {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #4a2206;
+  border-image: url('./assets/ui/btn_gold.webp') 55 70 75 70 fill / 6px 9px / 0 stretch;
+  padding: 6px 7px 8px;
+  text-shadow: 0 1px 0 rgba(255, 248, 200, .6);
+}
+.buyBtn.gold { background: transparent; border-image-source: url('./assets/ui/btn_gold.webp'); }
+.buyBtn.jade { background: transparent; border-image-source: url('./assets/ui/btn_green.webp'); color: #fff; text-shadow: 0 1px 0 rgba(0, 40, 0, .55); }
+.buyBtn:active { transform: translateY(2px); box-shadow: none; filter: brightness(.92); }
+
+/* 장비 */
+.gearHeroTitle { box-shadow: none; border: 0; border-radius: 0; }
+.gearSlot { border-image-width: 8px; padding: 4px 4px 4px; }
+.gsPlate { border: 0; border-radius: 0; box-shadow: 2px 2px 0 rgba(28, 13, 4, .45); }
+.statChips .chip { border: 0; border-radius: 0; box-shadow: 2px 2px 0 rgba(28, 13, 4, .45); background: linear-gradient(#fff8e8, #ecd9ae); border-image: url('./assets/ui/frame_card.webp') 100 fill / 5px / 0 stretch; }
+.gearListHead { border-bottom: 2px dashed #b98a45; }
+.fChip { border-radius: 6px 6px 3px 3px; }
+.invBtn {
+  border: 0; border-radius: 0; box-shadow: none; background: transparent;
+  border-image: url('./assets/ui/btn_green.webp') 55 70 75 70 fill / 4px 7px / 0 stretch; padding: 3px 8px 4px;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+}
+.invBtn.green { background: transparent; border-image-source: url('./assets/ui/btn_green.webp'); }
+.invBtn.blue { background: transparent; border-image-source: url('./assets/ui/btn_blue.webp'); }
+.invBtn.gold { background: transparent; border-image-source: url('./assets/ui/btn_gold.webp'); color: #4a2206; text-shadow: 0 1px 0 rgba(255, 248, 200, .65); }
+.invBtn.purple { background: transparent; border-image-source: url('./assets/ui/btn_purple.webp'); color: #fff; }
+.invBtn.red { background: transparent; border-image-source: url('./assets/ui/btn_red.webp'); color: #ffe07a; text-shadow: 0 1px 0 #5a120c; }
+.invBtn:active { transform: translate(1px, 1px); box-shadow: none; filter: brightness(.92); }
+.achAllBtn, .achBtn {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #4a2206;
+  border-image: url('./assets/ui/btn_gold.webp') 55 70 75 70 fill / 4px 7px / 0 stretch; padding: 3px 9px 5px;
+}
+.achTrack {
+  height: 12px; border: 0; border-radius: 0; background: #caa26a; overflow: hidden;
+  border-image: url('./assets/ui/bar_frame.webp') 60 80 60 80 fill / 3px 7px / 0 stretch; padding: 2px 7px;
+}
+.achFill { height: 100%; border-radius: 99px; }
+.stgCard { padding: 8px 11px 9px; }
+.cxTrack {
+  height: 22px; border: 0; border-radius: 0; background: #2a5a3c; overflow: hidden;
+  border-image: url('./assets/ui/bar_frame.webp') 60 80 60 80 fill / 5px 9px / 0 stretch; padding: 3px 10px;
+}
+
+/* 장수 탭 버튼 */
+.hBtn {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #fff;
+  border-image: url('./assets/ui/btn_green.webp') 55 70 75 70 fill / 7px 10px / 0 stretch; padding: 7px 5px 9px;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+}
+.hBtn.green { background: transparent; border-image-source: url('./assets/ui/btn_green.webp'); }
+.hBtn.gold { background: transparent; border-image-source: url('./assets/ui/btn_gold.webp'); color: #4a2206; text-shadow: 0 1px 0 rgba(255, 248, 200, .65); }
+.hBtn:active { transform: translateY(2px); box-shadow: none; filter: brightness(.92); }
+
+/* 도감 탭 버튼 */
+.cxTab { border-radius: 7px 7px 3px 3px; }
+.cxTab.on { border-image: url('./assets/ui/btn_green.webp') 55 70 75 70 fill / 5px 9px / 0 stretch; background: transparent; box-shadow: none; color: #fff; }
+.cxTab[data-cx="hero"].on { background: transparent; border-image-source: url('./assets/ui/btn_green.webp'); }
+.cxTab[data-cx="sub"].on { background: transparent; border-image: url('./assets/ui/plate_navy.webp') 50 64 56 64 fill / 5px 9px / 0 stretch; }
+.cxTab[data-cx="monster"].on { background: transparent; border-image-source: url('./assets/ui/btn_blue.webp'); color: #fff; -webkit-text-stroke: 0; }
+.cxmTab.on { border-image: url('./assets/ui/btn_blue.webp') 55 70 75 70 fill / 5px 9px / 0 stretch; background: transparent; box-shadow: none; color: #fff; }
+.cxmTab[data-cxm-tab="history"].on { background: transparent; border-image-source: url('./assets/ui/btn_green.webp'); }
+.cxmTab[data-cxm-tab="pattern"].on { background: transparent; border-image-source: url('./assets/ui/btn_red.webp'); color: #ffe07a; }
+.cxmTab[data-cxm-tab="unique"].on { background: transparent; border-image-source: url('./assets/ui/btn_gold.webp'); color: #4a2206; }
+
+/* ---------- 7. 인게임 HUD · HP바 · 경험치 · 보스 HP · 슬롯 ---------- */
+.hud {
+  margin: 6px 8px 0; padding: 8px 9px 7px; border: 0; border-radius: 0; overflow: hidden;
+  border-image: url('./assets/ui/hud_bar.webp') 80 90 80 90 fill / 12px 16px / 0 stretch;
+  background: transparent; box-shadow: 0 3px 0 rgba(28, 13, 4, .55);
+}
+.hudMain { padding: 0 2px 2px; }
+.lvTxt {
+  height: 28px; padding: 0 10px 2px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  border-image: url('./assets/ui/btn_gold.webp') 55 70 75 70 fill / 5px 8px / 0 stretch;
+  color: #4a2206; text-shadow: 0 1px 0 rgba(255, 248, 200, .7);
+}
+.expTrack {
+  width: 66px; height: 16px; border: 0; border-radius: 0; background: #0f0a05; overflow: hidden;
+  border-image: url('./assets/ui/bar_frame.webp') 60 80 60 80 fill / 4px 8px / 0 stretch; padding: 3px 8px;
+}
+.expFill { height: 100%; border-radius: 99px; background: linear-gradient(#d6ff8a, #57c43a 60%, #2f9a3a); }
+.statPill {
+  height: 28px; border: 0; border-radius: 0; background: transparent; color: #f4e8cc;
+  border-image: url('./assets/ui/plate_navy.webp') 50 64 56 64 fill / 6px 10px / 0 stretch; padding: 0 10px 2px;
+}
+.pauseBtn {
+  width: 36px; height: 30px; padding: 6px 7px 5px; border: 0; border-radius: 0; background: transparent;
+  border-image: url('./assets/ui/btn_blue.webp') 55 70 75 70 fill / 4px 7px / 0 stretch; box-shadow: none;
+}
+.pauseBtn:active { transform: translateY(1px); box-shadow: none; filter: brightness(.92); }
+.hpStrip {
+  height: 14px; margin: 3px 1px 0; border: 0; border-top: 0; border-radius: 0; background: #1a0e05; overflow: hidden;
+  border-image: url('./assets/ui/bar_frame.webp') 60 80 60 80 fill / 4px 9px / 0 stretch; padding: 3px 9px;
+}
+.hpStripFill { height: 100%; border-radius: 99px; transition: width .16s ease; min-width: 3px; }
+
+.bossRow {
+  margin: 7px 8px 0; padding: 9px 16px 10px 14px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  border-image: url('./assets/ui/boss_hp_frame.webp') 70 120 70 120 fill / 13px 20px / 0 stretch;
+}
+.bossSkull { border-width: 2px; }
+.bossBarWrap { gap: 3px; }
+.track {
+  height: 16px; border: 0; border-radius: 0; background: #150a04; overflow: hidden;
+  border-image: url('./assets/ui/bar_frame.webp') 60 80 60 80 fill / 4px 9px / 0 stretch; padding: 3px 9px;
+  box-shadow: none;
+}
+.track .fill { height: 100%; border-radius: 99px; }
+.track.boss .fill { background: linear-gradient(#ff9a7a, #e0311f 55%, #a8180e); }
+.slot { border-image-width: 6px; }
+.slot.empty { border-image: none; border: 2.5px dashed rgba(255, 240, 200, .55); background: rgba(20, 12, 5, .5); box-shadow: none; }
+.slot.unique { box-shadow: 0 0 0 2px #3fa64d; }
+.slot.unique img { width: 88%; height: 88%; }
+
+/* ---------- 8. 레벨업 · 룰렛 · 컷신 ---------- */
+.ribbon { height: 112px; max-width: 404px; margin-top: 2px; background: url('./assets/ui/ribbon_gold.webp') center/100% 100% no-repeat; }
+.ribbonBand {
+  height: 100%; min-width: 0; padding: 0 18% 40px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.ribbonTxt { font-size: 40px; letter-spacing: 4px; color: #ffe15a; -webkit-text-stroke: 2.5px #3a1b05; text-shadow: 0 3px 0 #3a1b05, 2px 2px 0 #3a1b05; transform: none; }
+.luSub {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #ffe9a8; padding: 3px 18px 5px;
+  border-image: url('./assets/ui/plate_navy.webp') 50 64 56 64 fill / 5px 9px / 0 stretch;
+}
+.luFrame {
+  margin-top: 12px; padding: 6px 6px 8px; border: 18px solid transparent; border-radius: 0;
+  border-image: url('./assets/ui/panel_wood.webp') 150 fill / 18px / 0 stretch;
+  background: transparent; box-shadow: 0 6px 0 rgba(0, 0, 0, .5);
+}
+.cards { gap: 8px; }
+
+.wheelFrame {
+  border: 22px solid transparent; border-radius: 0; padding: 0;
+  border-image: url('./assets/ui/panel_parchment.webp') 150 fill / 22px / 0 stretch;
+  background: transparent; box-shadow: 5px 5px 0 var(--line);
+}
+.wheelGrid { inset: 3px; }
+
+.cutPanel {
+  border: 26px solid transparent; border-radius: 0; padding: 20px 5px 12px; gap: 7px;
+  border-image: url('./assets/ui/panel_parchment.webp') 150 fill / 26px / 0 stretch;
+  background: transparent; box-shadow: 5px 5px 0 var(--line);
+}
+.cutRibbon {
+  top: -48px; width: min(88%, 340px); min-width: 0; max-width: 94%; height: 60px; padding: 0 16% 7px;
+  display: flex; align-items: center; justify-content: center;
+  background-image: url('./assets/ui/ribbon_red.webp');
+  font-size: 19px; letter-spacing: 2px; color: #ffe15a; -webkit-text-stroke: 0; text-shadow: 0 2px 0 #5a120c, 1px 1px 0 #5a120c;
+}
+.cutStageBox {
+  border: 14px solid transparent; border-radius: 0; padding: 10px 10px 10px; gap: 10px;
+  border-image: url('./assets/ui/panel_wood.webp') 150 fill / 14px / 0 stretch;
+  background: transparent; box-shadow: none;
+}
+.cutLineBox { border: 0; border-radius: 0; border-image: url('./assets/ui/frame_card.webp') 100 fill / 8px / 0 stretch; box-shadow: 2px 2px 0 rgba(28, 13, 4, .4); padding: 10px 12px; }
+.cutLineBox::before, .cutLineBox::after { display: none; }
+.cutBtns .d44Btn.cutSkipBtn {
+  border-image: url('./assets/ui/plate_navy.webp') 50 64 56 64 fill / 8px 12px / 0 stretch;
+  background: transparent; color: #f1e6c8; box-shadow: none; padding: 9px 14px 11px;
+}
+
+/* ---------- 9. 도감 상세 모달 ---------- */
+.cxmPanel {
+  border: 26px solid transparent; border-radius: 0; padding: 16px 4px 8px; gap: 7px;
+  border-image: url('./assets/ui/panel_parchment.webp') 150 fill / 26px / 0 stretch;
+  background: transparent; box-shadow: 5px 5px 0 var(--line);
+}
+.cxmHead { padding: 9px 9px; border-image-width: 10px; }
+.cxmBody { font-size: 12px; }
+.cxmSection, .cxmPhase { border-radius: 7px 7px 5px 5px; }
+
+/* ---------- 10. 토스트 ---------- */
+.toast {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  border-image: url('./assets/ui/plate_navy.webp') 50 64 56 64 fill / 8px 14px / 0 stretch;
+  padding: 8px 20px 10px; color: #ffe58a;
+}
