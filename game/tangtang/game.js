@@ -532,7 +532,8 @@ function clampPlayer() {
 function targetable(e) {
   return !!e.boss || (e.y - e.r) >= ENTER_Y;
 }
-/* [v52] 적 공격 텔레그래프: 발사 전 붉은 예고 선/깜빡임 → 예고 시작 시점에 고정한 조준선(aimA)으로 발사 */
+/* [v52] 적 공격 예고: 예고 시작 시점에 고정한 조준선(aimA)으로 발사
+   [v57] 일반 적(궁수·정예·졸병)은 예고선 없이 발사 0.3초 전 무기 끝 흰 섬광만, 보스 대형 공격만 얇은 빨간 예고선 */
 function startEnemyWind(e, pattern, dur) {
   e.wind = dur; e.windMax = dur; e.pattern = pattern;
   const p = S.player;
@@ -1062,7 +1063,7 @@ function update(dt) {
     e.hitFlash = Math.max(0, (e.hitFlash || 0) - edt * 9);
     if (e.push) { e.y += e.push * edt; e.push *= 0.92; }
     const a = Math.atan2(p.y - e.y, p.x - e.x);
-    // [v52] 발사 전 예고(텔레그래프) 중에는 멈춰서 조준한다 — 붉은 예고 선을 보고 피할 틈을 준다
+    // [v52] 발사 전 예고(텔레그래프) 중에는 멈춰서 조준한다 — 예고를 보고 피할 틈을 준다
     if (e.wind > 0) {
       e.wind -= edt;
       e.vx = 0;
@@ -1080,16 +1081,16 @@ function update(dt) {
       e.y += e.vy * edt;
       if (e.y > H + 40) { e.y = SPAWN_Y; e.hitT = 0; e.hitFlash = 0; e.wind = 0; e.pattern = null; }   // 화면 아래로 빠지면 같은 레인 위쪽(SPAWN_Y)에서 재진입
     }
-    // [v52] 적 공격 예고 시작: 궁수(화살 0.75초) · 정예 방패병(충격구 3갈래 0.95초) · 졸병 돌(0.55초) · 보스(원형 충격구 0.9초)
+    // [v57] 적 공격 예고 시작: 궁수·정예 방패병·졸병 돌 = 0.3초(무기 끝 흰 섬광) · 보스 = 0.9초(조준 공격만 얇은 빨간 예고선)
     if (e.wind <= 0) {
       if (e.boss) {
         if (targetable(e)) { e.cd -= edt; if (e.cd <= 0) startEnemyWind(e, 'boss', 0.9); }
       } else if (targetable(e)) {
         e.cd -= edt;
         if (e.cd <= 0) {
-          if (e.kind === 'archer') startEnemyWind(e, 'arrow', 0.75);
-          else if (e.kind === 'shield') startEnemyWind(e, 'shock', 0.95);
-          else if (e.thrower && e.y >= 130) startEnemyWind(e, 'rock', 0.55);
+          if (e.kind === 'archer') startEnemyWind(e, 'arrow', 0.3);
+          else if (e.kind === 'shield') startEnemyWind(e, 'shock', 0.3);
+          else if (e.thrower && e.y >= 130) startEnemyWind(e, 'rock', 0.3);
           else e.cd = 0.4;
         }
       }
@@ -1477,7 +1478,7 @@ function draw() {
       ctx.fillStyle = '#ffe08a'; ctx.fillText(e.name, e.x, e.y - 70);
     }
   }
-  // [v52] 적 발사 전 텔레그래프(붉은 예고 선·깜빡임) → 처치 링보다 위, 탄보다 아래
+  // [v57] 적 발사 전 예고(일반=무기 끝 흰 섬광 · 보스 조준=얇은 빨간 예고선) → 처치 링보다 위, 탄보다 아래
   drawTelegraphs();
   // 처치 터짐 링(흰 원)
   for (const rg of S.rings) {
@@ -1521,7 +1522,7 @@ function draw() {
   ctx.globalAlpha = 1;
   // 머즐 플래시 · 피격 스파크 · 폭발 · 잔상
   drawVfx();
-  // [v52] 적 탄: 크고 선명하게 — 궁병 화살(적색 화살촉+깃)·충격구(발광 구체)·돌(굵은 황토 구체) + 꼬리 잔상
+  // [v52] 적 탄: 궁병 불화살(흰 코어·붉은 테두리)·발광 구슬(주황/흰 코어)·돌 + 꼬리 잔상
   for (const b of S.ebullets) drawEnemyBullet(b);
   // 아군 탄 잔상 궤적(호밍 참격 · D51 변형 궤적) → 탄 본체
   for (const b of S.bullets) if (b.kind === 'homing') drawHomingTrail(b);
@@ -1588,63 +1589,83 @@ function draw() {
   }
   ctx.restore();
 }
-/* [v52] 적 발사 전 텔레그래프: 붉은 예고 선(행진 점선 + 깜빡임) + 발사구 충전 원 */
+/* [v57] 적 공격 예고 — 화면을 어지럽히던 거대한 빨간 충전 원·화면 끝까지 뻗는 예고선 제거.
+   · 일반 적(궁수·정예 방패병·졸병 돌): 예고선 없이 발사 0.3초 전 무기 끝(발사 지점)이 하얗게 반짝(작고 선명한 흰 십자 섬광) → 발사
+   · 보스: 조준 공격(W10~) 1줄에만 얇고 반투명한 빨간 예고선. 방사형 다수 줄·충전 링은 생략 */
 function drawTelegraphs() {
   for (const e of S.enemies) {
     if (!e.wind || e.wind <= 0 || !e.pattern) continue;
     const k = Math.max(0, Math.min(1, 1 - e.wind / (e.windMax || 1)));   // 0(예고 시작) → 1(발사 직전)
-    const blink = 0.72 + 0.28 * Math.sin(S.t * 30);                      // 깜빡임(최소 0.44 — 항상 보이게)
-    const alpha = (0.6 + 0.4 * k) * blink;
-    const ray = (ang, len, w, a, light) => {
-      const x2 = e.x + Math.cos(ang) * len, y2 = e.y + Math.sin(ang) * len;
-      ctx.save();
-      ctx.lineCap = 'round';
-      // 위험 통로(붉은 반투명 띠 — shadowBlur 없이 넓은 반투명 선으로 발광 효과)
-      ctx.globalAlpha = Math.min(1, a * 0.30);
-      ctx.strokeStyle = '#ff3a22'; ctx.lineWidth = w * 3.2 + 5;
-      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
-      if (!light) {
-        // 검은 외곽선
-        ctx.globalAlpha = Math.min(1, a * 0.72);
-        ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = w + 4.5;
-        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
+    if (e.pattern === 'boss') {
+      // 보스 조준 공격(W10~)만: 얇고 반투명한 빨간 예고선 1줄(중앙 조준선)
+      if (S.wave >= 10) {
+        const blink = 0.85 + 0.15 * Math.sin(S.t * 22);
+        const a = (0.32 + 0.36 * k) * blink;
+        const len = Math.max(W, H) * 1.8;
+        const sx = e.x + Math.cos(e.aimA) * (e.r + 8), sy = e.y + Math.sin(e.aimA) * (e.r + 8);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, a);
+        ctx.strokeStyle = '#ff2a1a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        ctx.setLineDash([10, 8]); ctx.lineDashOffset = -S.t * 90;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(e.x + Math.cos(e.aimA) * len, e.y + Math.sin(e.aimA) * len); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
       }
-      // 붉은 몸통(행진하는 점선)
-      ctx.globalAlpha = Math.min(1, a);
-      ctx.strokeStyle = '#ff2b1f'; ctx.lineWidth = w;
-      ctx.setLineDash([16, 8]); ctx.lineDashOffset = -S.t * 140;
-      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
-      if (!light) {
-        // 밝은 심
-        ctx.strokeStyle = '#ffe066'; ctx.lineWidth = Math.max(1.4, w * 0.36);
-        ctx.setLineDash([16, 8]); ctx.lineDashOffset = -S.t * 140;
-        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x2, y2); ctx.stroke();
-      }
-      ctx.restore();
-    };
-    ctx.save();
-    if (e.pattern === 'arrow') ray(e.aimA, 1100, 6, alpha);
-    else if (e.pattern === 'rock') ray(e.aimA, 280, 3.6, alpha * 0.85);
-    else if (e.pattern === 'shock') { ray(e.aimA - 0.26, 1100, 5, alpha * 0.8); ray(e.aimA, 1100, 6.5, alpha); ray(e.aimA + 0.26, 1100, 5, alpha * 0.8); }
-    else if (e.pattern === 'boss') {
-      for (let i = 0; i < e.ringN; i++) ray(e.ringOff + i / e.ringN * Math.PI * 2, 190, 4, alpha * 0.8, true);
-      if (S.wave >= 10) for (let i = -1; i <= 1; i++) ray(e.aimA + i * 0.22, 1100, 6, alpha);
-      ctx.globalAlpha = Math.min(1, alpha);
-      ctx.strokeStyle = '#ff2b1f'; ctx.lineWidth = 5;
-      ctx.setLineDash([10, 7]); ctx.lineDashOffset = S.t * 80;
-      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 14 + (1 - k) * 26, 0, 7); ctx.stroke();
-      ctx.setLineDash([]);
+      // 보스 발사 지점의 작은 주황빛 섬광(충전 원 대신 — 몸·얼굴을 가리지 않는 크기)
+      const tipD = e.r + 28;
+      drawFireGlint(e.x + Math.cos(e.aimA) * tipD, e.y + Math.sin(e.aimA) * tipD, e.aimA, k, true);
+      continue;
     }
-    // 발사구 충전 원 (적 몸 위 빨간 깜빡임)
-    const cr = 9 + 9 * k;
-    ctx.globalAlpha = 0.35 + 0.55 * k * blink;
-    ctx.fillStyle = '#ff2b1f';
-    ctx.beginPath(); ctx.arc(e.x, e.y, cr, 0, 7); ctx.fill();
-    ctx.globalAlpha = Math.min(1, alpha);
-    ctx.strokeStyle = '#ffd93d'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(e.x, e.y, cr, 0, 7); ctx.stroke();
-    ctx.restore();
+    // 일반 적: 무기 끝(발사 지점)이 하얗게 반짝 — 작고 선명한 흰색 십자/원형 섬광
+    const tipD = e.r + (e.kind === 'shield' ? 13 : 11);
+    const fx = e.x + Math.cos(e.aimA) * tipD, fy = e.y + Math.sin(e.aimA) * tipD;
+    drawFireGlint(fx, fy, e.aimA, k, false);
   }
+}
+/* [v57] 발사 직전 섬광(0.3초): 캐시한 흰 발광 스프라이트 + 선명한 흰 십자 섬광(발사 방향으로 긴 축) */
+let _glintCv = null;
+function telegraphGlintSprite() {
+  if (_glintCv) return _glintCv;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const rad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rad.addColorStop(0, 'rgba(255,255,255,1)');
+  rad.addColorStop(0.16, 'rgba(255,255,255,.95)');
+  rad.addColorStop(0.4, 'rgba(255,246,214,.42)');
+  rad.addColorStop(1, 'rgba(255,240,200,0)');
+  g.fillStyle = rad; g.fillRect(0, 0, 64, 64);
+  _glintCv = c; return c;
+}
+function drawFireGlint(x, y, ang, k, warm) {
+  const fl = 0.8 + 0.2 * Math.sin(S.t * 58);
+  const grow = 0.55 + 0.6 * k;                 // 0.55 → 1.15 (예고 동안 조금씩 커짐)
+  const a = Math.min(1, (0.6 + 0.4 * k) * fl);
+  const R = 11 * grow;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = a;
+  const glow = telegraphGlintSprite();
+  const gs = 44 * (0.6 + 0.5 * k);
+  ctx.drawImage(glow, -gs / 2, -gs / 2, gs, gs);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.rotate(ang);
+  ctx.strokeStyle = warm ? '#fff0d6' : '#ffffff'; ctx.lineCap = 'round';
+  ctx.globalAlpha = a;
+  // 발사 방향으로 긴 십자 축
+  ctx.lineWidth = Math.max(1.8, 2.5 * grow);
+  ctx.beginPath(); ctx.moveTo(-R * 1.1, 0); ctx.lineTo(R * 1.5, 0); ctx.stroke();
+  // 수직 짧은 축
+  ctx.lineWidth = Math.max(1.5, 2.0 * grow);
+  ctx.beginPath(); ctx.moveTo(0, -R * 0.85); ctx.lineTo(0, R * 0.85); ctx.stroke();
+  // 대각 짧은 광선
+  ctx.lineWidth = Math.max(1.1, 1.5 * grow);
+  const d = R * 0.55;
+  ctx.beginPath(); ctx.moveTo(-d, -d); ctx.lineTo(d, d); ctx.moveTo(-d, d); ctx.lineTo(d, -d); ctx.stroke();
+  // 밝은 중심 원
+  ctx.fillStyle = warm ? '#fff6e2' : '#ffffff';
+  ctx.beginPath(); ctx.arc(0, 0, Math.max(1.8, 3.2 * grow), 0, 7); ctx.fill();
+  ctx.restore();
 }
 /* [v54] 적 탄 발광 스프라이트(1회 캐시) — 탄마다 그라디언트를 새로 만들지 않아 부하 절감 */
 let _enemyGlowCv = null;
@@ -1657,7 +1678,24 @@ function enemyGlowSprite() {
   g.fillStyle = rad; g.fillRect(0, 0, 64, 64);
   _enemyGlowCv = c; return c;
 }
-/* [v52] 적 탄 렌더: 굵은 검은 테두리 + 선명한 색 + 발광 + 꼬리 잔상 */
+/* [v57] 보스 탄막·정예 충격구 스프라이트(1회 캐시): 밝은 주황/흰 중심 코어 + 붉은/주황 발광 — 검은 도넛 링 없음 */
+let _orbCv = null;
+function enemyOrbSprite() {
+  if (_orbCv) return _orbCv;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const rad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rad.addColorStop(0, '#ffffff');
+  rad.addColorStop(0.16, '#fff2c0');
+  rad.addColorStop(0.34, '#ffc24a');
+  rad.addColorStop(0.52, '#ff7a26');
+  rad.addColorStop(0.68, '#ff3d18');
+  rad.addColorStop(0.82, 'rgba(255,48,16,.55)');
+  rad.addColorStop(1, 'rgba(255,40,10,0)');
+  g.fillStyle = rad; g.fillRect(0, 0, 64, 64);
+  _orbCv = c; return c;
+}
+/* [v57] 적 탄 렌더: 궁수=흰 코어+붉은 테두리 불화살(불꽃 꼬리·발광) · 보스/정예=붉은/주황 발광 구슬 · 졸병=돌 + 꼬리 잔상 */
 function drawEnemyBullet(b) {
   const ang = Math.atan2(b.vy, b.vx);
   const r = b.r || 9;
@@ -1667,7 +1705,7 @@ function drawEnemyBullet(b) {
   if (b.trail && b.trail.length > 1) {
     ctx.save(); ctx.lineCap = 'round';
     const tr = b.trail, n = tr.length;
-    ctx.strokeStyle = b.kind === 'rock' ? '#ffe0a0' : b.kind === 'arrow' ? '#ff5a3c' : '#ff8a3c';
+    ctx.strokeStyle = b.kind === 'rock' ? '#ffe0a0' : b.kind === 'arrow' ? '#ff5a3c' : '#ff7a30';
     for (let i = 1; i < n; i++) {
       const p0 = tr[i - 1], p1 = tr[i], f = i / n;
       ctx.globalAlpha = 0.08 + 0.4 * f;
@@ -1677,20 +1715,30 @@ function drawEnemyBullet(b) {
     ctx.restore();
   }
   if (b.kind === 'arrow') {
+    // [v57] 불화살: 흰 코어 + 붉은 테두리 + 불꽃 꼬리 + 발광
     ctx.translate(b.x, b.y); ctx.rotate(ang);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.drawImage(glow, -26, -26, 52, 52);
+    ctx.drawImage(glow, -27, -27, 54, 54);
     ctx.restore();
-    const body = () => { ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(6, -7); ctx.lineTo(-17, -5); ctx.lineTo(-17, 5); ctx.lineTo(6, 7); ctx.closePath(); };
+    // 뒤로 타오르는 불꽃 꼬리(시간에 따라 흔들림)
+    const fl = Math.sin((b.t || 0) * 46) * 2.4;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(255,84,24,.72)';
+    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.quadraticCurveTo(-20, -7.5, -38 - fl, 0); ctx.quadraticCurveTo(-20, 7.5, -8, 0); ctx.fill();
+    ctx.fillStyle = 'rgba(255,178,64,.9)';
+    ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(-14, -4.4, -26 + fl * 0.6, 0); ctx.quadraticCurveTo(-14, 4.4, -6, 0); ctx.fill();
+    ctx.fillStyle = 'rgba(255,244,200,.95)';
+    ctx.beginPath(); ctx.moveTo(-4, 0); ctx.quadraticCurveTo(-9, -2.4, -16, 0); ctx.quadraticCurveTo(-9, 2.4, -4, 0); ctx.fill();
+    ctx.restore();
+    // 화살 몸통: 붉은 테두리(외곽) + 흰 코어
+    const body = () => { ctx.beginPath(); ctx.moveTo(23, 0); ctx.lineTo(6, -7); ctx.lineTo(-15, -4.6); ctx.lineTo(-15, 4.6); ctx.lineTo(6, 7); ctx.closePath(); };
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = 6; body(); ctx.stroke();
-    ctx.fillStyle = '#ff3b30'; body(); ctx.fill();
-    ctx.fillStyle = '#ffe9a0';
-    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(5, -2.6); ctx.lineTo(-10, 0); ctx.lineTo(5, 2.6); ctx.closePath(); ctx.fill();
-    // 깃털
-    ctx.fillStyle = '#1A1A1A';
-    ctx.beginPath(); ctx.moveTo(-16, -5); ctx.lineTo(-26, -10); ctx.lineTo(-13, -1); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-16, 5); ctx.lineTo(-26, 10); ctx.lineTo(-13, 1); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ff2a1a'; ctx.lineWidth = 5.6; body(); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; body(); ctx.fill();
+    // 붉은 불꽃 깃
+    ctx.fillStyle = '#ff2a1a';
+    ctx.beginPath(); ctx.moveTo(-13, -4.4); ctx.lineTo(-26, -9.8); ctx.lineTo(-11, -0.6); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-13, 4.4); ctx.lineTo(-26, 9.8); ctx.lineTo(-11, 0.6); ctx.closePath(); ctx.fill();
   } else if (b.kind === 'rock') {
     ctx.translate(b.x, b.y);
     ctx.save(); ctx.rotate((b.t || 0) * 5);
@@ -1699,17 +1747,14 @@ function drawEnemyBullet(b) {
     ctx.fillStyle = '#ffe2a8'; ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.3, r * 0.3, 0, 7); ctx.fill();
     ctx.restore();
   } else {
-    // 충격구/보스 구체: 발광 + 굵은 검은 링 + 밝은 심 + 회전 고리
+    // [v57] 정예 충격구·보스 구체: 검은 도넛 링 제거 — 밝은 주황/흰 코어 + 붉은/주황 발광 구슬
+    const orb = enemyOrbSprite();
+    const pulse = 1 + 0.05 * Math.sin(S.t * 11 + (b.t || 0) * 3);
+    const sz = r * 3.4 * pulse;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.drawImage(glow, b.x - r * 2.7, b.y - r * 2.7, r * 5.4, r * 5.4);
+    ctx.drawImage(glow, b.x - r * 3.1, b.y - r * 3.1, r * 6.2, r * 6.2);
     ctx.restore();
-    ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 7); ctx.fillStyle = '#ff6a2a'; ctx.fill();
-    ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = 4.5; ctx.stroke();
-    ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.56, 0, 7); ctx.fillStyle = '#fff3c0'; ctx.fill();
-    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(S.t * 5);
-    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 2.2; ctx.setLineDash([5, 5]);
-    ctx.beginPath(); ctx.arc(0, 0, r + 6, 0, 7); ctx.stroke();
-    ctx.restore();
+    ctx.drawImage(orb, b.x - sz / 2, b.y - sz / 2, sz, sz);
   }
   ctx.restore();
 }
