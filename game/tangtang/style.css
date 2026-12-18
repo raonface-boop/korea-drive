@@ -70,7 +70,7 @@ body{
   background:linear-gradient(#63a6ff,var(--wei2));border:var(--bw);border-radius:12px;box-shadow:var(--sh);color:#fff;
 }
 .lbPortrait{position:relative;width:42px;height:42px;flex:none;border-radius:50%;background:var(--cream);border:3px solid var(--ink);overflow:hidden}
-.lbPortrait img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
+.lbPortrait img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform:scale(1.85);transform-origin:50% 24%;display:block}
 .lbLvTag{
   position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;
   background:var(--gold);color:var(--ink);border:2px solid var(--ink);border-radius:6px;
@@ -122,9 +122,9 @@ body{
 }
 .quickMenu{position:absolute;right:6px;top:8px;z-index:6;display:flex;flex-direction:column;gap:5px}
 .qmBtn{
-  display:flex;flex-direction:column;align-items:center;gap:0;width:46px;padding:3px 0 2px;
+  display:flex;flex-direction:column;align-items:center;gap:0;width:46px;padding:3px 0 4px;
   background:var(--cream);border:var(--bw);border-radius:10px;box-shadow:var(--sh-sm);
-  cursor:pointer;font-family:'Jua',sans-serif;color:var(--ink);font-size:10.5px;line-height:1.1;
+  cursor:pointer;font-family:'Jua',sans-serif;color:var(--ink);font-size:10px;line-height:1.15;
 }
 .qmBtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .qmIcon{width:24px;height:24px;display:block}
@@ -139,7 +139,7 @@ body{
 .arrow svg{width:100%;height:100%;display:block}
 .arrow:active{transform:scale(.92)}
 
-.heroArt{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:68%;max-width:286px;display:flex;align-items:flex-end;justify-content:center;z-index:2}
+.heroArt{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:74%;max-width:318px;display:flex;align-items:flex-end;justify-content:center;z-index:2}
 .heroPedestal{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);width:76%;height:44px;border-radius:50%;background:var(--gold);border:var(--bw);box-shadow:var(--sh-sm)}
 .heroArt img{position:relative;width:100%;height:auto;display:block;filter:drop-shadow(0 8px 0 rgba(26,26,26,.22));animation:float 3.4s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -344,7 +344,7 @@ body{
    4탭 시트 (상점 · 장비 · 장수 · 도감) — D44 한글 시안
    ========================================================= */
 .sheetCard{
-  display:flex;flex-direction:column;width:100%;max-width:414px;height:90%;max-height:840px;margin:auto;
+  display:flex;flex-direction:column;width:100%;max-width:414px;height:auto;max-height:92%;margin:auto;
   padding:0;border-radius:16px;overflow:hidden;background:var(--cream);box-shadow:6px 6px 0 var(--ink);
 }
 .sheetHead{
@@ -362,7 +362,7 @@ body{
   font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'Jua',sans-serif;
 }
 .sheetHead .xBtn:active{transform:translateY(-50%) translate(2px,2px);box-shadow:none}
-.sheetBody{flex:1;overflow-y:auto;padding:12px 10px 16px;display:flex;flex-direction:column;gap:10px}
+.sheetBody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 10px 16px;display:flex;flex-direction:column;gap:10px}
 .sheetBody::-webkit-scrollbar{width:6px}
 .sheetBody::-webkit-scrollbar-thumb{background:var(--ink);border-radius:3px}
 

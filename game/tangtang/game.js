@@ -737,13 +737,14 @@ function canEnemyFire(e) {
 }
 /* [v59] 적 공격 예고 — 플레이어 조준(atan2) 완전 제거.
    모든 적 탄은 고정 수직(↓) 또는 고정 대각선(↙/↘)으로만 발사한다.
-   · 궁수: 가운데 레인 ↓ / 왼쪽 레인 ↘ / 오른쪽 레인 ↙ (고정)
+   · 궁수: 왼쪽 레인(0·1) ↘ / 가운데 레인(2) ↓ / 오른쪽 레인(3·4) ↙ (고정)
    · 방패 정예: 전방 하향 1발(↓)
    · 보스: 패턴별 고정 하향(↓) 부채 — 아래 fireEnemyPattern 참고 */
 function startEnemyWind(e, pattern, dur) {
   e.wind = dur; e.windMax = dur; e.pattern = pattern;
   if (pattern === 'arrow') {
-    const dir = e.lane === 2 ? 0 : (e.lane < 2 ? 1 : -1);
+    // 왼쪽 레인(0·1)은 안쪽 ↘, 가운데(2)는 ↓, 오른쪽 레인(3·4)은 안쪽 ↙ 고정
+    const dir = e.lane === 2 ? 0 : (e.lane < 2 ? -1 : 1);
     e.aimA = Math.PI / 2 + dir * DIAG_A;
   } else {
     e.aimA = Math.PI / 2;
