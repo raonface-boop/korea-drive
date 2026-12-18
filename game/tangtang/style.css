@@ -752,7 +752,7 @@ img{display:block}
   box-shadow:inset 0 2px 0 #fff6c8, 0 2px 0 var(--line);display:flex;align-items:center;justify-content:center;font-family:'Jua',sans-serif;
 }
 .backBtn:active{transform:translateY(-50%) translateY(2px);box-shadow:none}
-.sheetBody{position:relative;z-index:1;flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 10px 10px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:#8a5527 transparent}
+.sheetBody{position:relative;z-index:1;flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 10px 15px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:#8a5527 transparent}
 .sheetBody::-webkit-scrollbar{width:6px}
 .sheetBody::-webkit-scrollbar-thumb{background:#8a5527;border-radius:3px}
 .sheetNote{font-size:10.5px;color:#6a4a22;text-align:center}
@@ -831,7 +831,7 @@ img{display:block}
 
 .jadeRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;flex:1 1 auto;min-height:126px;padding:0 2px}
 .jadeCard{
-  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px 20px;min-height:0;
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px 19px;min-height:0;
   background:linear-gradient(#fffaf0,#f2e3c0);border:3px solid #b98a45;border-radius:9px;
   box-shadow:inset 0 0 0 2px #f7e8c4, inset 0 0 0 4px #d9a84a, 2px 2px 0 rgba(28,13,4,.5);cursor:pointer;font-family:'Jua',sans-serif;color:var(--ink);
 }
@@ -839,7 +839,7 @@ img{display:block}
 .jadeCard b{flex:none;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:14px;color:#3a220c;white-space:nowrap}
 .jadeArtWrap{width:100%;flex:1 1 auto;min-height:0;position:relative}
 .jadeArt{position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain}
-.jadeCard em{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);font-style:normal;white-space:nowrap;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:12.5px;padding:2px 12px;border-radius:7px;
+.jadeCard em{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-style:normal;white-space:nowrap;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:12.5px;padding:2px 12px;border-radius:7px;
   border:2.5px solid var(--line);background:linear-gradient(#4f82cc,#2b5aa8 60%,#1f437e);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.3), 0 2px 0 var(--line)}
 
 /* ---------- 장비 (장착 4부위 2x2 + 변형 8종 / 구버전 보조 구분) ---------- */
@@ -867,7 +867,8 @@ img{display:block}
 .gearSlot.r-rare .gsPlate{background:linear-gradient(#4f82cc,#2b5aa8);color:#fff}
 .gearSlot.r-unique .gsPlate{background:linear-gradient(#ffe98a,#e8a41e);color:#3a1b05}
 .gearSlot.r-advanced .gsPlate{background:linear-gradient(#5fc06a,#2c8a3a);color:#fff}
-.gearSlot em{font-style:normal;font-size:9px;color:#4a2e12;margin-top:1px;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.gearSlot em{font-style:normal;font-size:9px;color:#fff;margin-top:1px;font-weight:700;text-shadow:0 1px 0 rgba(20,10,4,.75)}
+.gearSlot.r-common em{color:#3a220c;text-shadow:none}
 
 .statChips{display:flex;justify-content:center;gap:8px;flex:none}
 .chip{display:flex;align-items:center;gap:4px;padding:3px 12px 3px 7px;background:linear-gradient(#fff8e8,#ecd9ae);border:2.5px solid #8a5a22;border-radius:999px;box-shadow:inset 0 0 0 1.5px #fff6dc, 0 2px 0 rgba(28,13,4,.5);font-size:12.5px;font-weight:700;color:#3a220c}
@@ -901,14 +902,14 @@ img{display:block}
 /* ---------- 장수 (3x2 장수 카드 · 촉/위/오 컬러 · 탭 영역 꽉 채움) ---------- */
 .sheetBody.heroBody{gap:10px}
 .heroSheetTop{flex:none;display:flex;gap:8px;align-items:stretch;background:linear-gradient(#fbf2dc,#f0e0bc);border:2.5px solid #b98a45;border-radius:12px;padding:10px 8px 8px;box-shadow:inset 0 0 0 2px #fff6d8}
-.heroStand{position:relative;flex:0 0 42%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;min-height:236px}
+.heroStand{position:relative;flex:0 0 46%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;min-height:236px}
 .heroStand .pedestal{
   position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:106%;height:42px;border-radius:9px;
   background:linear-gradient(#ecdfc2 0%,#cdb98e 55%,#ab9366 100%);
   border:2.5px solid #3a220c;box-shadow:inset 0 3px 0 rgba(255,255,255,.5), inset 0 -3px 0 rgba(0,0,0,.16), 0 3px 0 rgba(42,23,8,.35);
 }
 .heroStand .pedestal::before{content:'';position:absolute;inset:5px 8px;border:2px solid rgba(122,74,30,.35);border-radius:5px}
-.heroStand img{position:relative;width:178px;max-width:100%;height:auto;display:block;filter:drop-shadow(0 5px 0 rgba(42,23,8,.25))}
+.heroStand img{position:relative;width:196px;max-width:100%;height:auto;display:block;filter:drop-shadow(0 5px 0 rgba(42,23,8,.25))}
 .heroInfo{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
 .heroRibbon{
   position:relative;display:flex;align-items:center;justify-content:center;padding:4px 12px;border:2.5px solid var(--line);border-radius:8px;
