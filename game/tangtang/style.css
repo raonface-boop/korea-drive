@@ -2380,6 +2380,8 @@ img{display:block}
 /* 10) 장수 — 카드 별·이름 바 겹침, 강화 버튼 잘림, 발판 → 원형 그림자 */
 .heroCard .hcPlate{line-height:1.15}
 .heroCard .hcStars{bottom:calc(60 * var(--k))}
+/* [v81] 별 5개를 검은 이름 바(.hcPlate, 약 48.5k) 위로 완전히 분리 — 72k(별 하단에서 바 상단까지 약 23.5k 여백) */
+.heroCard .hcStars{bottom:calc(72 * var(--k))}
 .heroInfo{padding:calc(16 * var(--k)) calc(4 * var(--k)) calc(26 * var(--k)) 0;gap:calc(4 * var(--k))}
 .heroSheetTop .hBtn{padding:calc(7 * var(--k)) calc(4 * var(--k)) calc(9 * var(--k))}
 .heroSheetTop .hBtn small{display:inline-flex;align-items:center;justify-content:center;gap:calc(2 * var(--k));font-size:calc(17 * var(--k));line-height:1.15;white-space:nowrap}

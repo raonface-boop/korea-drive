@@ -282,7 +282,7 @@ const KINGDOM = ['green', 'green', 'red', 'red', 'blue', 'blue',
 /* 장수 탭 3열 × 6줄 배치 — 세력별 두 줄씩 (촉6 → 오6 → 위6) */
 const HERO_ORDER = [0, 1, 6,  7, 8, 9,  2, 3, 10,  11, 12, 13,  4, 5, 14,  15, 16, 17];
 const SPRITE_SRC = {
-  guanyu:       './assets/generals/guanyu_neo_front.webp',
+  guanyu:       './assets/generals/guanyu_neo_front.webp?v=81',
   guanyuMove1:  './assets/generals/guanyu/guanyu_neo_walk1.webp',
   guanyuMove2:  './assets/generals/guanyu/guanyu_neo_walk2.webp',
   guanyuAttack: './assets/generals/guanyu/guanyu_neo_attack.webp',

@@ -67,7 +67,7 @@ window.TANGTANG_MODULES = window.TANGTANG_MODULES || {};
   };
 
   var GENERAL_IMG = {
-    '관우': './assets/generals/guanyu_neo_front.webp',
+    '관우': './assets/generals/guanyu_neo_front.webp?v=81',
     '장비': './assets/generals/zhangfei_neo_front.webp',
     '손책': './assets/generals/sunce_neo_front.webp',
     '태사자': './assets/generals/taishici_neo_front.webp',
