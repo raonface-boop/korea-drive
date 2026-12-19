@@ -896,7 +896,7 @@ function shopHTML() {
       <div class="secHead"><div class="secRibbon red jade" role="heading" aria-label="비취 충전"></div></div>
       <div class="jadeRow">
         <button class="jadeCard" data-shop="비취 주머니"><b>비취 주머니</b><span class="jadeArtWrap">${ui('icon_jade_bag', 'jadeArt')}</span><em>1,500원</em></button>
-        <button class="jadeCard" data-shop="비취 상자"><b>비취 상자</b><span class="jadeArtWrap">${ui('icon_chest_jade', 'jadeArt')}</span><em>6,000원</em></button>
+        <button class="jadeCard" data-shop="비취 상자"><b>비취 상자</b><span class="jadeArtWrap">${ui('d44_jade_open_chest', 'jadeArt')}</span><em>6,000원</em></button>
         <button class="jadeCard" data-shop="매일 광고"><b>매일 광고</b><span class="jadeArtWrap">${ui('icon_ad', 'jadeArt')}</span><em>무료 획득</em></button>
       </div>
     </div>`;

@@ -2088,3 +2088,11 @@ img{display:block}
 .lobbyActions .actBtn.battle{width:calc(330 * var(--k));height:calc(142 * var(--k));background:url(./assets/ui/d44_btn_sortie.webp) center/contain no-repeat;border:0;box-shadow:none;border-radius:0}
 .lobbyActions .actBtn.patrol:active,.lobbyActions .actBtn.battle:active{transform:translateY(2px) scale(.985);box-shadow:none}
 .lobbyActions .actBtn::before,.lobbyActions .actBtn::after{display:none!important;content:none!important}
+
+/* ===== [v78.2] 2차 검수 미세 조정 ===== */
+.lbPlate #genName{top:calc(12 * var(--k));height:calc(40 * var(--k));font-size:calc(32 * var(--k))}
+.lbTop.theme-lobby .res b{transform:translateY(-50%) scaleX(.78);transform-origin:50% 50%}
+.lbTop.theme-lobby .res.gold b{left:calc(70 * var(--k));right:calc(2 * var(--k));font-size:calc(40 * var(--k))}
+.lbTop.theme-lobby .res.jade b{left:calc(80 * var(--k));right:calc(0 * var(--k));font-size:calc(40 * var(--k))}
+.stageRibbon .stageSub{top:63%;font-size:calc(25 * var(--k))}
+.stageRibbon .stageTitle2{bottom:calc(-5 * var(--k));font-size:calc(20 * var(--k))}
