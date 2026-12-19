@@ -1118,9 +1118,10 @@ function heroSheetHTML() {
           <span><i data-ic="heart"></i>체력 <b>${gr ? gr.hp : 1200}</b></span>
         </div>
         ${waAl ? `<small class="heroVarNote">변형 무기 허용 ${waAl.allowedCount}종${(waAl.excludedNames || []).length ? ' · 제외: ' + waAl.excludedNames.join(', ') : ''}</small>` : ''}
+        <div class="heroCostRow">${upCost != null ? `<span>강화 비용</span><img class="curIcon" src="assets/ui/icon_gold.webp" alt="금화"><b>${fmt(upCost)}</b>` : '<span>최고 강화</span>'}</div>
         <div class="heroBtns">
-          <button class="hBtn green" data-hero-act="upgrade"${upGain != null || upCost != null ? ` title="${upGain != null ? '공격 +' + upGain : ''}${upGain != null && upCost != null ? ' · ' : ''}${upCost != null ? '비용 금화 ' + fmt(upCost) : ''}"` : ''}>강화<small>${upCost != null ? `비용: <img class="curIcon" src="assets/ui/icon_gold.webp" alt="">${fmt(upCost)}` : '최고 강화'}</small></button>
-          <button class="hBtn gold" data-hero-act="deploy">출전 중<small>장착 완료</small></button>
+          <button class="hBtn green" data-hero-act="upgrade"${upGain != null || upCost != null ? ` title="${upGain != null ? '공격 +' + upGain : ''}${upGain != null && upCost != null ? ' · ' : ''}${upCost != null ? '비용 금화 ' + fmt(upCost) : ''}"` : ''}>강화</button>
+          <button class="hBtn gold" data-hero-act="deploy">출전 중</button>
         </div>
       </div>
     </div>
@@ -4427,7 +4428,7 @@ function renderCutscene() {
   $('#cutEpithet').textContent = b ? (b.epithet || '') : (ln.speaker === '해설' ? '전장의 기록' : '');
   $('#cutLine').textContent = ln.text || '';
   $('#cutDots').innerHTML = CUT.lines.map((_, i) => `<i class="${i === CUT.idx ? 'on' : ''}"></i>`).join('') + `<span>${CUT.idx + 1} / ${CUT.lines.length}</span>`;
-  $('#cutNext').textContent = last ? '출진!' : '다음 ▶';
+  $('#cutNext').textContent = last ? '출진!' : '다음';
   const p = $('#cutscene .cutPanel');
   if (p) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = 'cutIn .18s ease-out'; }
 }

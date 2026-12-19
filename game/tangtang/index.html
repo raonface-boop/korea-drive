@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=91b">
+<link rel="stylesheet" href="style.css?v=92">
 </head>
 <body>
 <div id="frame">
@@ -84,7 +84,7 @@
       </div>
 
       <div class="deputySlot" aria-label="부장 슬롯 업적 해금">
-        <span class="deputyLock">🔒</span>
+        <span class="deputyLock" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9 14 v-4 a7 7 0 0 1 14 0 v4" fill="none" stroke="#fff3cc" stroke-width="3.4" stroke-linecap="round"/><rect x="6" y="14" width="20" height="14" rx="3" fill="#fff3cc" stroke="#2a1708" stroke-width="2.6"/></svg></span>
         <span class="deputyTxt"><b>부장 슬롯</b><small>업적 해금</small></span>
       </div>
     </div>
@@ -96,8 +96,8 @@
     </div>
 
     <div class="lobbyActions">
-      <button class="actBtn patrol" id="patrolBtn" aria-label="순찰"><span class="actIcon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 5 h15 v15 l11 6 c4.5 2.5 6 6.5 5 10.5 H9 c-2.5-2-2.5-5.5-2.5-9.5 V11 c0-3.5 2.5-6 6.5-6 Z" fill="#b5712e" stroke="#2a1708" stroke-width="4" stroke-linejoin="round"/><path d="M8 37 h35 v6 H8 Z" fill="#4a2a10" stroke="#2a1708" stroke-width="3.4" stroke-linejoin="round"/><path d="M14 13 h13" stroke="#ffd96a" stroke-width="3.2" stroke-linecap="round"/><path d="M20 20 v13" stroke="#2a1708" stroke-width="3" stroke-linecap="round"/></svg></span><b>순찰</b></button>
-      <button class="actBtn battle" id="sortie" aria-label="출진"><span class="actIcon" aria-hidden="true"><svg viewBox="0 0 48 48"><g stroke="#2a1708" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 6 L31 29 L27 33 L4 10 Z" fill="#fffbee"/><path d="M40 6 L17 29 L21 33 L44 10 Z" fill="#fffbee"/><path d="M7 34 l7 -7 M41 34 l-7 -7" stroke-width="4.5" stroke="#c98a22"/><path d="M10 39 l5 -5 M38 39 l-5 -5" stroke-width="3.4"/></g></svg></span><b>출진</b></button>
+      <button class="actBtn patrol" id="patrolBtn" aria-label="순찰"><b>순찰</b></button>
+      <button class="actBtn battle" id="sortie" aria-label="출진"><b>출진</b></button>
     </div>
 
     <div class="stageMeta">
@@ -315,7 +315,7 @@
   <!-- ===================== [v74] 도감 상세 모달 (장수·부장·몬스터 카드 탭) ===================== -->
   <div id="codexModal" class="overlay hidden">
     <div class="cxmPanel" id="cxmPanel">
-      <button class="xBtn cxmClose" id="cxmClose" aria-label="닫기">✕</button>
+      <button class="xBtn cxmClose" id="cxmClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/></svg></button>
       <div class="cxmHead">
         <div class="cxmArt" id="cxmArt"><img id="cxmImg" alt=""><span class="cxmArtIcon" id="cxmArtIcon" data-ic="general"></span></div>
         <div class="cxmId">
@@ -333,17 +333,17 @@
 
   <div id="toast" class="toast hidden"></div>
 </div>
-<script src="data/story_dialogues.js?v=91b"></script>
-<script src="data/boss_patterns.js?v=91b"></script>
-<script src="data/equipment_data.js?v=91b"></script>
-<script src="data/generals_data.js?v=91b"></script>
-<script src="data/weapons_adjutants_data.js?v=91b"></script>
-<script src="data/waves_data.js?v=91b"></script>
-<script src="data/part2_guandu_data.js?v=91b"></script>
-<script src="modules/boss_ai.js?v=91b"></script>
-<script src="modules/save_progression.js?v=91b"></script>
-<script src="modules/cutscene_ui.js?v=91b"></script>
+<script src="data/story_dialogues.js?v=92"></script>
+<script src="data/boss_patterns.js?v=92"></script>
+<script src="data/equipment_data.js?v=92"></script>
+<script src="data/generals_data.js?v=92"></script>
+<script src="data/weapons_adjutants_data.js?v=92"></script>
+<script src="data/waves_data.js?v=92"></script>
+<script src="data/part2_guandu_data.js?v=92"></script>
+<script src="modules/boss_ai.js?v=92"></script>
+<script src="modules/save_progression.js?v=92"></script>
+<script src="modules/cutscene_ui.js?v=92"></script>
 <script src="sfx.js?v=3"></script>
-<script src="game.js?v=91b"></script>
+<script src="game.js?v=92"></script>
 <div id="fps" style="position:fixed;right:8px;bottom:8px;font-size:11px"></div></body>
 </html>
