@@ -3107,7 +3107,7 @@ function _fgBuildYT(side, W, DPR) {
   g.scale(DPR, DPR); g.lineJoin = 'round'; g.lineCap = 'round';
   const rng = _fgRng(side === 'L' ? 8611 : 8623);
   const p1 = side === 'L' ? 0.5 : 2.3, p2 = side === 'L' ? 1.1 : 4.0;
-  const edge = (y) => { const a = (y / TH) * Math.PI * 2; return fw * (0.93 + 0.072 * Math.sin(a * 3 + p1) + 0.034 * Math.sin(a * 7 + p2)); };
+  const edge = (y) => { const a = (y / TH) * Math.PI * 2; return fw * (0.925 + 0.080 * Math.sin(a * 3 + p1) + 0.040 * Math.sin(a * 7 + p2)); };
   const OUT = '#120b05';
 
   // 1) 레인 드롭섀도 — 테두리 안쪽 가장자리에서 레인으로 깊이감
@@ -3138,7 +3138,7 @@ function _fgBuildYT(side, W, DPR) {
   // 바위 절벽 3
   [[0.075, 13.5], [0.395, 14.5], [0.74, 12.5]].forEach(([f, R]) => { const y = place(f); const ex = edge(y); _fgRock(g, ex - R * 0.72, y, R, rng, OUT); });
   // 숲 덤불 5
-  [[0.165, 12.5], [0.30, 11], [0.475, 12.8], [0.60, 11.5], [0.845, 12.5], [0.925, 10.5]].forEach(([f, R]) => { const y = place(f); const ex = edge(y); _fgBlobCluster(g, ex - R * 0.62, y, R, rng, '#2c5733', '#5a9150', '#173621', OUT, 3.2); });
+  [[0.165, 12.5], [0.30, 11], [0.475, 12.8], [0.60, 11.5], [0.845, 12.5], [0.925, 10.5]].forEach(([f, R]) => { const y = place(f); const ex = edge(y); _fgBlobCluster(g, ex - R * 0.66, y, R, rng, '#2f6038', '#6aa85c', '#173621', OUT, 3.2); });
   // 풀숲
   [0.21, 0.34, 0.525, 0.665, 0.79, 0.885].forEach((f) => _fgGrass(g, edge, place(f), rng, OUT));
   // 목책 2단

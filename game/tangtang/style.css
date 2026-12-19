@@ -902,7 +902,7 @@ button{font-family:inherit;color:inherit}
 .bossBarWrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(2 * var(--k))}
 .bossTag{font-family:var(--font-body);font-weight:800;font-size:calc(15 * var(--k));color:#ffd9a8;letter-spacing:calc(0.5 * var(--k));line-height:1.1;text-shadow:0 calc(1.5 * var(--k)) 0 #140b05;-webkit-text-stroke:0}
 .track{position:relative;flex:1;height:calc(15 * var(--k));border-radius:999px;overflow:hidden;background:#150a04;border:calc(2 * var(--k)) solid var(--line);box-shadow:none;padding:calc(2 * var(--k))}
-.track .fill{height:100%;border-radius:999px;transition:width .16s ease}
+.track .fill{height:calc(7 * var(--k));border-radius:999px;transition:width .16s ease}   /* [v86] flex 열 안에서 % 높이 0이던 문제 → 명시 높이(보스 체력바 표시) */
 .track.boss .fill{background:linear-gradient(#ff8a6a,#e0311f 55%,#a8180e)}
 
 /* 변형 슬롯 (고유 1 + 변형 5칸 · 이름 라벨) */
@@ -927,7 +927,7 @@ button{font-family:inherit;color:inherit}
 .slotName.dim{opacity:.6}
 
 /* 웨이브 막대 · 안내 */
-.waveBar{position:absolute;left:calc(78 * var(--k));top:30%;bottom:12%;width:calc(12 * var(--k));z-index:4;border-radius:999px;border:calc(2 * var(--k)) solid var(--line);background:rgba(255,248,230,.55);box-shadow:calc(1.5 * var(--k)) calc(1.5 * var(--k)) 0 rgba(28,13,4,.45);opacity:.92;pointer-events:none}
+.waveBar{position:absolute;left:calc(84 * var(--k));top:31%;bottom:12%;width:calc(10 * var(--k));z-index:4;border-radius:999px;border:calc(2 * var(--k)) solid var(--line);background:rgba(255,248,230,.38);box-shadow:calc(1.2 * var(--k)) calc(1.2 * var(--k)) 0 rgba(28,13,4,.35);opacity:.86;pointer-events:none}
 .waveBar .wbFill{position:absolute;left:0;right:0;bottom:0;border-radius:999px;background:linear-gradient(#ffe27a,#e8a41e);transition:height .3s ease}
 .waveBar .mark{position:absolute;left:50%;transform:translate(-50%,50%);z-index:2}
 .waveBar .mark svg{display:none}
