@@ -100,22 +100,22 @@ const attrTone = {
    카드/UI 문구는 D51 정의로 통일(구버전 문구 폐기). 아이콘은 assets/weapons/ WebP. */
 const VARIANT_MAX_SLOTS = 8;   // 변형 보물 8종 전부 보유 가능 (HUD는 최소 5칸, 보유 수만큼 확장 표시)
 const VARIANTS = [
-  { id: 'jaung',       name: '자웅일대검', tag: '전방 쌍발', attr: '바람', tone: 'blue',   icon: 'assets/weapons/jaung.webp',       max: 3, excl: [],               desc: '주무기 전방 발사 줄 수 +1 (중첩 시 2줄→3줄→4줄)' },
-  { id: 'bangcheon',   name: '방천화극',   tag: '다중 연사', attr: '물리', tone: 'green',  icon: 'assets/weapons/bangcheon.webp',   max: 4, excl: [],               desc: '한 번 공격 시 연속 발사 횟수 +1 (멀티샷)' },
-  { id: 'samcheom',    name: '삼첨도',     tag: '사선 발사', attr: '바람', tone: 'blue',   icon: 'assets/weapons/samcheom.webp',    max: 2, excl: [],               desc: '주무기 좌우 대각선(+30°/-30°)에 1발씩 추가 (자웅일대검 줄 수와 무관, 중첩 시 ±60°도 1발씩)' },
-  { id: 'jangpal',     name: '장팔사모',   tag: '도탄',      attr: '물리', tone: 'blue',   icon: 'assets/weapons/jangpal.webp',     max: 3, excl: ['장비', '마초', '조인'],         desc: '내 주무기가 적 명중 시 옆 적으로 튕김 (장비·마초·조인 제외, 중첩 시 튕김 횟수↑)' },
-  { id: 'cheonggang',  name: '청강검',     tag: '관통',      attr: '냉기', tone: 'blue',   icon: 'assets/weapons/cheonggang.webp',  max: 3, excl: [],               desc: '내 주무기가 적을 뚫고 뒤 적까지 관통' },
-  { id: 'chilseong',   name: '칠성보도',   tag: '벽 반사',   attr: '냉기', tone: 'purple', icon: 'assets/weapons/chilseong.webp',   max: 2, excl: ['장료', '서황', '조운', '여몽', '하후돈', '장합'], desc: '내 주무기가 좌우·상단 화면 경계에서 반사 (장팔사모 도탄과 연동)' },
-  { id: 'uicheon',     name: '의천검',     tag: '신속 연타', attr: '화염', tone: 'gold',   icon: 'assets/weapons/uicheon.webp',     max: 4, excl: [],               desc: '공격 속도 대폭 상승 (중첩 시 레이저처럼 연속 사출)' },
-  { id: 'cheongryong', name: '청룡언월도', tag: '충격 파동', attr: '뇌',   tone: 'green',  icon: 'assets/weapons/cheongryong.webp', max: 3, excl: ['관우', '위연', '감녕'],         desc: '적 명중 시 주변 범위 폭발 파동 추가 (관우·위연·감녕 제외)' }
+  { id: 'jaung',       name: '자웅일대검', tag: '전방 쌍발', attr: '바람', tone: 'blue',   icon: 'assets/weapons/jaung.webp?v=89',       max: 3, excl: [],               desc: '주무기 전방 발사 줄 수 +1 (중첩 시 2줄→3줄→4줄)' },
+  { id: 'bangcheon',   name: '방천화극',   tag: '다중 연사', attr: '물리', tone: 'green',  icon: 'assets/weapons/bangcheon.webp?v=89',   max: 4, excl: [],               desc: '한 번 공격 시 연속 발사 횟수 +1 (멀티샷)' },
+  { id: 'samcheom',    name: '삼첨도',     tag: '사선 발사', attr: '바람', tone: 'blue',   icon: 'assets/weapons/samcheom.webp?v=89',    max: 2, excl: [],               desc: '주무기 좌우 대각선(+30°/-30°)에 1발씩 추가 (자웅일대검 줄 수와 무관, 중첩 시 ±60°도 1발씩)' },
+  { id: 'jangpal',     name: '장팔사모',   tag: '도탄',      attr: '물리', tone: 'blue',   icon: 'assets/weapons/jangpal.webp?v=89',     max: 3, excl: ['장비', '마초', '조인'],         desc: '내 주무기가 적 명중 시 옆 적으로 튕김 (장비·마초·조인 제외, 중첩 시 튕김 횟수↑)' },
+  { id: 'cheonggang',  name: '청강검',     tag: '관통',      attr: '냉기', tone: 'blue',   icon: 'assets/weapons/cheonggang.webp?v=89',  max: 3, excl: [],               desc: '내 주무기가 적을 뚫고 뒤 적까지 관통' },
+  { id: 'chilseong',   name: '칠성보도',   tag: '벽 반사',   attr: '냉기', tone: 'purple', icon: 'assets/weapons/chilseong.webp?v=89',   max: 2, excl: ['장료', '서황', '조운', '여몽', '하후돈', '장합'], desc: '내 주무기가 좌우·상단 화면 경계에서 반사 (장팔사모 도탄과 연동)' },
+  { id: 'uicheon',     name: '의천검',     tag: '신속 연타', attr: '화염', tone: 'gold',   icon: 'assets/weapons/uicheon.webp?v=89',     max: 4, excl: [],               desc: '공격 속도 대폭 상승 (중첩 시 레이저처럼 연속 사출)' },
+  { id: 'cheongryong', name: '청룡언월도', tag: '충격 파동', attr: '뇌',   tone: 'green',  icon: 'assets/weapons/cheongryong.webp?v=89', max: 3, excl: ['관우', '위연', '감녕'],         desc: '적 명중 시 주변 범위 폭발 파동 추가 (관우·위연·감녕 제외)' }
 ];
 const VARIANT_MAP = Object.fromEntries(VARIANTS.map((v) => [v.id, v]));
 const SUPPORTS = [
-  { id: 'saddle', name: '명마 안장', owner: '일반', icon: 'saddle', desc: '이동 속도가 빨라진다' },
-  { id: 'herb', name: '화타의 약초', owner: '화타의 것', icon: 'herb', desc: '최대 체력 증가와 회복' },
-  { id: 'book', name: '손자병법', owner: '손무의 것', icon: 'book2', desc: '경험치 획득 증가' },
-  { id: 'paljin', name: '팔진도', owner: '진법', icon: 'paljin', desc: '피격을 15% 확률로 흘린다' },
-  { id: 'gourd', name: '표주박', owner: '술법사의 것', icon: 'gourd', desc: '경험치 자석 범위 증가' }
+  { id: 'saddle', name: '명마 안장', owner: '일반', icon: 'assets/weapons/saddle.webp?v=89', attr: '물리', desc: '이동 속도가 빨라진다' },
+  { id: 'herb', name: '화타의 약초', owner: '화타의 것', icon: 'assets/weapons/herb.webp?v=89', attr: '자연', desc: '최대 체력 증가와 회복' },
+  { id: 'book', name: '손자병법', owner: '손무의 것', icon: 'assets/weapons/book2.webp?v=89', attr: '지략', desc: '경험치 획득 증가' },
+  { id: 'paljin', name: '팔진도', owner: '진법', icon: 'assets/weapons/paljin.webp?v=89', attr: '진법', desc: '피격을 15% 확률로 흘린다' },
+  { id: 'gourd', name: '표주박', owner: '술법사의 것', icon: 'assets/weapons/gourd.webp?v=89', attr: '자석', desc: '경험치 자석 범위 증가' }
 ];
 /* 장수 고유 기본 공격(D39). D51 변형 8종은 이 기본 공격 자체에 누적 중첩된다. */
 const GENERALS = [
@@ -406,9 +406,9 @@ const SPRITE_SRC = {
   adjDianweiW2:   './assets/adjutants/dianwei/walk2.webp',
   adjDianweiAtk:  './assets/adjutants/dianwei/attack.webp',
   /* [v75] 속성 유물 3종(태평요술서·화공서·백우선) — 보류 유물 아이콘 */
-  relicTaiping:  './assets/weapons/relic_taiping.webp',
-  relicHwagong:  './assets/weapons/relic_hwagong.webp',
-  relicBaeguseon:'./assets/weapons/relic_baeguseon.webp',
+  relicTaiping:  './assets/weapons/relic_taiping.webp?v=89',
+  relicHwagong:  './assets/weapons/relic_hwagong.webp?v=89',
+  relicBaeguseon:'./assets/weapons/relic_baeguseon.webp?v=89',
   bgFar:        './assets/parallax/bg_far.webp',
   bgMid:        './assets/parallax/bg_mid.webp',
   bgNear:       './assets/parallax/bg_near.webp',
@@ -637,7 +637,7 @@ function starRow(n, total = 3) {
 }
 function iconOf(id) {
   const v = VARIANT_MAP[id]; if (v) return `<img src="${v.icon}" alt="${v.name}">`;
-  const p = SUPPORTS.find((x) => x.id === id); if (p) return ICONS[p.icon] || '';
+  const p = SUPPORTS.find((x) => x.id === id); if (p) return `<img src="${p.icon}" alt="${p.name}">`;
   return ICONS.gem;
 }
 
@@ -2101,8 +2101,12 @@ function cardPool() {
   for (const s of S.supports) if ((s.stage || 1) < 5) pool.push({ type: 'supupgrade', def: s, weight: 1.4 });
   return pool;
 }
-function pickCards(n) {
+function pickCards(n, exclude) {
   const pool = cardPool(); const out = [];
+  if (exclude && exclude.size) {
+    const alt = pool.filter((c) => !exclude.has(c.def && c.def.id));
+    if (alt.length >= n) { pool.length = 0; alt.forEach((c) => pool.push(c)); }
+  }
   // D41: 첫 레벨업(레벨 2) 카드 3장 중 1장은 새 변형 카드 보장
   if (S.player.level === 2) {
     const wi = pool.findIndex((c) => c.type === 'variant');
@@ -2131,118 +2135,143 @@ function applyCard(c) {
   renderSlots(); syncHUD();
 }
 
-/* ---------- 레벨업 3택 카드 (D51 변형: 새 WebP 아이콘 + 누적 중첩 설명) ---------- */
+/* ---------- 레벨업 3택 카드 [v89] — 13385·13387 레퍼런스: 다크 카드·육각 크림 아트·3단계 다이아몬드·핵심 수치 강조 ---------- */
+const ATTR_CARD = {
+  '물리': ['물리', 'phys'], '화염': ['화염', 'fire'], '바람': ['바람', 'wind'],
+  '냉기': ['냉기', 'ice'], '뇌': ['번개', 'thunder'],
+  '자연': ['자연', 'nature'], '지략': ['지략', 'wis'], '진법': ['진법', 'paljin'], '자석': ['자석', 'magnet']
+};
+function richCardDesc(str) {
+  let h = String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  h = h.replace(/([+＋]?\d+(?:\.\d+)?\s?(?:%|줄|발|회|도|초|중첩|칸|개|번|배|단계|°)?)/g, '<span class="num">$1</span>');
+  return h;
+}
 function cardHTML(c) {
   const d = c.def;
   const weak = currentWeak();
   const isVariant = c.type === 'variant' || c.type === 'variantUp';
   const cur = isVariant ? (S.variants[d.id] || 0) : 0;
   const nextStack = isVariant ? cur + 1 : (c.type === 'supupgrade' ? (d.stage || 1) + 1 : 1);
+  const isNew = c.type === 'variant' || c.type === 'support';
   const hitWeak = isVariant && d.attr && weak === d.attr;
-  let cls = 'blue', badge = '', desc = '', stars = 1, art = '', nm = d.name, suffix = '';
-  if (isVariant) {
-    cls = d.tone === 'green' ? 'green' : d.tone === 'gold' ? 'gold' : d.tone === 'purple' ? 'purple' : d.tone === 'red' ? 'red' : 'blue';
-    stars = nextStack;
-    const tone = attrTone[d.attr] || attrTone['물리'];
-    badge = `<span class="badge attr" style="background:linear-gradient(${tone[0]},${tone[1]})">${d.attr}</span>`;
-    badge += c.type === 'variantUp' ? `<span class="badge grow">중첩 ${cur}→${nextStack}</span>` : '<span class="badge grow">신규 변형</span>';
-    if (hitWeak) badge += '<span class="badge weak">▲ 유리</span>';
-    desc = d.desc;
-    art = `<img src="${d.icon}" alt="${d.name}">`;
-    suffix = `[${d.tag}]`;
-  } else if (c.type === 'support') {
-    cls = 'purple';
-    badge = '';
-    desc = d.owner + ' · ' + d.desc;
-    art = ICONS[d.icon] || ICONS.gem;
-  } else {
-    cls = 'purple'; stars = nextStack;
-    badge = '';
-    desc = d.name + ' ' + nextStack + '단계 · ' + d.desc;
-    art = ICONS[d.icon] || ICONS.gem;
-  }
-  const st = [];
-  for (let i = 0; i < 3; i++) st.push(i < Math.min(3, stars) ? ICONS.star : ICONS.starOff);
-  const tagline = suffix || (c.type === 'support' ? '[보조]' : '[보조 강화]');
-  return `<div class="card ${cls}" data-card>
-    <div class="art">${art}</div>
-    <div class="nm">${nm}</div>
-    <div class="tagline">${tagline}</div>
-    <div class="badges">${badge}</div>
-    <div class="desc">${desc}</div>
-    <div class="starRow">${st.join('')}</div>
+  const lead = isVariant
+    ? `${d.name}${isNew ? ' 획득' : ' ' + nextStack + '중첩'}, `
+    : (c.type === 'support' ? `${d.name} 획득, ` : `${d.name} ${nextStack}단계, `);
+  const bodyText = richCardDesc(lead + d.desc);
+  const ac = isVariant ? (ATTR_CARD[d.attr] || ATTR_CARD['물리']) : (ATTR_CARD[d.attr] || ['보조', 'sup']);
+  const subTag = isVariant ? d.tag : d.owner;
+  const pips = [];
+  for (let i = 0; i < 3; i++) pips.push(`<i class="pip${i < Math.min(3, nextStack) ? ' on' : ''}"></i>`);
+  return `<div class="card" data-card>
+    ${isNew ? '<span class="newBadge">신규</span>' : ''}
+    <div class="cardHead"><b>${d.name}</b></div>
+    <div class="cardArt"><div class="hex"><img src="${d.icon}" alt="${d.name}"></div>${hitWeak ? '<span class="weakTag">▲ 약점</span>' : ''}</div>
+    <div class="pipRow">${pips.join('')}</div>
+    <div class="cardBody">
+      <div class="cardTag">[${isVariant ? d.tag : '보조'}]${subTag ? ' ' + subTag : ''}</div>
+      <p class="cardDesc">${bodyText}</p>
+    </div>
+    <div class="cardFoot"><span class="attrBadge ${ac[1]}">${ac[0]}</span></div>
   </div>`;
 }
-function pickStartCards(n) {
+function pickStartCards(n, exclude) {
   const hero = GENERALS[heroIdx].name;
   const pool = [];
   for (const v of VARIANTS) {
     if (v.excl.includes(hero)) continue;
     pool.push({ type: 'variant', def: v, weight: 1 });
   }
+  let src = exclude && exclude.size ? pool.filter((p) => !exclude.has(p.def.id)) : pool.slice();
+  if (src.length < n) src = pool.slice();
   const out = [];
-  while (out.length < n && pool.length) {
-    out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  }
+  while (out.length < n && src.length) out.push(src.splice(Math.floor(Math.random() * src.length), 1)[0]);
   if (out.length < n) {
-    const rest = cardPool();
+    const rest = cardPool().filter((c) => !exclude || !exclude.has(c.def.id));
     while (out.length < n && rest.length) out.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
   }
   return out;
 }
-/* [v88] 전투 진입 0초 — 시작 스킬 1개 선택 팝업. 고르기 전까지 전투 일시정지(S.state='startpick') */
-function showStartSelect() {
-  if (!S) return;
-  S.state = 'startpick';
-  const picks = pickStartCards(3);
-  const ribbon = $('#luRibbonTxt'), sub = $('#luSub');
-  if (ribbon) ribbon.textContent = '전투 시작!';
-  if (sub) sub.textContent = '시작할 스킬 1개를 선택하세요';
-  const box = $('#levelCards');
-  box.innerHTML = picks.map(cardHTML).join('');
-  $$('[data-card]', box).forEach((el, i) => el.addEventListener('click', () => {
-    sfx('pick');
-    applyCard(picks[i]);
-    $('#levelup').classList.add('hidden');
+/* [v89] 레벨업/시작 선택 팝업 상태 — 후보 3장 · 남은 갱신 횟수 1/1 · 새로고침 1회 리롤 */
+const LU = { kind: 'start', picks: [], rerolls: 1 };
+function renderLuSlots() {
+  const el = $('#luSlots'); if (!el) return;
+  const g = GENERALS[heroIdx];
+  let h = `<div class="luSlot unique" title="${g.base.name}"><img src="${SPRITE_SRC[g.img]}" alt=""><span class="cnt">고유</span></div>`;
+  for (const v of VARIANTS) {
+    const n = (S && S.variants[v.id]) || 0;
+    if (n > 0) h += `<div class="luSlot owned" title="${v.name} ×${n}"><img src="${v.icon}" alt=""><span class="cnt">${n}</span></div>`;
+    else h += `<div class="luSlot lock" aria-label="잠금">${ICONS.lock}<span class="lv">Lv.5</span></div>`;
+  }
+  el.innerHTML = h;
+}
+function handleLuChoose(i) {
+  const c = LU.picks[i]; if (!c) return;
+  sfx('pick');
+  applyCard(c);
+  $('#levelup').classList.add('hidden');
+  if (LU.kind === 'start') {
     S.state = 'play';
     S.startAt = performance.now();
     S.t = 0;
     syncHUD();
-  }));
+  } else if (S.pending > 0) { S.pending--; showLevelUp(); }
+  else S.state = 'play';
+}
+function renderLevelupCards(picks) {
+  LU.picks = picks;
+  const box = $('#levelCards');
+  box.innerHTML = picks.map(cardHTML).join('');
+  $$('[data-card]', box).forEach((el, i) => el.addEventListener('click', () => handleLuChoose(i)));
+  const cnt = $('#luRerollCount'); if (cnt) cnt.textContent = LU.rerolls + '/1';
+  const rb = $('#luRerollBtn'); if (rb) rb.disabled = LU.rerolls <= 0;
+  renderLuSlots();
+}
+function rerollLevelup() {
+  if (LU.rerolls <= 0 || !S) return;
+  LU.rerolls--;
+  const exclude = new Set(LU.picks.map((c) => c.def.id));
+  const picks = LU.kind === 'start' ? pickStartCards(3, exclude) : pickCards(3, exclude);
+  if (!picks.length) { LU.rerolls++; return; }
+  sfx('pick');
+  renderLevelupCards(picks);
+}
+/* [v89] 전투 진입 0초 — 초기 무기 3택 팝업. 고르기 전까지 전투 일시정지(S.state='startpick') */
+function showStartSelect() {
+  if (!S) return;
+  S.state = 'startpick';
+  LU.kind = 'start'; LU.rerolls = 1;
+  const ribbon = $('#luRibbonTxt');
+  if (ribbon) ribbon.textContent = '초기 무기';
+  renderLevelupCards(pickStartCards(3));
   $('#levelup').classList.remove('hidden');
 }
+/* [v89] 레벨업 — 업그레이드 3택 팝업(새로고침 1/1) */
 function showLevelUp() {
   if (S && S.firstLvAt === null) { S.firstLvAt = Number(S.t.toFixed(1)); }
   sfx('levelup');
   if (S) triggerJuice(0, 4, 15);
   S.state = 'levelup';
-  const ribbon = $('#luRibbonTxt'), sub = $('#luSub');
-  if (ribbon) ribbon.textContent = '레벨 업!';
-  if (sub) sub.textContent = '무기 변형을 선택하세요';
+  const ribbon = $('#luRibbonTxt');
+  if (ribbon) ribbon.textContent = '업그레이드';
   const picks = pickCards(3);
   if (!picks.length) {   // 고를 것이 없으면 금화로 바꾼다
     S.gold += 400; grantGold(400);
     S.state = 'play';
     return;
   }
-  const box = $('#levelCards');
-  box.innerHTML = picks.map(cardHTML).join('');
-  $$('[data-card]', box).forEach((el, i) => el.addEventListener('click', () => {
-    sfx('pick');
-    applyCard(picks[i]);
-    $('#levelup').classList.add('hidden');
-    if (S.pending > 0) { S.pending--; showLevelUp(); }
-    else S.state = 'play';
-  }));
+  LU.kind = 'level'; LU.rerolls = 1;
+  renderLevelupCards(picks);
   $('#levelup').classList.remove('hidden');
 }
 
 /* =========================================================
-   보급 룰렛 [v88]
-   · 문구: "본진에서 보급이 도착했습니다"
-   · 보상은 오직 스킬(변형 무기)만 — 금화·보조 등 잡보상 제거
-   · 지금까지 획득한 스킬 위주로 강화·중첩(가중치 4), 신규 스킬은 보충(가중치 1)
+   본진 보급 [v89 · 13388 레퍼런스 5×5]
+   · 상단 노랑 리본 "본진 보급" + 안내 "본진에서 보급이 도착했습니다" (X 버튼 없음)
+   · 바깥 둘레 16칸: 밝은 크림+육각 배경 + 굵은 카툰 스킬 아이콘 (동전/잡보상 없음, 보유 스킬 위주)
+   · 가운데 3×3: 현재 출격 장수 카툰 일러스트 + 광선/별 배경
+   · 하단 노랑 3D 버튼 "보급 받기!"
    ========================================================= */
+const SUP_RING = [0, 1, 2, 3, 4, 9, 14, 19, 24, 23, 22, 21, 20, 15, 10, 5];   // 5×5 바깥 둘레 16칸(시계 방향)
 function supplyPool() {
   const hero = GENERALS[heroIdx].name;
   const owned = [], fresh = [];
@@ -2268,11 +2297,12 @@ function supplyPool() {
   }
   return pool;
 }
-function buildSupplyCells(pool) {
+function buildSupplyCells(pool, max) {
+  const limit = max || 16;
   const cells = [], used = new Set();
   const takeDistinct = (arr) => {
     const a = arr.slice();
-    while (a.length && cells.length < 12) {
+    while (a.length && cells.length < limit) {
       const it = a.splice(Math.floor(Math.random() * a.length), 1)[0];
       if (used.has(it.def.id)) continue;
       used.add(it.def.id); cells.push(it);
@@ -2282,11 +2312,11 @@ function buildSupplyCells(pool) {
   takeDistinct(pool.filter((it) => !it.owned));  // 신규 스킬 보충
   const total = pool.reduce((a, c) => a + (c.weight || 1), 0);
   let guard = 0;
-  while (cells.length < 12 && guard++ < 200) {   // 남는 칸은 가중치 랜덤(보유 4 : 신규 1)
+  while (cells.length < limit && guard++ < 300) {   // 남는 칸은 가중치 랜덤(보유 4 : 신규 1)
     let r = Math.random() * total;
     for (const it of pool) { r -= (it.weight || 1); if (r <= 0) { cells.push(it); break; } }
   }
-  for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
+  while (cells.length < limit) cells.push(pool[cells.length % pool.length]);
   return cells;
 }
 function pickSupplyReward(pool) {
@@ -2299,23 +2329,25 @@ function openRoulette() {
   S.state = 'roulette';
   const gridEl = $('#wheelGrid');
   const pool = supplyPool();
-  const picked = buildSupplyCells(pool);
-  // 4x4 격자, 가운데 2x2는 다이얼
-  const order = [1, 2, 3, 4, 5, 8, 9, 12, 13, 14, 15, 16];
+  const picked = buildSupplyCells(pool, 16);
   let html = '';
-  for (let i = 0; i < 16; i++) {
-    if (!order.includes(i + 1)) continue;
-    const it = picked[order.indexOf(i + 1) % picked.length];
-    const ic = it.img ? `<img src="${it.icon}" alt="">` : (ICONS[it.icon] || '');
-    html += `<div class="wcell ${it.tone}" data-cell><div class="wcellArt">${ic}</div><span>${it.label}</span></div>`;
+  for (let r = 0; r < 16; r++) {
+    const cell = SUP_RING[r];
+    const row = Math.floor(cell / 5) + 1, col = (cell % 5) + 1;
+    const it = picked[r];
+    html += `<div class="wcell" data-cell data-ring="${r}" style="grid-row:${row};grid-column:${col}" aria-label="${it.label}"><div class="wcellHex"><img src="${it.icon}" alt="${it.label}"></div></div>`;
   }
-  html += `<div class="dial"><div class="dialGlow"></div><div class="dialRow g">1칸</div><div class="dialRow b">3칸</div><div class="dialRow p">5칸</div></div>`;
+  const g = GENERALS[heroIdx];
+  html += `<div class="dial supArt">
+    <div class="supRays"></div>
+    <i class="supStar s1">✦</i><i class="supStar s2">✦</i><i class="supStar s3">✦</i><i class="supStar s4">✦</i>
+    <img class="supHero" src="${SPRITE_SRC[g.img]}" alt="${g.name}">
+  </div>`;
   gridEl.innerHTML = html;
   $('#rouletteMsg').textContent = '';
   const btn = $('#rouletteBtn');
   btn.disabled = false; btn.textContent = '보급 받기!';
   btn.onclick = () => spinRoulette(picked, pool, btn);
-  $('#rouletteClose').onclick = () => closeRoulette();
   $('#roulette').classList.remove('hidden');
 }
 function closeRoulette() {
@@ -2325,23 +2357,24 @@ function closeRoulette() {
 function spinRoulette(picked, pool, btn) {
   btn.disabled = true;
   const cells = $$('[data-cell]', $('#wheelGrid'));
-  const total = 30 + Math.floor(Math.random() * 12);
+  const n = cells.length || 16;
+  const total = 30 + Math.floor(Math.random() * 14);
   let step = 0;
   const tick = () => {
     cells.forEach((c) => c.classList.remove('lit'));
-    cells[step % 12].classList.add('lit');
+    cells[step % n].classList.add('lit');
     step++;
-    if (step >= total) { finishSpin(cells, (step - 1) % 12, btn); return; }
+    if (step >= total) { finishSpin((step - 1) % n, btn); return; }
     const p = step / total;
     setTimeout(tick, 34 + Math.pow(p, 2.4) * 190);
   };
   setTimeout(tick, 40);
-  function finishSpin(cells, idx, btn) {
+  function finishSpin(idx, btn) {
     const roll = Math.random();
     const count = S.rouletteCount === 0 ? 1 : (roll < .06 ? 5 : roll < .28 ? 3 : 1);
     S.rouletteCount++;
-    const got = [];
-    for (let i = 0; i < count; i++) got.push(awardItem(pickSupplyReward(pool)));
+    const got = [awardItem(picked[idx % picked.length])];
+    for (let i = 1; i < count; i++) got.push(awardItem(pickSupplyReward(pool)));
     saveNow();
     $('#rouletteMsg').textContent = count + '칸 획득! ' + got.join(' · ');
     cells[idx].classList.add('lit');
@@ -4463,7 +4496,7 @@ $('#pauseSfx').addEventListener('change', (e) => {
   if (window.SFX) window.SFX.muted = !e.target.checked;
 });
 $('#pauseBgm').addEventListener('change', (e) => { SAVE.bgm = e.target.checked; saveNow(); if (window.BGM) window.BGM.setEnabled(SAVE.bgm); if (SAVE.bgm) renderPause(); });
-$('#rouletteClose').addEventListener('click', () => closeRoulette());
+const _luRerollBtn = $('#luRerollBtn'); if (_luRerollBtn) _luRerollBtn.addEventListener('click', rerollLevelup);
 $('#reviveBtn').addEventListener('click', () => {
   $('#revive').classList.add('hidden');
   S.revived = true; S.player.hp = S.player.maxhp * .6; S.ebullets = [];
