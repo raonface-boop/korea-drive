@@ -101,7 +101,13 @@ const ATTR_META = {
   '불':   { cls: 'fire',    main: '#ff6b3d', dark: '#c62828', glyph: '불' },
   '독성': { cls: 'poison',  main: '#a45cf0', dark: '#5b2a9e', glyph: '독' },
   '바람': { cls: 'wind',    main: '#58d68d', dark: '#1e8449', glyph: '풍' },
-  '낙뢰': { cls: 'thunder', main: '#ffd93d', dark: '#b7791f', glyph: '雷' }
+  '낙뢰': { cls: 'thunder', main: '#ffd93d', dark: '#b7791f', glyph: '雷' },
+  /* [v91] 비속성 보조 아이템(명마 안장·손자병법 등) — 은은한 중립 실버 바 */
+  '물리': { cls: 'neutral', main: '#c3ccd9', dark: '#5a6578', glyph: '' },
+  '자연': { cls: 'neutral', main: '#c3ccd9', dark: '#5a6578', glyph: '' },
+  '지략': { cls: 'neutral', main: '#c3ccd9', dark: '#5a6578', glyph: '' },
+  '진법': { cls: 'neutral', main: '#c3ccd9', dark: '#5a6578', glyph: '' },
+  '자석': { cls: 'neutral', main: '#c3ccd9', dark: '#5a6578', glyph: '' }
 };
 
 /* ---------------------- 데이터 ---------------------- */
@@ -127,6 +133,7 @@ const SUPPORTS = [
   { id: 'paljin', name: '팔진도', owner: '진법', icon: 'assets/weapons/paljin.webp?v=90', attr: '진법', desc: '피격을 15% 확률로 흘린다' },
   { id: 'gourd', name: '표주박', owner: '술법사의 것', icon: 'assets/weapons/gourd.webp?v=90', attr: '자석', desc: '경험치 자석 범위 증가' }
 ];
+const SUPPORT_MAP = Object.fromEntries(SUPPORTS.map((s) => [s.id, s]));
 /* 장수 고유 기본 공격(D39). D51 변형 8종은 이 기본 공격 자체에 누적 중첩된다. */
 const GENERALS = [
   { name: '관우', img: 'guanyu', base: { name: '청룡언월도', attack: '유도 참격', kind: 'homing', attr: '낙뢰', desc: '청룡이 적을 쫓아가는 유도 참격' }, passiveName: '청룡의 가호 · 무력97 통솔93', passiveEff: '약점 피해 +20% · 부장 관평(업적 해금)', passive: 'atk' },
@@ -1758,13 +1765,8 @@ function spawnGroundBurstFx(x, y, radius, kind) {
   if (!S) return;
   const r = radius || 44;
   S.rings.push({ x, y, r0: r * 0.35, r1: r * 1.15, t: 0, life: 0.34 });
-  const d = FX_DEFS.explosionSmall;
-  addVfx({ type: 'sprite', def: d, x, y, t: 0, dur: d.dur, scale: Math.max(0.7, r / 60) });
-  addVfx({ type: 'glow', x, y, r: r * 1.4, color: '#ff8a3d', t: 0, dur: 0.24 });
-  for (let i = 0; i < 10; i++) {
-    const a = Math.random() * Math.PI * 2, sp = rnd(80, 240), life = rnd(0.2, 0.4);
-    addParticle({ x: x + Math.cos(a) * r * 0.4, y: y + Math.sin(a) * r * 0.4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, grav: 380, size: rnd(2.4, 4.6), color: i % 2 ? '#ffd27a' : '#ff7a3c', t: life, maxT: life });
-  }
+  /* [v91] 뭉게구름 폭발 스프라이트·파편 제거 — 선명한 링 + 짧은 스파크만 */
+  addVfx({ type: 'spark', x, y, rot: 0, color: '#ffb060', size: Math.max(16, r * 0.45), lines: 5, dur: 0.16 });
   sfx('hit', 90);
   if (S.shake < 3) S.shake = 3;
 }
@@ -2328,14 +2330,18 @@ function supplyPool() {
   }
   return pool;
 }
-/* 12칸 고정 배정 — 장수별 제외 규칙: 관우=청룡언월도 → (4,2) 태평요술서 / 장비·마초·조인=장팔사모 → (4,3) 독안개 */
+/* [v91] 12칸 고정 배정 — 장수별 제외 무기는 같은 유물 중복 대체를 폐기하고 비속성 보조 아이템으로 채워 항상 서로 다른 12종
+   · 관우·위연·감녕 = 청룡언월도 제외 → 명마 안장 / 장비·마초·조인 = 장팔사모 제외 → 손자병법
+   · 칠성보도 제외(장료·서황·조운·여몽·하후돈·장합) → 팔진도 */
+const SUP_SUPPORT_ALT = { cheongryong: 'saddle', jangpal: 'book', chilseong: 'paljin' };
+const SUP_SUPPORT_ORDER = ['saddle', 'book', 'paljin', 'herb', 'gourd'];
+function supplySupportItem(id) {
+  const s = SUPPORT_MAP[id];
+  return { kind: 'support', def: s, label: s.name, icon: s.icon, attr: s.attr };
+}
 function supplyCellItem(id, hero) {
   const v0 = VARIANT_MAP[id];
-  if (v0 && v0.excl.includes(hero)) {   // 장수별 제외 규칙 — 같은 속성의 다른 칸으로 대체
-    if (id === 'cheongryong') id = 'taiping';      // 관우·위연·감녕 제외 → 낙뢰 유물 태평요술서
-    else if (id === 'jangpal') id = 'dokangae';    // 장비·마초·조인 제외 → 독성 독안개
-    else if (id === 'chilseong') id = 'cheonggang'; // 장료·서황·조운·여몽·하후돈·장합 제외 → 물 청강검
-  }
+  if (v0 && v0.excl.includes(hero)) return supplySupportItem(SUP_SUPPORT_ALT[id] || 'saddle');
   const v = VARIANT_MAP[id];
   if (v) return { kind: 'variant', def: v, label: v.name, icon: v.icon, attr: v.attr };
   const r = RELIC_MAP[id];
@@ -2374,18 +2380,26 @@ function openRoulette() {
   const gridEl = $('#wheelGrid');
   const hero = GENERALS[heroIdx].name;
   const pool = supplyPool();
-  const picked = SUP_LAYOUT.map((c) => supplyCellItem(c.id, hero));
+  /* [v91] 12칸 모두 서로 다른 아이템 — 제외 장수 대체 칸이 다른 칸과 겹치면 아직 안 쓴 보조 아이템으로 바꾼다 */
+  const picked = [], usedIds = new Set();
+  for (const cell of SUP_LAYOUT) {
+    let it = supplyCellItem(cell.id, hero);
+    if (usedIds.has(it.def.id)) {
+      const altId = SUP_SUPPORT_ORDER.find((sid) => !usedIds.has(sid));
+      if (altId) it = supplySupportItem(altId);
+    }
+    usedIds.add(it.def.id);
+    picked.push(it);
+  }
   let html = '';
   for (let i = 0; i < SUP_LAYOUT.length; i++) {
     const { r, c } = SUP_LAYOUT[i];
     const it = picked[i];
-    const am = ATTR_META[it.attr] || { cls: 'wind', main: '#58d68d', dark: '#1e8449', glyph: '풍' };
-    html += `<div class="wcell attr-${am.cls}" data-cell data-ring="${i}" style="grid-row:${r};grid-column:${c};--ac:${am.main};--acd:${am.dark}" aria-label="${it.label}"><div class="wcellHex"><img src="${it.icon}" alt="${it.label}"></div><span class="wcellBadge ${am.cls}">${am.glyph}</span></div>`;
+    const am = ATTR_META[it.attr] || { cls: 'neutral', main: '#c3ccd9', dark: '#5a6578', glyph: '' };
+    html += `<div class="wcell attr-${am.cls}" data-cell data-ring="${i}" style="grid-row:${r};grid-column:${c};--ac:${am.main};--acd:${am.dark}" aria-label="${it.label}"><img class="wcellImg" src="${it.icon}" alt="${it.label}"></div>`;
   }
   const g = GENERALS[heroIdx];
   html += `<div class="dial supArt">
-    <div class="supRays"></div>
-    <i class="supStar s1">✦</i><i class="supStar s2">✦</i><i class="supStar s3">✦</i><i class="supStar s4">✦</i>
     <img class="supHero" src="${SPRITE_SRC[g.img]}" alt="${g.name}">
   </div>`;
   gridEl.innerHTML = html;
@@ -2429,9 +2443,31 @@ function spinRoulette(picked, pool, btn) {
   }
 }
 
-/* [v90] 보급 보상 지급 — 변형 보물(보유 시 중첩 강화)·속성 유물(속성 부여 + 피해 강화, 최대 3중첩) */
+/* [v91] 보급 보상 지급 — 변형 보물(보유 시 중첩 강화)·속성 유물(속성 부여 + 피해 강화, 최대 3중첩)·비속성 보조 아이템(명마 안장·손자병법 등) */
 function awardItem(it) {
   const v = it.def;
+  if (it.kind === 'support') {
+    S.supports = S.supports || [];
+    const cur = S.supports.find((s) => s.id === v.id);
+    if (cur) {
+      if ((cur.stage || 1) < 5) {
+        cur.stage = (cur.stage || 1) + 1;
+        if (v.id === 'herb') { S.player.maxhp += 160; S.player.hp += 160; }
+        if (v.id === 'saddle') S.player.speed += 18;
+        syncHUD();
+        return v.name + ' 강화 ' + cur.stage;
+      }
+      return v.name + ' 최대';
+    }
+    if (S.supports.length < 4) {
+      S.supports.push(Object.assign({}, v, { stage: 1 }));
+      if (v.id === 'herb') { S.player.maxhp += 260; S.player.hp += 260; }
+      if (v.id === 'saddle') S.player.speed += 32;
+      syncHUD();
+      return v.name;
+    }
+    return v.name + ' 최대';
+  }
   if (it.kind === 'relic') {
     const cur = S.relics[v.id] || 0;
     if (cur < v.max) {
@@ -2602,18 +2638,10 @@ function update(dt) {
       if (b.pathT >= 0.04) { b.pathT = 0; b.path.push({ x: b.x, y: b.y }); if (b.path.length > 18) b.path.shift(); }
     }
     if (b.kind === 'homing') {
-      // 잔상 궤적(리본)용 최근 위치 기록 + 회전하는 참격의 잔상(에코)
+      // [v91] 짧은 모션 트레일용 최근 위치만 기록 (에코 잔상 제거)
       if (!b.hist) b.hist = [];
       b.hist.push({ x: b.x, y: b.y });
       if (b.hist.length > MAX_RIBBON) b.hist.shift();   // [v58] 리본 트레일 포인트 12→6
-      b.echoT = (b.echoT || 0) - dt;
-      if (b.echoT <= 0) {
-        b.echoT = 0.09;
-        // 탄이 많이 겹칠 때는 잔상 에코를 생략해 화면 밝기·부하를 줄인다
-        if (S.bullets.length <= 28) {
-          addVfx({ type: 'echo', x: b.x, y: b.y, rot: Math.atan2(b.vy, b.vx) + Math.PI / 2 + b.t * (b.spin || 20), size: (36 + 10 * Math.min(1, b.t / 0.16)) * (b.scale || 1), t: 0, dur: 0.14 });
-        }
-      }
     }
   }
   // [D51/v88 칠성보도] 좌우·상단 화면 경계에서 반사 (벽에 부딪히면 wallBounce 1회 소모, 장팔사모 도탄과 연동해 도탄 1회 추가)
@@ -2964,34 +2992,18 @@ function addParticle(pt) {
 }
 /* ---------- 타격 파편 · 처치 터짐 이펙트 ---------- */
 const ATTR_TONES = { '낙뢰': '#ffe066', '불': '#ff9a4d', '물': '#9fe4ff', '바람': '#9ff0c8', '독성': '#b98cff', '물리': '#fff6d8' };
-/* ---------- 연출 스폰: 머즐 플래시 · 피격 스파크 · 폭발 ---------- */
+/* ---------- [v91] 연출 스폰: 《궁수의 전설》 미니멀 클린 — 연기·뭉게구름 스프라이트 폐기, 짧은 스파크·히트 플래시만 ---------- */
 function spawnMuzzleFx(x, y, ang, attr) {
   const tone = ATTR_TONES[attr] || '#ffe066';
-  const d = FX_DEFS.muzzle;
-  addVfx({ type: 'sprite', def: d, x, y, t: 0, dur: d.dur, scale: 0.5, rot: ang });
-  addVfx({ type: 'glow', x, y, r: 28, color: tone, t: 0, dur: 0.14 });
-  addVfx({ type: 'glow', x: x + Math.cos(ang) * 14, y: y + Math.sin(ang) * 14, r: 14, color: '#ffffff', t: 0, dur: 0.08 });
+  addVfx({ type: 'spark', x: x + Math.cos(ang) * 5, y: y + Math.sin(ang) * 5, rot: ang, color: tone, size: 14, lines: 3, dur: 0.09 });
 }
 function spawnHitFx(x, y, r, attr, ang, isHeavy, isWeak) {
   const tone = ATTR_TONES[attr] || '#fff6d8';
-  const d = FX_DEFS.hitSpark;
-  addVfx({ type: 'sprite', def: d, x, y, t: 0, dur: d.dur, scale: (isHeavy ? 0.92 : 0.72) * (r >= 16 ? 1.1 : 1), rot: ang, flip: Math.random() < 0.5 });
-  if (isHeavy || isWeak) {
-    const b = FX_DEFS.bulletImpact;
-    addVfx({ type: 'sprite', def: b, x, y, t: 0, dur: b.dur, scale: isWeak ? 0.86 : 0.72, rot: ang });
-  }
-  addVfx({ type: 'glow', x, y, r: isWeak ? 30 : 20, color: tone, t: 0, dur: 0.12 });
+  /* 작고 선명한 히트 스파크 1개만 — 흰 코어 + 속성색 짧은 잔선 (파티클·연기 없음) */
+  addVfx({ type: 'spark', x, y, rot: ang === undefined ? 0 : ang, color: tone, size: (isHeavy ? 14 : 10) * (isWeak ? 1.15 : 1), lines: isHeavy ? 4 : 3, dur: 0.12 });
+  if (isWeak) addVfx({ type: 'spark', x, y, rot: (ang || 0) + Math.PI / 2, color: '#ffffff', size: 8, lines: 2, dur: 0.10 });
 }
-function spawnHitParticles(x, y, r, attr, ang) {
-  const col = ATTR_TONES[attr] || '#fff6d8';
-  const back = (ang === undefined) ? 0 : ang + Math.PI;   // 탄이 맞은 반대쪽으로 파편이 튄다
-  for (let i = 0; i < 6; i++) {
-    const a = Math.random() * Math.PI * 2, sp = rnd(70, 210);
-    const life = rnd(.18, .34);
-    const bk = rnd(40, 130);
-    addParticle({ x: x + rnd(-4, 4), y: y + rnd(-4, 4), vx: Math.cos(a) * sp + Math.cos(back) * bk, vy: Math.sin(a) * sp + Math.sin(back) * bk - 30, grav: 420, size: rnd(2.4, 4.6), color: i % 3 === 0 ? '#ffffff' : col, t: life, maxT: life });
-  }
-}
+function spawnHitParticles() { /* [v91] 과한 타격 파편 스팸 제거 — 히트 플래시 + 히트 스파크만 유지 */ }
 /* [D51/v88] 도탄 대상 선택: 직전 타격 적·이미 맞힌 적을 제외한, 바로 옆 탐색 반경 내 가장 가까운 적 */
 const BOUNCE_RANGE = 170;   // 390px 기준 인접 레인(≈61px)+위아래 2줄까지
 function pickBounceTarget(b, e) {
@@ -3043,32 +3055,15 @@ function spawnPoisonZone(x, y, dmg, stack) {
   if (S.poisonZones.length >= 16) S.poisonZones.shift();
   S.poisonZones.push({ x, y, r: radius, t: dur, dur, tick: 0.5, dmg: tickDmg, stack });
 }
-/* [D51 칠성보도] 좌우 벽 반사 스파크 */
+/* [D51 칠성보도] 좌우 벽 반사 스파크 — 작은 스파크 1개만 */
 function spawnWallFx(x, y) {
-  for (let i = 0; i < 6; i++) {
-    const a = rnd(-Math.PI, Math.PI), sp = rnd(60, 180);
-    addParticle({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, grav: 120, size: rnd(2, 3.6), color: '#9fe4ff', t: .25, maxT: .25 });
-  }
-  addVfx({ type: 'glow', x, y, r: 26, color: '#7bd0ff', t: 0, dur: 0.16 });
+  addVfx({ type: 'spark', x, y, rot: 0, color: '#9fe4ff', size: 9, lines: 3, dur: 0.10 });
 }
+/* [v91] 처치 이펙트 — 뭉게구름 폭발 스프라이트·파편 스팸 제거, 선명한 링 + 짧은 스파크만 */
 function spawnDeathFx(x, y, r, boss, kind) {
-  if (boss) {
-    const d = FX_DEFS.explosionBig;
-    addVfx({ type: 'sprite', def: d, x, y: y + r * 0.4, t: 0, dur: d.dur, scale: 1.55 });
-    addVfx({ type: 'glow', x, y, r: 120, color: '#ffe066', t: 0, dur: 0.36 });
-    triggerJuice(0.07, 7, 80);
-  } else {
-    const d = FX_DEFS.explosionSmall;
-    addVfx({ type: 'sprite', def: d, x, y: y + r * 0.25, t: 0, dur: d.dur, scale: kind === 'shield' ? 0.8 : 0.7 });
-    addVfx({ type: 'glow', x, y, r: 32, color: '#ffd27a', t: 0, dur: 0.16 });
-  }
-  S.rings.push({ x, y, r0: r * 0.5, r1: boss ? 94 : 44, t: 0, life: boss ? 0.36 : 0.26 });
-  const n = boss ? 16 : 7;
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2, sp = rnd(90, 270);
-    const life = rnd(.22, .42);
-    addParticle({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, grav: 460, size: rnd(2.6, 5.2), color: i % 3 === 0 ? '#fff2b0' : '#ffffff', t: life, maxT: life });
-  }
+  S.rings.push({ x, y, r0: r * 0.5, r1: boss ? 94 : 40, t: 0, life: boss ? 0.34 : 0.24 });
+  addVfx({ type: 'spark', x, y, rot: 0, color: '#ffe27a', size: boss ? 30 : 15, lines: boss ? 6 : 4, dur: 0.16 });
+  if (boss) triggerJuice(0.07, 7, 80);
 }
 function hurt(n) {
   const p = S.player;
@@ -3178,6 +3173,19 @@ function sprHitGlow() {
   rad.addColorStop(1, 'rgba(255,240,200,0)');
   g.fillStyle = rad; g.fillRect(0, 0, 64, 64);
   _sprHitGlow = c; return c;
+}
+/* [v91] 흰색 히트 플래시용 실루엣 캐시 — 적 스프라이트 알파 모양 그대로 흰색으로 채운 1회 생성 캔버스 */
+const _sprWhiteByKey = {};
+function sprWhite(key, img) {
+  let c = _sprWhiteByKey[key];
+  if (c) return c;
+  const w = img.naturalWidth || 256, h = img.naturalHeight || 256;
+  c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0, w, h);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  _sprWhiteByKey[key] = c; return c;
 }
 /* [v72] 색상별 둥근 링 스프라이트 — 거친 stroke 대신 부드러운 띠(radial gradient) 1회 캐시 */
 function sprRing(color) {
@@ -3584,16 +3592,20 @@ function draw() {
   drawSideFrame(MAP_THEME);
   const p = S.player;
 
-  // 화염 잔상 ([v58] 캐시 스프라이트 — 매 프레임 createRadialGradient 제거)
+  // [v91] 화염 잔상 — 흐릿한 발광 대신 맑은 반투명 단색 원 + 얇은 링
   if (S.trails.length) {
-    const spT = sprTrail();
     for (const tr of S.trails) {
       const a = Math.max(0, tr.t / 1.6);
       if (a <= 0) continue;
-      ctx.globalAlpha = a;
-      ctx.drawImage(spT, tr.x - tr.r, tr.y - tr.r, tr.r * 2, tr.r * 2);
+      ctx.save();
+      ctx.globalAlpha = 0.20 * a;
+      ctx.fillStyle = '#ff8a3d';
+      ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.75 * a;
+      ctx.strokeStyle = '#ffc46b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r - 1, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
     }
-    ctx.globalAlpha = 1;
   }
   // 경험치 보석 ([v72] 둥글고 반짝이는 부드러운 2D 벡터 카툰 보석 — 캐시 발광 + 캐시 보석 스프라이트)
   if (S.gems.length) {
@@ -3623,33 +3635,31 @@ function draw() {
     ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.roundRect(-6, -8 + bob, 12, 12, 3); ctx.fill(); ctx.stroke();
     ctx.restore();
   }
-  // [v75] 불길 장판(burnStart) — 적·플레이어 아래, 바닥 위에 불길 원을 깐다
+  // [v91] 불길 장판(burnStart) — 얇고 선명한 원형 링 + 맑은 반투명 단색 채움(α 0.20)
   if (S.burnZones && S.burnZones.length) {
     for (const z of S.burnZones) {
-      const fl = 0.5 + 0.5 * Math.sin(S.t * 17 + z.x * 0.05);
+      const fade = Math.min(1, z.t / 0.4);
       ctx.save();
-      ctx.globalAlpha = 0.30 + 0.16 * fl;
+      ctx.globalAlpha = 0.20 * fade;
       ctx.fillStyle = '#ff7a26';
       ctx.beginPath(); ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 0.85;
-      ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(z.x, z.y, z.radius * (0.9 + 0.08 * fl), 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.9 * fade;
+      ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.radius - 1.5, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
   }
-  /* [v90] 독안개 장판 — 적 아래, 바닥 위에 보라색 안개 원을 깐다 */
+  /* [v91] 독안개 장판 — 점선 구름/안개 펄스 제거: 얇고 선명한 원형 링 + 맑은 반투명 단색 채움(α 0.22) */
   if (S.poisonZones && S.poisonZones.length) {
     for (const z of S.poisonZones) {
-      const pulse = 0.5 + 0.5 * Math.sin(S.t * 6 + z.x * 0.05);
       const fade = Math.min(1, z.t / 0.4);
       ctx.save();
-      ctx.globalAlpha = (0.26 + 0.10 * pulse) * fade;
+      ctx.globalAlpha = 0.22 * fade;
       ctx.fillStyle = '#8e4fd8';
-      ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (0.94 + 0.06 * pulse), 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 0.85 * fade;
-      ctx.strokeStyle = '#c79bff'; ctx.lineWidth = 2.5;
-      ctx.setLineDash([7, 5]);
-      ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (0.86 + 0.05 * pulse), 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.95 * fade;
+      ctx.strokeStyle = '#c79bff'; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.r - 1.5, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
   }
@@ -3712,17 +3722,11 @@ function draw() {
       ctx.scale(elastic * sx, (1 / Math.sqrt(elastic)) * sy);
       ctx.drawImage(img, -size / 2, -size / 2, size, size);
       if ((e.hitFlash || 0) > 0.02) {
-        // [v72] 타격 순간 부드러운 흰 글로우 + 둥근 흰 링(캐시 radial 스프라이트, 하드 도형 대신)
+        // [v91] 짧은 흰색 히트 플래시 — 적 실루엣 전체가 흰색으로 번쩍 (부드러운 글로우·링 제거)
         const f = Math.min(1, e.hitFlash);
-        const hs = size * 1.28;
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.50 * f;
-        ctx.drawImage(sprHitGlow(), -hs / 2, -hs / 2, hs, hs);
-        ctx.restore();
-        ctx.save();
-        ctx.globalAlpha = 0.60 * f;
-        ctx.drawImage(sprRing('#ffffff'), -hs / 2, -hs / 2, hs, hs);
+        ctx.globalAlpha = Math.min(0.9, f * 0.95);
+        ctx.drawImage(sprWhite(key, img), -size / 2, -size / 2, size, size);
         ctx.restore();
       }
       ctx.restore();
@@ -3746,31 +3750,29 @@ function draw() {
   }
   // [v57] 적 발사 전 예고(일반=무기 끝 흰 섬광 · 보스 조준=얇은 빨간 예고선) → 처치 링보다 위, 탄보다 아래
   drawTelegraphs();
-  // [v72] 처치 터짐 링 — 캐시한 부드러운 둥근 흰 링 스프라이트 + 글로우(거친 stroke 대신)
+  // [v91] 처치 터짐 링 — 얇고 선명한 흰색 원형 링 1겹(글로우 제거)
   for (const rg of S.rings) {
     const k = Math.min(1, rg.t / rg.life);
     const rr = rg.r0 + (rg.r1 - rg.r0) * k;
     const fade = Math.max(0, 1 - k);
     ctx.save();
-    ctx.globalAlpha = fade * 0.95;
-    ctx.drawImage(sprRing('#ffffff'), rg.x - rr, rg.y - rr, rr * 2, rr * 2);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = fade * 0.30;
-    ctx.drawImage(sprHitGlow(), rg.x - rr * 0.9, rg.y - rr * 0.9, rr * 1.8, rr * 1.8);
+    ctx.globalAlpha = fade * 0.9;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(rg.x, rg.y, rr, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
-  // [D51 청룡언월도] 범위 충격 파동 (확장하는 금록색 둥근 파동 링) — [v72] 캐시 스프라이트 2겹
+  // [v91 청룡언월도] 범위 충격 파동 — 연기 스프라이트 제거: 얇고 선명한 원형 링 + 맑은 반투명 단색 채움(α 0.20)
   for (const sh of S.shocks || []) {
     const k = Math.min(1, sh.t / sh.life), ease = 1 - (1 - k) * (1 - k);
     const rr = sh.r * (0.25 + 0.75 * ease);
     const fade = Math.max(0, 1 - k);
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.20 * fade;
+    ctx.fillStyle = '#4fd47a';
+    ctx.beginPath(); ctx.arc(sh.x, sh.y, rr, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = fade;
-    ctx.drawImage(sprShock(sh.stack), sh.x - rr, sh.y - rr, rr * 2, rr * 2);
-    ctx.drawImage(sprRing('#ffe066'), sh.x - rr, sh.y - rr, rr * 2, rr * 2);
-    ctx.globalAlpha = fade * 0.75;
-    ctx.drawImage(sprRing('#4fd47a'), sh.x - rr * 0.72, sh.y - rr * 0.72, rr * 1.44, rr * 1.44);
+    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(sh.x, sh.y, rr - 1.5, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
   // 타격 파편
@@ -4088,35 +4090,50 @@ function drawSpeedLines() {
   }
   ctx.restore();
 }
-/* ---------- 호밍 참격 잔상 궤적(리본 트레일) ---------- */
+/* ---------- [v91] 호밍 참격 모션 트레일 — 짧고 깔끔한 1줄(얇은 초록 선 1겹)만 남긴다 ---------- */
 function drawHomingTrail(b) {
   const h = b.hist;
   if (!h || h.length < 2) return;
   const n = h.length, sc = b.scale || 1;
+  const start = Math.max(0, n - 4);   // 최근 3~4점만 — 짧은 꼬리
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  for (let pass = 0; pass < 2; pass++) {
-    ctx.globalCompositeOperation = pass === 0 ? 'source-over' : 'lighter';
-    for (let i = 1; i < n; i++) {
-      const p0 = h[i - 1], p1 = h[i];
-      const f = i / (n - 1);                 // 0(꼬리) → 1(머리)
-      ctx.globalAlpha = ((pass === 0 ? 0.07 : 0.12) + (pass === 0 ? 0.14 : 0.26) * f * f) * _visD;
-      ctx.strokeStyle = pass === 0 ? '#2fdc78' : '#fff3a6';
-      ctx.lineWidth = (pass === 0 ? 7 : 2.4) * (0.25 + 0.75 * f) * sc * (0.65 + 0.35 * _visD);
-      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-    }
+  for (let i = start + 1; i < n; i++) {
+    const p0 = h[i - 1], p1 = h[i];
+    const f = (i - start) / (n - start);
+    ctx.globalAlpha = (0.20 + 0.62 * f) * _visD;
+    ctx.strokeStyle = '#6dffa8';
+    ctx.lineWidth = (1.2 + 2.2 * f) * sc;
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
   }
-  // 꼬리 끝 잔불 ([v58] 캐시 스프라이트)
-  ctx.globalAlpha = .26 * _visD; ctx.globalCompositeOperation = 'lighter';
-  const tail = h[0], ts = 6 * sc;
-  ctx.drawImage(sprHomingTail(), tail.x - ts, tail.y - ts, ts * 2, ts * 2);
   ctx.restore();
 }
 /* ---------- VFX 레이어: 스프라이트 시트(머즐/스파크/폭발) · 발광 · 참격 잔상 ---------- */
 function drawVfx() {
   for (const v of S.vfx) {
     const k = Math.min(1, v.t / v.dur), fade = 1 - k;
-    if (v.type === 'glow') {
+    if (v.type === 'spark') {
+      /* [v91] 작고 선명한 히트 스파크 — 흰 코어 짧은 선 몇 개 + 속성색 보조 선 (스프라이트 연기 없음) */
+      const a = v.size || 11, lines = v.lines || 3, grow = 0.55 + 0.55 * k;
+      ctx.save(); ctx.translate(v.x, v.y); ctx.rotate(v.rot || 0); ctx.lineCap = 'round';
+      ctx.globalAlpha = fade; ctx.strokeStyle = v.color || '#fff6d8'; ctx.lineWidth = 2;
+      for (let i = 0; i < lines; i++) {
+        const an = (i - (lines - 1) / 2) * 0.52;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(an) * 2.5, Math.sin(an) * 2.5);
+        ctx.lineTo(Math.cos(an) * a * grow, Math.sin(an) * a * grow);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+      for (let i = 0; i < lines; i++) {
+        const an = (i - (lines - 1) / 2) * 0.52;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(an) * 2.5, Math.sin(an) * 2.5);
+        ctx.lineTo(Math.cos(an) * a * 0.62 * grow, Math.sin(an) * a * 0.62 * grow);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (v.type === 'glow') {
       // [v58] 캐시 발광 스프라이트(색상별 1회 생성) — 매 프레임 그라디언트·문자열 생성 제거
       const rad = v.r * (0.7 + 0.65 * k);
       const fadeK = 0.55 + 0.45 * _visD;
@@ -4125,14 +4142,6 @@ function drawVfx() {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al;
       ctx.drawImage(sprGlow(v.color), v.x - rad, v.y - rad, rad * 2, rad * 2);
       ctx.restore();
-    } else if (v.type === 'echo') {
-      const img = IMG.fxGuanyuSlash;
-      if (img && img.complete && img.naturalWidth) {
-        ctx.save(); ctx.translate(v.x, v.y); ctx.rotate(v.rot);
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade * 0.14 * _visD;
-        ctx.drawImage(img, -v.size / 2, -v.size / 2, v.size, v.size);
-        ctx.restore();
-      }
     } else if (v.type === 'sprite') {
       const d = v.def, img = IMG[d.key];
       if (!img || !img.complete || !img.naturalWidth) continue;
@@ -4148,43 +4157,21 @@ function drawVfx() {
     }
   }
 }
-/* [D51] 변형 궤적 시각 구분: 관통(냉기 잔상) · 도탄(꺾임 점선) · 벽반사(사선 궤적) · 의천검(화염 잔광) */
+/* [v91] 아군 투사체 모션 트레일 — 긴 궤적·점선·다중 잔상 폐기, 진행 반대쪽 짧고 깔끔한 1줄만 */
 function drawBulletPath(b) {
-  const path = b.path;
-  if (!path || path.length < 2) return;
+  if (b.kind === 'homing' || b.kind === 'laser') return;   // 호밍은 drawHomingTrail, 레이저는 탄 본체가 선
+  const sp = Math.hypot(b.vx, b.vy) || 1;
+  const ux = b.vx / sp, uy = b.vy / sp;
+  const len = 22;
+  const tone = b.wallMax > 0 ? '#c0b0ff' : b.bounceMax > 0 ? '#ffd27a' : b.uicheon > 0 ? '#ffb86b' : b.pierceMax > 0 ? '#9fe4ff' : '#fff2b8';
   ctx.save();
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  if (b.pierceMax > 0 || b.kind === 'laser') {   // 청강검: 관통 잔상 (폴리라인 1회)
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.24 * _visD;
-    ctx.strokeStyle = '#9fe4ff'; ctx.lineWidth = b.kind === 'laser' ? 4.2 : 2.8;
-    ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
-    for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
-    ctx.stroke();
-  }
-  if (b.bounceMax > 0) {   // 장팔사모: 도탄 꺾임 궤적
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 0.6 * _visD; ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 2.6;
-    ctx.setLineDash([9, 6]);
-    ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
-    for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
-    ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#fff3c0'; ctx.beginPath(); ctx.arc(path[0].x, path[0].y, 3.2, 0, 7); ctx.fill();
-    ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.arc(b.x, b.y, 3.6, 0, 7); ctx.fill();
-  }
-  if (b.wallMax > 0) {   // 칠성보도: 좌우 벽 반사 궤적
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.32 * _visD; ctx.strokeStyle = '#c0b0ff'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
-    for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
-    ctx.stroke();
-  }
-  if (b.uicheon > 0) {   // 의천검: 신속 연타 화염 잔광
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.2 * _visD; ctx.strokeStyle = '#ff9a4d'; ctx.lineWidth = 2.4 + b.uicheon * 0.6;
-    const n = path.length;
-    ctx.beginPath(); ctx.moveTo(path[n - 2].x, path[n - 2].y); ctx.lineTo(path[n - 1].x, path[n - 1].y); ctx.stroke();
-  }
+  ctx.lineCap = 'round';
+  ctx.globalAlpha = 0.5 * _visD;
+  ctx.strokeStyle = tone; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(b.x - ux * len, b.y - uy * len); ctx.lineTo(b.x - ux * 4, b.y - uy * 4); ctx.stroke();
+  ctx.globalAlpha = 0.85 * _visD;
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(b.x - ux * len * 0.6, b.y - uy * len * 0.6); ctx.lineTo(b.x - ux * 4, b.y - uy * 4); ctx.stroke();
   ctx.restore();
 }
 function drawBullet(b) {
@@ -4192,50 +4179,21 @@ function drawBullet(b) {
   const spin = b.rot || 0;
   switch (b.kind) {
     case 'homing': {
+      /* [v91] 외곽 글로우·예광 스프라이트·반대편 잔상·심광 호 제거 — 또렷한 초승달 실루엣 1개만 */
       const a = Math.atan2(b.vy, b.vx);
       const sc = b.scale || 1;
       const age = Math.min(1, b.t / 0.16);
-      // 1) 외곽 발광(회전과 무관한 원형 글로우) — 다중 중첩 시에도 서로 묻히지 않게 절제
-      // 탄이 많을 때는 발광·예광·쌍검·심광을 건너뛰고 초승달 본체만 크기를 줄여 그린다.
-      if (_visD >= 0.55) {
-        // [v58] 캐시 발광 스프라이트 — 매 탄·매 프레임 createRadialGradient 제거
-        const gs = 44 * sc;
-        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = _visD;
-        ctx.drawImage(sprHomingGlow(), -gs / 2, -gs / 2, gs, gs);
-        ctx.restore();
-      }
-      // 2) 예광탄 꼬리(Leira MIT tracer) — 진행 반대쪽으로 짧게 깔린다
-      if (_visD >= 0.7 && IMG.fxTracer && IMG.fxTracer.complete && IMG.fxTracer.naturalWidth) {
-        ctx.save(); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .38 * _visD;
-        ctx.drawImage(IMG.fxTracer, 0, 0, 128, 29, -56 * sc, -7 * sc, 58 * sc, 14 * sc);
-        ctx.restore();
-      }
-      // 3) 빠르게 회전하며 가속·성장하는 청룡 참격(초승달) + 반대편 반투명 쌍검
-      const size = (36 + 10 * age) * sc * (0.74 + 0.26 * _visD);
+      const size = (36 + 10 * age) * sc * (0.78 + 0.22 * _visD);
       if (IMG.fxGuanyuSlash && IMG.fxGuanyuSlash.complete && IMG.fxGuanyuSlash.naturalWidth) {
         ctx.save();
         ctx.rotate(a + Math.PI / 2 + b.t * (b.spin || 20));
-        ctx.globalAlpha = 0.6 + 0.4 * _visD;
+        ctx.globalAlpha = 0.78 + 0.22 * _visD;
         ctx.drawImage(IMG.fxGuanyuSlash, -size / 2, -size / 2, size, size);
-        if (_visD >= 0.6) {
-          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .2 * _visD;
-          ctx.rotate(Math.PI);
-          ctx.drawImage(IMG.fxGuanyuSlash, -size * .33, -size * .33, size * .66, size * .66);
-        }
         ctx.restore();
-        // 4) 날카로운 흰 심광(진행 방향)
-        if (_visD >= 0.45) {
-          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.rotate(a + Math.PI / 2);
-          const sg = linGrad('homingSpark', -24, 0, 10, 0, [[0, 'rgba(120,255,170,0)'], [.55, 'rgba(225,255,235,.5)'], [1, 'rgba(255,255,255,.9)']]);
-          ctx.strokeStyle = sg; ctx.lineWidth = 2.8 * sc; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.arc(0, 0, 16 * sc, -0.8, 1.05); ctx.stroke();
-          ctx.restore();
-        }
       } else {
         ctx.rotate(spin * .8);
-        const g = linGrad('homingArc', -14, 0, 14, 0, [[0, 'rgba(120,255,170,0)'], [.5, '#d6ffe4'], [1, '#2fd06a']]);
-        ctx.strokeStyle = g; ctx.lineWidth = 9; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(0, 0, 26, -0.9, 1.3); ctx.stroke();
+        ctx.strokeStyle = '#3fe07a'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0, 24, -0.9, 1.3); ctx.stroke();
       }
       break;
     }
@@ -4673,6 +4631,7 @@ window.__ttState = function () {
     level: p.level, exp: Math.round(p.exp * 10) / 10, need: EXP_NEED[p.level - 1], hp: Math.round(p.hp), maxhp: Math.round(p.maxhp),
     firstLvAt: S.firstLvAt, pending: S.pending, kills: S.kills, gems: S.gems.length, bullets: S.bullets.length,
     variants: Object.assign({}, S.variants), box: S.box ? { x: Math.round(S.box.x), y: Math.round(S.box.y) } : null,
+    supports: (S.supports || []).map((s) => s.id + ':' + (s.stage || 1)), poisonZones: (S.poisonZones || []).length, shocks: (S.shocks || []).length, relics: Object.assign({}, S.relics),
     rouletteCount: S.rouletteCount, vib: !!SAVE.vib, enterY: ENTER_Y,
     bounceBullets: S.bullets.filter((b) => b.bounceMax > 0).length, wallBullets: S.bullets.filter((b) => b.wallMax > 0).length
   };
