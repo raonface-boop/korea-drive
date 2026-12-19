@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=85">
+<link rel="stylesheet" href="style.css?v=86">
 </head>
 <body>
 <div id="frame">
@@ -118,22 +118,27 @@
 
   <!-- ===================== 화면 2 · 인게임 ===================== -->
   <section id="battle" class="screen hidden">
+    <!-- [v86] HUD 경량화 — 좌: 파란 사각 일시정지 · 중앙: Lv+얇은 경험치 바+웨이브·시간 · 우: 킬카운트 컴팩트 배지 · 아래: 얇은 HP 바 -->
     <div class="hud" id="hud">
       <div class="hudMain">
-        <div class="lvBox">
-          <span class="lvTxt">Lv.<b id="hudLv">1</b></span>
-          <div class="expTrack"><div class="expFill" id="expFill"></div></div>
-        </div>
-        <div class="statPill">
-          <span>웨이브 <b id="hudWave">1</b><i>/15</i></span>
-          <em>|</em>
-          <span>처치 <b id="hudKills">0</b></span>
-          <em>|</em>
-          <b id="hudTime">0:00</b>
-        </div>
         <button class="pauseBtn" id="pauseBtn" aria-label="일시정지">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.4" fill="#fff"/><rect x="14" y="4" width="4" height="16" rx="1.4" fill="#fff"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.6" y="4" width="4.8" height="16" rx="1.6" fill="#fff"/><rect x="13.6" y="4" width="4.8" height="16" rx="1.6" fill="#fff"/></svg>
         </button>
+        <div class="hudCenter">
+          <div class="lvBox">
+            <span class="lvTxt">Lv.<b id="hudLv">1</b></span>
+            <div class="expTrack"><div class="expFill" id="expFill"></div></div>
+          </div>
+          <div class="statPill">
+            <span>웨이브 <b id="hudWave">1</b><i>/15</i></span>
+            <em>·</em>
+            <b id="hudTime">0:00</b>
+          </div>
+        </div>
+        <div class="killBadge" aria-label="처치 수">
+          <span class="kSkull" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 6 c15 0 24 10 24 23 0 9 -5 13 -7 15 v10 h-34 v-10 c-2 -2 -7 -6 -7 -15 0 -13 9 -23 24 -23 Z" fill="#f2f6ff" stroke="#0c0a14" stroke-width="6" stroke-linejoin="round"/><circle cx="22" cy="30" r="6.5" fill="#0c0a14"/><circle cx="42" cy="30" r="6.5" fill="#0c0a14"/><path d="M28 43 h8 l-4 6 z" fill="#0c0a14"/><path d="M25 52 v6 M32 52 v6 M39 52 v6" stroke="#0c0a14" stroke-width="3.4"/></svg></span>
+          <b id="hudKills">0</b>
+        </div>
       </div>
       <div class="hpStrip"><div class="hpStripFill" id="hpFill"></div></div>
       <span class="srOnly" id="hpNum">1200/1200</span>
@@ -152,15 +157,18 @@
 
     <div class="slowTag hidden" id="slowTag">천천히 · 손을 떼면 느려진다</div>
     <div class="dragHint" id="dragHint">화면 아무 데나 끌어서 이동</div>
-    <div class="banner hidden" id="banner">
-      <div class="bannerStripe top"></div>
-      <div class="bannerBody">
-        <div class="bannerWarn">⚠ 보스 출현!</div>
-        <small>BOSS WARNING</small>
-        <div class="bannerName" id="bannerName">황건 대장 정원지</div>
-        <div class="bannerLine" id="bannerLine"></div>
+    <!-- [v86] 미션 목표 배너 — 전투 시작 시 잠깐 뜨는 얇은 띠 -->
+    <div class="fxBanner missionBanner hidden" id="missionBanner">
+      <div class="bnTag blue">미션 목표</div>
+      <div class="bnBody"><span class="bnText" id="missionText"></span></div>
+    </div>
+    <!-- [v86] 보스 출현 경고 배너 — 가벼운 얇은 띠 -->
+    <div class="fxBanner banner hidden" id="banner">
+      <div class="bnTag red">보스 출현</div>
+      <div class="bnBody">
+        <b class="bnName" id="bannerName">황건 대장 정원지</b>
+        <span class="bnLine" id="bannerLine"></span>
       </div>
-      <div class="bannerStripe bottom"></div>
     </div>
   </section>
 
@@ -321,17 +329,17 @@
 
   <div id="toast" class="toast hidden"></div>
 </div>
-<script src="data/story_dialogues.js?v=85"></script>
-<script src="data/boss_patterns.js?v=85"></script>
-<script src="data/equipment_data.js?v=85"></script>
-<script src="data/generals_data.js?v=85"></script>
-<script src="data/weapons_adjutants_data.js?v=85"></script>
-<script src="data/waves_data.js?v=85"></script>
-<script src="data/part2_guandu_data.js?v=85"></script>
-<script src="modules/boss_ai.js?v=85"></script>
-<script src="modules/save_progression.js?v=85"></script>
-<script src="modules/cutscene_ui.js?v=85"></script>
+<script src="data/story_dialogues.js?v=86"></script>
+<script src="data/boss_patterns.js?v=86"></script>
+<script src="data/equipment_data.js?v=86"></script>
+<script src="data/generals_data.js?v=86"></script>
+<script src="data/weapons_adjutants_data.js?v=86"></script>
+<script src="data/waves_data.js?v=86"></script>
+<script src="data/part2_guandu_data.js?v=86"></script>
+<script src="modules/boss_ai.js?v=86"></script>
+<script src="modules/save_progression.js?v=86"></script>
+<script src="modules/cutscene_ui.js?v=86"></script>
 <script src="sfx.js?v=3"></script>
-<script src="game.js?v=85"></script>
+<script src="game.js?v=86"></script>
 <div id="fps" style="position:fixed;right:8px;bottom:8px;font-size:11px"></div></body>
 </html>

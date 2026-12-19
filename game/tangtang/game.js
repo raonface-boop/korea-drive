@@ -395,6 +395,11 @@ const SPRITE_SRC = {
   bgFarDz:      './assets/parallax/dongzhuo/bg_far.webp',
   bgMidDz:      './assets/parallax/dongzhuo/bg_mid.webp',
   bgNearDz:     './assets/parallax/dongzhuo/bg_near.webp',
+  /* [v86] 3겹 깊이 레이어 — 원경(0.30×)·중경(0.60×) 색보정 에셋(중경은 RGBA 반투명) / 전경 테두리는 코드 생성·오프스크린 캐시 */
+  bgFar86:      './assets/parallax/v86/yt_far.webp',
+  bgMid86:      './assets/parallax/v86/yt_mid.webp',
+  bgFarDz86:    './assets/parallax/v86/dz_far.webp',
+  bgMidDz86:    './assets/parallax/v86/dz_mid.webp',
   fxGuanyuSlash:'./assets/fx/fx_guanyu_slash.webp',
   fxMuzzle:'./assets/fx/fx_muzzle.webp',
   fxHitSpark:'./assets/fx/fx_hit_spark.webp',
@@ -485,13 +490,15 @@ const QA_BOSS_NAME = { pajae: '파재', hanchung: '한충', jangbo: '장보', ja
 const DONGZHUO_BOSSES = ['화웅', '서영', '동탁'];   // [v71] 동탁전 보스 3인(D8·D36) — 이후 부 편성, 1-1 황건 전투 흐름과 분리
 /* [v72] 스테이지 테마별 패럴랙스(3겹) 매핑 — 기본 1-1은 황건적편 유지, ?map=dongzhuo 로 동탁전편(낙양 성곽) QA */
 const MAP_THEMES = {
-  yellowturban: { label: '황건적편', far: 'bgFar',   mid: 'bgMid',   near: 'bgNear' },
-  dongzhuo:     { label: '동탁전편', far: 'bgFarDz', mid: 'bgMidDz', near: 'bgNearDz' }
+  /* [v86] 3겹 깊이 레이어 — far(원경 0.30×) · mid(중경 0.60×, RGBA 반투명) · 전경 좌우 테두리(1.18×, _fgBuild*) */
+  yellowturban: { label: '황건적편', far: 'bgFar86',   mid: 'bgMid86',   near: 'bgNear', fg: 'yt' },
+  dongzhuo:     { label: '동탁전편', far: 'bgFarDz86', mid: 'bgMidDz86', near: 'bgNearDz', fg: 'dz' }
 };
 let MAP_THEME = ((new URLSearchParams(location.search).get('map') || '').toLowerCase() === 'dongzhuo') ? 'dongzhuo' : 'yellowturban';
 function setMapTheme(name) {
   MAP_THEME = MAP_THEMES[name] ? name : 'yellowturban';
   if (typeof _plx !== 'undefined') { _plx.far = _plx.mid = _plx.near = null; }   // 테마 교체 시 패럴랙스 타일 캐시 무효화
+  if (typeof _fgCache !== 'undefined') _fgCache.key = '';                          // [v86] 좌우 전경 테두리 캐시 무효화
   return MAP_THEME;
 }
 window.setMapTheme = setMapTheme;
@@ -1446,6 +1453,7 @@ function resize() {
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   _plx.far = _plx.mid = _plx.near = null;   // [v58] 화면 크기·DPR 확정 시 패럴랙스 타일 캐시 재생성
+  if (typeof _fgCache !== 'undefined') _fgCache.key = '';   // [v86] 좌우 전경 테두리 타일 재생성
   buildBG();
   if (S) clampPlayer();
 }
@@ -1623,6 +1631,16 @@ function newGame() {
   if (window.BGM) window.BGM.setScene(S.boss ? 'boss' : 'battle');   // [v70] 로비 → 전투 테마 전환 · [v73] ?wave= 보스 웨이브로 바로 시작하면 보스 테마
   const entryLine = STAGE_DATA && STAGE_DATA.entryLine;   // [v73] D15 입장 1문장 (story_dialogues.js)
   if (entryLine) toast(entryLine, 2600);
+  showMission();   // [v86] 가벼운 미션 배너(탕탕에이스식 얇은 띠) — 3.6초 뒤 자동으로 사라진다
+}
+/* [v86] 미션 목표 배너 — 전투 시작 시 잠깐 뜨는 얇은 띠(《탕탕에이스》 미션 목표 배너 톤) */
+function showMission() {
+  const mb = $('#missionBanner'); if (!mb) return;
+  const txt = $('#missionText');
+  if (txt) txt.innerHTML = MAP_THEME === 'dongzhuo' ? '<span class="hl">동탁군</span>을 모두 물리치고 성문을 여세요!' : '<span class="hl">황건적</span>을 모두 물리치고 보스를 격파하세요!';
+  mb.classList.remove('hidden');
+  mb.style.animation = 'none'; void mb.offsetWidth; mb.style.animation = '';
+  clearTimeout(showMission._t); showMission._t = setTimeout(() => mb.classList.add('hidden'), 3600);
 }
 
 function startWave(n) {
@@ -2955,6 +2973,321 @@ function linGrad(key, x0, y0, x1, y1, stops) {
   }
   return g;
 }
+/* =========================================================
+   [v86] 3겹 깊이 레이어 — 좌우 전경 테두리 프레임(오프스크린 캔버스 캐싱)
+   · 스크롤 비율(기준 110px/s): 원경 0.30× · 중경 0.60× · 전경 테두리 1.18×(1.1~1.25×)
+   · 화면 좌우 가장자리 각 약 7~9% 폭. 굵은 검정 외곽선 + 고대비 3톤 음영(2D 네오 브루탈 카툰 톤)
+     - 황건적편: 짙은 숲 · 목책 · 바위 절벽
+     - 동탁전편: 성벽 · 화염 성루
+   · 세로 타일(FG_TILE_H)을 오프스크린 캔버스에 1회 캐싱 → 매 프레임 drawImage 2장(좌·우)만 사용
+   ========================================================= */
+const PLX_BASE = 110;
+const PLX_SPEED = { far: Math.round(PLX_BASE * 0.30), mid: Math.round(PLX_BASE * 0.60), fg: Math.round(PLX_BASE * 1.18) };
+const FG_TILE_H = 1120;
+const _fgCache = { key: '', L: null, R: null, TW: 0, flames: null };
+function _fgRng(seed) {
+  let s = seed >>> 0;
+  return function () { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+/* 둥근 덩어리 다발 — 검정 외곽선 합집합(굵게 stroke 후 fill 덮기) + 좌상단 하이라이트 */
+function _fgBlobCluster(g, cx, cy, R, rng, cMain, cHi, cLo, OUT, lw) {
+  const n = 5;
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + rng() * 0.6;
+    const d = R * (0.26 + rng() * 0.18);
+    pts.push([cx + Math.cos(a) * d * 1.05, cy + Math.sin(a) * d * 1.15, R * (0.56 + rng() * 0.16)]);
+  }
+  g.save();
+  g.lineJoin = 'round';
+  for (const p of pts) { g.beginPath(); g.arc(p[0], p[1], p[2], 0, 6.3); g.fillStyle = OUT; g.strokeStyle = OUT; g.lineWidth = lw * 2; g.stroke(); }
+  for (const p of pts) { g.beginPath(); g.arc(p[0], p[1], p[2], 0, 6.3); g.fillStyle = cLo; g.fill(); }
+  for (const p of pts) { g.beginPath(); g.arc(p[0] - p[2] * 0.14, p[1] - p[2] * 0.18, p[2] * 0.8, 0, 6.3); g.fillStyle = cMain; g.fill(); }
+  // 좌상단 하이라이트 잎
+  g.beginPath(); g.ellipse(cx + R * 0.16, cy - R * 0.34, R * 0.36, R * 0.22, -0.6, 0, 6.3); g.fillStyle = cHi; g.fill();
+  g.restore();
+}
+/* 바위 절벽 덩어리 — 각진 다각형 + 밝은 면/어두운 면 */
+function _fgRock(g, cx, cy, R, rng, OUT) {
+  const base = [[-1.0, 0.35], [-0.82, -0.42], [-0.30, -0.86], [0.34, -0.80], [0.86, -0.22], [0.92, 0.44], [0.30, 0.86], [-0.46, 0.80]];
+  const pts = base.map((p) => [cx + p[0] * R * (0.9 + rng() * 0.16), cy + p[1] * R * (0.9 + rng() * 0.16)]);
+  g.save(); g.lineJoin = 'round';
+  const path = () => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
+  path(); g.fillStyle = '#3d3a30'; g.fill();
+  // 위쪽 밝은 면
+  g.save(); path(); g.clip();
+  g.beginPath(); g.moveTo(cx - R, cy - R); g.lineTo(cx + R, cy - R); g.lineTo(cx + R * 0.55, cy - R * 0.15); g.lineTo(cx - R * 0.4, cy - R * 0.32); g.closePath();
+  g.fillStyle = '#7d7866'; g.fill();
+  g.beginPath(); g.moveTo(cx - R, cy + R); g.lineTo(cx + R, cy + R); g.lineTo(cx + R * 0.5, cy + R * 0.42); g.lineTo(cx - R * 0.3, cy + R * 0.5); g.closePath();
+  g.fillStyle = 'rgba(12,10,6,.42)'; g.fill();
+  g.restore();
+  // 균열선
+  g.beginPath(); g.moveTo(cx - R * 0.22, cy - R * 0.5); g.lineTo(cx - R * 0.05, cy + R * 0.08); g.lineTo(cx - R * 0.22, cy + R * 0.46);
+  g.strokeStyle = 'rgba(14,10,6,.55)'; g.lineWidth = Math.max(1.4, R * 0.1); g.stroke();
+  path(); g.strokeStyle = OUT; g.lineWidth = Math.max(3.4, R * 0.19); g.stroke();
+  g.restore();
+}
+/* 목책 말뚝(가로로 레인 안쪽을 향해 뻗은 통나무) — sections of 4 stakes */
+function _fgPalisade(g, edgeFn, y0, rng, W, OUT) {
+  const maxX = W * 0.094;
+  let lastX = 0;
+  for (let i = 0; i < 4; i++) {
+    const y = y0 + i * 13.5 + (rng() - 0.5) * 1.6;
+    const ex = edgeFn(y);
+    const len = Math.min(maxX - ex - 1.5, 15 + rng() * 8);
+    const x0 = ex - 9, x1 = ex + len, h = 5.5;
+    const pts = [[x0, y - h], [x1 - 5.5, y - h], [x1, y - h * 0.2], [x1, y + h * 0.2], [x1 - 5.5, y + h], [x0, y + h]];
+    g.save(); g.lineJoin = 'round';
+    g.beginPath(); pts.forEach((p, k) => (k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath();
+    g.fillStyle = i % 2 ? '#7a4a22' : '#8a5628'; g.fill();
+    g.beginPath(); g.moveTo(x0, y - h + 2); g.lineTo(x1 - 7, y - h + 2); g.strokeStyle = '#c08540'; g.lineWidth = 2; g.stroke();
+    g.beginPath(); g.moveTo(x0 + 2, y + 1); g.lineTo(x1 - 8, y + 1); g.strokeStyle = 'rgba(30,14,4,.5)'; g.lineWidth = 1.4; g.stroke();
+    g.beginPath(); pts.forEach((p, k) => (k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath();
+    g.strokeStyle = OUT; g.lineWidth = 3.2; g.stroke();
+    g.restore();
+    lastX = Math.max(lastX, x1);
+  }
+  // 묶음 밧줄
+  const ey = edgeFn(y0 + 20);
+  g.save();
+  g.fillStyle = '#d9b25e'; g.strokeStyle = OUT; g.lineWidth = 2.2;
+  _fgRound(g, ey + 1, y0 + 3, 4.4, 50, 2);
+  g.fill(); g.stroke();
+  g.restore();
+}
+function _fgRound(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+}
+/* 깃발 — 테두리 안쪽으로 살짝 걸친 가로 깃대에 매달린 기(황건=노랑 · 동탁=암적) */
+function _fgFlag(g, edgeFn, y0, W, OUT, colMain, colHi, colLo, emblem) {
+  const ex = edgeFn(y0);
+  const x1 = Math.min(W * 0.094, ex + 13);
+  const fx = Math.max(0, ex - 2.5), fw2 = Math.max(8, x1 - fx), fy = y0 + 1, fh = 27;
+  g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+  // 가로 깃대
+  g.beginPath(); g.moveTo(ex - 10, y0); g.lineTo(x1 + 1.5, y0); g.strokeStyle = OUT; g.lineWidth = 5.2; g.stroke();
+  g.beginPath(); g.moveTo(ex - 10, y0); g.lineTo(x1 + 1.5, y0); g.strokeStyle = '#8a5a2c'; g.lineWidth = 2.2; g.stroke();
+  // 천(꼬리 끝 홈)
+  const pts = [[fx, fy], [fx + fw2, fy + 2], [fx + fw2 * 0.72, fy + fh * 0.55], [fx + fw2, fy + fh], [fx, fy + fh - 1]];
+  g.beginPath(); pts.forEach((p, k) => (k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath();
+  g.fillStyle = colMain; g.fill();
+  g.save(); g.clip();
+  g.fillStyle = colHi; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + fw2, fy + 2); g.lineTo(fx + fw2, fy + 8); g.lineTo(fx, fy + 7); g.closePath(); g.fill();
+  g.fillStyle = colLo; g.beginPath(); g.moveTo(fx, fy + fh - 8); g.lineTo(fx + fw2, fy + fh - 6); g.lineTo(fx + fw2, fy + fh + 2); g.lineTo(fx, fy + fh + 2); g.closePath(); g.fill();
+  g.restore();
+  g.beginPath(); pts.forEach((p, k) => (k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath();
+  g.strokeStyle = OUT; g.lineWidth = 3; g.stroke();
+  if (emblem) { g.beginPath(); g.arc(fx + fw2 * 0.42, fy + fh * 0.5, 3.6, 0, 6.3); g.fillStyle = emblem; g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.6; g.stroke(); }
+  g.restore();
+}
+/* 풀숲 잔털 */
+function _fgGrass(g, edgeFn, y0, rng, OUT) {
+  const ex = edgeFn(y0);
+  g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const a = -0.9 + i * 0.55 + (rng() - 0.5) * 0.3;
+    const len = 9 + rng() * 7, bx = ex + 1 + i * 1.4, by = y0 + i * 2.2;
+    g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + Math.cos(a) * len * 0.6 + 2, by + Math.sin(a) * len * 0.5, bx + Math.cos(a) * len + 1.5, by + Math.sin(a) * len * 0.9); g.strokeStyle = OUT; g.lineWidth = 4.2; g.stroke();
+    g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + Math.cos(a) * len * 0.6 + 2, by + Math.sin(a) * len * 0.5, bx + Math.cos(a) * len + 1.5, by + Math.sin(a) * len * 0.9); g.strokeStyle = '#4d8a3f'; g.lineWidth = 2.2; g.stroke();
+  }
+  g.restore();
+}
+
+/* ---------- 황건적편: 짙은 숲·목책·바위 절벽 테두리 ---------- */
+function _fgBuildYT(side, W, DPR) {
+  const TH = FG_TILE_H, fw = W * 0.080;
+  const TW = Math.ceil(W * 0.0965 + 30);
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(TW * DPR); cv.height = Math.ceil(TH * DPR);
+  const g = cv.getContext('2d');
+  g.scale(DPR, DPR); g.lineJoin = 'round'; g.lineCap = 'round';
+  const rng = _fgRng(side === 'L' ? 8611 : 8623);
+  const p1 = side === 'L' ? 0.5 : 2.3, p2 = side === 'L' ? 1.1 : 4.0;
+  const edge = (y) => { const a = (y / TH) * Math.PI * 2; return fw * (0.93 + 0.072 * Math.sin(a * 3 + p1) + 0.034 * Math.sin(a * 7 + p2)); };
+  const OUT = '#120b05';
+
+  // 1) 레인 드롭섀도 — 테두리 안쪽 가장자리에서 레인으로 깊이감
+  const sh = g.createLinearGradient(fw * 0.82, 0, TW - 2, 0);
+  sh.addColorStop(0, 'rgba(0,0,0,.55)'); sh.addColorStop(.40, 'rgba(0,0,0,.24)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = sh; g.fillRect(fw * 0.7, 0, TW - fw * 0.7, TH);
+
+  // 2) 기본 바탕(짙은 숲·절벽 띠)
+  const edgePath = () => { g.beginPath(); for (let y = 0; y <= TH; y += 8) { const x = edge(y); if (y === 0) g.moveTo(x, y); else g.lineTo(x, y); } };
+  const basePath = () => { g.beginPath(); g.moveTo(-6, 0); for (let y = 0; y <= TH; y += 8) g.lineTo(edge(y), y); g.lineTo(-6, TH); g.closePath(); };
+  basePath();
+  const bg1 = g.createLinearGradient(0, 0, fw * 1.06, 0);
+  bg1.addColorStop(0, '#081410'); bg1.addColorStop(.52, '#12301e'); bg1.addColorStop(1, '#23482b');
+  g.fillStyle = bg1; g.fill();
+  g.save(); basePath(); g.clip();
+  for (let i = 0; i < 130; i++) {
+    const y = rng() * TH, x = rng() * fw * 1.06, r = 3 + rng() * 6;
+    g.fillStyle = rng() < .55 ? 'rgba(0,0,0,.20)' : 'rgba(160,220,120,.10)';
+    g.beginPath(); g.ellipse(x, y, r * 1.5, r * .85, 0, 0, 6.3); g.fill();
+  }
+  g.restore();
+  // 가장자리 림라이트 + 굵은 검정 외곽선(이음새 가로선 없음)
+  edgePath(); g.strokeStyle = 'rgba(154,216,116,.40)'; g.lineWidth = 2.4; g.stroke();
+  edgePath(); g.strokeStyle = OUT; g.lineWidth = 4.2; g.stroke();
+
+  // 3) 구조물 — 붙박이 위치(타일 안에서만 완결되어 이음새에 잘리지 않는다)
+  const place = (f) => Math.round(TH * f);
+  // 바위 절벽 3
+  [[0.075, 13.5], [0.395, 14.5], [0.74, 12.5]].forEach(([f, R]) => { const y = place(f); const ex = edge(y); _fgRock(g, ex - R * 0.72, y, R, rng, OUT); });
+  // 숲 덤불 5
+  [[0.165, 12.5], [0.30, 11], [0.475, 12.8], [0.60, 11.5], [0.845, 12.5], [0.925, 10.5]].forEach(([f, R]) => { const y = place(f); const ex = edge(y); _fgBlobCluster(g, ex - R * 0.62, y, R, rng, '#2c5733', '#5a9150', '#173621', OUT, 3.2); });
+  // 풀숲
+  [0.21, 0.34, 0.525, 0.665, 0.79, 0.885].forEach((f) => _fgGrass(g, edge, place(f), rng, OUT));
+  // 목책 2단
+  _fgPalisade(g, edge, place(0.225), rng, W, OUT);
+  _fgPalisade(g, edge, place(0.545), rng, W, OUT);
+  // 노란 깃발(황건 표식)
+  _fgFlag(g, edge, place(0.435), W, OUT, '#e9c12e', '#ffe67a', '#a9831a', '#b3261e');
+  return { cv: cv, TW: TW, flames: [] };
+}
+
+/* ---------- 동탁전편: 성벽·화염 성루 테두리 ---------- */
+function _fgBuildDZ(side, W, DPR) {
+  const TH = FG_TILE_H, fw = W * 0.080;
+  const TW = Math.ceil(W * 0.0965 + 30);
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(TW * DPR); cv.height = Math.ceil(TH * DPR);
+  const g = cv.getContext('2d');
+  g.scale(DPR, DPR); g.lineJoin = 'round'; g.lineCap = 'round';
+  const rng = _fgRng(side === 'L' ? 8711 : 8723);
+  const ph = side === 'L' ? 0 : 0.5;
+  const cycles = 10, CYC = TH / cycles;
+  const edge = (y) => { const a = (y / TH) * Math.PI * 2 * cycles + ph * Math.PI * 2 / cycles; return fw * (0.945 + 0.090 * Math.tanh(2.3 * Math.sin(a))); };
+  const OUT = '#0b0811';
+  const flames = [];
+
+  // 1) 드롭섀도
+  const sh = g.createLinearGradient(fw * 0.84, 0, TW - 2, 0);
+  sh.addColorStop(0, 'rgba(0,0,0,.58)'); sh.addColorStop(.40, 'rgba(0,0,0,.26)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = sh; g.fillRect(fw * 0.7, 0, TW - fw * 0.7, TH);
+
+  // 2) 성벽 바탕
+  const edgePath = () => { g.beginPath(); for (let y = 0; y <= TH; y += 4) { const x = edge(y); if (y === 0) g.moveTo(x, y); else g.lineTo(x, y); } };
+  const basePath = () => { g.beginPath(); g.moveTo(-6, 0); for (let y = 0; y <= TH; y += 4) g.lineTo(edge(y), y); g.lineTo(-6, TH); g.closePath(); };
+  basePath();
+  const bg1 = g.createLinearGradient(0, 0, fw * 1.05, 0);
+  bg1.addColorStop(0, '#16131d'); bg1.addColorStop(.55, '#2b2638'); bg1.addColorStop(1, '#3d3750');
+  g.fillStyle = bg1; g.fill();
+  // 석판 줄눈(가로 20px · 세로 엇갈림)
+  g.save(); basePath(); g.clip();
+  for (let row = 0, y = 0; y < TH; y += 20, row++) {
+    const off = row % 2 ? 12 : 0;
+    for (let x = -24 + off; x < TW; x += 24) {
+      const shade = rng();
+      g.fillStyle = shade < .33 ? 'rgba(120,110,160,.10)' : shade < .66 ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,0)';
+      g.fillRect(x, y, 24, 20);
+      g.fillStyle = 'rgba(168,156,206,.16)'; g.fillRect(x + 1, y + 1, 22, 2);
+      g.fillStyle = 'rgba(6,4,10,.75)'; g.fillRect(x, y, 1.8, 20);
+    }
+    g.fillStyle = 'rgba(6,4,10,.8)'; g.fillRect(0, y, TW, 2);
+  }
+  g.restore();
+  // 림라이트 + 굵은 외곽선
+  edgePath(); g.strokeStyle = 'rgba(186,172,226,.34)'; g.lineWidth = 2.2; g.stroke();
+  edgePath(); g.strokeStyle = OUT; g.lineWidth = 4.2; g.stroke();
+
+  // 3) 구조물 — 성루(지붕)·화로·돌기둥
+  const place = (f) => Math.round(TH * f);
+  const drawTower = (fy) => {
+    const y = place(fy), ex = edge(y);
+    const mx = Math.min(W * 0.0945, ex + 12);
+    g.save();
+    // 성루 몸통(벽면 돌출부)
+    g.beginPath(); g.rect(ex - 16, y - 4, mx - ex + 16, 62); g.fillStyle = '#2a2439'; g.fill(); g.strokeStyle = OUT; g.lineWidth = 3.4; g.stroke();
+    // 처마 지붕(안쪽으로 뻗은 기와)
+    const rf = [[-8, y - 20], [mx + 2, y - 12], [mx - 0.5, y - 1], [ex - 2, y + 5]];
+    g.beginPath(); rf.forEach((p, k) => (k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath();
+    g.fillStyle = '#1f1930'; g.fill();
+    g.save(); g.clip();
+    g.beginPath(); g.moveTo(-8, y - 20); g.lineTo(mx + 2, y - 12); g.lineTo(mx + 2, y - 6); g.lineTo(-8, y - 14); g.closePath(); g.fillStyle = '#4a4068'; g.fill();
+    g.restore();
+    g.beginPath(); rf.forEach((p, k) => (k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath();
+    g.strokeStyle = OUT; g.lineWidth = 3.4; g.stroke();
+    // 불 켜진 창
+    const wx = ex - 12 + 8, wy = y + 14;
+    g.beginPath(); g.rect(ex - 4, y + 14, 9, 15); g.fillStyle = '#ff9a3a'; g.fill(); g.strokeStyle = OUT; g.lineWidth = 2.2; g.stroke();
+    g.beginPath(); g.rect(ex - 1.5, y + 18, 4, 7); g.fillStyle = '#ffe27a'; g.fill();
+    g.restore();
+    flames.push({ side: side, x: ex + 0.5, y: y + 22, r: 20, seed: rng() * 6.3 });
+  };
+  const drawBrazier = (fy) => {
+    const y = place(fy), ex = edge(y);
+    g.save();
+    // 화로 철망
+    g.beginPath(); g.moveTo(ex - 4, y - 4); g.lineTo(ex + 11, y - 2); g.lineTo(ex + 8, y + 8); g.lineTo(ex - 2, y + 7); g.closePath();
+    g.fillStyle = '#3a3348'; g.fill(); g.strokeStyle = OUT; g.lineWidth = 2.8; g.stroke();
+    // 불꽃(정적 코어 — 깜빡임은 런타임 글로우)
+    g.beginPath(); g.moveTo(ex + 3, y + 2); g.quadraticCurveTo(ex + 0.5, y - 7, ex + 4, y - 12); g.quadraticCurveTo(ex + 6, y - 6, ex + 9, y - 9); g.quadraticCurveTo(ex + 11, y - 1, ex + 7, y + 2); g.closePath();
+    g.fillStyle = '#ff7a22'; g.fill(); g.strokeStyle = OUT; g.lineWidth = 2; g.stroke();
+    g.beginPath(); g.moveTo(ex + 4.5, y); g.quadraticCurveTo(ex + 3.5, y - 4, ex + 5.2, y - 7); g.quadraticCurveTo(ex + 7.5, y - 3, ex + 6.4, y); g.closePath();
+    g.fillStyle = '#ffe27a'; g.fill();
+    g.restore();
+    flames.push({ side: side, x: ex + 5, y: y - 2, r: 24, seed: rng() * 6.3 });
+  };
+  const drawPillar = (fy) => {
+    const y = place(fy), ex = edge(y);
+    g.save();
+    _fgRock(g, ex - 4, y, 12, rng, OUT);
+    g.restore();
+  };
+  drawTower(0.20); drawTower(0.70);
+  drawBrazier(0.085); drawBrazier(0.455); drawBrazier(0.875);
+  drawPillar(0.335); drawPillar(0.565);
+  // 동탁군 붉은 깃발
+  _fgFlag(g, edge, place(0.60), W, OUT, '#a3262a', '#d6524a', '#5e1216', '#ffd34d');
+  return { cv: cv, TW: TW, flames: flames };
+}
+
+function _fgEnsure(themeKey) {
+  const key = themeKey + '|' + W + '|' + H + '|' + DPR;
+  if (_fgCache.key === key && _fgCache.L) return _fgCache;
+  const build = themeKey === 'dongzhuo' ? _fgBuildDZ : _fgBuildYT;
+  const a = build('L', W, DPR), b = build('R', W, DPR);
+  _fgCache.key = key; _fgCache.L = a.cv; _fgCache.R = b.cv; _fgCache.TW = a.TW;
+  _fgCache.flames = (a.flames || []).concat(b.flames || []);
+  return _fgCache;
+}
+/* 좌우 전경 테두리 프레임 그리기 — 1.18× 고속 스크롤(아래로 흐름). 캐릭터·탄막·적보다 아래 레이어 */
+function drawSideFrame(themeKey) {
+  if (!W || !H) return;
+  const z = _fgEnsure(themeKey);
+  if (!z || !z.L) return;
+  const t = S ? S.t : 0;
+  const frac = ((t * PLX_SPEED.fg) % FG_TILE_H + FG_TILE_H) % FG_TILE_H;
+  for (let k = 0; k < 2; k++) {
+    const y = frac - k * FG_TILE_H;
+    if (y > H || y + FG_TILE_H < 0) continue;
+    ctx.drawImage(z.L, 0, y, z.TW, FG_TILE_H);
+    ctx.drawImage(z.R, W - z.TW, y, z.TW, FG_TILE_H);
+  }
+  // 동탁전 화로·성루 불빛 깜빡임(캐시 글로우 1겹 — 가벼움)
+  if (z.flames && z.flames.length) {
+    const gl = sprGlow('#ff8a2e');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < z.flames.length; i++) {
+      const f = z.flames[i];
+      for (let k = 0; k < 2; k++) {
+        const yy = frac + f.y - k * FG_TILE_H;
+        if (yy < -34 || yy > H + 34) continue;
+        const fl = 0.52 + 0.30 * Math.sin(t * 12 + f.seed) + 0.14 * Math.sin(t * 23 + f.seed * 2.1);
+        const r = f.r * (0.9 + 0.16 * Math.sin(t * 15 + f.seed));
+        ctx.globalAlpha = Math.max(0, Math.min(1, fl)) * 0.8;
+        const sx = f.side === 'L' ? f.x : W - z.TW + f.x;
+        ctx.drawImage(gl, sx - r, yy - r, r * 2, r * 2);
+      }
+    }
+    ctx.restore();
+  }
+}
+
 function draw() {
   ctx.clearRect(0, 0, W, H);
   if (!S) return;
@@ -2965,16 +3298,18 @@ function draw() {
   if (S.shake > 0) {
     ctx.translate((Math.random() - 0.5) * S.shake * 2, (Math.random() - 0.5) * S.shake * 2);
   }
+  /* [v86] 3겹 깊이 레이어: 원경(0.30×) → 중경(0.60×, RGBA 반투명 합성) → 스피드 라인 → 좌우 전경 테두리(1.18×)
+     전투 레인(가운데)은 채도·명도를 낮춘 저대비 배경으로 비워 주인공·적·탄막 시인성을 100% 확보한다.
+     테두리 프레임도 적·탄·플레이어보다 아래에 깔아 캐릭터를 가리지 않는다. */
   const th = MAP_THEMES[MAP_THEME] || MAP_THEMES.yellowturban;
-  const hasFar = drawParallaxLayer('far', IMG[th.far], 14);
-  const hasMid = drawParallaxLayer('mid', IMG[th.mid], 92);
+  const hasFar = drawParallaxLayer('far', IMG[th.far], PLX_SPEED.far);
+  const hasMid = drawParallaxLayer('mid', IMG[th.mid], PLX_SPEED.mid);
   if (!hasMid && !hasFar) {
     if (bg) ctx.drawImage(bg, 0, 0, W, H);
     drawFieldDecor();
   }
-  // 사이드 구조물(목책·깃발·풀숲)은 적·보석·플레이어·투사체보다 아래(배경 레이어)에 깐다 — 몹 위에 떠 보이지 않게
-  drawParallaxLayer('near', IMG[th.near], 128);
   drawSpeedLines();
+  drawSideFrame(MAP_THEME);
   const p = S.player;
 
   // 화염 잔상 ([v58] 캐시 스프라이트 — 매 프레임 createRadialGradient 제거)
