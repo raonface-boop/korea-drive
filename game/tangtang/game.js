@@ -88,63 +88,74 @@ const ICONS = {
 };
 
 const attrTone = {
-  '뇌': ['#ffd93d', '#c99700'],
-  '화염': ['#ff9a5c', '#d12f10'],
-  '냉기': ['#7bd0ff', '#1a72b8'],
-  '바람': ['#79e0b0', '#1f8a63'],
+  '낙뢰': ['#ffd93d', '#b7791f'],
+  '불': ['#ff6b3d', '#c62828'],
+  '물': ['#3ea6ff', '#1565c0'],
+  '바람': ['#58d68d', '#1e8449'],
+  '독성': ['#a45cf0', '#5b2a9e'],
   '물리': ['#dfe6ef', '#77839a']
+};
+/* [v90] 5대 속성 체계 — 물·불·독성·바람·낙뢰. 배지/테두리 색과 한 글자 표기 */
+const ATTR_META = {
+  '물':   { cls: 'water',   main: '#3ea6ff', dark: '#1565c0', glyph: '물' },
+  '불':   { cls: 'fire',    main: '#ff6b3d', dark: '#c62828', glyph: '불' },
+  '독성': { cls: 'poison',  main: '#a45cf0', dark: '#5b2a9e', glyph: '독' },
+  '바람': { cls: 'wind',    main: '#58d68d', dark: '#1e8449', glyph: '풍' },
+  '낙뢰': { cls: 'thunder', main: '#ffd93d', dark: '#b7791f', glyph: '雷' }
 };
 
 /* ---------------------- 데이터 ---------------------- */
 /* [D51] 변형 보물 8종 — 별도 보조 무기가 아니라 내 장수 기본 공격 자체에 누적 중첩된다.
    카드/UI 문구는 D51 정의로 통일(구버전 문구 폐기). 아이콘은 assets/weapons/ WebP. */
-const VARIANT_MAX_SLOTS = 8;   // 변형 보물 8종 전부 보유 가능 (HUD는 최소 5칸, 보유 수만큼 확장 표시)
+const VARIANT_MAX_SLOTS = 9;   // [v90] 변형 보물 9종(독안개 추가) 전부 보유 가능 (HUD는 최소 5칸, 보유 수만큼 확장 표시)
 const VARIANTS = [
-  { id: 'jaung',       name: '자웅일대검', tag: '전방 쌍발', attr: '바람', tone: 'blue',   icon: 'assets/weapons/jaung.webp?v=89',       max: 3, excl: [],               desc: '주무기 전방 발사 줄 수 +1 (중첩 시 2줄→3줄→4줄)' },
-  { id: 'bangcheon',   name: '방천화극',   tag: '다중 연사', attr: '물리', tone: 'green',  icon: 'assets/weapons/bangcheon.webp?v=89',   max: 4, excl: [],               desc: '한 번 공격 시 연속 발사 횟수 +1 (멀티샷)' },
-  { id: 'samcheom',    name: '삼첨도',     tag: '사선 발사', attr: '바람', tone: 'blue',   icon: 'assets/weapons/samcheom.webp?v=89',    max: 2, excl: [],               desc: '주무기 좌우 대각선(+30°/-30°)에 1발씩 추가 (자웅일대검 줄 수와 무관, 중첩 시 ±60°도 1발씩)' },
-  { id: 'jangpal',     name: '장팔사모',   tag: '도탄',      attr: '물리', tone: 'blue',   icon: 'assets/weapons/jangpal.webp?v=89',     max: 3, excl: ['장비', '마초', '조인'],         desc: '내 주무기가 적 명중 시 옆 적으로 튕김 (장비·마초·조인 제외, 중첩 시 튕김 횟수↑)' },
-  { id: 'cheonggang',  name: '청강검',     tag: '관통',      attr: '냉기', tone: 'blue',   icon: 'assets/weapons/cheonggang.webp?v=89',  max: 3, excl: [],               desc: '내 주무기가 적을 뚫고 뒤 적까지 관통' },
-  { id: 'chilseong',   name: '칠성보도',   tag: '벽 반사',   attr: '냉기', tone: 'purple', icon: 'assets/weapons/chilseong.webp?v=89',   max: 2, excl: ['장료', '서황', '조운', '여몽', '하후돈', '장합'], desc: '내 주무기가 좌우·상단 화면 경계에서 반사 (장팔사모 도탄과 연동)' },
-  { id: 'uicheon',     name: '의천검',     tag: '신속 연타', attr: '화염', tone: 'gold',   icon: 'assets/weapons/uicheon.webp?v=89',     max: 4, excl: [],               desc: '공격 속도 대폭 상승 (중첩 시 레이저처럼 연속 사출)' },
-  { id: 'cheongryong', name: '청룡언월도', tag: '충격 파동', attr: '뇌',   tone: 'green',  icon: 'assets/weapons/cheongryong.webp?v=89', max: 3, excl: ['관우', '위연', '감녕'],         desc: '적 명중 시 주변 범위 폭발 파동 추가 (관우·위연·감녕 제외)' }
+  { id: 'jaung',       name: '자웅일대검', tag: '전방 쌍발', attr: '바람', tone: 'blue',   icon: 'assets/weapons/jaung.webp?v=90',       max: 3, excl: [],               desc: '주무기 전방 발사 줄 수 +1 (중첩 시 2줄→3줄→4줄)' },
+  { id: 'bangcheon',   name: '방천화극',   tag: '다중 연사', attr: '불',   tone: 'green',  icon: 'assets/weapons/bangcheon.webp?v=90',   max: 4, excl: [],               desc: '한 번 공격 시 연속 발사 횟수 +1 (멀티샷)' },
+  { id: 'samcheom',    name: '삼첨도',     tag: '사선 발사', attr: '바람', tone: 'blue',   icon: 'assets/weapons/samcheom.webp?v=90',    max: 2, excl: [],               desc: '주무기 좌우 대각선(+30°/-30°)에 1발씩 추가 (자웅일대검 줄 수와 무관, 중첩 시 ±60°도 1발씩)' },
+  { id: 'jangpal',     name: '장팔사모',   tag: '도탄 중독', attr: '독성', tone: 'blue',   icon: 'assets/weapons/jangpal.webp?v=90',     max: 3, excl: ['장비', '마초', '조인'],         desc: '내 주무기가 적 명중 시 옆 적으로 튕김 (도탄 명중 적 3초 중독 · 장비·마초·조인 제외, 중첩 시 튕김 횟수↑)' },
+  { id: 'cheonggang',  name: '청강검',     tag: '관통',      attr: '물',   tone: 'blue',   icon: 'assets/weapons/cheonggang.webp?v=90',  max: 3, excl: [],               desc: '내 주무기가 적을 뚫고 뒤 적까지 관통' },
+  { id: 'chilseong',   name: '칠성보도',   tag: '벽 반사',   attr: '물',   tone: 'purple', icon: 'assets/weapons/chilseong.webp?v=90',   max: 2, excl: ['장료', '서황', '조운', '여몽', '하후돈', '장합'], desc: '내 주무기가 좌우·상단 화면 경계에서 반사 (장팔사모 도탄과 연동)' },
+  { id: 'uicheon',     name: '의천검',     tag: '신속 연타', attr: '불',   tone: 'gold',   icon: 'assets/weapons/uicheon.webp?v=90',     max: 4, excl: [],               desc: '공격 속도 대폭 상승 (중첩 시 레이저처럼 연속 사출)' },
+  { id: 'cheongryong', name: '청룡언월도', tag: '충격 파동', attr: '낙뢰', tone: 'green',  icon: 'assets/weapons/cheongryong.webp?v=90', max: 3, excl: ['관우', '위연', '감녕'],         desc: '적 명중 시 주변 범위 폭발 파동 추가 (관우·위연·감녕 제외)' },
+  { id: 'dokangae',    name: '독안개',     tag: '독 장판',   attr: '독성', tone: 'purple', icon: 'assets/weapons/dokangae.webp?v=90',    max: 2, excl: [],               desc: '공격 명중 지점에 3.5초간 독안개 장판 — 범위 내 적에게 0.5초마다 공격력 10% 독 피해(총 70%)' }
 ];
 const VARIANT_MAP = Object.fromEntries(VARIANTS.map((v) => [v.id, v]));
 const SUPPORTS = [
-  { id: 'saddle', name: '명마 안장', owner: '일반', icon: 'assets/weapons/saddle.webp?v=89', attr: '물리', desc: '이동 속도가 빨라진다' },
-  { id: 'herb', name: '화타의 약초', owner: '화타의 것', icon: 'assets/weapons/herb.webp?v=89', attr: '자연', desc: '최대 체력 증가와 회복' },
-  { id: 'book', name: '손자병법', owner: '손무의 것', icon: 'assets/weapons/book2.webp?v=89', attr: '지략', desc: '경험치 획득 증가' },
-  { id: 'paljin', name: '팔진도', owner: '진법', icon: 'assets/weapons/paljin.webp?v=89', attr: '진법', desc: '피격을 15% 확률로 흘린다' },
-  { id: 'gourd', name: '표주박', owner: '술법사의 것', icon: 'assets/weapons/gourd.webp?v=89', attr: '자석', desc: '경험치 자석 범위 증가' }
+  { id: 'saddle', name: '명마 안장', owner: '일반', icon: 'assets/weapons/saddle.webp?v=90', attr: '물리', desc: '이동 속도가 빨라진다' },
+  { id: 'herb', name: '화타의 약초', owner: '화타의 것', icon: 'assets/weapons/herb.webp?v=90', attr: '자연', desc: '최대 체력 증가와 회복' },
+  { id: 'book', name: '손자병법', owner: '손무의 것', icon: 'assets/weapons/book2.webp?v=90', attr: '지략', desc: '경험치 획득 증가' },
+  { id: 'paljin', name: '팔진도', owner: '진법', icon: 'assets/weapons/paljin.webp?v=90', attr: '진법', desc: '피격을 15% 확률로 흘린다' },
+  { id: 'gourd', name: '표주박', owner: '술법사의 것', icon: 'assets/weapons/gourd.webp?v=90', attr: '자석', desc: '경험치 자석 범위 증가' }
 ];
 /* 장수 고유 기본 공격(D39). D51 변형 8종은 이 기본 공격 자체에 누적 중첩된다. */
 const GENERALS = [
-  { name: '관우', img: 'guanyu', base: { name: '청룡언월도', attack: '유도 참격', kind: 'homing', attr: '뇌', desc: '청룡이 적을 쫓아가는 유도 참격' }, passiveName: '청룡의 가호 · 무력97 통솔93', passiveEff: '약점 피해 +20% · 부장 관평(업적 해금)', passive: 'atk' },
-  { name: '장비', img: 'zhangfei', base: { name: '장팔사모', attack: '도탄 창', kind: 'bounce', attr: '물리', desc: '적을 맞추면 튕겨 다른 적에게 가는 도탄 창' }, passiveName: '호통 · 무력98 통솔80', passiveEff: '적을 밀쳐낸다 · 부장 장포(업적 해금)', passive: 'knock' },
-  { name: '손책', img: 'sunce', base: { name: '고정도', attack: '확률 폭발', kind: 'trail', attr: '화염', desc: '지나간 자리에 불꽃이 남는다' }, passiveName: '소패왕 · 무력92 통솔91', passiveEff: '화염 피해 +20% · 부장 주유(업적 해금)', passive: 'fire' },
+  { name: '관우', img: 'guanyu', base: { name: '청룡언월도', attack: '유도 참격', kind: 'homing', attr: '낙뢰', desc: '청룡이 적을 쫓아가는 유도 참격' }, passiveName: '청룡의 가호 · 무력97 통솔93', passiveEff: '약점 피해 +20% · 부장 관평(업적 해금)', passive: 'atk' },
+  { name: '장비', img: 'zhangfei', base: { name: '장팔사모', attack: '도탄 창', kind: 'bounce', attr: '독성', desc: '적을 맞추면 튕겨 다른 적에게 가는 도탄 창' }, passiveName: '호통 · 무력98 통솔80', passiveEff: '적을 밀쳐낸다 · 부장 장포(업적 해금)', passive: 'knock' },
+  { name: '손책', img: 'sunce', base: { name: '고정도', attack: '확률 폭발', kind: 'trail', attr: '불', desc: '지나간 자리에 불꽃이 남는다' }, passiveName: '소패왕 · 무력92 통솔91', passiveEff: '불 피해 +20% · 부장 주유(업적 해금)', passive: 'fire' },
   { name: '태사자', img: 'taishici', base: { name: '활', attack: '멀티샷', kind: 'fan', attr: '바람', desc: '7갈래 부채꼴 멀티샷' }, passiveName: '신궁 · 무력93 통솔76', passiveEff: '이동 속도 +12% · 부장 슬롯(업적 해금)', passive: 'spd' },
-  { name: '장료', img: 'zhangliao', base: { name: '장료지제', attack: '직선 돌파/연타', kind: 'laser', attr: '냉기', desc: '곧게 뻗는 직선 돌파/연타' }, passiveName: '돌격 · 무력92 통솔94', passiveEff: '경험치 +15% · 부장 이전(업적 해금)', passive: 'exp' },
-  { name: '서황', img: 'xuhuang', base: { name: '대부', attack: '부채꼴 베기', kind: 'boomerang', attr: '물리', desc: '돌아오는 도끼 부메랑' }, passiveName: '엄정 · 무력90 통솔88', passiveEff: '레벨업 시 체력 회복 · 부장 슬롯(업적 해금)', passive: 'heal' },
+  { name: '장료', img: 'zhangliao', base: { name: '장료지제', attack: '직선 돌파/연타', kind: 'laser', attr: '물', desc: '곧게 뻗는 직선 돌파/연타' }, passiveName: '돌격 · 무력92 통솔94', passiveEff: '경험치 +15% · 부장 이전(업적 해금)', passive: 'exp' },
+  { name: '서황', img: 'xuhuang', base: { name: '대부', attack: '부채꼴 베기', kind: 'boomerang', attr: '바람', desc: '돌아오는 도끼 부메랑' }, passiveName: '엄정 · 무력90 통솔88', passiveEff: '레벨업 시 체력 회복 · 부장 슬롯(업적 해금)', passive: 'heal' },
   /* [v77] 추가 12장수 — 2026-12-19 편입, 18명 체제(촉 6 · 오 6 · 위 6). 순서는 generals_data.js RAW_GENERALS와 같다 */
-  { name: '조운', img: 'zhaoyun', base: { name: '용담창', attack: '관통 창', kind: 'laser', attr: '냉기', desc: '곧게 뻗는 창으로 앞줄을 꿰뚫는다' }, passiveName: '백룡의 기세 · 무력96 통솔91', passiveEff: '이동 속도 +12%', passive: 'spd' },
+  { name: '조운', img: 'zhaoyun', base: { name: '용담창', attack: '관통 창', kind: 'laser', attr: '물', desc: '곧게 뻗는 창으로 앞줄을 꿰뚫는다' }, passiveName: '백룡의 기세 · 무력96 통솔91', passiveEff: '이동 속도 +12%', passive: 'spd' },
   { name: '황충', img: 'huangzhong', base: { name: '천석궁', attack: '노 연사', kind: 'fan', attr: '바람', desc: '한 번에 여러 발의 화살을 부채꼴로 발사한다' }, passiveName: '노장의 명중 · 무력93 통솔82', passiveEff: '약점 피해 +20%', passive: 'atk' },
-  { name: '마초', img: 'machao', base: { name: '호담창', attack: '도탄 장창', kind: 'bounce', attr: '물리', desc: '적을 맞히면 튕겨 다른 적에게 가는 장창' }, passiveName: '서량의 철기 · 무력97 통솔88', passiveEff: '적을 밀쳐낸다', passive: 'knock' },
-  { name: '위연', img: 'weiyan', base: { name: '파군도', attack: '추격 칼날', kind: 'homing', attr: '뇌', desc: '번개처럼 적을 쫓아가는 칼날' }, passiveName: '반골의 칼날 · 무력92 통솔80', passiveEff: '약점 피해 +20%', passive: 'atk' },
-  { name: '주유', img: 'zhouyu', base: { name: '화운선', attack: '화공 불길', kind: 'trail', attr: '화염', desc: '지나간 자리에 불길이 남는다' }, passiveName: '적벽의 화공 · 무력70 통솔97', passiveEff: '화염 피해 +20%', passive: 'fire' },
-  { name: '육손', img: 'luxun', base: { name: '화공검', attack: '불길 연쇄', kind: 'trail', attr: '화염', desc: '지나간 자리에 불길이 남는다' }, passiveName: '이릉의 불길 · 무력68 통솔95', passiveEff: '화염 피해 +20%', passive: 'fire' },
-  { name: '여몽', img: 'lumeng', base: { name: '설랑도', attack: '회전 도', kind: 'boomerang', attr: '냉기', desc: '돌아오는 큰 칼' }, passiveName: '손권의 권학 · 무력84 통솔92', passiveEff: '경험치 +15%', passive: 'exp' },
-  { name: '감녕', img: 'ganning', base: { name: '금범도', attack: '추격 곡도', kind: 'homing', attr: '물리', desc: '적을 쫓아가는 곡도' }, passiveName: '백기겁조 · 무력94 통솔86', passiveEff: '이동 속도 +12%', passive: 'spd' },
-  { name: '하후돈', img: 'xiahoudun', base: { name: '노호도', attack: '회전 대도', kind: 'boomerang', attr: '물리', desc: '돌아오는 큰 칼' }, passiveName: '독안의 투지 · 무력90 통솔89', passiveEff: '레벨업 시 체력 회복', passive: 'heal' },
+  { name: '마초', img: 'machao', base: { name: '호담창', attack: '도탄 장창', kind: 'bounce', attr: '낙뢰', desc: '적을 맞히면 튕겨 다른 적에게 가는 장창' }, passiveName: '서량의 철기 · 무력97 통솔88', passiveEff: '적을 밀쳐낸다', passive: 'knock' },
+  { name: '위연', img: 'weiyan', base: { name: '파군도', attack: '추격 칼날', kind: 'homing', attr: '낙뢰', desc: '번개처럼 적을 쫓아가는 칼날' }, passiveName: '반골의 칼날 · 무력92 통솔80', passiveEff: '약점 피해 +20%', passive: 'atk' },
+  { name: '주유', img: 'zhouyu', base: { name: '화운선', attack: '화공 불길', kind: 'trail', attr: '불', desc: '지나간 자리에 불길이 남는다' }, passiveName: '적벽의 화공 · 무력70 통솔97', passiveEff: '불 피해 +20%', passive: 'fire' },
+  { name: '육손', img: 'luxun', base: { name: '화공검', attack: '불길 연쇄', kind: 'trail', attr: '불', desc: '지나간 자리에 불길이 남는다' }, passiveName: '이릉의 불길 · 무력68 통솔95', passiveEff: '불 피해 +20%', passive: 'fire' },
+  { name: '여몽', img: 'lumeng', base: { name: '설랑도', attack: '회전 도', kind: 'boomerang', attr: '물', desc: '돌아오는 큰 칼' }, passiveName: '손권의 권학 · 무력84 통솔92', passiveEff: '경험치 +15%', passive: 'exp' },
+  { name: '감녕', img: 'ganning', base: { name: '금범도', attack: '추격 곡도', kind: 'homing', attr: '물', desc: '적을 쫓아가는 곡도' }, passiveName: '백기겁조 · 무력94 통솔86', passiveEff: '이동 속도 +12%', passive: 'spd' },
+  { name: '하후돈', img: 'xiahoudun', base: { name: '노호도', attack: '회전 대도', kind: 'boomerang', attr: '불', desc: '돌아오는 큰 칼' }, passiveName: '독안의 투지 · 무력90 통솔89', passiveEff: '레벨업 시 체력 회복', passive: 'heal' },
   { name: '하후연', img: 'xiahouyuan', base: { name: '천리궁', attack: '원거리 연사', kind: 'fan', attr: '바람', desc: '한 번에 여러 발의 화살을 부채꼴로 발사한다' }, passiveName: '정서의 대응 · 무력88 통솔86', passiveEff: '레벨업 시 체력 회복', passive: 'heal' },
-  { name: '장합', img: 'zhanghe', base: { name: '철기창', attack: '직선 돌파', kind: 'laser', attr: '냉기', desc: '곧게 뻗는 창으로 앞줄을 꿰뚫는다' }, passiveName: '준예의 판단 · 무력91 통솔89', passiveEff: '경험치 +15%', passive: 'exp' },
-  { name: '조인', img: 'caoren', base: { name: '철벽도', attack: '도탄 대도', kind: 'bounce', attr: '물리', desc: '적을 맞히면 튕겨 다른 적에게 가는 큰 칼' }, passiveName: '철벽의 수비 · 무력87 통솔90', passiveEff: '적을 밀쳐낸다', passive: 'knock' }
+  { name: '장합', img: 'zhanghe', base: { name: '철기창', attack: '직선 돌파', kind: 'laser', attr: '물', desc: '곧게 뻗는 창으로 앞줄을 꿰뚫는다' }, passiveName: '준예의 판단 · 무력91 통솔89', passiveEff: '경험치 +15%', passive: 'exp' },
+  { name: '조인', img: 'caoren', base: { name: '철벽도', attack: '도탄 대도', kind: 'bounce', attr: '물', desc: '적을 맞히면 튕겨 다른 적에게 가는 큰 칼' }, passiveName: '철벽의 수비 · 무력87 통솔90', passiveEff: '적을 밀쳐낸다', passive: 'knock' }
 ];
 /* [v75] 속성 유물 3종(보류 유물) — assets/weapons/relic_{taiping,hwagong,baeguseon}.webp */
 const RELICS = [
-  { id: 'taiping', name: '태평요술서', attr: '뇌', img: 'relicTaiping', desc: '태평요술서 — 번개(뇌) 속성 부여 (보류 유물)' },
-  { id: 'hwagong', name: '화공서', attr: '화염', img: 'relicHwagong', desc: '화공서 — 불(화염) 속성 부여 (보류 유물)' },
-  { id: 'baeguseon', name: '백우선', attr: '바람', img: 'relicBaeguseon', desc: '백우선 — 속성 부여 (보류 유물)' }
+  { id: 'taiping', name: '태평요술서', attr: '낙뢰', img: 'relicTaiping', icon: 'assets/weapons/relic_taiping.webp?v=90', max: 3, desc: '태평요술서 — 낙뢰 속성 부여 · 낙뢰 피해 강화' },
+  { id: 'hwagong', name: '화공서', attr: '불', img: 'relicHwagong', icon: 'assets/weapons/relic_hwagong.webp?v=90', max: 3, desc: '화공서 — 불 속성 부여 · 불 피해 강화' },
+  { id: 'baeguseon', name: '백우선', attr: '바람', img: 'relicBaeguseon', icon: 'assets/weapons/relic_baeguseon.webp?v=90', max: 3, desc: '백우선 — 바람 속성 부여 · 바람 피해 강화' }
 ];
+const RELIC_MAP = Object.fromEntries(RELICS.map((r) => [r.id, r]));
 /* [v75] 부장 3인 — 오소리 님 지시로 조운·황충 대신 관평·장포·전위로 교체(2026-12-19 2e8780f 데이터 확정).
    에셋은 assets/adjutants/{guanping,zhangbao_jr,dianwei} */
 const ADJUTANT_SPRITE_KEY = { guanping: 'adjGuanping', zhangbao_jr: 'adjZhangbao', dianwei: 'adjDianwei' };
@@ -245,7 +256,7 @@ function applyStage(id) {
   const k = normStageId(id) || '1-1';
   ACTIVE_STAGE = k;
   STAGE_DATA = stageDefOf(k);
-  const fallback = { 5: { name: '정원지', hp: 26000 }, 10: { name: '배원소', hp: 62000 }, 15: { name: '장만성', hp: 118000 } };
+  const fallback = { 5: { name: '정원지', hp: 68000 }, 10: { name: '배원소', hp: 69000 }, 15: { name: '장만성', hp: 121000 } };   // [v90 안 C] 보스 HP
   if (!STAGE_DATA || !STAGE_DATA.bossWaves || k === '1-1') {
     BOSSES = fallback;
   } else {
@@ -263,7 +274,8 @@ function applyStage(id) {
   WAVE_INTERVAL = ((WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => w.spawnInterval) : WAVE_INTERVAL_FB).slice();
   ENEMY_HP = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => (w.hp && w.hp.code) || 1000) : ENEMY_HP_FB;
   /* [v88] 시작 스킬 1개 지급에 맞춰 초반 1~3웨이브 스폰 수·밀도를 축소한다 (1-1: 20/20/44 → 13/14/30, 0.38/0.55/0.38 → 0.46/0.64/0.44초) */
-  for (let i = 0; i < 3 && i < WAVE_COUNT.length; i++) {
+  // [v90] 1-1 폴백 값은 안 C 최종 스폰 수·간격을 직접 넣었으므로 데이터 모듈 스테이지에만 초반 축소 배율을 적용한다
+  if (WAVE_DATA) for (let i = 0; i < 3 && i < WAVE_COUNT.length; i++) {
     WAVE_COUNT[i] = Math.max(1, Math.round(WAVE_COUNT[i] * EARLY_COUNT_SCALE[i]));
     WAVE_INTERVAL[i] = +(WAVE_INTERVAL[i] * EARLY_INTERVAL_SCALE[i]).toFixed(2);
   }
@@ -276,17 +288,17 @@ const EARLY_INTERVAL_SCALE = [1.21, 1.16, 1.16];
 const EXP_NEED = [8, 20, 38, 60, 84, 108, 128, 146, 162, 176, 190, 202, 214, 226, 238, 250];
 // 웨이브별 난이도 곡선(W3~W15): 스폰 수 · 스폰 간격(초) · 일반몹 기본 HP
 // [v88] 1-1 원본(W1~W3): 20/20/44마리 · 0.38/0.55/0.38초 → applyStage에서 축소 배율 적용해 13/14/30마리 · 0.46/0.64/0.44초
-const WAVE_COUNT_FB = [20, 20, 44, 48, 31, 54, 60, 64, 70, 46, 74, 78, 78, 78, 61];
-const WAVE_INTERVAL_FB = [0.38, 0.55, 0.38, 0.36, 0.35, 0.33, 0.31, 0.29, 0.27, 0.26, 0.25, 0.24, 0.23, 0.22, 0.21];
+const WAVE_COUNT_FB = [22, 21, 23, 22, 16, 18, 17, 17, 16, 18, 18, 17, 19, 19, 18];   // [v90 안 C] 25초 예산 · 16~23마리
+const WAVE_INTERVAL_FB = [0.46, 0.64, 0.44, 0.36, 0.35, 0.33, 0.31, 0.29, 0.27, 0.26, 0.25, 0.24, 0.23, 0.22, 0.21];   // [v90] W1~W3 v88 최종 간격 고정
 // [v88] 초반 HP 소폭 상향(W1 880→920 · W2 920→940 · W3 980→1000) — 기본 공격력 220→200 하향에 맞춰 초반 긴장감 유지
-const ENEMY_HP_FB = [920, 940, 1000, 1060, 1120, 1280, 1490, 1570, 1660, 1650, 1950, 2340, 2500, 2670, 2900];
+const ENEMY_HP_FB = [917, 1388, 1516, 2021, 2510, 2713, 3376, 3912, 4031, 4317, 4840, 4975, 5301, 7328, 7516];   // [v90 안 C]
 applyStage(ACTIVE_STAGE);
 const ENTER_Y = 38;         // [v88] 124 → 38 (요청 68→38 수준) — 적 상단(e.y-e.r)이 화면 상단에 진입하자마자 피격·자동 타겟팅
 const SPAWN_Y = -20;        // [v52] 적 스폰은 화면 밖 바로 위(y=-20) 기준 — 화면에 보이자마자 진입선(ENTER_Y=38)으로 들어온다
 const GEM_VY = 65;          // 경험치 보석 하강 속도 (배경 bg_mid 92px/s의 약 70%)
 const LANE_COUNT = 5;       // 일반몹 고정 레인 수 (탕탕에이스식 수직 종스크롤 대열)
 const SHOT_OFFSET_Y = 42;   // 관우 발사 시작점 앞쪽 오프셋 (캐릭터와 발사체 겹침 방지)
-const ATTRS = ['뇌', '화염', '냉기', '바람', '물리'];
+const ATTRS = ['물', '불', '독성', '바람', '낙뢰'];   // [v90] 5대 속성 랜덤
 /* [v59] 적 공격·보스·밸런스 상수 */
 const DIAG_A = 0.5;                         // 적 고정 대각선 각도(수직에서 ±약 28.6°)
 const BOSS_Y_MIN = 140, BOSS_Y_MAX = 240;   // 보스 상단 고정 구역(y 140~240px)
@@ -406,9 +418,9 @@ const SPRITE_SRC = {
   adjDianweiW2:   './assets/adjutants/dianwei/walk2.webp',
   adjDianweiAtk:  './assets/adjutants/dianwei/attack.webp',
   /* [v75] 속성 유물 3종(태평요술서·화공서·백우선) — 보류 유물 아이콘 */
-  relicTaiping:  './assets/weapons/relic_taiping.webp?v=89',
-  relicHwagong:  './assets/weapons/relic_hwagong.webp?v=89',
-  relicBaeguseon:'./assets/weapons/relic_baeguseon.webp?v=89',
+  relicTaiping:  './assets/weapons/relic_taiping.webp?v=90',
+  relicHwagong:  './assets/weapons/relic_hwagong.webp?v=90',
+  relicBaeguseon:'./assets/weapons/relic_baeguseon.webp?v=90',
   bgFar:        './assets/parallax/bg_far.webp',
   bgMid:        './assets/parallax/bg_mid.webp',
   bgNear:       './assets/parallax/bg_near.webp',
@@ -1620,7 +1632,7 @@ function triggerJuice(hitstopSec, shakePx, vibMs) {
 function newGame() {
   S = {
     t: 0, wave: 0, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0, hitTaken: 0, bossKills: [],
-    hitstop: 0, shake: 0, firstLvAt: null, bossAI: null, burnZones: [],
+    hitstop: 0, shake: 0, firstLvAt: null, bossAI: null, burnZones: [], poisonZones: [], relics: {}, forceAttr: null,
     variants: {}, supports: [], enemies: [], bullets: [], ebullets: [], ebursts: [], gems: [], trails: [], volleys: [], shocks: [],
     floats: [], particles: [], rings: [], vfx: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0, spawnIdx: 0, rowSpeed: 0, rowPlan: null, atkCd: 0,
     player: { x: W / 2, y: H * .62, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .62, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0, atkPose: 0, walkT: 0, recoil: 0 }
@@ -1671,7 +1683,7 @@ function showMission() {
 }
 
 function startWave(n) {
-  S.wave = n; S.spawnT = 0; S.enemies = S.enemies.filter((e) => e.boss); S.ebullets = []; S.ebursts = []; S.spawnIdx = 0; S.rowSpeed = 0; S.rowPlan = null;
+  S.wave = n; S.spawnT = 0; S.enemies = S.enemies.filter((e) => e.boss); S.ebullets = []; S.ebursts = []; S.spawnIdx = 0; S.rowSpeed = 0; S.rowPlan = null; S.poisonZones = [];
   const boss = BOSSES[n];
   if (boss) {
     // [v59] 보스는 화면 상단 고정 구역(y 140~240px)에서만 이동·공격 — 플레이어를 추격하지 않는다
@@ -1680,7 +1692,7 @@ function startWave(n) {
     const bname = QA_BOSS_NAME[QA_BOSS] || boss.name;
     S.boss = {
       x: W / 2, y: 190, r: 30, hp: boss.hp, maxhp: boss.hp, name: bname,
-      boss: true, speed: n === 15 ? 46 : 36, weak: ['뇌', '화염', '냉기'][Math.max(0, Math.min(2, n / 5 - 1))], t: 0, seed: Math.random() * 9,
+      boss: true, speed: n === 15 ? 46 : 36, weak: ['낙뢰', '불', '물'][Math.max(0, Math.min(2, n / 5 - 1))], t: 0, seed: Math.random() * 9,
       wind: 0, windMax: 0, pattern: null, aimA: Math.PI / 2, cd: 2.0, bossAlt: false, phase: 1, phaseName: '',
       walkT: rnd(0, 2), fireKick: 0, dash: 0, vx: 0, vy: 0,
       ringN: n >= 15 ? 14 : n >= 10 ? 12 : 10, ringOff: Math.random() * Math.PI * 2
@@ -1952,7 +1964,7 @@ function hurtMul(attr) {
   const g = GENERALS[heroIdx].passive;
   let m = 1;
   if (g === 'atk' && attr && attr === currentWeak()) m *= 1.2;
-  if (g === 'fire' && attr === '화염') m *= 1.2;
+  if (g === 'fire' && attr === '불') m *= 1.2;
   return m;
 }
 /* ========== [D51] 주무기 누적 중첩 엔진 ==========
@@ -1968,8 +1980,8 @@ function hurtMul(attr) {
 function vstack(id) { return (S && S.variants && S.variants[id]) || 0; }
 function attackInterval() {
   const ui = vstack('uicheon');
-  // 의천검 공속 완화: 중첩당 0.82배, 최소 0.14초 (연사 폭주 방지)
-  return Math.max(0.14, 0.46 * Math.pow(0.82, ui));
+  // [v90 안 C] 의천검 공속 완화: 중첩당 0.87배, 최소 0.20초 (연사 폭주 방지)
+  return Math.max(0.20, 0.46 * Math.pow(0.87, ui));
 }
 let _wallSide = 1;
 const DIAG_OFFS_1 = [-Math.PI / 6, Math.PI / 6];   // [v58] 삼첨도 1중첩 ±30° (상수 재사용)
@@ -2002,14 +2014,18 @@ function fireVolley() {
   const bursts = 1 + vstack('bangcheon');  // 방천화극: 연속 발사 횟수
   // 다중 발사·중첩 보정: 1발당 데미지 비율을 낮춰 전체 화력이 완만하게만 오르게 한다
   const lineMul = 1 / Math.sqrt(nLines);
-  const diagMul = 0.62;
-  const burstMul = 1 / (1 + 0.35 * (bursts - 1));
-  const dmg = (200 + totalStacks * 20) * hurtMul(base.attr) * burstMul;   // [v88] 기본 공격력 220→200 · 중첩당 22→20 (레벨업 가속·초반 몰이 축소에 맞춘 소폭 하향)
+  const diagMul = 0.50;   // [v90 안 C] 삼첨도 사선 0.62→0.50
+  const burstMul = 1 / (1 + 0.45 * (bursts - 1));   // [v90 안 C] 방천화극 0.35→0.45
+  /* [v90] 5대 속성 · 속성 유물(태평요술서·화공서·백우선): 속성 부여 + 해당 속성 피해 강화(중첩당 +15%) */
+  const atkAttr = (S.forceAttr && ATTR_META[S.forceAttr]) ? S.forceAttr : base.attr;
+  const dmg = (200 + totalStacks * 12) * hurtMul(atkAttr) * relicMul(atkAttr) * burstMul;   // [v90 안 C] 중첩당 20→12
   const jp = vstack('jangpal');            // 장팔사모: 도탄
   const cg = vstack('cheonggang');         // 청강검: 관통
   const cs = vstack('chilseong');          // 칠성보도: 벽 반사
   const shock = vstack('cheongryong');     // 청룡언월도: 충격 파동
   const ui = vstack('uicheon');            // 의천검: 신속 연타
+  const dk = vstack('dokangae');           // [v90] 독안개: 명중 지점 독 장판
+  const poisonBounce = jp > 0 || (base.kind === 'bounce' && atkAttr === '독성');   // [v90] 장팔사모(독성) 도탄 중독
   const baseBounce = base.kind === 'bounce' ? 2 : 0;
   // [v58] 삼첨도 사선 각도는 상수 배열 DIAG_OFFS_1/2 재사용 (매 발사 배열 할당 제거)
   const perp = aim + Math.PI / 2;
@@ -2020,7 +2036,7 @@ function fireVolley() {
     if (made >= maxVolleyBullets) return;
     const b = Object.assign({
       x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 6, dmg: dmg * (mul === undefined ? 1 : mul),
-      attr: base.attr, kind: base.kind, t: 0, rot: Math.random() * 6,
+      attr: atkAttr, kind: base.kind, t: 0, rot: Math.random() * 6, dokangae: dk, poisonBounce, jangpal: jp,
       pierceLeft: cg, pierceMax: cg,
       bounce: baseBounce + jp, bounceMax: baseBounce + jp,
       wallBounce: cs > 0 ? cs * 2 + ((baseBounce + jp) > 0 ? 1 : 0) : 0, wallMax: cs > 0 ? cs * 2 + ((baseBounce + jp) > 0 ? 1 : 0) : 0,   // [v88] 벽 반사+도탄 연동 시 벽 반사 1회 추가
@@ -2061,9 +2077,9 @@ function fireVolley() {
   if (sam >= 1) { fireLine(aim + DIAG_OFFS_1[0], ox, oy, diagMul); fireLine(aim + DIAG_OFFS_1[1], ox, oy, diagMul); }
   if (sam >= 2) { fireLine(aim + DIAG_OFFS_2[0], ox, oy, diagMul); fireLine(aim + DIAG_OFFS_2[1], ox, oy, diagMul); }
   // 발사 연출
-  spawnMuzzleFx(ox, oy, aim, base.attr);
+  spawnMuzzleFx(ox, oy, aim, atkAttr);
   if (base.kind === 'trail') S.trails.push({ x: ox, y: oy, r: 28, t: 1.4, dmg: dmg * 0.55, attr: base.attr });
-  if (ui >= 2) spawnMuzzleFx(ox + rnd(-5, 5), oy + rnd(-5, 5), aim, '화염');   // 의천검 중첩: 연속 사출 잔불
+  if (ui >= 2) spawnMuzzleFx(ox + rnd(-5, 5), oy + rnd(-5, 5), aim, '불');   // 의천검 중첩: 연속 사출 잔불
   if (S.bullets.length > 96) S.bullets.splice(0, S.bullets.length - 96);
 }
 
@@ -2137,9 +2153,9 @@ function applyCard(c) {
 
 /* ---------- 레벨업 3택 카드 [v89] — 13385·13387 레퍼런스: 다크 카드·육각 크림 아트·3단계 다이아몬드·핵심 수치 강조 ---------- */
 const ATTR_CARD = {
-  '물리': ['물리', 'phys'], '화염': ['화염', 'fire'], '바람': ['바람', 'wind'],
-  '냉기': ['냉기', 'ice'], '뇌': ['번개', 'thunder'],
-  '자연': ['자연', 'nature'], '지략': ['지략', 'wis'], '진법': ['진법', 'paljin'], '자석': ['자석', 'magnet']
+  '바람': ['바람', 'wind'], '불': ['불', 'fire'], '물': ['물', 'water'],
+  '독성': ['독성', 'poison'], '낙뢰': ['낙뢰', 'thunder'],
+  '물리': ['물리', 'phys'], '자연': ['자연', 'nature'], '지략': ['지략', 'wis'], '진법': ['진법', 'paljin'], '자석': ['자석', 'magnet']
 };
 function richCardDesc(str) {
   let h = String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2273,34 +2289,56 @@ function showLevelUp() {
    · 가운데 3×3: 현재 출격 장수 카툰 일러스트 + 광선/별 배경
    · 하단 노랑 3D 버튼 "보급 받기!"
    ========================================================= */
-const SUP_RING = [0, 1, 2, 3, 4, 9, 14, 19, 24, 23, 22, 21, 20, 15, 10, 5];   // 5×5 바깥 둘레 16칸(시계 방향)
+const SUP_LAYOUT = [
+  { r: 1, c: 1, id: 'jaung' }, { r: 1, c: 2, id: 'bangcheon' }, { r: 1, c: 3, id: 'samcheom' }, { r: 1, c: 4, id: 'cheonggang' },
+  { r: 2, c: 4, id: 'chilseong' }, { r: 3, c: 4, id: 'uicheon' }, { r: 4, c: 4, id: 'dokangae' }, { r: 4, c: 3, id: 'jangpal' },
+  { r: 4, c: 2, id: 'cheongryong' }, { r: 4, c: 1, id: 'taiping' }, { r: 3, c: 1, id: 'hwagong' }, { r: 2, c: 1, id: 'baeguseon' }
+];   // [v90] 4×4 외곽 12칸 시계 방향(좌상단 시작) — 속성 바람3/불3/물2/독성2/낙뢰2
+function relicMul(attr) {
+  let m = 1;
+  if (S && S.relics) for (const r of RELICS) if (r.attr === attr && S.relics[r.id]) m *= 1 + 0.15 * Math.min(r.max, S.relics[r.id]);
+  return m;
+}
+function supplyEntry(def, kind) {
+  const relic = kind === 'relic';
+  const cur = relic ? (S.relics[def.id] || 0) : (S.variants[def.id] || 0);
+  return { kind, def, label: def.name, icon: def.icon, img: true, tone: relic ? 'purple' : def.tone, weight: cur > 0 ? (relic ? 3 : 4) : 1, owned: cur > 0 && cur < def.max };
+}
 function supplyPool() {
   const hero = GENERALS[heroIdx].name;
   const owned = [], fresh = [];
   for (const v of VARIANTS) {
     if (v.excl.includes(hero)) continue;
     const cur = S.variants[v.id] || 0;
-    if (cur > 0 && cur < v.max) owned.push({ kind: 'variant', def: v, label: v.name, icon: v.icon, img: true, tone: v.tone, weight: 4, owned: true });
-    else if (cur === 0 && variantCount() < VARIANT_MAX_SLOTS) fresh.push({ kind: 'variant', def: v, label: v.name, icon: v.icon, img: true, tone: v.tone, weight: 1, owned: false });
+    if (cur > 0 && cur < v.max) owned.push(supplyEntry(v, 'variant'));
+    else if (cur === 0 && variantCount() < VARIANT_MAX_SLOTS) fresh.push(supplyEntry(v, 'variant'));
+  }
+  /* [v90] 속성 유물 3종(태평요술서·화공서·백우선)도 보급 풀에 포함 */
+  for (const r of RELICS) {
+    const cur = S.relics[r.id] || 0;
+    if (cur > 0 && cur < r.max) owned.push(supplyEntry(r, 'relic'));
+    else if (cur === 0) fresh.push(supplyEntry(r, 'relic'));
   }
   const pool = owned.concat(fresh);
-  if (!pool.length) {
-    /* 모든 스킬이 만렙이거나 슬롯이 꽉 찼을 때도 금화 같은 잡보상 없이 보유 스킬만 보여 준다 */
-    for (const v of VARIANTS) {
-      if (v.excl.includes(hero)) continue;
-      if ((S.variants[v.id] || 0) > 0) pool.push({ kind: 'variant', def: v, label: v.name, icon: v.icon, img: true, tone: v.tone, weight: 1, owned: true });
-    }
+  if (!pool.length) {   /* 모든 스킬이 만렙이거나 슬롯이 꽉 찼을 때도 금화 같은 잡보상 없이 보유 스킬만 보여 준다 */
+    for (const v of VARIANTS) if (!v.excl.includes(hero) && (S.variants[v.id] || 0) > 0) pool.push(supplyEntry(v, 'variant'));
   }
   if (!pool.length) {
-    for (const v of VARIANTS) {
-      if (v.excl.includes(hero)) continue;
-      pool.push({ kind: 'variant', def: v, label: v.name, icon: v.icon, img: true, tone: v.tone, weight: 1, owned: false });
-    }
+    for (const v of VARIANTS) if (!v.excl.includes(hero)) pool.push(supplyEntry(v, 'variant'));
   }
   return pool;
 }
+/* 12칸 고정 배정 — 장수별 제외 규칙: 관우=청룡언월도 → (4,2) 태평요술서 / 장비·마초·조인=장팔사모 → (4,3) 독안개 */
+function supplyCellItem(id, hero) {
+  if (hero === '관우' && id === 'cheongryong') id = 'taiping';
+  if (['장비', '마초', '조인'].includes(hero) && id === 'jangpal') id = 'dokangae';
+  const v = VARIANT_MAP[id];
+  if (v) return { kind: 'variant', def: v, label: v.name, icon: v.icon, attr: v.attr };
+  const r = RELIC_MAP[id];
+  return { kind: 'relic', def: r, label: r.name, icon: r.icon, attr: r.attr };
+}
 function buildSupplyCells(pool, max) {
-  const limit = max || 16;
+  const limit = max || 12;
   const cells = [], used = new Set();
   const takeDistinct = (arr) => {
     const a = arr.slice();
@@ -2330,14 +2368,15 @@ function pickSupplyReward(pool) {
 function openRoulette() {
   S.state = 'roulette';
   const gridEl = $('#wheelGrid');
+  const hero = GENERALS[heroIdx].name;
   const pool = supplyPool();
-  const picked = buildSupplyCells(pool, 16);
+  const picked = SUP_LAYOUT.map((c) => supplyCellItem(c.id, hero));
   let html = '';
-  for (let r = 0; r < 16; r++) {
-    const cell = SUP_RING[r];
-    const row = Math.floor(cell / 5) + 1, col = (cell % 5) + 1;
-    const it = picked[r];
-    html += `<div class="wcell" data-cell data-ring="${r}" style="grid-row:${row};grid-column:${col}" aria-label="${it.label}"><div class="wcellHex"><img src="${it.icon}" alt="${it.label}"></div></div>`;
+  for (let i = 0; i < SUP_LAYOUT.length; i++) {
+    const { r, c } = SUP_LAYOUT[i];
+    const it = picked[i];
+    const am = ATTR_META[it.attr] || { cls: 'wind', main: '#58d68d', dark: '#1e8449', glyph: '풍' };
+    html += `<div class="wcell attr-${am.cls}" data-cell data-ring="${i}" style="grid-row:${r};grid-column:${c};--ac:${am.main};--acd:${am.dark}" aria-label="${it.label}"><div class="wcellHex"><img src="${it.icon}" alt="${it.label}"></div><span class="wcellBadge ${am.cls}">${am.glyph}</span></div>`;
   }
   const g = GENERALS[heroIdx];
   html += `<div class="dial supArt">
@@ -2359,7 +2398,7 @@ function closeRoulette() {
 function spinRoulette(picked, pool, btn) {
   btn.disabled = true;
   const cells = $$('[data-cell]', $('#wheelGrid'));
-  const n = cells.length || 16;
+  const n = cells.length || 12;
   const total = 30 + Math.floor(Math.random() * 14);
   let step = 0;
   const tick = () => {
@@ -2386,9 +2425,19 @@ function spinRoulette(picked, pool, btn) {
   }
 }
 
-/* 룰렛 보상 지급 — 오직 스킬(변형 무기)만. 보유 스킬은 중첩 강화, 신규는 1중첩 획득 */
+/* [v90] 보급 보상 지급 — 변형 보물(보유 시 중첩 강화)·속성 유물(속성 부여 + 피해 강화, 최대 3중첩) */
 function awardItem(it) {
   const v = it.def;
+  if (it.kind === 'relic') {
+    const cur = S.relics[v.id] || 0;
+    if (cur < v.max) {
+      S.relics[v.id] = cur + 1;
+      S.forceAttr = v.attr;   // [v90] 속성 부여 — 내 공격 속성을 유물 속성으로 바꾼다
+      syncHUD();
+      return v.name + (cur > 0 ? ' 강화 ' + (cur + 1) : '');
+    }
+    return v.name + ' 최대';
+  }
   const cur = S.variants[v.id] || 0;
   if (cur > 0) {
     if (cur < v.max) { S.variants[v.id] = cur + 1; renderSlots(); syncHUD(); return v.name + ' 중첩 ' + (cur + 1); }
@@ -2588,11 +2637,39 @@ function update(dt) {
     for (const e of S.enemies) if (targetable(e) && Math.hypot(e.x - tr.x, e.y - tr.y) < e.r + tr.r) e.hp -= tr.dmg * dt;
   }
   pruneArr(S.trails, (t) => t.t > 0);
+  /* [v90] 독안개 장판(S.poisonZones) — 0.5초마다 범위 내 적에게 독 피해, 보스에게도 적용 */
+  if (S.poisonZones && S.poisonZones.length) {
+    for (const z of S.poisonZones) {
+      z.t -= dt;
+      z.tick -= dt;
+      if (z.tick <= 0) {
+        z.tick += 0.5;
+        for (const e of S.enemies) {
+          if (!targetable(e)) continue;
+          if (Math.hypot(e.x - z.x, e.y - z.y) > z.r + e.r * 0.6) continue;
+          e.hp -= z.dmg; e.hitFlash = Math.max(e.hitFlash || 0, 0.5);
+          addFloat(e.x + rnd(-8, 8), e.y - e.r - 6, '-' + Math.round(z.dmg), '#b98cff');
+        }
+      }
+    }
+    pruneArr(S.poisonZones, (z) => z.t > 0);
+  }
   // 적
   for (const e of S.enemies) {
     e.t += edt;
     e.hitT = Math.max(0, (e.hitT || 0) - edt * 5);
     e.hitFlash = Math.max(0, (e.hitFlash || 0) - edt * 9);
+    /* [v90] 독성 도트(장팔사모 도탄 중독 등) — 0.5초 틱, 보라색 피해 숫자(#b98cff) */
+    if (e.poisonT > 0) {
+      e.poisonT -= edt;
+      e.poisonTickT = (e.poisonTickT || 0) - edt;
+      if (e.poisonTickT <= 0) {
+        e.poisonTickT += 0.5;
+        const pd = e.poisonTickDmg || 0;
+        if (pd > 0) { e.hp -= pd; e.hitFlash = Math.max(e.hitFlash, 0.5); addFloat(e.x + rnd(-8, 8), e.y - e.r - 8, '-' + Math.round(pd), '#b98cff'); }
+      }
+      if (e.poisonT <= 0) { e.poisonT = 0; e.poisonTickDmg = 0; }
+    }
     e.fireKick = Math.max(0, (e.fireKick || 0) - edt * 4.2);   // [v70] 발사 반동(0.24초)
     if (e.push) { e.y += e.push * edt; e.push *= 0.92; }
     // [v52] 발사 전 예고(텔레그래프) 중에는 멈춰서 발사한다 — 예고를 보고 피할 틈을 준다
@@ -2752,6 +2829,8 @@ function update(dt) {
       if (GENERALS[heroIdx].passive === 'knock') e.push = 60;
       // [D51 청룡언월도] 적 명중 시 주변 범위 폭발 파동 추가
       if (b.shock > 0) spawnShockwave(e.x, e.y, b.shock, b.dmg, b.attr);
+      if (b.dokangae > 0) spawnPoisonZone(e.x, e.y, b.dmg, b.dokangae);   // [v90] 독안개 장판
+      if (b.poisonBounce) applyPoison(e, b.dmg);                          // [v90] 장팔사모(독성) 도탄 중독
       if (!b.hitSet) b.hitSet = new Set();
       b.hitSet.add(e);
       // [v88] 장팔사모/장비 기본 도탄 — 바로 옆 가장 가까운 안 맞은 적을 향해 정확히 꺾는다
@@ -2880,7 +2959,7 @@ function addParticle(pt) {
   S.particles.push(pt);
 }
 /* ---------- 타격 파편 · 처치 터짐 이펙트 ---------- */
-const ATTR_TONES = { '뇌': '#ffe066', '화염': '#ff9a4d', '냉기': '#9fe4ff', '바람': '#9ff0c8', '물리': '#fff6d8' };
+const ATTR_TONES = { '낙뢰': '#ffe066', '불': '#ff9a4d', '물': '#9fe4ff', '바람': '#9ff0c8', '독성': '#b98cff', '물리': '#fff6d8' };
 /* ---------- 연출 스폰: 머즐 플래시 · 피격 스파크 · 폭발 ---------- */
 function spawnMuzzleFx(x, y, ang, attr) {
   const tone = ATTR_TONES[attr] || '#ffe066';
@@ -2931,13 +3010,34 @@ function spawnShockwave(x, y, stack, dmg, attr) {
   for (const e of S.enemies) {
     if (!targetable(e)) continue;
     if (Math.hypot(e.x - x, e.y - y) > r + e.r) continue;
-    const dd = dmg * (0.30 + 0.12 * stack);
+    const dd = dmg * (0.22 + 0.08 * stack);   // [v90 안 C] 청룡 파동 0.30+0.12s → 0.22+0.08s
     e.hp -= dd; e.hitT = Math.max(e.hitT || 0, 0.6); e.hitFlash = 1;
     if (!e.boss) e.y = Math.max(ENTER_Y + e.r, e.y - rnd(4, 8));
-    addFloat(e.x, e.y - e.r - 14, '-' + Math.round(dd), '#9ff0c8');
+    addFloat(e.x, e.y - e.r - 14, '-' + Math.round(dd), '#ffe066');
   }
-  if (!dup) spawnHitFx(x, y, 20, '뇌', 0, true, false);
+  if (!dup) spawnHitFx(x, y, 20, '낙뢰', 0, true, false);
   triggerJuice(0, 0, 0);
+}
+/* [v90] 독성 — 장팔사모 도탄 중독(3.0초, 0.5초 틱당 b.dmg×15%, 총 90%) · 독안개 장판(3.5초, 반경 62, 0.5초 틱당 b.dmg×10%, 총 70%) */
+function applyPoison(e, dmg) {
+  if (!e) return;
+  const tickDmg = dmg * 0.15;
+  e.poisonDur = 3.0;
+  e.poisonT = 3.0;
+  e.poisonTickT = 0.5;
+  e.poisonTickDmg = Math.max(e.poisonTickDmg || 0, tickDmg);   // 중첩 시 지속시간만 갱신(틱 피해는 큰 값 유지)
+}
+function spawnPoisonZone(x, y, dmg, stack) {
+  if (!S) return;
+  S.poisonZones = S.poisonZones || [];
+  const dur = 3.5 + (stack - 1) * 0.5;
+  const radius = 62 + (stack - 1) * 10;
+  const tickDmg = dmg * (0.10 + 0.03 * (stack - 1));   // 1중첩 0.5초당 10% × 7틱 = 70% · 2중첩 13% × 8틱
+  for (const z of S.poisonZones) {
+    if (Math.hypot(z.x - x, z.y - y) < 30) { z.x = x; z.y = y; z.r = Math.max(z.r, radius); z.t = dur; z.dur = dur; z.dmg = Math.max(z.dmg, tickDmg); return; }
+  }
+  if (S.poisonZones.length >= 16) S.poisonZones.shift();
+  S.poisonZones.push({ x, y, r: radius, t: dur, dur, tick: 0.5, dmg: tickDmg, stack });
 }
 /* [D51 칠성보도] 좌우 벽 반사 스파크 */
 function spawnWallFx(x, y) {
@@ -3530,6 +3630,22 @@ function draw() {
       ctx.globalAlpha = 0.85;
       ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(z.x, z.y, z.radius * (0.9 + 0.08 * fl), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  /* [v90] 독안개 장판 — 적 아래, 바닥 위에 보라색 안개 원을 깐다 */
+  if (S.poisonZones && S.poisonZones.length) {
+    for (const z of S.poisonZones) {
+      const pulse = 0.5 + 0.5 * Math.sin(S.t * 6 + z.x * 0.05);
+      const fade = Math.min(1, z.t / 0.4);
+      ctx.save();
+      ctx.globalAlpha = (0.26 + 0.10 * pulse) * fade;
+      ctx.fillStyle = '#8e4fd8';
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (0.94 + 0.06 * pulse), 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.85 * fade;
+      ctx.strokeStyle = '#c79bff'; ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (0.86 + 0.05 * pulse), 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
   }

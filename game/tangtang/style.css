@@ -243,8 +243,9 @@ button{font-family:inherit;color:inherit}
 }
 
 /* 좌우 장수 넘기기 화살표 — CSS 3D 목재 원형 버튼 */
+/* [v90] 390×700 같은 짧은 화면에서도 우측 퀵메뉴(설정)와 겹치지 않도록 최소 중심 높이를 k 기준으로 보장 */
 .arrow{
-  position:absolute;top:50%;transform:translateY(-50%);width:calc(84 * var(--k));height:calc(84 * var(--k));z-index:6;
+  position:absolute;top:max(50%, calc(510 * var(--k)));transform:translateY(-50%);width:calc(84 * var(--k));height:calc(84 * var(--k));z-index:6;
   display:flex;align-items:center;justify-content:center;padding:calc(17 * var(--k));border-radius:50%;cursor:pointer;
   background:linear-gradient(#a06a36 0%,#7a4a20 55%,#55300f 100%);
   border:calc(3 * var(--k)) solid var(--line);
@@ -1121,6 +1122,8 @@ button{font-family:inherit;color:inherit}
 .attrBadge.fire{background:linear-gradient(#ff7358,#c8221a)}
 .attrBadge.wind{background:linear-gradient(#7ee39a,#23945a)}
 .attrBadge.ice{background:linear-gradient(#7cd4ff,#1d78c9)}
+.attrBadge.water{background:linear-gradient(#6bbfff,#1565c0)}
+.attrBadge.poison{background:linear-gradient(#b878ff,#5b2a9e)}
 .attrBadge.thunder{background:linear-gradient(#ffe15a,#c08d0c);color:#2a1a02;text-shadow:none}
 .attrBadge.nature{background:linear-gradient(#93e06a,#3a8e2a)}
 .attrBadge.wis{background:linear-gradient(#6fd6a5,#1e8a6a)}
@@ -1146,14 +1149,21 @@ button{font-family:inherit;color:inherit}
 .wheelWrap{width:100%;display:flex;justify-content:center;flex:none;margin-top:10px}
 .wheelFrame{position:relative;width:min(344px,92vw);aspect-ratio:1;padding:12px 14px 18px;border-radius:14px;background:linear-gradient(#b7a9e8 0%,#8e7cd4 55%,#6f5cbb 100%);border:3px solid #08060e;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 5px 0 #08060e}
 .wheelFrame::before{content:'';position:absolute;inset:6px;border-radius:10px;background-image:radial-gradient(rgba(255,255,255,.28) 1.2px,transparent 1.3px);background-size:8px 8px;pointer-events:none}
-.wheelGrid{position:absolute;inset:12px 14px 20px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:4px}
-.wcell{position:relative;border-radius:7px;border:2.5px solid #08060e;background:linear-gradient(#fff3cf,#ffd98c);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(170,110,20,.35),0 2px 0 rgba(8,6,14,.55);display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:1}
-.wcell::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(60deg,rgba(180,120,30,.2) 0 1.2px,transparent 1.2px 16px),repeating-linear-gradient(-60deg,rgba(180,120,30,.2) 0 1.2px,transparent 1.2px 16px)}
+.wheelGrid{position:absolute;inset:12px 14px 20px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:5px}
+/* [v90] 4×4 보급 12칸 — 칸마다 속성 색 테두리 2.5px + 우상단 원형 속성 배지 */
+.wcell{position:relative;border-radius:8px;border:2.5px solid var(--acd,#08060e);background:linear-gradient(#fff3cf,#ffd98c);box-shadow:inset 0 0 0 2px var(--ac,#ffd98c),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(170,110,20,.35),0 2px 0 rgba(8,6,14,.55);display:flex;align-items:center;justify-content:center;overflow:visible;z-index:1}
+.wcellBadge{position:absolute;right:-4px;top:-4px;z-index:3;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:11.5px;line-height:1;color:#fff;border:2px solid #08060e;box-shadow:0 2px 0 rgba(8,6,14,.55);text-shadow:0 1px 0 rgba(0,0,0,.45)}
+.wcellBadge.water{background:linear-gradient(#6bbfff,#1565c0)}
+.wcellBadge.fire{background:linear-gradient(#ff8a5c,#c62828)}
+.wcellBadge.poison{background:linear-gradient(#b878ff,#5b2a9e)}
+.wcellBadge.wind{background:linear-gradient(#7ee3a5,#1e8449)}
+.wcellBadge.thunder{background:linear-gradient(#ffe15a,#b7791f);color:#2a1a02;text-shadow:none}
+.wcell::before{content:'';position:absolute;inset:0;border-radius:6px;background-image:repeating-linear-gradient(60deg,rgba(180,120,30,.2) 0 1.2px,transparent 1.2px 16px),repeating-linear-gradient(-60deg,rgba(180,120,30,.2) 0 1.2px,transparent 1.2px 16px)}
 .wcellHex{position:relative;width:92%;height:92%;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(#e2a233,#c98619);display:flex;align-items:center;justify-content:center}
 .wcellHex::before{content:'';position:absolute;inset:2.5px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(#fffbe8,#ffd77e)}
 .wcellHex img{position:relative;z-index:1;width:92%;height:92%;object-fit:contain;display:block}
 .wcell.lit{filter:brightness(1.15);transform:scale(1.1);box-shadow:0 0 0 3px #ffe262,0 0 14px 4px #ffd23a,0 2px 0 #08060e;z-index:3}
-.dial{position:relative;grid-row:2 / 5;grid-column:2 / 5;border-radius:10px;border:3px solid #08060e;overflow:hidden;display:flex;align-items:center;justify-content:center;z-index:1}
+.dial{position:relative;grid-row:2 / 4;grid-column:2 / 4;border-radius:10px;border:3px solid #08060e;overflow:hidden;display:flex;align-items:center;justify-content:center;z-index:1}
 .supArt{background:radial-gradient(circle at 50% 45%,#c9a8ff 0%,#7b62e6 42%,#3b2f9c 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .supRays{position:absolute;left:50%;top:50%;width:180%;height:180%;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.3) 0deg 9deg,rgba(255,255,255,0) 9deg 18deg);animation:raySpin 16s linear infinite}
 @keyframes raySpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
@@ -1273,3 +1283,17 @@ button{font-family:inherit;color:inherit}
 .cxmSection.s3 .cxmSectionTitle{background:#8a5a22}
 .cxmKeys{font-family:var(--font-body);font-size:10px;line-height:1.4;color:#6a4a22;font-weight:700;text-shadow:none;-webkit-text-stroke:0}
 .cxmFoot{flex:none;font-size:17px;line-height:1.2;padding:8px 12px}
+
+
+/* =========================================================
+   [v90] 짧은 화면(390×700 등 인앱 브라우저) 로비 반응형 높이 보정
+   · 우측 퀵메뉴 4종을 살짝 조밀하게
+   · 스테이지 리본·출진 버튼 여백을 줄여 장수 무대 높이를 확보
+   ========================================================= */
+@media (max-height: 760px){
+  .quickMenu{gap:calc(5 * var(--k))}
+  .qmIcon{width:calc(66 * var(--k));height:calc(66 * var(--k))}
+  .qmBtn b{font-size:calc(21 * var(--k))}
+  .stageRibbon{margin-bottom:calc(44 * var(--k))}
+  .lobbyActions{height:calc(126 * var(--k))}
+}

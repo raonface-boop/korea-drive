@@ -169,10 +169,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '기본', conditionId: null, achievementId: null, condition: '처음부터 출전할 수 있다', source: 'D3' },
       statBasis: { hp: 110, speed: 95, attack: 115 },
       base: {
-        weapon: '청룡언월도', weaponHanja: '靑龍偃月刀', attack: '유도 참격', attackKind: 'homing', attr: '뇌',
+        weapon: '청룡언월도', weaponHanja: '靑龍偃月刀', attack: '유도 참격', attackKind: 'homing', attr: '낙뢰',
         desc: '청룡이 적을 쫓아가는 유도 참격',
         feature: '앞으로 날린 참격이 가까운 적을 향해 휘어져 따라간다. 겨룰 적이 하나뿐이면 다음 적을 다시 찾아 날아간다. 판 안 변형 8종 가운데 청룡언월도를 뺀 7종이 이 참격에 누적된다.',
-        codeKind: 'homing', codeAttr: '뇌'
+        codeKind: 'homing', codeAttr: '낙뢰'
       },
       weaponNote: '청룡언월도는 《삼국지연의》의 무기다. 정사에는 안량을 만군 가운데서 찌르고 목을 벤 기록만 있고 칼 이름은 나오지 않는다.',
       passive: {
@@ -203,10 +203,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'stage_1-1_clear', achievementId: 'ach_stage_1_1', condition: '1-1 구간을 처음으로 마치면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 130, speed: 90, attack: 110 },
       base: {
-        weapon: '장팔사모', weaponHanja: '丈八蛇矛', attack: '도탄 창', attackKind: 'bounce', attr: '물리',
+        weapon: '장팔사모', weaponHanja: '丈八蛇矛', attack: '도탄 창', attackKind: 'bounce', attr: '독성',
         desc: '적을 맞추면 튕겨 다른 적에게 가는 도탄 창',
         feature: '앞으로 창을 날려 적을 맞히면 옆 적에게 튀어 오른다. 적이 하나뿐이면 우두머리에게 최소 1회 더 튕기도록 보정한다. 판 안 변형 8종 가운데 장팔사모를 뺀 7종이 이 창에 누적된다.',
-        codeKind: 'bounce', codeAttr: '물리'
+        codeKind: 'bounce', codeAttr: '독성'
       },
       weaponNote: '장팔사모는 《삼국지연의》의 무기다. 정사에는 그가 창을 썼다고만 전하고 장팔사모라는 이름은 나오지 않는다.',
       passive: {
@@ -237,10 +237,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'ach_part1_all', achievementId: 'ach_part1_all', condition: '1부 황건적 우두머리 8명을 모두 격파하면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 95, speed: 115, attack: 105 },
       base: {
-        weapon: '고정도', weaponHanja: '古錠刀', attack: '확률 폭발', attackKind: 'burst', attr: '화염',
+        weapon: '고정도', weaponHanja: '古錠刀', attack: '확률 폭발', attackKind: 'burst', attr: '불',
         desc: '적을 맞히면 일정 확률로 폭발한다',
         feature: '앞으로 창을 찌르듯 날려 맞은 적을 일정 확률로 폭발시켜 주변 적까지 함께 흔든다. 빠른 이동 속도로 앞을 밀고 들어가는 돌격형 기본 공격이다. 판 안 변형 8종 모두가 이 공격에 누적된다.',
-        codeKind: 'trail', codeAttr: '화염'
+        codeKind: 'trail', codeAttr: '불'
       },
       weaponNote: '고정도는 《삼국지연의》 제5회에서 아버지 손견이 들었던 칼이다. 이 작품에서는 손책의 고유 무기로 둔다.',
       passive: {
@@ -305,10 +305,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'ach_kills_1000', achievementId: 'ach_kills_1000', condition: '적을 누적으로 1,000명 격파하면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 100, speed: 110, attack: 105 },
       base: {
-        weapon: '장료지제', weaponHanja: '張遼之戟', attack: '직선 돌파 / 연타', attackKind: 'pierce', attr: '냉기',
+        weapon: '장료지제', weaponHanja: '張遼之戟', attack: '직선 돌파 / 연타', attackKind: 'pierce', attr: '물',
         desc: '곧게 뻗는 직선 돌파와 연타',
         feature: '직선으로 곧게 뻗는 돌파 창을 연달아 내보내 앞줄을 꿰뚫는다. 직선 궤적과 부딪히는 칠성보도[벽 반사]는 쓸 수 없다. 판 안 변형 8종 가운데 칠성보도를 뺀 7종이 이 공격에 누적된다.',
-        codeKind: 'laser', codeAttr: '냉기'
+        codeKind: 'laser', codeAttr: '물'
       },
       weaponNote: '장료지제는 이 작품에서 정한 고유 무기 이름이다. 정사와 연의에 장료의 특정 무기 이름은 없다.',
       passive: {
@@ -339,10 +339,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'stage_1-3_clear', achievementId: 'ach_stage_1_3', condition: '1-3 구간을 처음으로 마치면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 120, speed: 92, attack: 112 },
       base: {
-        weapon: '대부', weaponHanja: '大斧', attack: '부채꼴 베기', attackKind: 'arc', attr: '물리',
+        weapon: '대부', weaponHanja: '大斧', attack: '부채꼴 베기', attackKind: 'arc', attr: '바람',
         desc: '눈앞의 적을 부채꼴로 넓게 베어 낸다',
         feature: '눈앞의 적을 부채꼴로 넓게 베어 낸다. 근접 공격이라 날아가는 투사체 변형이 맞지 않아 칠성보도를 뺐고, 유도는 풀에 없다. 판 안 변형 8종 가운데 칠성보도를 뺀 7종이 이 베기에 누적된다.',
-        codeKind: 'boomerang', codeAttr: '물리'
+        codeKind: 'boomerang', codeAttr: '바람'
       },
       weaponNote: '대부는 《삼국지연의》에서 서황이 휘두른 큰 도끼다. 정사에 무기 이름은 없다.',
       passive: {
@@ -373,10 +373,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'stage_2-2_clear', achievementId: 'ach_stage_2_2', condition: '2-2 구간을 처음으로 마치면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 115, speed: 108, attack: 114 },
       base: {
-        weapon: '용담창', weaponHanja: '龍膽槍', attack: '관통 창', attackKind: 'laser', attr: '냉기',
+        weapon: '용담창', weaponHanja: '龍膽槍', attack: '관통 창', attackKind: 'laser', attr: '물',
         desc: '곧게 뻗는 창으로 앞줄을 꿰뚫는다',
         feature: '곧게 뻗는 창을 날려 앞줄의 적을 꿰뚫는다. 직선 궤적과 부딪히는 칠성보도[벽 반사]는 쓸 수 없다. 판 안 변형 8종 가운데 칠성보도를 뺀 7종이 이 창에 누적된다.',
-        codeKind: 'laser', codeAttr: '냉기'
+        codeKind: 'laser', codeAttr: '물'
       },
       weaponNote: '용담창은 《삼국지연의》와 민간 전승에서 조운에게 붙은 창 이름이다. 정사에는 무기 이름이 나오지 않는다.',
       passive: {
@@ -441,10 +441,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'stage_3-2_clear', achievementId: 'ach_stage_3_2', condition: '3-2 구간을 처음으로 마치면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 118, speed: 106, attack: 116 },
       base: {
-        weapon: '호담창', weaponHanja: '虎膽槍', attack: '도탄 장창', attackKind: 'bounce', attr: '물리',
+        weapon: '호담창', weaponHanja: '虎膽槍', attack: '도탄 장창', attackKind: 'bounce', attr: '낙뢰',
         desc: '적을 맞히면 튕겨 다른 적에게 가는 장창',
         feature: '앞으로 장창을 날려 적을 맞히면 옆 적에게 튀어 오른다. 적이 하나뿐이면 우두머리에게 최소 1회 더 튕기도록 보정한다. 판 안 변형 8종 가운데 장팔사모를 뺀 7종이 이 창에 누적된다.',
-        codeKind: 'bounce', codeAttr: '물리'
+        codeKind: 'bounce', codeAttr: '낙뢰'
       },
       weaponNote: '호담창은 후대 전승에서 마초에게 붙은 창 이름이다. 정사에는 특정 무기 이름이 없다.',
       passive: {
@@ -475,10 +475,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'kills_total_2000', achievementId: 'ach_kills_2000', condition: '적을 누적으로 2,000명 격파하면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 112, speed: 104, attack: 115 },
       base: {
-        weapon: '파군도', weaponHanja: '破軍刀', attack: '추격 칼날', attackKind: 'homing', attr: '뇌',
+        weapon: '파군도', weaponHanja: '破軍刀', attack: '추격 칼날', attackKind: 'homing', attr: '낙뢰',
         desc: '번개처럼 적을 쫓아가는 칼날',
         feature: '앞으로 날린 칼날이 가까운 적을 향해 번개처럼 휘어져 따라간다. 겨룰 적이 하나뿐이면 다음 적을 다시 찾아 날아간다. 판 안 변형 8종 가운데 청룡언월도를 뺀 7종이 이 칼날에 누적된다.',
-        codeKind: 'homing', codeAttr: '뇌'
+        codeKind: 'homing', codeAttr: '낙뢰'
       },
       weaponNote: '파군도는 이 작품에서 정한 고유 무기 이름이다. 정사와 연의에 위연의 특정 무기 이름은 없다.',
       passive: {
@@ -509,10 +509,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'boss_kills_20', achievementId: 'ach_boss_20', condition: '우두머리를 누적으로 20명 격파하면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 92, speed: 102, attack: 114 },
       base: {
-        weapon: '화운선', weaponHanja: '火雲扇', attack: '화공 불길', attackKind: 'trail', attr: '화염',
+        weapon: '화운선', weaponHanja: '火雲扇', attack: '화공 불길', attackKind: 'trail', attr: '불',
         desc: '지나간 자리에 불길이 남는다',
         feature: '앞으로 불길을 날려 지나간 길에 불꽃을 남긴다. 적이 지나는 길에 닿으면 불길이 옮겨 붙는다. 판 안 변형 8종 모두가 이 불길에 누적된다.',
-        codeKind: 'trail', codeAttr: '화염'
+        codeKind: 'trail', codeAttr: '불'
       },
       weaponNote: '화운선은 이 작품에서 정한 고유 무기 이름이다. 정사와 연의에 주유의 특정 무기 이름은 없다.',
       passive: {
@@ -543,10 +543,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'no_hit_3', achievementId: 'ach_nohit_3', condition: '공격을 한 번도 맞지 않고 세 구간을 마치면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 88, speed: 108, attack: 110 },
       base: {
-        weapon: '화공검', weaponHanja: '火攻劍', attack: '불길 연쇄', attackKind: 'trail', attr: '화염',
+        weapon: '화공검', weaponHanja: '火攻劍', attack: '불길 연쇄', attackKind: 'trail', attr: '불',
         desc: '지나간 자리에 불길이 남는다',
         feature: '앞으로 불길을 날려 지나간 길에 불꽃을 남긴다. 불길은 연이어 번져 여러 적을 함께 태운다. 판 안 변형 8종 모두가 이 불길에 누적된다.',
-        codeKind: 'trail', codeAttr: '화염'
+        codeKind: 'trail', codeAttr: '불'
       },
       weaponNote: '화공검은 이 작품에서 정한 고유 무기 이름이다. 정사와 연의에 육손의 특정 무기 이름은 없다.',
       passive: {
@@ -577,10 +577,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'codex_entries_20', achievementId: 'ach_codex_20', condition: '도감에 스무 항목을 등록하면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 108, speed: 100, attack: 108 },
       base: {
-        weapon: '설랑도', weaponHanja: '雪浪刀', attack: '회전 도', attackKind: 'boomerang', attr: '냉기',
+        weapon: '설랑도', weaponHanja: '雪浪刀', attack: '회전 도', attackKind: 'boomerang', attr: '물',
         desc: '돌아오는 큰 칼',
         feature: '앞으로 큰 칼을 던져 베어 낸 뒤 손으로 돌아온다. 돌아오는 길에도 적을 벤다. 판 안 변형 8종 가운데 칠성보도를 뺀 7종이 이 칼에 누적된다.',
-        codeKind: 'boomerang', codeAttr: '냉기'
+        codeKind: 'boomerang', codeAttr: '물'
       },
       weaponNote: '설랑도는 이 작품에서 정한 고유 무기 이름이다. 정사와 연의에 여몽의 특정 무기 이름은 없다.',
       passive: {
@@ -611,10 +611,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'stage_clear_10', achievementId: 'ach_clear_10', condition: '아무 구간이나 열 번 마치면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 110, speed: 112, attack: 112 },
       base: {
-        weapon: '금범도', weaponHanja: '錦帆刀', attack: '추격 곡도', attackKind: 'homing', attr: '물리',
+        weapon: '금범도', weaponHanja: '錦帆刀', attack: '추격 곡도', attackKind: 'homing', attr: '물',
         desc: '적을 쫓아가는 곡도',
         feature: '앞으로 날린 곡도가 가까운 적을 향해 휘어져 따라간다. 겨룰 적이 하나뿐이면 다음 적을 다시 찾아 날아간다. 판 안 변형 8종 가운데 청룡언월도를 뺀 7종이 이 곡도에 누적된다.',
-        codeKind: 'homing', codeAttr: '물리'
+        codeKind: 'homing', codeAttr: '물'
       },
       weaponNote: '금범도는 이 작품에서 정한 고유 무기 이름이다. 정사와 연의에 감녕의 특정 무기 이름은 없다.',
       passive: {
@@ -645,10 +645,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'unique_upgrade_5', achievementId: 'ach_upgrade_5', condition: '고유 공격을 5단계까지 올리면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 128, speed: 94, attack: 112 },
       base: {
-        weapon: '노호도', weaponHanja: '怒虎刀', attack: '회전 대도', attackKind: 'boomerang', attr: '물리',
+        weapon: '노호도', weaponHanja: '怒虎刀', attack: '회전 대도', attackKind: 'boomerang', attr: '불',
         desc: '돌아오는 큰 칼',
         feature: '앞으로 큰 칼을 던져 베어 낸 뒤 손으로 돌아온다. 돌아오는 길에도 적을 벤다. 판 안 변형 8종 가운데 칠성보도를 뺀 7종이 이 칼에 누적된다.',
-        codeKind: 'boomerang', codeAttr: '물리'
+        codeKind: 'boomerang', codeAttr: '불'
       },
       weaponNote: '노호도는 이 작품에서 정한 고유 무기 이름이다. 정사와 연의에 하후돈의 특정 무기 이름은 없다.',
       passive: {
@@ -713,10 +713,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'jade_chest_20', achievementId: 'ach_jade_chest_20', condition: '비취 상자를 20회 개봉하면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 104, speed: 106, attack: 110 },
       base: {
-        weapon: '철기창', weaponHanja: '鐵騎槍', attack: '직선 돌파', attackKind: 'laser', attr: '냉기',
+        weapon: '철기창', weaponHanja: '鐵騎槍', attack: '직선 돌파', attackKind: 'laser', attr: '물',
         desc: '곧게 뻗는 창으로 앞줄을 꿰뚫는다',
         feature: '곧게 뻗는 창을 날려 앞줄의 적을 꿰뚫는다. 직선 궤적과 부딪히는 칠성보도[벽 반사]는 쓸 수 없다. 판 안 변형 8종 가운데 칠성보도를 뺀 7종이 이 창에 누적된다.',
-        codeKind: 'laser', codeAttr: '냉기'
+        codeKind: 'laser', codeAttr: '물'
       },
       weaponNote: '철기창은 이 작품에서 정한 고유 무기 이름이다. 정사와 연의에 장합의 특정 무기 이름은 없다.',
       passive: {
@@ -747,10 +747,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       unlock: { type: '진행 보상', conditionId: 'generals_unlocked_12', achievementId: 'ach_generals_12', condition: '장수 12명을 해금하면 받는다', source: 'D50 (진행 보상 해금) · 조건은 [제안]' },
       statBasis: { hp: 125, speed: 92, attack: 110 },
       base: {
-        weapon: '철벽도', weaponHanja: '鐵壁刀', attack: '도탄 대도', attackKind: 'bounce', attr: '물리',
+        weapon: '철벽도', weaponHanja: '鐵壁刀', attack: '도탄 대도', attackKind: 'bounce', attr: '물',
         desc: '적을 맞히면 튕겨 다른 적에게 가는 큰 칼',
         feature: '앞으로 큰 칼을 날려 적을 맞히면 옆 적에게 튀어 오른다. 적이 하나뿐이면 우두머리에게 최소 1회 더 튕기도록 보정한다. 판 안 변형 8종 가운데 장팔사모를 뺀 7종이 이 칼에 누적된다.',
-        codeKind: 'bounce', codeAttr: '물리'
+        codeKind: 'bounce', codeAttr: '물'
       },
       weaponNote: '철벽도는 이 작품에서 정한 고유 무기 이름이다. 정사와 연의에 조인의 특정 무기 이름은 없다.',
       passive: {

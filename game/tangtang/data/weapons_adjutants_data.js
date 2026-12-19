@@ -85,25 +85,25 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
      1. 장수별 기본 공격 형태 — game.js GENERALS[].base.kind [코드]
      --------------------------------------------------------- */
   var GENERAL_BASE = {
-    '관우': { kind: 'homing',    kindName: '유도 참격',       weapon: '청룡언월도', attr: '뇌',   pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 8,  excludedIds: ['cheongryong'], excludedNames: ['청룡언월도'], note: '기본 공격이 이미 유도 참격이라 유도 변형은 풀에 없고, 기본 무기와 겹치는 청룡언월도[충격 파동]를 뺀다.' },
-    '장비': { kind: 'bounce',    kindName: '도탄 창',         weapon: '장팔사모',   attr: '물리', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 2, radius: 8,  excludedIds: ['jangpal'],     excludedNames: ['장팔사모'],   note: '기본 공격이 이미 도탄 창(기본 튕김 2회)이라 장팔사모[도탄]를 뺀다.' },
-    '손책': { kind: 'trail',     kindName: '확률 폭발',       weapon: '고정도',     attr: '화염', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 7,  excludedIds: [],              excludedNames: [],             note: '변형 8종에서 빼는 것은 없다.' },
-    '태사자': { kind: 'fan',     kindName: '여러 발 발사',     weapon: '활',         attr: '바람', pellets: 7, pelletMul: 0.55, basePierce: 0, baseBounce: 0, radius: 6,  excludedIds: [],              excludedNames: [],             note: '변형 8종에서 빼는 것은 없다. 기본 7갈래 발사와 방천화극 연사는 합산 상한을 넘기지 못한다.' },
-    '장료': { kind: 'laser',     kindName: '직선 돌파/연타', weapon: '장료지제',   attr: '냉기', pellets: 1, pelletMul: 1,    basePierce: 2, baseBounce: 0, radius: 9,  excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '직선 돌파 궤적과 벽 반사가 충돌해 칠성보도[벽 반사]를 뺀다. 기본 관통 2회가 있다.' },
-    '서황': { kind: 'boomerang', kindName: '부채꼴 베기',     weapon: '대부',       attr: '물리', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 10, excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '근접 부채꼴 베기에는 벽 반사를 뺀다. 유도는 풀에 없다.' },
+    'attr: '낙뢰',   pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 8,  excludedIds: ['cheongryong'], excludedNames: ['청룡언월도'], note: '기본 공격이 이미 유도 참격이라 유도 변형은 풀에 없고, 기본 무기와 겹치는 청룡언월도[충격 파동]를 뺀다.' },
+    'attr: '독성', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 2, radius: 8,  excludedIds: ['jangpal'],     excludedNames: ['장팔사모'],   note: '기본 공격이 이미 도탄 창(기본 튕김 2회)이라 장팔사모[도탄]를 뺀다.' },
+    'attr: '불', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 7,  excludedIds: [],              excludedNames: [],             note: '변형 8종에서 빼는 것은 없다.' },
+    'attr: '바람', pellets: 7, pelletMul: 0.55, basePierce: 0, baseBounce: 0, radius: 6,  excludedIds: [],              excludedNames: [],             note: '변형 8종에서 빼는 것은 없다. 기본 7갈래 발사와 방천화극 연사는 합산 상한을 넘기지 못한다.' },
+    'attr: '물', pellets: 1, pelletMul: 1,    basePierce: 2, baseBounce: 0, radius: 9,  excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '직선 돌파 궤적과 벽 반사가 충돌해 칠성보도[벽 반사]를 뺀다. 기본 관통 2회가 있다.' },
+    'attr: '바람', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 10, excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '근접 부채꼴 베기에는 벽 반사를 뺀다. 유도는 풀에 없다.' },
     /* [v77] 추가 12장수 — 2026-12-19 편입 */
-    '조운': { kind: 'laser',     kindName: '관통 창',         weapon: '용담창',     attr: '냉기', pellets: 1, pelletMul: 1,    basePierce: 2, baseBounce: 0, radius: 9,  excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '직선 돌파 궤적과 벽 반사가 충돌해 칠성보도를 뺀다.' },
-    '황충': { kind: 'fan',       kindName: '노 연사',         weapon: '천석궁',     attr: '바람', pellets: 7, pelletMul: 0.55, basePierce: 0, baseBounce: 0, radius: 6,  excludedIds: [],              excludedNames: [],             note: '제외 변형은 없다.' },
-    '마초': { kind: 'bounce',    kindName: '도탄 장창',       weapon: '호담창',     attr: '물리', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 2, radius: 8,  excludedIds: ['jangpal'],     excludedNames: ['장팔사모'],   note: '기본 공격이 이미 도탄 장창이라 장팔사모를 뺀다.' },
-    '위연': { kind: 'homing',    kindName: '추격 칼날',       weapon: '파군도',     attr: '뇌',   pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 8,  excludedIds: ['cheongryong'], excludedNames: ['청룡언월도'], note: '기본 공격이 이미 유도 칼날이라 청룡언월도를 뺀다.' },
-    '주유': { kind: 'trail',     kindName: '화공 불길',       weapon: '화운선',     attr: '화염', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 7,  excludedIds: [],              excludedNames: [],             note: '제외 변형은 없다.' },
-    '육손': { kind: 'trail',     kindName: '불길 연쇄',       weapon: '화공검',     attr: '화염', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 7,  excludedIds: [],              excludedNames: [],             note: '제외 변형은 없다.' },
-    '여몽': { kind: 'boomerang', kindName: '회전 도',         weapon: '설랑도',     attr: '냉기', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 10, excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '회전 베기 궤적과 벽 반사가 충돌해 칠성보도를 뺀다.' },
-    '감녕': { kind: 'homing',    kindName: '추격 곡도',       weapon: '금범도',     attr: '물리', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 8,  excludedIds: ['cheongryong'], excludedNames: ['청룡언월도'], note: '기본 공격이 이미 유도 곡도라 청룡언월도를 뺀다.' },
-    '하후돈': { kind: 'boomerang', kindName: '회전 대도',     weapon: '노호도',     attr: '물리', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 10, excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '회전 베기 궤적과 벽 반사가 충돌해 칠성보도를 뺀다.' },
-    '하후연': { kind: 'fan',     kindName: '원거리 연사',     weapon: '천리궁',     attr: '바람', pellets: 7, pelletMul: 0.55, basePierce: 0, baseBounce: 0, radius: 6,  excludedIds: [],              excludedNames: [],             note: '제외 변형은 없다.' },
-    '장합': { kind: 'laser',     kindName: '직선 돌파',       weapon: '철기창',     attr: '냉기', pellets: 1, pelletMul: 1,    basePierce: 2, baseBounce: 0, radius: 9,  excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '직선 돌파 궤적과 벽 반사가 충돌해 칠성보도를 뺀다.' },
-    '조인': { kind: 'bounce',    kindName: '도탄 대도',       weapon: '철벽도',     attr: '물리', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 2, radius: 8,  excludedIds: ['jangpal'],     excludedNames: ['장팔사모'],   note: '기본 공격이 이미 도탄 대도라 장팔사모를 뺀다.' }
+    'attr: '물', pellets: 1, pelletMul: 1,    basePierce: 2, baseBounce: 0, radius: 9,  excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '직선 돌파 궤적과 벽 반사가 충돌해 칠성보도를 뺀다.' },
+    'attr: '바람', pellets: 7, pelletMul: 0.55, basePierce: 0, baseBounce: 0, radius: 6,  excludedIds: [],              excludedNames: [],             note: '제외 변형은 없다.' },
+    'attr: '낙뢰', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 2, radius: 8,  excludedIds: ['jangpal'],     excludedNames: ['장팔사모'],   note: '기본 공격이 이미 도탄 장창이라 장팔사모를 뺀다.' },
+    'attr: '낙뢰',   pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 8,  excludedIds: ['cheongryong'], excludedNames: ['청룡언월도'], note: '기본 공격이 이미 유도 칼날이라 청룡언월도를 뺀다.' },
+    'attr: '불', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 7,  excludedIds: [],              excludedNames: [],             note: '제외 변형은 없다.' },
+    'attr: '불', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 7,  excludedIds: [],              excludedNames: [],             note: '제외 변형은 없다.' },
+    'attr: '물', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 10, excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '회전 베기 궤적과 벽 반사가 충돌해 칠성보도를 뺀다.' },
+    'attr: '물', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 8,  excludedIds: ['cheongryong'], excludedNames: ['청룡언월도'], note: '기본 공격이 이미 유도 곡도라 청룡언월도를 뺀다.' },
+    'attr: '불', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 0, radius: 10, excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '회전 베기 궤적과 벽 반사가 충돌해 칠성보도를 뺀다.' },
+    'attr: '바람', pellets: 7, pelletMul: 0.55, basePierce: 0, baseBounce: 0, radius: 6,  excludedIds: [],              excludedNames: [],             note: '제외 변형은 없다.' },
+    'attr: '물', pellets: 1, pelletMul: 1,    basePierce: 2, baseBounce: 0, radius: 9,  excludedIds: ['chilseong'],   excludedNames: ['칠성보도'],   note: '직선 돌파 궤적과 벽 반사가 충돌해 칠성보도를 뺀다.' },
+    'attr: '물', pellets: 1, pelletMul: 1,    basePierce: 0, baseBounce: 2, radius: 8,  excludedIds: ['jangpal'],     excludedNames: ['장팔사모'],   note: '기본 공격이 이미 도탄 대도라 장팔사모를 뺀다.' }
   };
   var GENERAL_ORDER = ['관우', '장비', '손책', '태사자', '장료', '서황', '조운', '황충', '마초', '위연', '주유', '육손', '여몽', '감녕', '하후돈', '하후연', '장합', '조인'];
 
@@ -277,7 +277,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       screenText: '방천화극 [다중 연사] — 한 번 공격할 때 연속 발사 횟수 +1',
       effect: '한 번 공격할 때 연속 발사 횟수 +1. 중첩하면 연속 발사가 한 번씩 더 늘어난다.',
       docText: '한 번 공격 시 연속 발사 횟수 +1 (멀티샷)',
-      attr: '물리', icon: 'assets/weapons/bangcheon.webp',
+      attr: '불', icon: 'assets/weapons/bangcheon.webp',
       codeMaxStack: 4, testedStackRange: [1, 5], excludedFor: [], exclusionReason: null,
       unitNote: '연사 1회마다 0.075초 뒤에 다음 발사가 나간다. 발당 피해는 연사 수가 늘수록 1 ÷ (1 + 0.35 × (연사 − 1))로 줄어든다.',
       stacks: bangcheonStacks()
@@ -307,7 +307,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       screenText: '청강검 [관통] — 내 주무기가 적을 뚫고 뒤 적까지 관통',
       effect: '내 주무기가 적 하나를 뚫고 뒤에 있는 적까지 관통한다. 중첩하면 관통하는 적 수가 늘어난다.',
       docText: '내 주무기가 적을 뚫고 뒤 적까지 관통 (중첩 시 관통 수↑)',
-      attr: '냉기', icon: 'assets/weapons/cheonggang.webp',
+      attr: '물', icon: 'assets/weapons/cheonggang.webp',
       codeMaxStack: 3, testedStackRange: [1, 5], excludedFor: [], exclusionReason: null,
       unitNote: '관통한 적에게도 피해가 줄지 않는다. 관통할 때마다 탄 반지름이 0.4px 줄어든다(최소 5px).',
       stacks: cheonggangStacks()
@@ -317,7 +317,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       screenText: '칠성보도 [벽 반사] — 내 주무기가 좌우 화면 경계에서 반사',
       effect: '내 주무기가 좌우 화면 경계에서 튕겨 반사된다. 중첩하면 반사 횟수가 늘어난다.',
       docText: '주무기가 좌우 화면 경계에서 반사 (중첩 시 반사 횟수↑)',
-      attr: '냉기', icon: 'assets/weapons/chilseong.webp',
+      attr: '물', icon: 'assets/weapons/chilseong.webp',
       codeMaxStack: 2, testedStackRange: [1, 5],
       excludedFor: ['장료', '서황', '조운', '여몽', '하후돈', '장합'], exclusionReason: '장료·조운·장합은 직선 돌파 궤적과 충돌하고, 서황·여몽·하후돈은 회전 베기·근접 궤적이라 날아가는 탄 변형이 맞지 않는다.',
       unitNote: '위아래 경계에서는 반사하지 않고 화면 밖으로 사라진다. 반사가 남아 있으면 위쪽 화면 밖(높이의 절반)까지 날아가 되돌아온다.',
@@ -328,7 +328,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       screenText: '의천검 [신속 연타] — 공격 속도 대폭 상승',
       effect: '공격 속도가 크게 빨라진다. 중첩하면 빛줄기처럼 연속으로 사출한다.',
       docText: '공격 속도 대폭 상승 (중첩 시 레이저처럼 연속 사출)',
-      attr: '화염', icon: 'assets/weapons/uicheon.webp',
+      attr: '불', icon: 'assets/weapons/uicheon.webp',
       codeMaxStack: 4, testedStackRange: [1, 5], excludedFor: [], exclusionReason: null,
       unitNote: '중첩마다 공격 간격이 0.82배가 되고 최하 0.14초를 지킨다. 2중첩부터 발사구 화염 잔불 연출이 추가된다.',
       stacks: uicheonStacks()
@@ -338,7 +338,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       screenText: '장팔사모 [도탄] — 내 주무기가 적에게 맞으면 옆 적으로 튕김',
       effect: '내 주무기가 적에게 맞으면 옆의 다른 적으로 튕긴다. 중첩하면 튕기는 횟수가 늘어난다.',
       docText: '내 주무기가 적 명중 시 옆 적으로 튕김 (장비 제외, 중첩 시 튕김 횟수↑)',
-      attr: '물리', icon: 'assets/weapons/jangpal.webp',
+      attr: '독성', icon: 'assets/weapons/jangpal.webp',
       codeMaxStack: 3, testedStackRange: [1, 5],
       excludedFor: ['장비', '마초', '조인'], exclusionReason: '장비·마초·조인의 기본 공격이 이미 도탄 계열(기본 튕김 2회)이라 겹친다.',
       unitNote: '튈 대상은 아직 맞히지 않은 가장 가까운 적이다. 튕긴 뒤 속도는 430~540px/초로 맞춰진다.',
@@ -349,7 +349,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       screenText: '청룡언월도 [충격 파동] — 적에게 맞히면 주변 범위 폭발 파동 추가',
       effect: '적에게 맞히면 그 자리 주변에 범위 폭발 파동이 터진다. 중첩하면 파동의 범위와 위력이 커진다.',
       docText: '적 명중 시 주변 범위 폭발 파동 추가 (관우 제외)',
-      attr: '뇌', icon: 'assets/weapons/cheongryong.webp',
+      attr: '낙뢰', icon: 'assets/weapons/cheongryong.webp',
       codeMaxStack: 3, testedStackRange: [1, 5],
       excludedFor: ['관우', '위연', '감녕'], exclusionReason: '관우의 기본 무기(청룡언월도)와 겹치고, 위연·감녕은 기본 공격이 이미 유도 계열이라 겹친다.',
       unitNote: '파동은 원래 맞힌 적을 포함해 반지름 안의 모든 적에게 들어간다. 같은 자리 연타는 0.12초 안에 28px 안이면 표시만 한 번 생략하고 피해는 매번 들어간다.',
@@ -661,7 +661,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
   // [코드 문구에만 이름이 나오는 부장] — game.js GENERALS[].passiveEff. 스펙·역할·공격 데이터는 문서에 없다.
   //   관평·장포는 2026-12-19 사장님 확정으로 초기 부장 후보(ADJUTANTS)로 옮겨 이 목록에서 뺐다.
   var CODE_HINTED = [
-    { name: '주유', relatedTo: '손책', codeText: '화염 피해 +20% · 부장 주유(업적 해금)', status: '이름만 있음 — 스펙·역할 확인 필요', note: '손책의 벗. 오의 도독. 추후 확정 메인 장수 12명(오)에도 이름이 있다(generals_data.js futureGenerals).' },
+    { name: '주유', relatedTo: '손책', codeText: '불 피해 +20% · 부장 주유(업적 해금)', status: '이름만 있음 — 스펙·역할 확인 필요', note: '손책의 벗. 오의 도독. 추후 확정 메인 장수 12명(오)에도 이름이 있다(generals_data.js futureGenerals).' },
     { name: '부장 슬롯', relatedTo: '태사자·서황', codeText: '부장 슬롯(업적 해금)', status: '이름 없는 슬롯 문구', note: '이름이 정해지지 않고 슬롯 표시만 있다.' },
     { name: '부장 이전', relatedTo: '장료', codeText: '부장 이전(업적 해금)', status: '원문 그대로 — 뜻 확인 필요', note: '장료의 문구 "부장 이전"은 다른 장수 문구(부장 슬롯)와 달리 이름처럼 읽힌다. 오기인지 인물 이름인지 확인 필요.' }
   ];

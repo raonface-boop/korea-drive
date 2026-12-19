@@ -46,8 +46,8 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       groundCircle: '원형 장판 — 반투명 붉은 원, 시간이 다 되면 낙석·불씨 낙하',
       castCircle: '요술진 — 보스 발밑 원형 발광 후 탄 발사'
     },
-    weakByWave: { 5: '뇌', 10: '화염', 15: '냉기' },
-    weakNote: '현재 엔진은 웨이브 번호로 약점을 정한다(5=뇌, 10=화염, 15=냉기). 각 보스의 weak 필드는 그 규칙을 그대로 옮긴 것이다.',
+    weakByWave: { 5: '낙뢰', 10: '불', 15: '물' },
+    weakNote: '[v90] 현재 엔진은 웨이브 번호로 약점을 정한다(5=낙뢰, 10=불, 15=물). 각 보스의 weak 필드는 그 규칙을 그대로 옮긴 것이다.',
     phaseTransition: { holdSec: 1.0, extraTelegraphSec: 0.15, note: '페이즈가 바뀌면 1.0초 동안 공격하지 않고, 새 페이즈 첫 패턴의 예고 시간을 0.15초 늘린다.' },
     globalProjectileCap: 120,
     defaultPhaseHp: { 1: [100, 50], 2: [50, 25], 3: [25, 0] },
@@ -130,8 +130,8 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     /* ============ 1-1 W5 정원지 ============ */
     '정원지': {
       order: 1, stage: '1-1', wave: 5, team: '황건', epithet: '오만한 돌격 대장',
-      hp: 26000, hpSource: '현재 game.js BOSSES 값',
-      weak: '뇌', finalBoss: false,
+      hp: 68000, hpSource: 'v90 안 C game.js BOSSES 값',
+      weak: '낙뢰', finalBoss: false,
       identity: '느린 세 갈래 구슬로 길을 열고, 좁은 부채·투척 도끼·띠 예고 돌진으로 옆을 막는다. 가장 느린 첫 보스.',
       projectileMix: ['proj_orb', 'proj_axe'],
       counterplay: '구슬 사이나 가운데 통로로 걸어 지나가고, 돌진 띠가 보이면 옆으로 반걸음만 피한다.',
@@ -175,8 +175,8 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     /* ============ 1-1 W10 배원소 ============ */
     '배원소': {
       order: 2, stage: '1-1', wave: 10, team: '황건', epithet: '말을 탐한 잔당 두목',
-      hp: 62000, hpSource: '현재 game.js BOSSES 값',
-      weak: '화염', finalBoss: false,
+      hp: 69000, hpSource: 'v90 안 C game.js BOSSES 값',
+      weak: '불', finalBoss: false,
       identity: '빠른 단검을 좁은 각도로 쏘고, 약탈하듯 띠 예고 돌진을 건다. 정면 한 줄만 피하면 되는 패턴이 많다.',
       projectileMix: ['proj_dagger', 'proj_axe'],
       counterplay: '단검은 좁은 줄기라 줄기만 벗어나면 되고, 도끼는 가운데 100°가 빈 통로다. 돌진은 띠 폭 60픽셀 밖으로 피한다.',
@@ -237,8 +237,8 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     /* ============ 1-1 W15 장만성 (스테이지 최종) ============ */
     '장만성': {
       order: 3, stage: '1-1', wave: 15, team: '황건', epithet: '신상사',
-      hp: 118000, hpSource: '현재 game.js BOSSES 값',
-      weak: '냉기', finalBoss: true,
+      hp: 121000, hpSource: 'v90 안 C game.js BOSSES 값',
+      weak: '물', finalBoss: true,
       identity: '무거운 돌을 넓게 뿌리고, 원형 장판(낙석)으로 양옆을 막고, 황건 졸병을 불러내 시선을 끈다. 25% 이하에서 여섯 갈래 대지 뒤집기가 온다.',
       projectileMix: ['proj_rock', 'proj_orb'],
       counterplay: '돌은 170픽셀/초로 느리니 사이로 걸어 지나간다. 원형 장판이 뜨면 가운데 68픽셀 통로나 원 밖으로. 소환된 졸병은 최대 4명.',
@@ -292,7 +292,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     '파재': {
       order: 4, stage: '1-2', wave: 5, team: '황건', epithet: '영천의 불씨',
       hp: 24000, hpSource: '제안(1-1 정원지 26000 기준, 1-2는 D46 약 구간이라 -8%)',
-      weak: '뇌', finalBoss: false,
+      weak: '낙뢰', finalBoss: false,
       identity: '불화살 부채와 불씨 장판으로 들판을 태운다. 불은 빠르지 않지만 넓게 깔려 옆길을 좁힌다.',
       projectileMix: ['proj_fire_arrow', 'proj_orb'],
       counterplay: '불화살 사이 21~22° 틈으로 지나가고, 불길 장판은 가운데 132픽셀가 안전하다. 불화살은 200~210픽셀/초로 느리다.',
@@ -341,7 +341,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       hp: 58000, hpSource: '제안(1-1 배원소 62000 기준, 1-2 약 구간 보정)',
       finalWaveHp: 110000, finalWaveSpeedMul: 1.08,
       finalWaveNote: '1-2는 보스가 둘뿐이라(D46) 15웨이브에 한충이 결전 형태로 다시 나온다. 체력 110000, 탄속 +8%.',
-      weak: '화염', finalBoss: true,
+      weak: '불', finalBoss: true,
       identity: '성벽 일제 사격(가운데가 뚫린 화살벽)과 낙석, 성문을 열고 나오는 돌격. 25% 이하에서 촘촘한 최후 사격이 온다.',
       projectileMix: ['proj_arrow', 'proj_rock'],
       counterplay: '화살벽은 늘 가운데 28° 구멍이 열려 있다. 낙석은 양옆 70픽셀 두 곳만 떨어진다. 돌격은 띠 밖으로.',
@@ -383,7 +383,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     '장보': {
       order: 6, stage: '1-3', wave: 5, team: '황건', epithet: '지공장군',
       hp: 30000, hpSource: '제안(1-1 정원지 26000 기준, 1-3 강 구간이라 +15%)',
-      weak: '뇌', finalBoss: false,
+      weak: '낙뢰', finalBoss: false,
       identity: '구슬을 시계처럼 쓸고 지나가는 요술, 세 갈래 돌, 궁수 소환. 쓸고 간 자리로 다시 들어가는 리듬 싸움.',
       projectileMix: ['proj_orb', 'proj_rock'],
       counterplay: '구슬이 쓸고 간 반대쪽 끝으로 돌아가면 빈틈. 돌 세 갈래는 사이 30° 틈. 궁수는 최대 2명.',
@@ -425,7 +425,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     '장량': {
       order: 7, stage: '1-3', wave: 10, team: '황건', epithet: '인공장군',
       hp: 70000, hpSource: '제안(1-1 배원소 62000 기준, 1-3 강 구간이라 +13%)',
-      weak: '화염', finalBoss: false,
+      weak: '불', finalBoss: false,
       identity: '빠른 세 번 찌르기와 사선 네 갈래, 새벽을 노린 띠 예고 돌진. 정면 한 줄을 피하는 것이 핵심.',
       projectileMix: ['proj_dagger', 'proj_orb'],
       counterplay: '세 번 찌르기는 한 줄만 벗어나면 된다. 사선 네 갈래는 가운데 60°가 통째로 빈 통로다. 돌진은 띠 밖으로.',
@@ -478,7 +478,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     '장각': {
       order: 8, stage: '1-3', wave: 15, team: '황건', epithet: '천공장군',
       hp: 132000, hpSource: '제안(1-1 장만성 118000 기준, 1-3 최종 보스라 +12%)',
-      weak: '냉기', finalBoss: true,
+      weak: '물', finalBoss: true,
       unlock: '태평요술서',
       identity: '부적 구슬 일곱 갈래, 불화살, 하늘의 돌(시간차 장판), 나선 쓸기, 그리고 25% 이하의 황천의 제사(가운데 한 갈래가 빠진 아홉 갈래).',
       projectileMix: ['proj_orb', 'proj_fire_arrow', 'proj_rock'],
@@ -536,7 +536,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     '화웅': {
       order: 9, stage: '2-1', wave: 5, team: '동탁군', epithet: '사수관의 맹장',
       hp: 32000, hpSource: '제안(1-1 정원지 26000 기준, 동탁전 W5 +23%)',
-      weak: '뇌', finalBoss: false,
+      weak: '낙뢰', finalBoss: false,
       identity: '도끼 세 갈래와 단검 세 줄, 그리고 거침없는 돌진. 25% 이하에서 두 번 연달아 돌진한다.',
       projectileMix: ['proj_axe', 'proj_dagger'],
       counterplay: '도끼는 크지만 느리고, 단검 세 줄은 줄 사이가 비었다. 맹장 돌진은 띠가 0.8초 먼저 뜬다.',
@@ -583,7 +583,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     '서영': {
       order: 10, stage: '2-1', wave: 10, team: '동탁군', epithet: '형양의 매복장',
       hp: 76000, hpSource: '제안(1-1 배원소 62000 기준, 동탁전 W10 +23%)',
-      weak: '화염', finalBoss: false,
+      weak: '불', finalBoss: false,
       identity: '조준선 저격(한 줄·세 줄), 화살 부채, 불화살 세 줄, 그리고 매복에서 튀어나오는 기습 돌진.',
       projectileMix: ['proj_arrow', 'proj_fire_arrow'],
       counterplay: '조준선이 뜨면 그 줄에서 옆으로 반걸음. 세 줄 저격은 70픽셀 틈 또는 세 줄 모두 밖으로. 화살 부채는 21° 간격.',
@@ -641,7 +641,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     '동탁': {
       order: 11, stage: '2-1', wave: 15, team: '동탁군', epithet: '미오의 폭군',
       hp: 140000, hpSource: '제안(1-1 장만성 118000 기준, 동탁전 최종 보스라 +18%)',
-      weak: '냉기', finalBoss: true,
+      weak: '물', finalBoss: true,
       identity: '미오의 낙석(양옆 장판), 폭군의 부채(일곱 갈래), 도끼 내던지기, 서량군 소환, 그리고 25% 이하 미오의 분노(가운데 빠진 아홉 갈래).',
       projectileMix: ['proj_rock', 'proj_orb', 'proj_axe'],
       counterplay: '낙석은 가운데 112픽셀 통로가 통째로 비어 있다. 부채는 20° 간격, 미오의 분노는 정중앙 33° 구멍으로만 통과한다. 소환은 최대 3명.',
