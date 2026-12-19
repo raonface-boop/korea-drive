@@ -3519,6 +3519,12 @@ function sprGlow(color) {
   if (!s) s = _sprGlowByColor[color] = makeGlowSprite(48, [[0, hexRgba(color, .5)], [.45, hexRgba(color, .2)], [1, hexRgba(color, 0)]]);
   return s;
 }
+/* [v94a] 전투 드롭 보급 상자 — 2D 카툰 보물상자 WebP 아이콘(256px 투명) 1회 로드 */
+let _chestBoxImg = null;
+function chestBoxSprite() {
+  if (!_chestBoxImg) { _chestBoxImg = new Image(); _chestBoxImg.src = 'assets/ui/icon_chest_free.webp?v=94a'; }
+  return _chestBoxImg;
+}
 /* [v72] 부드러운 발밑 타원 그림자(radial gradient) — 1회 캐시 후 타원 스케일 drawImage */
 function sprShadow() {
   if (_sprShadow) return _sprShadow;
@@ -3999,16 +4005,31 @@ function draw() {
       ctx.restore();
     }
   }
-  // 보급 상자
+  // 보급 상자 — [v94a] 2D 카툰 보물상자(녹색·금테 WebP) + 금빛 발광·반짝임 (기존 갈색 네모+노란 네모 도형 대체)
   if (S.box) {
     const b = { x: S.box.x, y: S.box.y };
     ctx.save(); ctx.translate(b.x, b.y);
     const bob = Math.sin(S.t * 4) * 3;
-    // [v58] shadowBlur 제거 → 캐시 발광 스프라이트 반투명 1겹
-    ctx.drawImage(sprGlow('#ffd250'), -46, -46 + bob, 92, 92);
-    ctx.fillStyle = '#b5713a'; ctx.strokeStyle = '#2b1a0e'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(-20, -16 + bob, 40, 32, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.roundRect(-6, -8 + bob, 12, 12, 3); ctx.fill(); ctx.stroke();
+    ctx.drawImage(sprGlow('#ffd250'), -50, -50 + bob, 100, 100);
+    const chest = chestBoxSprite();
+    if (chest && chest.complete && chest.naturalWidth) {
+      const cs = 64;
+      ctx.drawImage(chest, -cs / 2, -cs / 2 - 2 + bob, cs, cs);
+      const tw = 0.5 + 0.5 * Math.sin(S.t * 6.5);
+      const sx = 18, sy = -19 + bob;
+      ctx.save();
+      ctx.globalAlpha = 0.45 + 0.45 * tw;
+      ctx.fillStyle = '#fff6c8';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 7); ctx.lineTo(sx + 2.2, sy - 2.2); ctx.lineTo(sx + 7, sy); ctx.lineTo(sx + 2.2, sy + 2.2);
+      ctx.lineTo(sx, sy + 7); ctx.lineTo(sx - 2.2, sy + 2.2); ctx.lineTo(sx - 7, sy); ctx.lineTo(sx - 2.2, sy - 2.2);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#b5713a'; ctx.strokeStyle = '#2b1a0e'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(-20, -16 + bob, 40, 32, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.roundRect(-6, -8 + bob, 12, 12, 3); ctx.fill(); ctx.stroke();
+    }
     ctx.restore();
   }
   // [v91] 불길 장판(burnStart) — 얇고 선명한 원형 링 + 맑은 반투명 단색 채움(α 0.20)
@@ -4276,10 +4297,9 @@ function drawTelegraphs() {
   if (S.bossAI && S.boss) S.bossAI.drawTelegraphs(ctx);
   for (const e of S.enemies) {
     if (!e.boss) {
-      /* [v93] 일반 몹 역할 예고 — 궁수 빨간 점선(0.60s) · 황건 돌진병 레일(0.55s) · 방패 정예 섬광(0.40s) */
-      if (e.kind === 'archer' && e.state === 'aim') drawArcherAimLines(e);
-      else if (e.kind === 'spear' && (e.state === 'rail' || e.state === 'wind')) drawSpearRail(e);
-      else if (e.kind === 'shield' && e.state === 'wind') {
+      /* [v94a] 일반 몹 공격 예고 제거 — 궁수 빨간 점선 조준선·황건 돌진병 빨간 레일 박스 삭제(오소리 님 최종 기준)
+         방패 정예·돌진병의 발사 직전 작은 흰 섬광만 유지(빨간 박스 아님) */
+      if (e.kind === 'shield' && e.state === 'wind') {
         const ks = Math.max(0, Math.min(1, (e.stT || 0) / SHIELD_WIND_SEC));
         drawFireGlint(e.x, e.y + e.r + 13, Math.PI / 2, ks, false);
       }
@@ -4311,49 +4331,7 @@ function drawTelegraphs() {
     drawFireGlint(e.x, e.y + tipD, Math.PI / 2, k, true);
   }
 }
-/* [v93] 궁수 조준선 — 활시위 위치에서 잠금점을 지나 화면 아래까지 얇은 빨간 점선(2px #ff3b2e, dash 6·7, 흐름 −t×90) + 잠금점 반지름 12px 조준 원 */
-function drawArcherAimLines(e) {
-  const k = Math.max(0, Math.min(1, (e.stT || 0) / ARCHER_AIM));
-  const bx = e.x, by = e.y + e.r * 0.6;
-  const targets = archerAimTargets(e);
-  ctx.save();
-  ctx.strokeStyle = '#ff3b2e'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-  ctx.globalAlpha = 0.35 + 0.45 * k;
-  ctx.setLineDash([6, 7]); ctx.lineDashOffset = -S.t * 90;
-  for (const t of targets) {
-    let dx = t.x - bx, dy = t.y - by;
-    if (dy < 1) dy = 1;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len, uy = dy / len;
-    const ext = Math.min(1400, (H + 6 - by) / Math.max(0.2, uy));
-    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + ux * ext, by + uy * ext); ctx.stroke();
-  }
-  ctx.setLineDash([]); ctx.lineDashOffset = 0;
-  ctx.globalAlpha = Math.min(1, 0.55 + 0.45 * k);
-  ctx.lineWidth = 2;
-  for (const t of targets) { ctx.beginPath(); ctx.arc(t.x, t.y, 12, 0, Math.PI * 2); ctx.stroke(); }
-  ctx.restore();
-}
-/* [v93] 황건 돌진병 레일 예고 — 폭 44px 반투명 빨강 띠 + 2px 점선 중앙선 + 화살촉 + 시작→끝 진행 채움 */
-function drawSpearRail(e) {
-  const k = (e.state === 'wind') ? 1 : Math.max(0, Math.min(1, (e.stT || 0) / SPEAR_RAIL_WIND));
-  const ang = Math.atan2(e.dirY || 0, e.dirX || 1);
-  const len = e.railLen || 200, hw = SPEAR_RAIL_W / 2;
-  ctx.save();
-  ctx.translate(e.x, e.y); ctx.rotate(ang);
-  ctx.fillStyle = 'rgba(255,60,40,' + (0.10 + 0.12 * k).toFixed(2) + ')';
-  ctx.fillRect(0, -hw, len, SPEAR_RAIL_W);
-  ctx.fillStyle = 'rgba(255,120,60,' + (0.12 + 0.18 * k).toFixed(2) + ')';
-  ctx.fillRect(0, -hw, len * k, SPEAR_RAIL_W);
-  ctx.strokeStyle = 'rgba(255,70,50,0.85)'; ctx.lineWidth = 2;
-  ctx.strokeRect(0, -hw, len, SPEAR_RAIL_W);
-  ctx.strokeStyle = '#ff2a1a'; ctx.lineWidth = 2; ctx.setLineDash([8, 7]); ctx.lineDashOffset = -S.t * 90;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, 0); ctx.stroke();
-  ctx.setLineDash([]); ctx.lineDashOffset = 0;
-  ctx.fillStyle = 'rgba(255,90,60,0.95)';
-  ctx.beginPath(); ctx.moveTo(len + 12, 0); ctx.lineTo(len - 2, -9); ctx.lineTo(len - 2, 9); ctx.closePath(); ctx.fill();
-  ctx.restore();
-}
+/* [v94a] 궁수 빨간 조준선·황건 돌진병 빨간 레일 박스 제거 (오소리 님 최종 기준 — 일반 몹 공격 예고 없음) */
 /* [v57] 발사 직전 섬광(0.3초): 캐시한 흰 발광 스프라이트 + 선명한 흰 십자 섬광(발사 방향으로 긴 축) */
 let _glintCv = null;
 function telegraphGlintSprite() {
@@ -4497,42 +4475,43 @@ function drawEnemyBullet(b) {
 }
 /* [v52] 주인공 인게임 HP바 — 캐릭터 머리 위에 큼직하게: 굵은 검은 테두리 + 초록/노랑/빨강 게이지 + 수치 눈금 */
 function drawPlayerHpBar(p) {
-  const bw = 96, bh = 18;
+  /* [v94a] 캐릭터 머리 위 HP 게이지 — 두께·폭·수치 확대(96×18 → 132×28)로 시인성 강화 */
+  const bw = 132, bh = 28;
   const bx = Math.max(10, Math.min(W - bw - 10, p.x - bw / 2));
-  const by = p.y - 80;
+  const by = p.y - 94;
   const pct = Math.max(0, Math.min(1, p.hp / p.maxhp));
-  const cTop = pct > .5 ? '#6BF06B' : pct > .25 ? '#FFE24A' : '#FF6B5A';
+  const cTop = pct > .5 ? '#7CF47A' : pct > .25 ? '#FFE24A' : '#FF6B5A';
   const cBot = pct > .5 ? '#2E9E36' : pct > .25 ? '#D9A20A' : '#C41E12';
   ctx.save();
   // 굵은 검은 테두리 + 짙은 바탕
   ctx.fillStyle = '#1A1A1A';
-  ctx.beginPath(); ctx.roundRect(bx - 5, by - 5, bw + 10, bh + 10, 10); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(bx - 6, by - 6, bw + 12, bh + 12, 14); ctx.fill();
   ctx.fillStyle = '#3a2418';
-  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 6); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill();
   // 게이지 ([v58] 그라디언트 3종 1회 캐시 후 translate 배치 — 매 프레임 createLinearGradient 제거)
   const fw = bw * pct;
   if (fw > 0.8) {
     const gkey = pct > .5 ? 'hpHi' : pct > .25 ? 'hpMid' : 'hpLow';
     const g = linGrad(gkey, 0, 0, 0, bh, [[0, cTop], [1, cBot]]);
     ctx.save(); ctx.translate(0, by); ctx.fillStyle = g;
-    ctx.beginPath(); ctx.roundRect(bx, 0, fw, bh, 6); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.45)';
-    ctx.beginPath(); ctx.roundRect(bx + 2, 2, Math.max(0, fw - 4), bh * 0.3, 3); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(bx, 0, fw, bh, 9); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    ctx.beginPath(); ctx.roundRect(bx + 3, 3, Math.max(0, fw - 6), bh * 0.3, 5); ctx.fill();
     ctx.restore();
   }
   // 눈금 (4등분)
-  ctx.strokeStyle = 'rgba(26,26,26,.6)'; ctx.lineWidth = 1.8;
-  for (let i = 1; i < 4; i++) { const x = bx + bw * i / 4; ctx.beginPath(); ctx.moveTo(x, by + 1); ctx.lineTo(x, by + bh - 1); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(26,26,26,.55)'; ctx.lineWidth = 2.2;
+  for (let i = 1; i < 4; i++) { const x = bx + bw * i / 4; ctx.beginPath(); ctx.moveTo(x, by + 2); ctx.lineTo(x, by + bh - 2); ctx.stroke(); }
   // 수치
-  ctx.font = 'bold 13px "Black Han Sans", Jua, sans-serif';
+  ctx.font = 'bold 17px "Black Han Sans", Jua, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = 4.5;
+  ctx.lineJoin = 'round'; ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = 5.5;
   const txt = Math.max(0, Math.round(p.hp)) + '/' + Math.round(p.maxhp);
   ctx.strokeText(txt, bx + bw / 2, by + bh / 2 + 1.5);
   ctx.fillStyle = '#ffffff'; ctx.fillText(txt, bx + bw / 2, by + bh / 2 + 1.5);
   // 머리 위 지시 삼각형
   ctx.fillStyle = '#1A1A1A';
-  ctx.beginPath(); ctx.moveTo(p.x - 7, by + bh + 5); ctx.lineTo(p.x + 7, by + bh + 5); ctx.lineTo(p.x, by + bh + 13); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(p.x - 8, by + bh + 6); ctx.lineTo(p.x + 8, by + bh + 6); ctx.lineTo(p.x, by + bh + 15); ctx.closePath(); ctx.fill();
   ctx.textBaseline = 'alphabetic';
   ctx.restore();
 }
@@ -4987,7 +4966,6 @@ $$('.tab').forEach((t) => t.addEventListener('click', () => {
   if (kind === 'lobby') { sfx('pick'); closeSheet(); }
   else openSheet(kind);
 }));
-$('#sheetClose').addEventListener('click', () => closeSheet());
 function renderDragRecords() {
   const el = $('#dragRecords'); if (!el) return;
   let arr = [];

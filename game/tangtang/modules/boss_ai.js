@@ -1242,39 +1242,40 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
         ctx.rotate(Math.atan2(t.dirY, t.dirX));
         var hw = t.widthPx / 2, rlen = t.lengthPx;
         var isCharge = t.phase === 'charge';
-        var boost = isCharge ? 1.5 : 1;
-        /* 1) 띠 — 바깥 채움 rgba(255,60,40, 0.10+0.14k) */
-        ctx.fillStyle = 'rgba(255,60,40,' + Math.min(1, (0.10 + 0.14 * k) * boost).toFixed(2) + ')';
+        var boost = isCharge ? 1.4 : 1;
+        /* [v94a] 보스 돌진 레일 예고 유지 — 톤만 정돈: 자극적인 원색 빨강 대신 차분한 적동·주황 반투명 + 얇은 테두리 */
+        /* 1) 띠 — 바깥 채움 */
+        ctx.fillStyle = 'rgba(198,58,42,' + Math.min(1, (0.08 + 0.10 * k) * boost).toFixed(2) + ')';
         ctx.fillRect(0, -hw, rlen, t.widthPx);
-        /* 2) 진행 채움 — 시작→끝 rgba(255,120,60, 0.10+0.18k) */
-        ctx.fillStyle = 'rgba(255,120,60,' + Math.min(1, (0.10 + 0.18 * k) * boost).toFixed(2) + ')';
+        /* 2) 진행 채움 — 시작→끝 */
+        ctx.fillStyle = 'rgba(255,128,86,' + Math.min(1, (0.08 + 0.13 * k) * boost).toFixed(2) + ')';
         ctx.fillRect(0, -hw, rlen * k, t.widthPx);
-        if (isCharge) { ctx.fillStyle = 'rgba(255,138,90,0.24)'; ctx.fillRect(0, -hw, rlen, t.widthPx); }
-        /* 3) 테두리 2.5px */
-        ctx.strokeStyle = isCharge ? 'rgba(255,150,100,0.95)' : 'rgba(255,70,50,0.85)';
-        ctx.lineWidth = 2.5;
+        if (isCharge) { ctx.fillStyle = 'rgba(255,146,100,0.2)'; ctx.fillRect(0, -hw, rlen, t.widthPx); }
+        /* 3) 테두리 — 얇고 차분한 주홍 */
+        ctx.strokeStyle = isCharge ? 'rgba(255,160,115,0.85)' : 'rgba(255,120,92,0.72)';
+        ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
         ctx.strokeRect(0, -hw, rlen, t.widthPx);
-        /* 4) 중앙 점선 2px #ff2a1a [10,8] 흐름 −time×110 */
-        ctx.strokeStyle = '#ff2a1a'; ctx.lineWidth = 2; ctx.lineCap = 'butt';
-        ctx.setLineDash([10, 8]); ctx.lineDashOffset = -this.time * 110;
+        /* 4) 중앙 점선 — 얇은 흐르는 점선 */
+        ctx.strokeStyle = 'rgba(255,104,82,0.9)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        ctx.setLineDash([8, 10]); ctx.lineDashOffset = -this.time * 100;
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(rlen, 0); ctx.stroke();
         ctx.setLineDash([]); ctx.lineDashOffset = 0;
         /* 5) 끝 화살촉 14px */
-        ctx.fillStyle = 'rgba(255,90,60,0.95)';
-        ctx.beginPath(); ctx.moveTo(rlen + 14, 0); ctx.lineTo(rlen - 2, -9); ctx.lineTo(rlen - 2, 9); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,110,82,0.92)';
+        ctx.beginPath(); ctx.moveTo(rlen + 14, 0); ctx.lineTo(rlen - 2, -8); ctx.lineTo(rlen - 2, 8); ctx.closePath(); ctx.fill();
         ctx.restore();
-        /* 6) 잠금 표시 — 표적 위치 반지름 22px 빨간 원 + 십자선(깜빡임 0.85+0.15sin(time×22)), 레일 0.8초 동안만 */
+        /* 6) 잠금 표시 — 표적 위치 반지름 20px 주홍 원 + 십자선(깜빡임 0.85+0.15sin(time×22)), 레일 0.8초 동안만 */
         if (t.showLock && t.lockX != null) {
           var bl = 0.85 + 0.15 * Math.sin(this.time * 22);
           ctx.save();
           ctx.globalAlpha = bl;
-          ctx.strokeStyle = '#ff3b2e'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(t.lockX, t.lockY, 22, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,104,82,0.92)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(t.lockX, t.lockY, 20, 0, Math.PI * 2); ctx.stroke();
           ctx.beginPath();
-          ctx.moveTo(t.lockX - 32, t.lockY); ctx.lineTo(t.lockX - 11, t.lockY);
-          ctx.moveTo(t.lockX + 11, t.lockY); ctx.lineTo(t.lockX + 32, t.lockY);
-          ctx.moveTo(t.lockX, t.lockY - 32); ctx.lineTo(t.lockX, t.lockY - 11);
-          ctx.moveTo(t.lockX, t.lockY + 11); ctx.lineTo(t.lockX, t.lockY + 32);
+          ctx.moveTo(t.lockX - 30, t.lockY); ctx.lineTo(t.lockX - 10, t.lockY);
+          ctx.moveTo(t.lockX + 10, t.lockY); ctx.lineTo(t.lockX + 30, t.lockY);
+          ctx.moveTo(t.lockX, t.lockY - 30); ctx.lineTo(t.lockX, t.lockY - 10);
+          ctx.moveTo(t.lockX, t.lockY + 10); ctx.lineTo(t.lockX, t.lockY + 30);
           ctx.stroke();
           ctx.restore();
         }
