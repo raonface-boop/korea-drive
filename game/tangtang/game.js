@@ -3528,7 +3528,7 @@ function sprGlow(color) {
 /* [v94a] 전투 드롭 보급 상자 — 2D 카툰 보물상자 WebP 아이콘(256px 투명) 1회 로드 */
 let _chestBoxImg = null;
 function chestBoxSprite() {
-  if (!_chestBoxImg) { _chestBoxImg = new Image(); _chestBoxImg.src = 'assets/ui/icon_chest_free.webp?v=94a'; }
+  if (!_chestBoxImg) { _chestBoxImg = new Image(); _chestBoxImg.src = 'assets/ui/icon_chest_free.webp?v=95'; }
   return _chestBoxImg;
 }
 /* [v72] 부드러운 발밑 타원 그림자(radial gradient) — 1회 캐시 후 타원 스케일 drawImage */
@@ -4479,45 +4479,45 @@ function drawEnemyBullet(b) {
   }
   ctx.restore();
 }
-/* [v52] 주인공 인게임 HP바 — 캐릭터 머리 위에 큼직하게: 굵은 검은 테두리 + 초록/노랑/빨강 게이지 + 수치 눈금 */
+/* [v95] 주인공 머리 위 HP 바 — 《탕탕에이스》·《궁수의 전설》풍 미세 라운드 직사각형 게이지
+   · 뚱뚱한 말풍선 꼬리(▼)·두꺼운 둥근 검정 테두리·흰색 하이라이트 그라데이션 제거
+   · 6칸 선명한 세로 눈금 + 얇고 정갈한 #1c140f 외곽선 + 바 위 깔끔한 수치 */
 function drawPlayerHpBar(p) {
-  /* [v94a] 캐릭터 머리 위 HP 게이지 — 두께·폭·수치 확대(96×18 → 132×28)로 시인성 강화 */
-  const bw = 132, bh = 28;
-  const bx = Math.max(10, Math.min(W - bw - 10, p.x - bw / 2));
-  const by = p.y - 94;
+  const bw = 96, bh = 11, rad = 2.5;
+  const bx = Math.max(8, Math.min(W - bw - 8, p.x - bw / 2));
+  const by = p.y - 78;
   const pct = Math.max(0, Math.min(1, p.hp / p.maxhp));
-  const cTop = pct > .5 ? '#7CF47A' : pct > .25 ? '#FFE24A' : '#FF6B5A';
-  const cBot = pct > .5 ? '#2E9E36' : pct > .25 ? '#D9A20A' : '#C41E12';
+  const col   = pct > .5 ? '#4fd257' : pct > .25 ? '#f0c33a' : '#e8503c';   // 평면 단색 게이지
+  const colLo = pct > .5 ? '#2f9a39' : pct > .25 ? '#c8921c' : '#b22c1d';   // 하단 2.5px 입체 톤(광택 아님)
+  const segs = 6;
   ctx.save();
-  // 굵은 검은 테두리 + 짙은 바탕
-  ctx.fillStyle = '#1A1A1A';
-  ctx.beginPath(); ctx.roundRect(bx - 6, by - 6, bw + 12, bh + 12, 14); ctx.fill();
-  ctx.fillStyle = '#3a2418';
-  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill();
-  // 게이지 ([v58] 그라디언트 3종 1회 캐시 후 translate 배치 — 매 프레임 createLinearGradient 제거)
+  // 얇은 #1c140f 외곽선 + 짙은 바탕 트랙
+  ctx.fillStyle = '#1c140f';
+  ctx.beginPath(); ctx.roundRect(bx - 1.5, by - 1.5, bw + 3, bh + 3, rad + 1.5); ctx.fill();
+  ctx.fillStyle = '#2a2018';
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, rad); ctx.fill();
+  // 체력 게이지 (평면 2톤 — 흰 하이라이트 없음)
   const fw = bw * pct;
-  if (fw > 0.8) {
-    const gkey = pct > .5 ? 'hpHi' : pct > .25 ? 'hpMid' : 'hpLow';
-    const g = linGrad(gkey, 0, 0, 0, bh, [[0, cTop], [1, cBot]]);
-    ctx.save(); ctx.translate(0, by); ctx.fillStyle = g;
-    ctx.beginPath(); ctx.roundRect(bx, 0, fw, bh, 9); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.5)';
-    ctx.beginPath(); ctx.roundRect(bx + 3, 3, Math.max(0, fw - 6), bh * 0.3, 5); ctx.fill();
+  if (fw > 0.5) {
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, rad); ctx.clip();
+    ctx.fillStyle = col; ctx.fillRect(bx, by, fw, bh);
+    ctx.fillStyle = colLo; ctx.fillRect(bx, by + bh - 2.5, fw, 2.5);
     ctx.restore();
   }
-  // 눈금 (4등분)
-  ctx.strokeStyle = 'rgba(26,26,26,.55)'; ctx.lineWidth = 2.2;
-  for (let i = 1; i < 4; i++) { const x = bx + bw * i / 4; ctx.beginPath(); ctx.moveTo(x, by + 2); ctx.lineTo(x, by + bh - 2); ctx.stroke(); }
-  // 수치
-  ctx.font = 'bold 17px "Black Han Sans", Jua, sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = 5.5;
+  // 6칸 세로 눈금 — 선명한 #1c140f 구분선
+  ctx.strokeStyle = '#1c140f'; ctx.lineWidth = 1.4;
+  for (let i = 1; i < segs; i++) {
+    const x = bx + bw * i / segs;
+    ctx.beginPath(); ctx.moveTo(x, by + 0.5); ctx.lineTo(x, by + bh - 0.5); ctx.stroke();
+  }
+  // 수치 — 바 위 중앙, 깔끔한 흰 숫자 + 얇은 #1c140f 외곽선
   const txt = Math.max(0, Math.round(p.hp)) + '/' + Math.round(p.maxhp);
-  ctx.strokeText(txt, bx + bw / 2, by + bh / 2 + 1.5);
-  ctx.fillStyle = '#ffffff'; ctx.fillText(txt, bx + bw / 2, by + bh / 2 + 1.5);
-  // 머리 위 지시 삼각형
-  ctx.fillStyle = '#1A1A1A';
-  ctx.beginPath(); ctx.moveTo(p.x - 8, by + bh + 6); ctx.lineTo(p.x + 8, by + bh + 6); ctx.lineTo(p.x, by + bh + 15); ctx.closePath(); ctx.fill();
+  ctx.font = 'bold 13px "Black Han Sans", Jua, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.strokeStyle = '#1c140f'; ctx.lineWidth = 3;
+  ctx.strokeText(txt, bx + bw / 2, by - 8.5);
+  ctx.fillStyle = '#ffffff'; ctx.fillText(txt, bx + bw / 2, by - 8.5);
   ctx.textBaseline = 'alphabetic';
   ctx.restore();
 }

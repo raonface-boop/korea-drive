@@ -261,44 +261,65 @@ button{font-family:inherit;color:inherit}
 .arrow svg{width:100%;height:100%;display:block}
 .arrow:active{transform:translateY(-50%) translateY(3px);filter:none;box-shadow:inset 0 0 0 calc(2.5 * var(--k)) #e2b45a,inset 0 calc(3 * var(--k)) 0 rgba(255,255,255,.26),0 1px 0 0 #3d220c}
 
-/* 스테이지 리본 — 초록 천 리본(1-1) + 양피지 두루마리(제목) : 전부 CSS */
+/* [v95] 스테이지 배너 — 초록 천 리본·꼬리 2개·겹친 두루마리 폐기.
+   장수/도감 명판과 같은 톤의 금테 흑갈색 목재 휘장판 + 좌측 금테 붉은 원형 계급장(1-1) + 제목/부제 2단 명판 */
 .stageRibbon{
-  position:relative;z-index:5;display:block;width:calc(460 * var(--k));height:calc(88 * var(--k));
-  margin:calc(2 * var(--k)) auto calc(66 * var(--k));padding-top:calc(6 * var(--k));cursor:pointer;
-  background:linear-gradient(#1f8a5e 0%,#146748 55%,#0c4e36 100%);
-  border:calc(2.5 * var(--k)) solid var(--line);border-radius:calc(8 * var(--k));
-  box-shadow:inset 0 0 0 calc(2.5 * var(--k)) #dcb45a,inset 0 calc(3 * var(--k)) 0 rgba(255,255,255,.22),0 calc(4 * var(--k)) 0 rgba(28,13,4,.55);
+  position:relative;z-index:5;
+  display:grid;grid-template-columns:auto auto;grid-template-areas:"num sub" "num title";
+  justify-content:center;align-content:center;align-items:center;
+  column-gap:calc(12 * var(--k));row-gap:calc(4 * var(--k));
+  width:calc(480 * var(--k));min-height:calc(112 * var(--k));
+  margin:calc(2 * var(--k)) auto calc(42 * var(--k));
+  padding:calc(12 * var(--k)) calc(42 * var(--k));cursor:pointer;
+  background:
+    radial-gradient(120% 90% at 50% 0%,rgba(255,214,140,.16) 0%,rgba(255,214,140,0) 55%),
+    linear-gradient(180deg,#5a3320 0%,#3b1d0d 52%,#241007 100%);
+  border:calc(3 * var(--k)) solid var(--line);border-radius:calc(18 * var(--k));
+  box-shadow:
+    inset 0 0 0 calc(2.5 * var(--k)) #e8bc5c,
+    inset 0 0 0 calc(4.5 * var(--k)) rgba(28,13,4,.6),
+    inset 0 calc(-4 * var(--k)) 0 rgba(0,0,0,.28),
+    0 calc(4 * var(--k)) 0 rgba(28,13,4,.55);
+  transition:transform .06s ease;
 }
+.stageRibbon:active{transform:translateY(calc(2 * var(--k)))}
+/* 좌우 금제 다이아 장식 (명판 4모서리 대칭 장식과 같은 톤) */
 .stageRibbon::before,.stageRibbon::after{
-  content:'';position:absolute;top:calc(14 * var(--k));width:calc(40 * var(--k));height:calc(60 * var(--k));z-index:-1;
-  background:linear-gradient(#15724f,#0d5239);border:calc(2.5 * var(--k)) solid var(--line);
+  content:'';position:absolute;top:50%;width:calc(10 * var(--k));height:calc(10 * var(--k));margin-top:calc(-5 * var(--k));z-index:2;
+  transform:rotate(45deg);background:linear-gradient(#fff0a0,#e0a62a);border:calc(2 * var(--k)) solid var(--line);border-radius:calc(2 * var(--k));
+  box-shadow:0 0 0 calc(1.5 * var(--k)) rgba(255,236,170,.25);
 }
-.stageRibbon::before{left:calc(-30 * var(--k));clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
-.stageRibbon::after{right:calc(-30 * var(--k));clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+.stageRibbon::before{left:calc(15 * var(--k))}
+.stageRibbon::after{right:calc(15 * var(--k))}
+/* 1-1 원형 계급장 — 금테 붉은 칠 + 금빛 숫자 */
 .stageRibbon .stageNum{
-  position:absolute;left:50%;top:calc(5 * var(--k));transform:translateX(-50%);z-index:2;white-space:nowrap;
-  font-family:var(--font-display);font-weight:900;font-size:calc(46 * var(--k));line-height:1;letter-spacing:calc(1.5 * var(--k));
-  color:#ffd44a;-webkit-text-stroke:0;text-shadow:var(--stroke8);
+  grid-area:num;justify-self:center;align-self:center;z-index:2;
+  display:flex;align-items:center;justify-content:center;
+  width:calc(76 * var(--k));height:calc(76 * var(--k));border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,#e35a4a 0%,#b52a22 55%,#7c140e 100%);
+  border:calc(2.5 * var(--k)) solid var(--line);
+  box-shadow:inset 0 0 0 calc(2.5 * var(--k)) #e8bc5c,inset 0 0 0 calc(4.5 * var(--k)) rgba(28,13,4,.5),inset 0 calc(3 * var(--k)) 0 rgba(255,255,255,.18),0 calc(2.5 * var(--k)) 0 rgba(28,13,4,.55);
+  font-family:var(--font-display);font-weight:900;font-size:calc(29 * var(--k));line-height:1;letter-spacing:0;
+  color:#ffe06a;-webkit-text-stroke:0;text-shadow:var(--stroke8);white-space:nowrap;
 }
+/* 단원 제목 — 크림골드 굵은 글씨 + 8방향 외곽선 */
 .stageRibbon .stageSub{
-  position:absolute;left:50%;top:calc(72 * var(--k));transform:translateX(-50%);z-index:3;margin:0;
-  display:flex;align-items:center;justify-content:center;min-width:calc(230 * var(--k));padding:calc(4 * var(--k)) calc(30 * var(--k)) calc(4 * var(--k));
-  background:linear-gradient(#fbf0d2,#e8d2a2);border:calc(2.5 * var(--k)) solid #3a220c;border-radius:calc(8 * var(--k));
-  box-shadow:inset 0 0 0 calc(1.5 * var(--k)) #fff6dc,0 calc(2 * var(--k)) 0 rgba(28,13,4,.4);
-  font-family:var(--font-display);font-weight:800;font-size:calc(23 * var(--k));line-height:1.15;letter-spacing:calc(.5 * var(--k));color:#2c1c0c;white-space:nowrap;text-shadow:none;-webkit-text-stroke:0;
+  grid-area:sub;justify-self:start;align-self:end;z-index:2;margin:0;
+  font-family:var(--font-display);font-weight:900;font-size:calc(33 * var(--k));line-height:1.05;letter-spacing:calc(1 * var(--k));
+  color:#ffe9b4;-webkit-text-stroke:0;text-shadow:var(--stroke8);white-space:nowrap;
 }
-.stageRibbon .stageSub b{font-weight:800}
-.stageSub::before,.stageSub::after{
-  content:'';position:absolute;top:calc(-2.5 * var(--k));bottom:calc(-2.5 * var(--k));width:calc(13 * var(--k));
-  background:linear-gradient(#f3e2ba,#cfb480);border:calc(2.5 * var(--k)) solid #3a220c;border-radius:calc(4 * var(--k));
-}
-.stageSub::before{left:calc(-12 * var(--k))}
-.stageSub::after{right:calc(-12 * var(--k))}
+.stageRibbon .stageSub b{font-weight:900}
+.stageRibbon .stageSub::before,.stageRibbon .stageSub::after{content:none}
+/* 부제 — 배경 모래색에 묻히지 않게 어두운 반투명 필 + 가는 금테 안에 통합 */
 .stageRibbon .stageTitle2{
-  position:absolute;left:50%;top:calc(117 * var(--k));transform:translateX(-50%);z-index:3;font-family:var(--font);
-  font-size:calc(19 * var(--k));font-weight:700;line-height:1;color:#4a2c10;white-space:nowrap;letter-spacing:calc(.5 * var(--k));
-  text-shadow:none;-webkit-text-stroke:0;
+  grid-area:title;justify-self:start;align-self:start;z-index:2;
+  display:inline-flex;align-items:center;gap:calc(6 * var(--k));
+  padding:calc(2.5 * var(--k)) calc(12 * var(--k));
+  background:rgba(12,6,2,.46);border:calc(1.5 * var(--k)) solid rgba(232,188,92,.55);border-radius:calc(999 * var(--k));
+  font-family:var(--font-body);font-size:calc(18 * var(--k));font-weight:700;line-height:1.15;letter-spacing:calc(.3 * var(--k));
+  color:#ffe2a0;white-space:nowrap;text-shadow:none;-webkit-text-stroke:0;
 }
+.stageRibbon .stageTitle2::before{content:'';flex:none;width:calc(6 * var(--k));height:calc(6 * var(--k));transform:rotate(45deg);background:#e8bc5c;border-radius:calc(1 * var(--k))}
 .stageRibbon .stageTitle2:empty{display:none}
 
 /* 순찰(파랑) · 출진(빨강) — [v92] 2D 카툰 외곽선(#1c140f 2.5px) + 상단 밝은 띠 + 본체 단색 + 하단 4px 입체 턱 (텍스트만) */
@@ -1357,6 +1378,6 @@ button{font-family:inherit;color:inherit}
   .quickMenu{gap:calc(5 * var(--k))}
   .qmIcon{width:calc(66 * var(--k));height:calc(66 * var(--k))}
   .qmBtn b{font-size:calc(21 * var(--k))}
-  .stageRibbon{margin-bottom:calc(44 * var(--k))}
+  .stageRibbon{margin-bottom:calc(20 * var(--k))}
   .lobbyActions{height:calc(126 * var(--k))}
 }
