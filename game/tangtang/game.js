@@ -545,6 +545,14 @@ function reportProgUnlocks(res) {
 }
 
 let heroIdx = Math.max(0, Math.min(GENERALS.length - 1, SAVE.hero | 0));
+/* [v79] 기본 6장수(관우·장비·손책·태사자·장료·서황)는 세이브 상태와 무관하게 항상 해금.
+   save_progression.js 의 _defaultGenerals 와 같은 목록이며, 구세이브·모듈 누락 시에도 6명이 열려 있게 보강한다. */
+const BASE_HEROES = ['관우', '장비', '손책', '태사자', '장료', '서황'];
+function isHeroUnlocked(name) {
+  if (BASE_HEROES.indexOf(name) >= 0) return true;
+  if (!PROG || !PROG.isGeneralUnlocked) return true;
+  return PROG.isGeneralUnlocked(name);
+}
 /* [v77] QA: ?unlock=all — 화면 검증용으로 18명 전원 해금 상태를 메모리에만 만든다(저장하지 않음) */
 const URL_UNLOCK_ALL = (new URLSearchParams(location.search).get('unlock') || '').toLowerCase() === 'all';
 if (URL_UNLOCK_ALL && PROG && PROG.state && PROG.state.generals && Array.isArray(PROG.state.generals.unlocked)) {
@@ -557,8 +565,8 @@ if (URL_HERO) {
   const hi = GENERALS.findIndex((g) => g.img === ql || g.name === URL_HERO);
   if (hi >= 0) heroIdx = hi;
 }
-if (!URL_HERO && PROG && PROG.isGeneralUnlocked && !PROG.isGeneralUnlocked(GENERALS[heroIdx].name)) {
-  const ui = GENERALS.findIndex((g) => PROG.isGeneralUnlocked(g.name));
+if (!URL_HERO && !isHeroUnlocked(GENERALS[heroIdx].name)) {
+  const ui = GENERALS.findIndex((g) => isHeroUnlocked(g.name));
   if (ui >= 0) heroIdx = ui;
 }
 /* [v75] 해금된 구간 중 저장된 구간(또는 URL ?stage= QA)으로 시작 */
@@ -621,7 +629,7 @@ function renderLobby() {
 function cycleGen(dir) {
   for (let k = 1; k <= GENERALS.length; k++) {
     const i = (heroIdx + dir * k + GENERALS.length * 2) % GENERALS.length;
-    if (!PROG || PROG.isGeneralUnlocked(GENERALS[i].name)) { heroIdx = i; break; }
+    if (isHeroUnlocked(GENERALS[i].name)) { heroIdx = i; break; }
   }
   renderLobby();
   const art = $('#heroArt');
@@ -651,7 +659,8 @@ function openSheet(kind) {
   const title = SHEET_TITLES[kind] || '';
   const sc = $('#sheetCard');
   sc.className = 'parchment sheetCard ' + kind;
-  $('#sheetTitle').textContent = title;
+  /* [v79] 장비 탭의 상단 명판은 현재 선택 장수 이름(관우·장비 등)을 띄운다 (D44 시안) */
+  $('#sheetTitle').textContent = (kind === 'gear' && GENERALS[heroIdx]) ? GENERALS[heroIdx].name : title;
   const body = $('#sheetBody');
   body.className = 'sheetBody ' + kind + 'Body';
   if (kind === 'shop') body.innerHTML = shopHTML();
@@ -699,11 +708,18 @@ function bindSheet(kind, body) {
       toast(key + ' · 체험판에서는 다음 장에서 열린다');
     }));
   } else if (kind === 'gear') {
-    $$('[data-filter]', body).forEach((b) => b.addEventListener('click', () => {
-      const f = b.getAttribute('data-filter');
-      $$('[data-filter]', body).forEach((x) => x.classList.toggle('on', x === b));
-      $$('.gearGroup', body).forEach((g) => g.classList.toggle('hidden', g.getAttribute('data-group') !== f));
+    /* [v79] D44 시안 — 필터 탭(전체·투구·갑옷·신발·장갑) · 보유 장비 카드 선택 시 상세 동작 버튼 */
+    $$('[data-gfilter]', body).forEach((b) => b.addEventListener('click', () => {
+      gearFilter = b.getAttribute('data-gfilter') || 'all';
+      gearSelUid = null;
       sfx('pick');
+      body.innerHTML = gearHTML(); injectIcons(body); bindSheet('gear', body);
+    }));
+    $$('[data-gitem]', body).forEach((b) => b.addEventListener('click', () => {
+      const uid = b.getAttribute('data-gitem');
+      gearSelUid = (gearSelUid === uid) ? null : uid;
+      sfx('pick');
+      body.innerHTML = gearHTML(); injectIcons(body); bindSheet('gear', body);
     }));
     $$('[data-gact]', body).forEach((b) => b.addEventListener('click', () => {
       gearAction(b.getAttribute('data-gact'), b.getAttribute('data-uid'), b.getAttribute('data-slot'), b.getAttribute('data-grade'));
@@ -712,7 +728,7 @@ function bindSheet(kind, body) {
     $$('[data-hero]', body).forEach((el) => el.addEventListener('click', () => {
       const idx = +el.getAttribute('data-hero');
       const g = GENERALS[idx];
-      if (PROG && g && !PROG.isGeneralUnlocked(g.name)) {
+      if (PROG && g && !isHeroUnlocked(g.name)) {
         sfx('pick'); toast(g.name + ' 장수는 아직 잠겨 있다 — 업적을 달성하면 열린다', 1900); return;
       }
       heroIdx = idx;
@@ -901,158 +917,144 @@ function shopHTML() {
       </div>
     </div>`;
 }
+/* [v79] 장비 탭 — D44 시안 1:1 (큰 장수 + 4빈/장착 슬롯 + 공격력·체력 캡슐 + 보유 장비 패널) */
+let gearFilter = 'all';
+let gearSelUid = null;
 function gearHTML() {
   const g = GENERALS[heroIdx];
-  /* [v73] 방어구 4부위 — equipment_data.js 아이템 아이콘(assets/equip/{slot}_{grade}.webp) 사용 */
   const gradeName = (gr) => (EQ && EQ.grades && EQ.grades[gr]) ? EQ.grades[gr].name : ({ common: '일반', advanced: '고급', rare: '레어', unique: '유니크' }[gr] || gr);
-  const eqItem = (id) => (EQ && EQ.item ? EQ.item(id) : null);
   const slotDefs = ['helm', 'armor', 'boots', 'gloves'];
+  const SLOT_KO = { helm: '투구', armor: '갑옷', boots: '신발', gloves: '장갑' };
+  const slotNameOf = (slot) => (EQ && EQ.slots && EQ.slots[slot]) ? EQ.slots[slot].name : (SLOT_KO[slot] || slot);
   const equipMap = PROG ? PROG.getEquipped() : {};
   const tot = PROG ? PROG.getTotalStats() : null;
   const inv = PROG ? PROG.getInventory() : [];
-  const slots = slotDefs.map((slot) => {
-    const sname = (EQ && EQ.slots && EQ.slots[slot]) ? EQ.slots[slot].name : ({ helm: '투구', armor: '갑옷', boots: '신발', gloves: '장갑' }[slot]);
-    const item = equipMap[slot] || null;
-    const uid = item ? item.uid : null;
-    const base = eqItem(slot + '_common');
-    if (item) return { slot, uid, icon: item.icon, name: sname, itemName: item.name, rarity: item.grade, rank: item.gradeName, level: item.level };
-    return { slot, uid: null, icon: base ? base.icon : 'assets/equip/' + slot + '_common.webp', name: sname, itemName: '', rarity: 'common', rank: '비어 있음', level: 0 };
-  });
-  const slotHTML = (sl) => `<div class="gearSlot r-${sl.rarity}${sl.uid ? ' canTap' : ''}"${sl.uid ? ` data-gact="unequip" data-uid="${sl.uid}" title="누르면 장착 해제"` : ''}>
-      <span class="gsArt"><img src="${sl.icon}" alt="${sl.itemName || sl.name}"></span>
-      <div class="gsPlate">${sl.name}</div>
-      <em>${sl.uid ? sl.rank + ' · ' + sl.itemName + ' +' + sl.level : sl.rank}</em>
-    </div>`;
+  if (gearSelUid && !inv.some((it) => it.uid === gearSelUid)) gearSelUid = null;
   const stTxtOf = (st) => Object.keys(st || {}).map((k) => (EQ && EQ.statLabels && EQ.statLabels[k] ? EQ.statLabels[k] : k) + ' +' + st[k] + ((EQ && EQ.statUnits && EQ.statUnits[k]) || '')).join(' · ');
-  /* [v75] 보유 방어구 — 장착·해제·강화(+0~+10)·삼합성(같은 부위·등급 3개)·분해 */
-  const invHTML = inv.length ? inv.map((it) => {
-    const cost = PROG.getEnhanceCost(it.uid);
-    const syn = PROG.findSynthesizeCandidates(it.slot, it.grade);
-    const canSyn = syn && syn.ok && it.grade !== 'unique' && !it.equipped;
-    const stTxt = stTxtOf(it.stats);
-    return `<div class="invCard r-${it.grade}${it.equipped ? ' eq' : ''}">
-      <span class="invArt"><img src="${it.icon}" alt="${it.name}"></span>
-      <div class="invMain">
-        <div class="invTop"><b>${it.name}</b><i class="invRank">${it.gradeName}</i>${it.equipped ? '<em class="invEq">장착 중</em>' : ''}</div>
-        <small class="invSub">${it.slotName} · +${it.level}${stTxt ? ' · ' + stTxt : ''}</small>
-        <div class="invBtns">
-          ${it.equipped ? `<button class="invBtn blue" data-gact="unequip" data-uid="${it.uid}">해제</button>` : `<button class="invBtn green" data-gact="equip" data-uid="${it.uid}">장착</button>`}
-          ${cost != null ? `<button class="invBtn gold" data-gact="enhance" data-uid="${it.uid}">강화 +${it.level + 1}<small>${fmt(cost)}</small></button>` : '<span class="invMax">최고 강화</span>'}
-          ${canSyn ? `<button class="invBtn purple" data-gact="synth" data-slot="${it.slot}" data-grade="${it.grade}">합성 ${syn.count}/3</button>` : ''}
-          ${it.equipped ? '' : `<button class="invBtn red" data-gact="dismantle" data-uid="${it.uid}">분해</button>`}
+
+  /* 장착 슬롯 — 비어 있으면 그림 없는 빈 프레임, 장착 시 등급 색 + 아이콘 + LV + 별 */
+  const slotCell = (slot) => {
+    const nm = slotNameOf(slot);
+    const item = equipMap[slot] || null;
+    if (item) {
+      return `<div class="gearSlotCell">
+        <div class="gearSlot r-${item.grade} canTap" data-gact="unequip" data-uid="${item.uid}" role="button" title="누르면 장착 해제">
+          <span class="gsArt"><img src="${item.icon}" alt="${item.name}"></span>
+          <i class="gsStar">${ICONS.star}</i>
+          <em class="gsLv">LV.${item.level}</em>
+        </div>
+        <div class="gsName">${nm}</div>
+      </div>`;
+    }
+    return `<div class="gearSlotCell">
+      <div class="gearSlot empty" aria-label="${nm} 비어 있음"><span class="gsHole"></span></div>
+      <div class="gsName">${nm}</div>
+    </div>`;
+  };
+
+  /* 필터별 보유 방어구 목록 */
+  const filtList = inv.filter((it) => gearFilter === 'all' || it.slot === gearFilter);
+  const sel = gearSelUid ? inv.find((it) => it.uid === gearSelUid) : null;
+  let detailHTML = '';
+  if (sel) {
+    const cost = PROG.getEnhanceCost(sel.uid);
+    const syn = PROG.findSynthesizeCandidates(sel.slot, sel.grade);
+    const canSyn = syn && syn.ok && sel.grade !== 'unique' && !sel.equipped;
+    const stTxt = stTxtOf(sel.stats);
+    detailHTML = `<div class="gearDetail r-${sel.grade}">
+      <span class="gdArt"><img src="${sel.icon}" alt="${sel.name}"></span>
+      <div class="gdInfo">
+        <div class="gdTop"><b>${sel.name}</b><i>${sel.gradeName}</i>${sel.equipped ? '<em>장착 중</em>' : ''}</div>
+        <small>${sel.slotName} · +${sel.level}${stTxt ? ' · ' + stTxt : ''}</small>
+        <div class="gdBtns">
+          ${sel.equipped ? `<button class="invBtn blue" data-gact="unequip" data-uid="${sel.uid}">해제</button>` : `<button class="invBtn green" data-gact="equip" data-uid="${sel.uid}">장착</button>`}
+          ${cost != null ? `<button class="invBtn gold" data-gact="enhance" data-uid="${sel.uid}">강화 +${sel.level + 1}<small>${fmt(cost)}</small></button>` : '<span class="invMax">최고 강화</span>'}
+          ${canSyn ? `<button class="invBtn purple" data-gact="synth" data-slot="${sel.slot}" data-grade="${sel.grade}">합성 ${syn.count}/3</button>` : ''}
+          ${sel.equipped ? '' : `<button class="invBtn red" data-gact="dismantle" data-uid="${sel.uid}">분해</button>`}
         </div>
       </div>
     </div>`;
-  }).join('') : `<p class="gearEmpty">아직 방어구가 없다. 상점의 황금 상자·비취 상자에서 뽑는다.</p>`;
-  const rankOf = (tone) => tone === 'gold' ? ['unique', '유니크'] : tone === 'green' ? ['advanced', '고급'] : (tone === 'blue' || tone === 'purple') ? ['rare', '레어'] : ['common', '일반'];
-  const vCards = VARIANTS.map((v) => { const rk = rankOf(v.tone); return `<div class="gCard r-${rk[0]}" data-kind="variant" title="${v.desc}">
-      <span class="gArt"><img src="${v.icon}" alt="${v.name}"></span>
-      <b>${v.name}</b><small>${v.tag}</small><i class="rankTag">${rk[1]}</i>
-    </div>`; }).join('');
-  /* [v75] 속성 유물 3종 — 보류 유물(변형 카드 풀에 넣지 않음), 아이콘·도감만 연결 */
-  const relicCards = RELICS.map((r) => `<div class="gCard r-unique" data-kind="relic" title="${r.desc}">
-      <span class="gArt"><img src="${SPRITE_SRC[r.img]}" alt="${r.name}"></span>
-      <b>${r.name}</b><small>속성 유물 · 보류</small><i class="rankTag">유물</i>
-    </div>`).join('');
-  const sCards = SUPPORTS.map((p) => `<div class="gCard r-common" data-kind="support" title="${p.desc}">
-      <span class="gArt">${ICONS[p.icon] || ICONS.gem}</span>
-      <b>${p.name}</b><small>${p.owner}</small><i class="rankTag">${p.owner === '일반' ? '공용' : '일반'}</i>
-    </div>`).join('');
-  /* [v73] 방어구 16종 (4부위 × 4등급) — equipment_data.js items */
-  const eCards = (EQ && EQ.items ? EQ.items : []).map((it) => {
-    const slotName = (EQ && EQ.slots && EQ.slots[it.slot]) ? EQ.slots[it.slot].name : it.slot;
-    const st = (it.levels && it.levels[0]) ? it.levels[0] : (it.stats || {});
-    const stTxt = stTxtOf(st);
-    return `<div class="gCard r-${it.grade}" data-kind="equip" title="${it.name}(${it.hanja || ''}) · +0 ${stTxt} — ${it.desc || ''}">
-      <span class="gArt"><img src="${it.icon}" alt="${it.name}"></span>
-      <b>${it.name}</b><small>${slotName} · +0</small><i class="rankTag">${gradeName(it.grade)}</i>
+  }
+  const cards = filtList.map((it) => `<button class="gItem r-${it.grade}${gearSelUid === it.uid ? ' sel' : ''}${it.equipped ? ' eq' : ''}" data-gitem="${it.uid}" aria-label="${it.name} 강화 ${it.level}${it.equipped ? ' 장착 중' : ''}">
+      <span class="giArt"><img src="${it.icon}" alt="${it.name}"></span>
+      <i class="giStar">${ICONS.star}</i>
+      <em class="giLv">LV.${it.level}</em>
+      ${it.equipped ? '<b class="giEq">장착</b>' : ''}
+    </button>`).join('');
+  const emptyHTML = `<div class="gearEmptyBox">
+      <span class="gearEmptyMark" aria-hidden="true">❖</span>
+      <p>${gearFilter === 'all' ? '아직 보유한 장비가 없다' : slotNameOf(gearFilter) + ' 장비가 없다'}</p>
+      <small>${gearFilter === 'all' ? '상점의 황금 상자·비취 상자에서 방어구를 얻는다' : '다른 부위를 눌러 보유 장비를 확인한다'}</small>
     </div>`;
-  }).join('');
-  const gd = GN && GN.growthAt ? GN.growthAt(g.name, 1) : null;   // [v73] generals_data.js 1단계 기본 스탯
+  const filters = [['all', '전체'], ['helm', '투구'], ['armor', '갑옷'], ['boots', '신발'], ['gloves', '장갑']]
+    .map(([id, label]) => `<button class="gFilter${gearFilter === id ? ' on' : ''}" data-gfilter="${id}">${label}</button>`).join('');
+  const gd = GN && GN.growthAt ? GN.growthAt(g.name, 1) : null;
   const fin = tot ? tot.final : null;
   const gAtk = fin ? fin.attack : (gd ? gd.attack : 220), gHp = fin ? fin.hp : (gd ? gd.hp : 1200);
-  const gSpd = fin ? fin.moveSpeedPx : 250, gCrit = fin ? fin.critPct : 5;
   return `
-    <div class="gearHeroWrap">
-      <div class="gearHeroTitle">장착 장비 · 4부위${tot ? ' · ' + tot.equippedCount + '/4' : ''}</div>
-      <div class="gearHero">
-        ${slotHTML(slots[0])}
-        <div class="gearChar"><img src="${SPRITE_SRC[g.img]}" alt="${g.name}"><b>${g.name}</b></div>
-        ${slotHTML(slots[1])}
-        ${slotHTML(slots[2])}
-        ${slotHTML(slots[3])}
-      </div>
+    <div class="gearStage">
+      <div class="gearSlots left">${slotCell('helm')}${slotCell('boots')}</div>
+      <div class="gearChar"><img src="${SPRITE_SRC[g.img]}" alt="${g.name}"></div>
+      <div class="gearSlots right">${slotCell('armor')}${slotCell('gloves')}</div>
     </div>
-    <div class="statChips">
-      <span class="chip atk"><i data-ic="sword"></i>공격력 <b>${gAtk}</b></span>
-      <span class="chip hp"><i data-ic="heart"></i>체력 <b>${gHp}</b></span>
-      <span class="chip spd"><i data-ic="map"></i>이동 <b>${Math.round(gSpd)}</b></span>
-      <span class="chip crit"><i data-ic="star"></i>치명 <b>${gCrit}%</b></span>
+    <div class="gearStats">
+      <span class="gStat"><i data-ic="sword"></i><em>공격력</em><b>${fmt(gAtk)}</b></span>
+      <span class="gStat"><i data-ic="heart"></i><em>체력</em><b>${fmt(gHp)}</b></span>
     </div>
-    <div class="gearList">
-      <div class="gearListHead">보유 방어구 ${inv.length}개</div>
-      <div class="invList">${invHTML}</div>
-      <div class="filterRow">
-        <button class="fChip on" data-filter="variant">변형 무기 8종</button>
-        <button class="fChip" data-filter="relic">속성 유물 3종</button>
-        <button class="fChip" data-filter="equip">방어구 16종</button>
-        <button class="fChip" data-filter="support">보조 5종</button>
-      </div>
-      <div class="gearGroup" data-group="variant">
-        <p class="gearGroupNote">주무기에 누적 중첩되는 변형 무기 8종</p>
-        <div class="gearGrid">${vCards}</div>
-      </div>
-      <div class="gearGroup hidden" data-group="relic">
-        <p class="gearGroupNote">속성 부여 유물 3종 — 지금은 보류(변형 카드 풀에 넣지 않는다)</p>
-        <div class="gearGrid">${relicCards}</div>
-      </div>
-      <div class="gearGroup hidden" data-group="equip">
-        <p class="gearGroupNote">방어구 4부위(투구·갑옷·신발·장갑) × 4등급(일반·고급·레어·유니크) 16종</p>
-        <div class="gearGrid">${eCards}</div>
-      </div>
-      <div class="gearGroup hidden" data-group="support">
-        <p class="gearGroupNote legacy">구버전 보조 아이템 · 변형 무기 8종과 별도 구분</p>
-        <div class="gearGrid">${sCards}</div>
-      </div>
-      <p class="sheetNote">방어구는 상점 상자에서 얻고, 같은 부위·같은 등급 세 개를 묶어 한 단계 높은 등급으로 삼합성한다.</p>
+    <div class="gearPanel">
+      <div class="gearPanelHead"><span class="srOnly">보유 장비</span></div>
+      <div class="gearFilterRow">${filters}</div>
+      ${detailHTML}
+      ${filtList.length ? `<div class="gearGrid">${cards}</div>` : emptyHTML}
     </div>`;
 }
+
+/* [v79] 장수 탭 — D44 시안 1:1 (석재 단상 + 갈색 리본 이름표 + 별 5 + 스탯 박스 + 3열 카드) */
 function heroSheetHTML() {
   const g = GENERALS[heroIdx];
-  const kc = KINGDOM[heroIdx];
   const KN = { green: '촉', blue: '위', red: '오' };
   const cards = HERO_ORDER.map((i) => {
     const h = GENERALS[i];
     const k = KINGDOM[i];
-    const locked = !!(PROG && PROG.isGeneralUnlocked && !PROG.isGeneralUnlocked(h.name));
-    return `<button class="heroCard k-${k} ${i === heroIdx ? 'sel' : ''}${locked ? ' locked' : ''}" data-hero="${i}"${locked ? ' aria-disabled="true"' : ''}>
-      <span class="hcKingdom k-${k}">${KN[k]}</span>
-      <span class="hcStars">${starRow(3)}</span>
-      <span class="hcArt"><img src="${SPRITE_SRC[h.img]}" alt="${h.name}"></span>
-      <span class="hcPlate">${locked ? '잠김 · ' + h.name : h.name}</span>
-      ${locked ? '<i class="hcCheck hcLock">🔒</i>' : (i === heroIdx ? '<i class="hcCheck">✓</i>' : '')}
+    const locked = !isHeroUnlocked(h.name);
+    const isSel = i === heroIdx;
+    return `<button class="heroCard k-${k} ${isSel ? 'sel' : ''}${locked ? ' locked' : ''}" data-hero="${i}"${locked ? ' aria-disabled="true"' : ''} aria-label="${locked ? h.name + ' 미해금' : h.name}">
+      ${locked ? '' : `<span class="hcKingdom k-${k}">${KN[k]}</span>`}
+      <span class="hcArt"><img src="${SPRITE_SRC[h.img]}" alt="${locked ? '' : h.name}"></span>
+      ${locked
+        ? `<span class="hcLockTag"><i aria-hidden="true">${ICONS.lock}</i><em>미해금</em></span>`
+        : `<span class="hcStars">${starRow(5, 5)}</span>${isSel ? '<i class="hcCheck">✓</i>' : ''}`}
+      <span class="hcPlate">${h.name}</span>
     </button>`;
   }).join('');
+  const gr = (GN && GN.growthAt) ? GN.growthAt(g.name, 1) : null;
+  const waAl = (WA && WA.allowedFor) ? WA.allowedFor(g.name) : null;
   return `
     <div class="heroSheetTop">
-      <div class="heroStand"><div class="pedestal"></div><img src="${SPRITE_SRC[g.img]}" alt="${g.name}"></div>
+      <div class="heroStand">
+        <img src="${SPRITE_SRC[g.img]}" alt="${g.name}">
+        <div class="pedestal" aria-hidden="true"></div>
+      </div>
       <div class="heroInfo">
-        <div class="heroRibbon k-${kc}">${g.name}</div>
-        <div class="heroStars">${starRow(3)}</div>
+        <div class="heroRibbon"><span>${g.name}</span></div>
+        <div class="heroStars">${starRow(5, 5)}</div>
         <div class="uniqBadge"><span class="ubArt" data-ic="sword"></span><div><b>${g.base.name} · ${g.base.attack}</b><small>고유 공격</small></div></div>
         <div class="heroStats">
-          <span><i data-ic="sword"></i>공격력 <b>${(GN && GN.growthAt && GN.growthAt(g.name, 1)) ? GN.growthAt(g.name, 1).attack : 220}</b></span>
-          <span><i data-ic="heart"></i>체력 <b>${(GN && GN.growthAt && GN.growthAt(g.name, 1)) ? GN.growthAt(g.name, 1).hp : 1200}</b></span>
+          <span><i data-ic="sword"></i>공격력 <b>${gr ? gr.attack : 220}</b></span>
+          <span><i data-ic="heart"></i>체력 <b>${gr ? gr.hp : 1200}</b></span>
         </div>
-        ${(function () { const waAl = WA && WA.allowedFor ? WA.allowedFor(g.name) : null; return waAl ? `<small class="heroVarNote">변형 무기 허용 ${waAl.allowedCount}종${(waAl.excludedNames || []).length ? ' · 제외: ' + waAl.excludedNames.join(', ') : ''}</small>` : ''; })()}
+        ${waAl ? `<small class="heroVarNote">변형 무기 허용 ${waAl.allowedCount}종${(waAl.excludedNames || []).length ? ' · 제외: ' + waAl.excludedNames.join(', ') : ''}</small>` : ''}
         <div class="heroBtns">
           <button class="hBtn green" data-hero-act="upgrade">강화<small>다음 장</small></button>
-          <button class="hBtn gold" data-hero-act="deploy">출전 중</button>
+          <button class="hBtn gold" data-hero-act="deploy">출전 중<small>장착 완료</small></button>
         </div>
       </div>
     </div>
-    <div class="heroGrid4">${cards}</div>`;
+    <div class="heroCardsPanel">
+      <div class="heroGrid4">${cards}</div>
+    </div>`;
 }
+
 const CODEX_BOSSES = [
   { name: '정원지', img: 'boss', known: true },
   { name: '배원소', img: 'bossBaewonso', known: true },
@@ -1268,34 +1270,54 @@ function closeCodexModal() {
   $('#codexModal').classList.add('hidden');
   CXM = { type: null, key: null, tab: null };
 }
+/* [v79] 도감 탭 — D44 시안 1:1 (용 문양 머리 + 장수·부장·몬스터 탭 + 수집률 + 금테 카드)
+   미확인 항목은 가짜 검은 자루 대신 실제 캐릭터 이미지를 블랙 실루엣(외곽선 유지) + ? 로 표시한다. */
 function codexHTML() {
   const tabs = `<div class="codexTabs">
-      <button class="cxTab ${codexTab === 'hero' ? 'on' : ''}" data-cx="hero">장수</button>
-      <button class="cxTab ${codexTab === 'sub' ? 'on' : ''}" data-cx="sub">부장</button>
-      <button class="cxTab ${codexTab === 'monster' ? 'on' : ''}" data-cx="monster">몬스터</button>
+      <button class="cxTab cxTabHero ${codexTab === 'hero' ? 'on' : ''}" data-cx="hero">장수</button>
+      <button class="cxTab cxTabSub ${codexTab === 'sub' ? 'on' : ''}" data-cx="sub">부장</button>
+      <button class="cxTab cxTabMon ${codexTab === 'monster' ? 'on' : ''}" data-cx="monster">몬스터</button>
+    </div>`;
+  const progress = (count, total) => {
+    const pct = total ? Math.round(count / total * 100) : 0;
+    return `<div class="cxProgress">
+      <div class="cxCount">수집 <b>${count}</b> / ${total}</div>
+      <div class="cxTrack"><div class="cxFill" style="width:${pct}%"></div><em>${pct}%</em></div>
+    </div>`;
+  };
+  /* 미확인 카드 — 실제 캐릭터 이미지의 블랙 실루엣 + 금색 ? 오버레이 */
+  const unknownCard = (name, imgKey, extraCls = '') => `<div class="cxCard unknown${extraCls ? ' ' + extraCls : ''}" title="${name} 미확인">
+      <div class="cxArt">${imgKey && SPRITE_SRC[imgKey] ? `<img class="cxSilImg" src="${SPRITE_SRC[imgKey]}" alt="">` : ''}<span class="cxQ">?</span></div>
+      <div class="cxPlate">${name}</div>
+      <small class="cxNo">미확인</small>
     </div>`;
   if (codexTab === 'monster') {
     const allBosses = CODEX_BOSSES.concat(CODEX_BOSSES_DONGZHUO, CODEX_BOSSES_PART2);
     const known = allBosses.filter((b) => b.known || b.part2).length;
-    const pct = Math.round(known / allBosses.length * 100);
     const bossCard = (b) => {
       if (b.part2) {
         const hasArt = b.img && SPRITE_SRC[b.img];
-        const art = hasArt ? `<img src="${SPRITE_SRC[b.img]}" alt="${b.name}">` : `<span class="cxInitial">${b.name.charAt(0)}</span>`;
-        return `<div class="cxCard known part2" data-cx-open="boss" data-cx-key="${b.name}" role="button" tabindex="0" title="${b.name} 연의·정사 해설과 패턴 보기"><div class="cxArt">${art}</div><div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">2부·3부</small></div>`;
+        return `<div class="cxCard known part2" data-cx-open="boss" data-cx-key="${b.name}" role="button" tabindex="0" title="${b.name} 연의·정사 해설과 패턴 보기">
+          <div class="cxArt">${hasArt ? `<img src="${SPRITE_SRC[b.img]}" alt="${b.name}">` : `<span class="cxInitial">${b.name.charAt(0)}</span>`}</div>
+          <div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`;
       }
-      return b.known
-        ? `<div class="cxCard known" data-cx-open="boss" data-cx-key="${b.name}" role="button" tabindex="0" title="연의·정사 해설과 패턴 보기"><div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div><div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`
-        : `<div class="cxCard unknown"><div class="cxArt"><span class="cxSil"></span><span class="cxQ">?</span></div><div class="cxPlate">${b.name}</div><small class="cxNo">미확인</small></div>`;
+      if (b.known) {
+        return `<div class="cxCard known" data-cx-open="boss" data-cx-key="${b.name}" role="button" tabindex="0" title="연의·정사 해설과 패턴 보기">
+          <div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div>
+          <div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`;
+      }
+      return unknownCard(b.name, b.img);
     };
     const cards = CODEX_BOSSES.map(bossCard).join('');
     const dongCards = CODEX_BOSSES_DONGZHUO.map(bossCard).join('');
     const p2Cards = CODEX_BOSSES_PART2.map(bossCard).join('');
-    const mobCard = (m) => `<div class="cxCard mob" data-cx-open="mob" data-cx-key="${m.name}" role="button" tabindex="0" title="${m.name} 소개 보기"><div class="cxArt"><img src="${SPRITE_SRC[m.img]}" alt="${m.name}"></div><div class="cxPlate">${m.name}</div><small class="cxOk">확인됨</small></div>`;
+    const mobCard = (m) => `<div class="cxCard mob" data-cx-open="mob" data-cx-key="${m.name}" role="button" tabindex="0" title="${m.name} 소개 보기">
+      <div class="cxArt"><img src="${SPRITE_SRC[m.img]}" alt="${m.name}"></div>
+      <div class="cxPlate">${m.name}</div><small class="cxOk">확인됨</small></div>`;
     const mobs = CODEX_MOBS.map(mobCard).join('');
     const dzMobs = CODEX_MOBS_DONGZHUO.map(mobCard).join('');
     return `${tabs}
-      <div class="cxProgress"><span>수집 ${known} / ${allBosses.length}</span><div class="cxTrack"><div class="cxFill" style="width:${pct}%"></div><em>${pct}%</em></div></div>
+      ${progress(known, allBosses.length)}
       <div class="cxSectionTitle">황건적 두목</div>
       <div class="codexGrid">${cards}</div>
       <div class="cxSectionTitle">동탁 토벌</div>
@@ -1310,29 +1332,41 @@ function codexHTML() {
   }
   if (codexTab === 'hero') {
     const heroTotal = GENERALS.length;
+    const unlockedCount = GENERALS.filter((h) => isHeroUnlocked(h.name)).length;
     const cards = GENERALS.map((h, i) => {
-      const gd = GN && GN.byName ? GN.byName[h.name] : null;
-      const kd = GN && GN.byName && GN.byName[h.name] && GN.byName[h.name].kingdomKey ? GN.byName[h.name].kingdomKey : KINGDOM[i];
-      return `<div class="cxHero k-${kd}" data-cx-open="hero" data-cx-key="${h.name}" role="button" tabindex="0" title="${h.name} 열전 보기">
-        <img src="${SPRITE_SRC[h.img]}" alt="${h.name}">
-        <b>${h.name}</b><small>${gd ? (gd.courtesy + ' · ') : ''}${h.base.name}</small>
+      const kd = (GN && GN.byName && GN.byName[h.name] && GN.byName[h.name].kingdomKey) ? GN.byName[h.name].kingdomKey : KINGDOM[i];
+      if (!isHeroUnlocked(h.name)) return unknownCard(h.name, h.img, `cxHero k-${kd}`);
+      return `<div class="cxCard cxHero known k-${kd}" data-cx-open="hero" data-cx-key="${h.name}" role="button" tabindex="0" title="${h.name} 열전 보기">
+        <div class="cxArt"><img src="${SPRITE_SRC[h.img]}" alt="${h.name}"></div>
+        <div class="cxPlate">${h.name}</div>
+        <div class="cxStars">${starRow(3)}</div>
+        <small class="cxOk">확인됨</small>
       </div>`;
     }).join('');
     return `${tabs}
-      <div class="cxProgress"><span>수집 ${heroTotal} / ${heroTotal}</span><div class="cxTrack"><div class="cxFill" style="width:100%"></div><em>100%</em></div></div>
-      <div class="codexHeroGrid">${cards}</div>
+      ${progress(unlockedCount, heroTotal)}
+      <div class="codexGrid">${cards}</div>
       <p class="cxTapHint">장수 카드를 누르면 큰 그림과 연의·정사 열전이 열린다.</p>`;
   }
   /* [v75] 부장 탭 — 관평·장포·전위 3인(에셋 assets/adjutants/{guanping,zhangbao_jr,dianwei}) */
   const subs = ADJUTANT_CODEX;
+  const subUnlocked = (PROG && PROG.state && PROG.state.counters && Array.isArray(PROG.state.counters.subGeneralsUnlocked))
+    ? PROG.state.counters.subGeneralsUnlocked : [];
+  const subCards = subs.map((a) => {
+    const known = subUnlocked.indexOf(a.name) >= 0;
+    if (!known) return unknownCard(a.name, (a.img && SPRITE_SRC[a.img]) ? a.img : null, 'cxSub');
+    return `<div class="cxCard cxSub known" data-cx-open="adj" data-cx-key="${a.name}" role="button" tabindex="0" title="${a.name} 정보 보기">
+      <div class="cxArt"><img src="${SPRITE_SRC[a.img]}" alt="${a.name}"></div>
+      <div class="cxPlate">${a.name}</div>
+      <small class="cxOk">확인됨</small></div>`;
+  }).join('');
   return `${tabs}
     <div class="cxLock"><span class="cxLockArt" data-ic="lock"></span><b>부장 슬롯</b><p>업적을 달성하면 부장 4칸이 열린다.</p></div>
     <div class="cxSectionTitle">부장 후보</div>
-    <div class="cxSubGrid">${subs.map((a) => `<div class="cxSubCard" data-cx-open="adj" data-cx-key="${a.name}" role="button" tabindex="0" title="${a.name} 정보 보기">
-        <span class="cxSubArt"><img src="${SPRITE_SRC[a.img]}" alt="${a.name}"></span>
-        <b>${a.name}</b><small>${a.team}${a.weapon && a.weapon !== '미정' ? ' · ' + a.weapon : ''}</small><p>${a.role}</p><em>${a.unlockText}</em></div>`).join('')}</div>
-    <p class="cxTapHint">부장 카드를 누르면 공격·인연·해금 정보가 열린다.</p>`;
+    <div class="codexGrid">${subCards}</div>
+    <p class="cxTapHint">업적을 달성해 부장을 해금하면 카드를 눌러 공격·인연·해금 정보를 볼 수 있다.</p>`;
 }
+
 function buy(id) {
   const item = SHOP.find((s) => s.id === id); if (!item || item.price == null) return;
   if (SAVE.gold < item.price) { toast('금화가 모자라다'); return; }

@@ -280,9 +280,12 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
   Progression.prototype._now = function () { return num(this.now(), Date.now()); };
   Progression.prototype._iso = function () { return new Date(this._now()).toISOString(); };
   Progression.prototype._today = function () { return dateStr(this._now()); };
+  /* [v79] 기본 6장수(관우·장비·손책·태사자·장료·서황)는 처음부터 항상 해금.
+     normalizeSave 가 기존 세이브에도 _defaultGenerals() 를 합치므로 구세이브도 최소 6명이 열린다. */
+  var BASE_GENERALS = ['관우', '장비', '손책', '태사자', '장료', '서황'];
   Progression.prototype._defaultGenerals = function () {
     var gn = gnData();
-    var out = [];
+    var out = BASE_GENERALS.slice();
     if (gn && Array.isArray(gn.list)) {
       for (var i = 0; i < gn.list.length; i++) {
         var g = gn.list[i];
