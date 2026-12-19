@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=87b">
+<link rel="stylesheet" href="style.css?v=88">
 </head>
 <body>
 <div id="frame">
@@ -177,10 +177,10 @@
     <div class="ribbon goldRibbon">
       <i class="ribbonTail left"></i>
       <i class="ribbonTail right"></i>
-      <div class="ribbonBand"><span class="ribbonTxt">레벨 업!</span></div>
+      <div class="ribbonBand"><span class="ribbonTxt" id="luRibbonTxt">레벨 업!</span></div>
       <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
     </div>
-    <div class="luSub">무기 변형을 선택하세요</div>
+    <div class="luSub" id="luSub">무기 변형을 선택하세요</div>
     <div class="luFrame">
       <div class="cards" id="levelCards"></div>
     </div>
@@ -189,7 +189,7 @@
   <!-- ===================== 화면 4 · 보급 룰렛 ===================== -->
   <div id="roulette" class="overlay hidden">
     <div class="supBanner">
-      <span class="supTxt">전투 보급!</span>
+      <span class="supTxt" id="supTxt">본진에서 보급이 도착했습니다</span>
       <button class="xBtn" id="rouletteClose" aria-label="닫기">✕</button>
     </div>
     <div class="wheelWrap">
@@ -329,17 +329,17 @@
 
   <div id="toast" class="toast hidden"></div>
 </div>
-<script src="data/story_dialogues.js?v=87b"></script>
-<script src="data/boss_patterns.js?v=87b"></script>
-<script src="data/equipment_data.js?v=87b"></script>
-<script src="data/generals_data.js?v=87b"></script>
-<script src="data/weapons_adjutants_data.js?v=87b"></script>
-<script src="data/waves_data.js?v=87b"></script>
-<script src="data/part2_guandu_data.js?v=87b"></script>
-<script src="modules/boss_ai.js?v=87b"></script>
-<script src="modules/save_progression.js?v=87b"></script>
-<script src="modules/cutscene_ui.js?v=87b"></script>
+<script src="data/story_dialogues.js?v=88"></script>
+<script src="data/boss_patterns.js?v=88"></script>
+<script src="data/equipment_data.js?v=88"></script>
+<script src="data/generals_data.js?v=88"></script>
+<script src="data/weapons_adjutants_data.js?v=88"></script>
+<script src="data/waves_data.js?v=88"></script>
+<script src="data/part2_guandu_data.js?v=88"></script>
+<script src="modules/boss_ai.js?v=88"></script>
+<script src="modules/save_progression.js?v=88"></script>
+<script src="modules/cutscene_ui.js?v=88"></script>
 <script src="sfx.js?v=3"></script>
-<script src="game.js?v=87b"></script>
+<script src="game.js?v=88"></script>
 <div id="fps" style="position:fixed;right:8px;bottom:8px;font-size:11px"></div></body>
 </html>

@@ -44,15 +44,15 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
     lanePadPx: 46,                         // 양쪽 끝 길의 좌우 여백
     laneX: [46, 130.5, 215, 299.5, 384],   // 너비 430 기준 길 0~4의 x 좌표
     spawnY: -20,                           // 적이 태어나는 화면 위 바깥 좌표
-    enterY: 124,                           // 적 위쪽 끝(e.y − e.r)이 이 선 아래로 내려와야 피격·조준 대상 (ENTER_Y)
-    enterYNote: 'game.js 주석에는 [v59] 시절 68로 적혀 있지만 실제 상수는 124다. 커진 상단 머리글과 변형 칸(약 108px) + 여유 16px.',
+    enterY: 38,                            // [v88] 적 위쪽 끝(e.y − e.r)이 이 선 아래로 내려오면 피격·조준 대상 (ENTER_Y) — 124 → 38
+    enterYNote: 'v88에서 124 → 38로 낮췄다(오소리 측 요청: 상단 진입 직후 조기 타겟팅). game.js 상수 ENTER_Y = 38과 같다.',
     maxEnemiesOnField: 60,                 // 적이 60명을 넘으면 그 출현은 건너뛴다 (출현 수는 그대로 차감)
     rowSpeedMinPx: 56, rowSpeedMaxPx: 80,  // 행 속도 기본 범위(px/초)
     rowSpeedPerWave: 3,                    // 물결 1마다 행 속도 +3px/초 → 물결 w의 행 속도 [56+3w, 80+3w]
     contactDamage: 240,                    // 적 접촉 피해 (DMG_CONTACT)
     shooterDamage: 280,                    // 궁수 화살·방패 정예 투척 피해 (DMG_ARROW·DMG_ELITE)
     bossShotDamage: 300,                   // 우두머리 탄 피해 (DMG_BOSS)
-    playerBaseAttack: 220,                 // 기본 공격력 — hitsAtBase 계산 기준
+    playerBaseAttack: 200,                 // [v88] 기본 공격력 220→200 — hitsAtBase 계산 기준
     passDash: {                            // 중반 구간(y 20%~74%)에서 돌격형 가속 [코드 v70]
       zoneFromPct: 20, zoneToPct: 74,
       gruntDashMul: 0.55, spearDashMul: 0.42
@@ -940,7 +940,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
     '레벨업 횟수: 05-progression §1 은 "한 판 레벨업 16회 목표", §7 은 "12~13회 목표"로 서로 다르다. 이 모듈은 §7(1→13단계, 12회)을 기준으로 삼았다.',
     '1-2 경험치 106%: 1-2 는 물량이 759로 1-1(826)보다 적어 같은 보석 가치로는 14물결 11단계·15물결 12단계에 그친다. §7 목표(12·13단계)에 맞추려고 1-2 보석 경험치를 106%로 두었다 [제안].',
     '목표 단계 표기: 05-progression §7 "Lv2" 등을 화면 문구용으로 "2단계"로 적었다.',
-    '위쪽 피격선: game.js 주석은 [v59] 시절 68 이지만 상수 ENTER_Y 는 124다.',
+    '위쪽 피격선: v88에서 ENTER_Y를 124 → 38로 낮췄다(상단 진입 직후 조기 타겟팅).',
     '우두머리 물결 잡몹: 문서는 5·10·15 물결의 잡몹 수를 따로 정하지 않았다. 코드는 그 물결의 정상 출현 수(1-1 31·46·61)를 그대로 보낸다. 표도 코드 기준.',
     '우두머리 추격: game.js 의 보스 speed 36·46 값은 있으나 실제 이동은 사인 궤적(y 140~240 고정)이라 speed 값은 쓰이지 않는다.',
     '1-2 15물결 한충 약점: 엔진은 물결 번호로 냉기를 주는데 boss_patterns.js 한충 weak 필드는 화염이다(한충은 10물결과 15물결에 두 번 나온다).',

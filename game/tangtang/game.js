@@ -105,7 +105,7 @@ const VARIANTS = [
   { id: 'samcheom',    name: '삼첨도',     tag: '사선 발사', attr: '바람', tone: 'blue',   icon: 'assets/weapons/samcheom.webp',    max: 2, excl: [],               desc: '주무기 좌우 대각선(+30°/-30°)에 1발씩 추가 (자웅일대검 줄 수와 무관, 중첩 시 ±60°도 1발씩)' },
   { id: 'jangpal',     name: '장팔사모',   tag: '도탄',      attr: '물리', tone: 'blue',   icon: 'assets/weapons/jangpal.webp',     max: 3, excl: ['장비', '마초', '조인'],         desc: '내 주무기가 적 명중 시 옆 적으로 튕김 (장비·마초·조인 제외, 중첩 시 튕김 횟수↑)' },
   { id: 'cheonggang',  name: '청강검',     tag: '관통',      attr: '냉기', tone: 'blue',   icon: 'assets/weapons/cheonggang.webp',  max: 3, excl: [],               desc: '내 주무기가 적을 뚫고 뒤 적까지 관통' },
-  { id: 'chilseong',   name: '칠성보도',   tag: '벽 반사',   attr: '냉기', tone: 'purple', icon: 'assets/weapons/chilseong.webp',   max: 2, excl: ['장료', '서황', '조운', '여몽', '하후돈', '장합'], desc: '내 주무기가 좌우 화면 경계에서 반사' },
+  { id: 'chilseong',   name: '칠성보도',   tag: '벽 반사',   attr: '냉기', tone: 'purple', icon: 'assets/weapons/chilseong.webp',   max: 2, excl: ['장료', '서황', '조운', '여몽', '하후돈', '장합'], desc: '내 주무기가 좌우·상단 화면 경계에서 반사 (장팔사모 도탄과 연동)' },
   { id: 'uicheon',     name: '의천검',     tag: '신속 연타', attr: '화염', tone: 'gold',   icon: 'assets/weapons/uicheon.webp',     max: 4, excl: [],               desc: '공격 속도 대폭 상승 (중첩 시 레이저처럼 연속 사출)' },
   { id: 'cheongryong', name: '청룡언월도', tag: '충격 파동', attr: '뇌',   tone: 'green',  icon: 'assets/weapons/cheongryong.webp', max: 3, excl: ['관우', '위연', '감녕'],         desc: '적 명중 시 주변 범위 폭발 파동 추가 (관우·위연·감녕 제외)' }
 ];
@@ -227,6 +227,18 @@ const STAGE_ORDER = (function () {
 const URL_STAGE = normStageId(new URLSearchParams(location.search).get('stage'));
 /* QA: ?freeze=aimLine|chargeBand|groundCircle|castCircle|muzzleFlash — 그 예고가 뜨는 순간 화면을 멈춰 확인한다 */
 const QA_FREEZE = (new URLSearchParams(location.search).get('freeze') || '').toLowerCase();
+/* [v88] QA: ?variants=jangpal:1,chilseong:1 — 검증용 변형 중첩을 메모리에서만 부여한다(저장하지 않음) */
+const QA_VARIANTS = (function () {
+  const raw = new URLSearchParams(location.search).get('variants');
+  const out = {};
+  if (!raw) return out;
+  raw.split(',').forEach((pair) => {
+    const kv = pair.split(':');
+    const id = kv[0].trim(), n = parseInt(kv[1] || '1', 10) || 1;
+    if (VARIANT_MAP[id]) out[id] = Math.max(1, Math.min(VARIANT_MAP[id].max, n));
+  });
+  return out;
+})();
 let ACTIVE_STAGE = URL_STAGE || '1-1';
 let STAGE_DATA = null, BOSSES = null, WAVE_DATA = null, WAVE_COUNT = null, WAVE_INTERVAL = null, ENEMY_HP = null;
 function applyStage(id) {
@@ -247,22 +259,30 @@ function applyStage(id) {
   }
   /* [v73] waves_data.js — QA 스테이지(1-2·1-3·2-1)는 물결별 출현 수·간격·체력(.hp.code)을 모듈에서 읽는다. 기본 1-1은 기존 코드 값 그대로 */
   WAVE_DATA = (k !== '1-1' && WV && WV.stage) ? ((WV.stage(k) || {}).waves || null) : null;
-  WAVE_COUNT = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => w.spawnCount) : WAVE_COUNT_FB;
-  WAVE_INTERVAL = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => w.spawnInterval) : WAVE_INTERVAL_FB;
+  WAVE_COUNT = ((WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => w.spawnCount) : WAVE_COUNT_FB).slice();
+  WAVE_INTERVAL = ((WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => w.spawnInterval) : WAVE_INTERVAL_FB).slice();
   ENEMY_HP = (WAVE_DATA && WAVE_DATA.length === 15) ? WAVE_DATA.map((w) => (w.hp && w.hp.code) || 1000) : ENEMY_HP_FB;
+  /* [v88] 시작 스킬 1개 지급에 맞춰 초반 1~3웨이브 스폰 수·밀도를 축소한다 (1-1: 20/20/44 → 13/14/30, 0.38/0.55/0.38 → 0.46/0.64/0.44초) */
+  for (let i = 0; i < 3 && i < WAVE_COUNT.length; i++) {
+    WAVE_COUNT[i] = Math.max(1, Math.round(WAVE_COUNT[i] * EARLY_COUNT_SCALE[i]));
+    WAVE_INTERVAL[i] = +(WAVE_INTERVAL[i] * EARLY_INTERVAL_SCALE[i]).toFixed(2);
+  }
   return STAGE_DATA;
 }
-// [v56] 성장 곡선: 첫 레벨업(Lv.2) 20~25초대 템포 — W1 보석 exp 1 · Lv.2 요구 10 (W1 10번째 보석에서 첫 레벨업, 실측 19~26초)
-// 이후 요구량은 기존보다 20~40% 상향해 시작 직후 폭풍 업그레이드를 막는다 (W5 Lv.5 · W10 Lv.7~8 · W15 Lv.9~10)
-const EXP_NEED = [10, 30, 54, 82, 114, 140, 160, 175, 185, 195, 205, 215, 225, 235, 245, 255];
+// [v88] 초반 스폰 수·밀도 축소 배율 (웨이브 1~3) — 데이터 모듈 스테이지에도 동일 적용
+const EARLY_COUNT_SCALE = [0.65, 0.70, 0.68];
+const EARLY_INTERVAL_SCALE = [1.21, 1.16, 1.16];
+// [v88] 성장 곡선: 시작 스킬 1개 + 레벨업 가속 — 보석 exp 1→2, 요구량 초반~중반 20~30% 하향 (Lv.2 10→8, Lv.3 30→20)
+const EXP_NEED = [8, 20, 38, 60, 84, 108, 128, 146, 162, 176, 190, 202, 214, 226, 238, 250];
 // 웨이브별 난이도 곡선(W3~W15): 스폰 수 · 스폰 간격(초) · 일반몹 기본 HP
-// [v52] 초반(W1~W6) 체력·밀도 상향: W1 880(기본공격 4방) · 20마리 · 0.38초 간격, W2 920 · 20마리 · 0.55초 간격
+// [v88] 1-1 원본(W1~W3): 20/20/44마리 · 0.38/0.55/0.38초 → applyStage에서 축소 배율 적용해 13/14/30마리 · 0.46/0.64/0.44초
 const WAVE_COUNT_FB = [20, 20, 44, 48, 31, 54, 60, 64, 70, 46, 74, 78, 78, 78, 61];
 const WAVE_INTERVAL_FB = [0.38, 0.55, 0.38, 0.36, 0.35, 0.33, 0.31, 0.29, 0.27, 0.26, 0.25, 0.24, 0.23, 0.22, 0.21];
-const ENEMY_HP_FB = [880, 920, 980, 1060, 1120, 1280, 1490, 1570, 1660, 1650, 1950, 2340, 2500, 2670, 2900];
+// [v88] 초반 HP 소폭 상향(W1 880→920 · W2 920→940 · W3 980→1000) — 기본 공격력 220→200 하향에 맞춰 초반 긴장감 유지
+const ENEMY_HP_FB = [920, 940, 1000, 1060, 1120, 1280, 1490, 1570, 1660, 1650, 1950, 2340, 2500, 2670, 2900];
 applyStage(ACTIVE_STAGE);
-const ENTER_Y = 124;        // [v59] 적 상단(e.y-e.r)이 이 선 아래로 내려오면 피격·자동 타겟팅 — 커진 D44 HUD+슬롯 줄(약 108px) + 여유 16px
-const SPAWN_Y = -20;        // [v52] 적 스폰은 화면 밖 바로 위(y=-20) 기준 — 화면에 보이자마자 조준선(68px)으로 들어온다
+const ENTER_Y = 38;         // [v88] 124 → 38 (요청 68→38 수준) — 적 상단(e.y-e.r)이 화면 상단에 진입하자마자 피격·자동 타겟팅
+const SPAWN_Y = -20;        // [v52] 적 스폰은 화면 밖 바로 위(y=-20) 기준 — 화면에 보이자마자 진입선(ENTER_Y=38)으로 들어온다
 const GEM_VY = 65;          // 경험치 보석 하강 속도 (배경 bg_mid 92px/s의 약 70%)
 const LANE_COUNT = 5;       // 일반몹 고정 레인 수 (탕탕에이스식 수직 종스크롤 대열)
 const SHOT_OFFSET_Y = 42;   // 관우 발사 시작점 앞쪽 오프셋 (캐릭터와 발사체 겹침 방지)
@@ -520,8 +540,10 @@ Object.keys(SPRITE_SRC).forEach((k) => { const im = new Image(); im.src = SPRITE
 /* ---------------------- 저장 ---------------------- */
 const SAVE_KEY = 'tangtang.v2.save';
 try { if (new URLSearchParams(location.search).has('reset')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('tangtang.v2.progression'); } } catch (e) { /* 저장소 없음 */ }
-let SAVE = { gold: 12345, diamond: 0, rice: 30, riceMax: 30, hero: 0, wins: 0, bestWave: 0, bgm: true, sfx: true, vib: false };
+let SAVE = { gold: 12345, diamond: 0, rice: 30, riceMax: 30, hero: 0, wins: 0, bestWave: 0, bgm: true, sfx: true, vib: true, vibChosen: false };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { /* 저장소 없음 */ }
+/* [v88] 피격 진동 추가에 맞춰 진동을 기본 활성으로 둔다 — 설정에서 직접 끈 적이 없으면 켠다 */
+try { if (!JSON.parse(localStorage.getItem(SAVE_KEY) || '{}').vibChosen) SAVE.vib = true; } catch (e) { SAVE.vib = true; }
 function saveNow() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { /* 무시 */ } }
 
 /* [v75] 진행·세이브 모듈(save_progression.js) — 금화·비취는 모듈 세이브(tangtang.v2.progression)가 기준이고
@@ -1613,6 +1635,8 @@ function newGame() {
   }
   /* 병량 소모 없음 */
   saveNow();
+  /* [v88] QA 전용 — ?variants=... 로 시작 변형 중첩을 메모리에만 부여 */
+  Object.keys(QA_VARIANTS).forEach((id) => { S.variants[id] = QA_VARIANTS[id]; });
   if (GENERALS[heroIdx].passive === 'spd') S.player.speed *= 1.12;
   startWave(1);
   // QA용: ?wave=5 처럼 웨이브를 지정해 보스 화면을 바로 확인할 수 있다
@@ -1632,6 +1656,7 @@ function newGame() {
   const entryLine = STAGE_DATA && STAGE_DATA.entryLine;   // [v73] D15 입장 1문장 (story_dialogues.js)
   if (entryLine) toast(entryLine, 2600);
   showMission();   // [v86] 가벼운 미션 배너(탕탕에이스식 얇은 띠) — 3.6초 뒤 자동으로 사라진다
+  showStartSelect();   // [v88] 전투 진입 0초 — 시작 스킬 1개 선택 팝업(고르기 전까지 일시정지)
 }
 /* [v86] 미션 목표 배너 — 전투 시작 시 잠깐 뜨는 얇은 띠(《탕탕에이스》 미션 목표 배너 톤) */
 function showMission() {
@@ -1686,6 +1711,7 @@ function startWave(n) {
   }
   if ([4, 8, 12].includes(n)) S.box = { x: rnd(enemyLaneInset(), W - enemyLaneInset()), y: rnd(170, H * .6), r: 20 };   // [v87] 상자도 레인 안쪽
   else if (n >= 6 && n <= 14 && Math.random() < .14) S.box = { x: rnd(enemyLaneInset(), W - enemyLaneInset()), y: rnd(170, H * .6), r: 20 };
+  if (S.box) toast('본진에서 보급이 도착했습니다', 1800);   // [v88] 보급 상자 등장 문구 통일
   syncHUD();
 }
 function showBanner() {
@@ -1861,7 +1887,7 @@ function clampPlayer() {
 }
 
 /* ---------- 무기 발사 ---------- */
-// [v52] 진입선(y >= 68) 아래로 내려온 적만 피격·자동 타겟팅 대상 — 적이 화면에 보이자마자 조준·발사
+// [v88] ENTER_Y(38px) 아래로 진입한 적만 피격·자동 타겟팅 대상 — 화면 상단에 들어오자마자 조준·발사
 function targetable(e) {
   return !!e.boss || (e.y - e.r) >= ENTER_Y;
 }
@@ -1976,7 +2002,7 @@ function fireVolley() {
   const lineMul = 1 / Math.sqrt(nLines);
   const diagMul = 0.62;
   const burstMul = 1 / (1 + 0.35 * (bursts - 1));
-  const dmg = (220 + totalStacks * 22) * hurtMul(base.attr) * burstMul;
+  const dmg = (200 + totalStacks * 20) * hurtMul(base.attr) * burstMul;   // [v88] 기본 공격력 220→200 · 중첩당 22→20 (레벨업 가속·초반 몰이 축소에 맞춘 소폭 하향)
   const jp = vstack('jangpal');            // 장팔사모: 도탄
   const cg = vstack('cheonggang');         // 청강검: 관통
   const cs = vstack('chilseong');          // 칠성보도: 벽 반사
@@ -1995,7 +2021,7 @@ function fireVolley() {
       attr: base.attr, kind: base.kind, t: 0, rot: Math.random() * 6,
       pierceLeft: cg, pierceMax: cg,
       bounce: baseBounce + jp, bounceMax: baseBounce + jp,
-      wallBounce: cs * 2, wallMax: cs * 2,
+      wallBounce: cs > 0 ? cs * 2 + ((baseBounce + jp) > 0 ? 1 : 0) : 0, wallMax: cs > 0 ? cs * 2 + ((baseBounce + jp) > 0 ? 1 : 0) : 0,   // [v88] 벽 반사+도탄 연동 시 벽 반사 1회 추가
       shock, uicheon: ui, jaung: nLines > 1 ? nLines : 0, samcheom: sam,
       path: [], pathT: 0, hitSet: null
     }, extra || {});
@@ -2145,11 +2171,52 @@ function cardHTML(c) {
     <div class="starRow">${st.join('')}</div>
   </div>`;
 }
+function pickStartCards(n) {
+  const hero = GENERALS[heroIdx].name;
+  const pool = [];
+  for (const v of VARIANTS) {
+    if (v.excl.includes(hero)) continue;
+    pool.push({ type: 'variant', def: v, weight: 1 });
+  }
+  const out = [];
+  while (out.length < n && pool.length) {
+    out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  }
+  if (out.length < n) {
+    const rest = cardPool();
+    while (out.length < n && rest.length) out.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+  }
+  return out;
+}
+/* [v88] 전투 진입 0초 — 시작 스킬 1개 선택 팝업. 고르기 전까지 전투 일시정지(S.state='startpick') */
+function showStartSelect() {
+  if (!S) return;
+  S.state = 'startpick';
+  const picks = pickStartCards(3);
+  const ribbon = $('#luRibbonTxt'), sub = $('#luSub');
+  if (ribbon) ribbon.textContent = '전투 시작!';
+  if (sub) sub.textContent = '시작할 스킬 1개를 선택하세요';
+  const box = $('#levelCards');
+  box.innerHTML = picks.map(cardHTML).join('');
+  $$('[data-card]', box).forEach((el, i) => el.addEventListener('click', () => {
+    sfx('pick');
+    applyCard(picks[i]);
+    $('#levelup').classList.add('hidden');
+    S.state = 'play';
+    S.startAt = performance.now();
+    S.t = 0;
+    syncHUD();
+  }));
+  $('#levelup').classList.remove('hidden');
+}
 function showLevelUp() {
   if (S && S.firstLvAt === null) { S.firstLvAt = Number(S.t.toFixed(1)); }
   sfx('levelup');
   if (S) triggerJuice(0, 4, 15);
   S.state = 'levelup';
+  const ribbon = $('#luRibbonTxt'), sub = $('#luSub');
+  if (ribbon) ribbon.textContent = '레벨 업!';
+  if (sub) sub.textContent = '무기 변형을 선택하세요';
   const picks = pickCards(3);
   if (!picks.length) {   // 고를 것이 없으면 금화로 바꾼다
     S.gold += 400; grantGold(400);
@@ -2169,28 +2236,75 @@ function showLevelUp() {
 }
 
 /* =========================================================
-   보급 룰렛
+   보급 룰렛 [v88]
+   · 문구: "본진에서 보급이 도착했습니다"
+   · 보상은 오직 스킬(변형 무기)만 — 금화·보조 등 잡보상 제거
+   · 지금까지 획득한 스킬 위주로 강화·중첩(가중치 4), 신규 스킬은 보충(가중치 1)
    ========================================================= */
-const ROULETTE_POOL = [
-  ...VARIANTS.map((v) => ({ kind: 'variant', def: v, label: v.name, icon: v.icon, img: true, tone: v.tone })),
-  ...SUPPORTS.map((s) => ({ kind: 'support', def: s, label: s.name, icon: s.icon, tone: 'purple' })),
-  { kind: 'gold', amount: 2000, label: '2,000', icon: 'coin', tone: 'gold' },
-  { kind: 'gold', amount: 5000, label: '5,000', icon: 'coin', tone: 'gold' },
-  { kind: 'gold', amount: 10000, label: '10,000', icon: 'coin', tone: 'gold' }
-];
+function supplyPool() {
+  const hero = GENERALS[heroIdx].name;
+  const owned = [], fresh = [];
+  for (const v of VARIANTS) {
+    if (v.excl.includes(hero)) continue;
+    const cur = S.variants[v.id] || 0;
+    if (cur > 0 && cur < v.max) owned.push({ kind: 'variant', def: v, label: v.name, icon: v.icon, img: true, tone: v.tone, weight: 4, owned: true });
+    else if (cur === 0 && variantCount() < VARIANT_MAX_SLOTS) fresh.push({ kind: 'variant', def: v, label: v.name, icon: v.icon, img: true, tone: v.tone, weight: 1, owned: false });
+  }
+  const pool = owned.concat(fresh);
+  if (!pool.length) {
+    /* 모든 스킬이 만렙이거나 슬롯이 꽉 찼을 때도 금화 같은 잡보상 없이 보유 스킬만 보여 준다 */
+    for (const v of VARIANTS) {
+      if (v.excl.includes(hero)) continue;
+      if ((S.variants[v.id] || 0) > 0) pool.push({ kind: 'variant', def: v, label: v.name, icon: v.icon, img: true, tone: v.tone, weight: 1, owned: true });
+    }
+  }
+  if (!pool.length) {
+    for (const v of VARIANTS) {
+      if (v.excl.includes(hero)) continue;
+      pool.push({ kind: 'variant', def: v, label: v.name, icon: v.icon, img: true, tone: v.tone, weight: 1, owned: false });
+    }
+  }
+  return pool;
+}
+function buildSupplyCells(pool) {
+  const cells = [], used = new Set();
+  const takeDistinct = (arr) => {
+    const a = arr.slice();
+    while (a.length && cells.length < 12) {
+      const it = a.splice(Math.floor(Math.random() * a.length), 1)[0];
+      if (used.has(it.def.id)) continue;
+      used.add(it.def.id); cells.push(it);
+    }
+  };
+  takeDistinct(pool.filter((it) => it.owned));   // 보유 스킬(강화 후보) 먼저
+  takeDistinct(pool.filter((it) => !it.owned));  // 신규 스킬 보충
+  const total = pool.reduce((a, c) => a + (c.weight || 1), 0);
+  let guard = 0;
+  while (cells.length < 12 && guard++ < 200) {   // 남는 칸은 가중치 랜덤(보유 4 : 신규 1)
+    let r = Math.random() * total;
+    for (const it of pool) { r -= (it.weight || 1); if (r <= 0) { cells.push(it); break; } }
+  }
+  for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
+  return cells;
+}
+function pickSupplyReward(pool) {
+  const total = pool.reduce((a, c) => a + (c.weight || 1), 0);
+  let r = Math.random() * total;
+  for (const it of pool) { r -= (it.weight || 1); if (r <= 0) return it; }
+  return pool[pool.length - 1];
+}
 function openRoulette() {
   S.state = 'roulette';
   const gridEl = $('#wheelGrid');
+  const pool = supplyPool();
+  const picked = buildSupplyCells(pool);
   // 4x4 격자, 가운데 2x2는 다이얼
   const order = [1, 2, 3, 4, 5, 8, 9, 12, 13, 14, 15, 16];
-  const bag = ROULETTE_POOL.slice();
-  const picked = [];
-  while (picked.length < 12 && bag.length) picked.push(bag.splice(Math.floor(Math.random() * bag.length), 1)[0]);
   let html = '';
   for (let i = 0; i < 16; i++) {
     if (!order.includes(i + 1)) continue;
     const it = picked[order.indexOf(i + 1) % picked.length];
-    const ic = it.img ? `<img src="${it.icon}" alt="">` : (it.icon === 'coin' ? '<img src="assets/ui/icon_gold.webp" alt="">' : (ICONS[it.icon] || ''));
+    const ic = it.img ? `<img src="${it.icon}" alt="">` : (ICONS[it.icon] || '');
     html += `<div class="wcell ${it.tone}" data-cell><div class="wcellArt">${ic}</div><span>${it.label}</span></div>`;
   }
   html += `<div class="dial"><div class="dialGlow"></div><div class="dialRow g">1칸</div><div class="dialRow b">3칸</div><div class="dialRow p">5칸</div></div>`;
@@ -2198,7 +2312,7 @@ function openRoulette() {
   $('#rouletteMsg').textContent = '';
   const btn = $('#rouletteBtn');
   btn.disabled = false; btn.textContent = '보급 받기!';
-  btn.onclick = () => spinRoulette(picked, btn);
+  btn.onclick = () => spinRoulette(picked, pool, btn);
   $('#rouletteClose').onclick = () => closeRoulette();
   $('#roulette').classList.remove('hidden');
 }
@@ -2206,7 +2320,7 @@ function closeRoulette() {
   $('#roulette').classList.add('hidden');
   S.state = 'play';
 }
-function spinRoulette(picked, btn) {
+function spinRoulette(picked, pool, btn) {
   btn.disabled = true;
   const cells = $$('[data-cell]', $('#wheelGrid'));
   const total = 30 + Math.floor(Math.random() * 12);
@@ -2225,10 +2339,7 @@ function spinRoulette(picked, btn) {
     const count = S.rouletteCount === 0 ? 1 : (roll < .06 ? 5 : roll < .28 ? 3 : 1);
     S.rouletteCount++;
     const got = [];
-    for (let i = 0; i < count; i++) {
-      const it = ROULETTE_POOL[Math.floor(Math.random() * ROULETTE_POOL.length)];
-      got.push(awardItem(it));
-    }
+    for (let i = 0; i < count; i++) got.push(awardItem(pickSupplyReward(pool)));
     saveNow();
     $('#rouletteMsg').textContent = count + '칸 획득! ' + got.join(' · ');
     cells[idx].classList.add('lit');
@@ -2238,34 +2349,18 @@ function spinRoulette(picked, btn) {
   }
 }
 
-/* 룰렛 보상 지급 — 이미 가진 것은 강화로 바꾼다 */
+/* 룰렛 보상 지급 — 오직 스킬(변형 무기)만. 보유 스킬은 중첩 강화, 신규는 1중첩 획득 */
 function awardItem(it) {
-  if (it.kind === 'gold') { S.gold += it.amount; grantGold(it.amount); return '금화 ' + fmt(it.amount); }
-  if (it.kind === 'variant') {
-    const v = it.def;
-    if (v.excl.includes(GENERALS[heroIdx].name)) { S.gold += 800; grantGold(800); return '금화 800'; }
-    const cur = S.variants[v.id] || 0;
-    if (cur > 0) {
-      if (cur < v.max) { S.variants[v.id] = cur + 1; renderSlots(); syncHUD(); return v.name + ' 중첩 ' + (cur + 1); }
-      S.gold += 800; grantGold(800); return '금화 800';
-    }
-    if (variantCount() < VARIANT_MAX_SLOTS) {
-      S.variants[v.id] = 1; renderSlots(); syncHUD(); return v.name;
-    }
-    S.gold += 800; grantGold(800); return '금화 800';
+  const v = it.def;
+  const cur = S.variants[v.id] || 0;
+  if (cur > 0) {
+    if (cur < v.max) { S.variants[v.id] = cur + 1; renderSlots(); syncHUD(); return v.name + ' 중첩 ' + (cur + 1); }
+    return v.name + ' 최대';
   }
-  const have = S.supports.find((s) => s.id === it.def.id);
-  if (have) {
-    if ((have.stage || 1) < 5) { have.stage = (have.stage || 1) + 1; renderSlots(); return have.name + ' ' + have.stage + '단계'; }
-    S.gold += 600; grantGold(600); return '금화 600';
+  if (variantCount() < VARIANT_MAX_SLOTS) {
+    S.variants[v.id] = 1; renderSlots(); syncHUD(); return v.name;
   }
-  if (S.supports.length < 4) {
-    S.supports.push({ ...it.def, stage: 1 });
-    if (it.def.id === 'herb') { S.player.maxhp += 260; S.player.hp += 260; }
-    if (it.def.id === 'saddle') S.player.speed += 32;
-    renderSlots(); syncHUD(); return it.def.name;
-  }
-  S.gold += 600; grantGold(600); return '금화 600';
+  return v.name + ' 최대';
 }
 
 /* =========================================================
@@ -2431,12 +2526,22 @@ function update(dt) {
       }
     }
   }
-  // [D51 칠성보도] 좌우 화면 경계에서 반사 (상하 반사 없음)
+  // [D51/v88 칠성보도] 좌우·상단 화면 경계에서 반사 (벽에 부딪히면 wallBounce 1회 소모, 장팔사모 도탄과 연동해 도탄 1회 추가)
   const wallBX = sideFrameMax() + 4;   // [v87] 반사 벽도 테두리 안쪽 레인 경계(10 → 테두리 끝+4 ≈ 45.7px)
+  const wallTopY = 6;                  // [v88] 상단 경계 반사 — 화면 맨 위 밖으로 나가기 전에 튕긴다
   for (const b of S.bullets) {
     if (b.wallBounce > 0) {
-      if (b.x < wallBX) { b.x = wallBX; b.vx = Math.abs(b.vx); b.wallBounce--; b.path.push({ x: wallBX, y: b.y }); spawnWallFx(wallBX, b.y); }
-      else if (b.x > W - wallBX) { b.x = W - wallBX; b.vx = -Math.abs(b.vx); b.wallBounce--; b.path.push({ x: W - wallBX, y: b.y }); spawnWallFx(W - wallBX, b.y); }
+      let hitWall = false;
+      if (b.x < wallBX) { b.x = wallBX; b.vx = Math.abs(b.vx); hitWall = true; }
+      else if (b.x > W - wallBX) { b.x = W - wallBX; b.vx = -Math.abs(b.vx); hitWall = true; }
+      else if (b.y < wallTopY) { b.y = wallTopY; b.vy = Math.abs(b.vy); hitWall = true; }
+      if (hitWall) {
+        b.wallBounce--;
+        /* [v88] 장팔사모 도탄 탄이 벽에 튕기면 도탄 1회를 더 얻는다 (벽 반사+도탄 연동) */
+        if (b.bounceMax > 0 && b.bounce < b.bounceMax) b.bounce = Math.min(b.bounceMax, b.bounce + 1);
+        b.path.push({ x: b.x, y: b.y });
+        spawnWallFx(b.x, b.y);
+      }
     }
   }
   pruneArr(S.bullets, (b) => b.x > -40 && b.x < W + 40 && b.y > (b.wallBounce > 0 ? -H * 0.5 : -60) && b.y < H + 40 && (!b.life || b.t < b.life));
@@ -2581,7 +2686,7 @@ function update(dt) {
   pruneArr(S.ebullets, (b) => !b.dead && b.x > -60 && b.x < W + 60 && b.y < H + 40 && b.y > -40);
   if (S.ebullets.length > EBULLET_CAP) S.ebullets.splice(0, S.ebullets.length - EBULLET_CAP);
 
-  // [v52] 충돌 (진입선 ENTER_Y=68 아래로 내려온 적만 피격)
+  // [v88] 충돌 (진입선 ENTER_Y=38 아래로 진입한 적만 피격)
   for (const b of S.bullets) {
     if (b.dead) continue;
     for (const e of S.enemies) {
@@ -2612,17 +2717,17 @@ function update(dt) {
       if (b.shock > 0) spawnShockwave(e.x, e.y, b.shock, b.dmg, b.attr);
       if (!b.hitSet) b.hitSet = new Set();
       b.hitSet.add(e);
-      // [D51 장팔사모/장비 기본] 적 명중 시 옆 적으로 튕김 (중첩 시 튕김 횟수↑)
+      // [v88] 장팔사모/장비 기본 도탄 — 바로 옆 가장 가까운 안 맞은 적을 향해 정확히 꺾는다
       if (b.bounce > 0) {
         const next = pickBounceTarget(b, e);
         if (next) {
           const a = Math.atan2(next.y - b.y, next.x - b.x);
-          const spd = Math.max(430, Math.min(540, Math.hypot(b.vx, b.vy)));
+          const spd = Math.max(430, Math.min(560, Math.hypot(b.vx, b.vy)));
           b.vx = Math.cos(a) * spd; b.vy = Math.sin(a) * spd;
           b.bounce--;
           b.path.push({ x: b.x, y: b.y });   // 꺾임 궤적 꼭짓점
           spawnHitFx(b.x, b.y, 8, '#ffb020', a, false, false);
-          continue;   // 관통도 함께 있으면 뒤 적까지 계속
+          break;   // 새 방향으로 꺾었으니 같은 프레임의 추가 충돌 판정은 멈춘다
         }
         b.bounce = 0;
         // 1:1 보스전 보정(D41): 튈 대상이 없으면 보스에게 최소 1회 추가 타격
@@ -2630,6 +2735,10 @@ function update(dt) {
           const extra = b.dmg * 0.5;
           e.hp -= extra; addFloat(e.x, e.y - e.r - 24, '-' + Math.round(extra), '#ffd93d');
         }
+        // [v88] 탐색 반경 내 다음 적이 없으면 튕기듯 직진하다가 사거리 종료로 소멸
+        if (b.pierceLeft > 0) { b.pierceLeft--; b.r = Math.max(5, b.r - 0.4); continue; }
+        b.life = Math.min(b.life || 9, b.t + 0.30);
+        break;
       }
       // [D51 청강검] 적을 뚫고 뒤 적까지 관통
       if (b.pierceLeft > 0) { b.pierceLeft--; b.r = Math.max(5, b.r - 0.4); continue; }
@@ -2647,7 +2756,7 @@ function update(dt) {
     if (e.expired) { spawnDeathFx(e.x, e.y, e.r, false, e.kind); continue; }   // [v75] 소환수 수명 만료 — 처치 수·보석 없음
     S.kills++;
     if (e.boss) sfx('boss_kill'); else sfx('kill', 40);
-    S.gems.push({ x: e.x, y: Math.max(ENTER_Y, e.y), vy: GEM_VY, v: e.boss ? 40 : 1, t: 0 });   // [v52] 보석 exp 1 (W1 2→1) — 첫 레벨업 20~25초대 템포
+    S.gems.push({ x: e.x, y: Math.max(ENTER_Y, e.y), vy: GEM_VY, v: e.boss ? 60 : 2, t: 0 });   // [v88] 보석 exp 1→2 · 보스 40→60 — 레벨업 속도 상향
     spawnDeathFx(e.x, e.y, e.r, !!e.boss, e.kind);   // 묵직한 폭발(Leira) + 충격파 링 + 파편
     // [v59] 적이 처치되거나 화면 밖으로 나가도 이미 발사된 적 탄막(S.ebullets)은 건드리지 않는다 — 독립 유지(끝까지 날아간다)
     if (e.boss) {
@@ -2763,13 +2872,14 @@ function spawnHitParticles(x, y, r, attr, ang) {
     addParticle({ x: x + rnd(-4, 4), y: y + rnd(-4, 4), vx: Math.cos(a) * sp + Math.cos(back) * bk, vy: Math.sin(a) * sp + Math.sin(back) * bk - 30, grav: 420, size: rnd(2.4, 4.6), color: i % 3 === 0 ? '#ffffff' : col, t: life, maxT: life });
   }
 }
-/* [D51] 도탄 대상 선택: 아직 맞지 않은 가장 가까운 적 */
+/* [D51/v88] 도탄 대상 선택: 직전 타격 적·이미 맞힌 적을 제외한, 바로 옆 탐색 반경 내 가장 가까운 적 */
+const BOUNCE_RANGE = 170;   // 390px 기준 인접 레인(≈61px)+위아래 2줄까지
 function pickBounceTarget(b, e) {
-  let best = null, bd = Infinity;
+  let best = null, bd = BOUNCE_RANGE * BOUNCE_RANGE;
   for (const x of S.enemies) {
     if (x === e || !targetable(x) || x.hp <= 0) continue;
     if (b.hitSet && b.hitSet.has(x)) continue;
-    const d = (x.x - b.x) ** 2 + (x.y - b.y) ** 2;
+    const d = (x.x - e.x) ** 2 + (x.y - e.y) ** 2;
     if (d < bd) { bd = d; best = x; }
   }
   return best;
@@ -2821,10 +2931,12 @@ function spawnDeathFx(x, y, r, boss, kind) {
 }
 function hurt(n) {
   const p = S.player;
-  p.hitT = 1; triggerJuice(0, 5, 15);   // [v59] 피격 hitstop 0 — 흔들림·진동만
+  p.hitT = 1; triggerJuice(0, 5, 0);   // [v59] 피격 hitstop 0 — 흔들림만 (진동은 아래 피격 진동 단일 경로)
   if (S.supports.some((s) => s.id === 'paljin') && Math.random() < .15) { sfx('pick', 80); return; }
   S.hitTaken = (S.hitTaken || 0) + 1;   // [v75] 무피격 승리 업적(noHitStageClear) 판정용
   p.hp -= n; sfx('hit', 90);
+  /* [v88] 피격 진동 — 적 접촉·적 탄·보스 장판 공통 경로(hurt). 설정의 진동 토글(SAVE.vib)과 연동 */
+  if (navigator.vibrate && SAVE.vib) navigator.vibrate(40);
   if (p.hp <= 0) {
     p.hp = 0;
     if (!S.revived) { S.state = 'revive'; $('#revive').classList.remove('hidden'); }
@@ -4310,7 +4422,7 @@ $('#setSfx').addEventListener('change', (e) => {
   if (window.SFX) window.SFX.muted = !e.target.checked;   // [v59] SFX 음소거 설정 연동
   if (e.target.checked) sfx('pick');
 });
-$('#setVib').addEventListener('change', (e) => { SAVE.vib = e.target.checked; saveNow(); });
+$('#setVib').addEventListener('change', (e) => { SAVE.vib = e.target.checked; SAVE.vibChosen = true; saveNow(); });
 $$('[data-plus]').forEach((b) => b.addEventListener('click', () => {
   const k = b.getAttribute('data-plus');
   toast(k === 'jade' ? '비취는 업적 보상으로 모인다' : '금화는 전투 보상으로 모인다');
@@ -4394,11 +4506,18 @@ window._fps=60;
 window.__ttState = function () {
   if (!S) return null;
   const ai = S.bossAI ? S.bossAI.getState() : null;
+  const p = S.player;
   return {
     wave: S.wave, state: S.state, t: Math.round(S.t * 100) / 100,
     boss: S.boss ? { name: S.boss.name, hp: S.boss.hp, maxhp: S.boss.maxhp, phase: S.boss.phase } : null,
     ai: ai ? { state: ai.state, patternId: ai.patternId, patternType: ai.patternType, telegraphKind: ai.telegraphKind, telegraphT: ai.telegraphT, telegraphDur: ai.telegraphDur, bulletCount: ai.bulletCount, cap: ai.cap, zones: ai.zoneCount, summons: ai.summonsAlive, stats: ai.stats } : null,
-    ebullets: S.ebullets.length, enemies: S.enemies.length, burnZones: (S.burnZones || []).length
+    ebullets: S.ebullets.length, enemies: S.enemies.length, burnZones: (S.burnZones || []).length,
+    /* [v88] 검증용 읽기 전용 필드 — 시작 스킬 선택·레벨업 속도·보급·진동 확인 */
+    level: p.level, exp: Math.round(p.exp * 10) / 10, need: EXP_NEED[p.level - 1], hp: Math.round(p.hp), maxhp: Math.round(p.maxhp),
+    firstLvAt: S.firstLvAt, pending: S.pending, kills: S.kills, gems: S.gems.length, bullets: S.bullets.length,
+    variants: Object.assign({}, S.variants), box: S.box ? { x: Math.round(S.box.x), y: Math.round(S.box.y) } : null,
+    rouletteCount: S.rouletteCount, vib: !!SAVE.vib, enterY: ENTER_Y,
+    bounceBullets: S.bullets.filter((b) => b.bounceMax > 0).length, wallBullets: S.bullets.filter((b) => b.wallMax > 0).length
   };
 };
 
