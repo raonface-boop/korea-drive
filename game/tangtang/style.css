@@ -245,7 +245,7 @@ button{font-family:inherit;color:inherit}
 /* 좌우 장수 넘기기 화살표 — CSS 3D 목재 원형 버튼 */
 /* [v90] 390×700 같은 짧은 화면에서도 우측 퀵메뉴(설정)와 겹치지 않도록 최소 중심 높이를 k 기준으로 보장 */
 .arrow{
-  position:absolute;top:max(50%, calc(510 * var(--k)));transform:translateY(-50%);width:calc(84 * var(--k));height:calc(84 * var(--k));z-index:6;
+  position:absolute;top:max(50%, calc(545 * var(--k)));transform:translateY(-50%);width:calc(84 * var(--k));height:calc(84 * var(--k));z-index:6;
   display:flex;align-items:center;justify-content:center;padding:calc(17 * var(--k));border-radius:50%;cursor:pointer;
   background:linear-gradient(#a06a36 0%,#7a4a20 55%,#55300f 100%);
   border:calc(3 * var(--k)) solid var(--line);
