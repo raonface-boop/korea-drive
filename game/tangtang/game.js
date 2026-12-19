@@ -544,6 +544,13 @@ function reportProgUnlocks(res) {
   if (res.newlyUnlockedGenerals && res.newlyUnlockedGenerals.length) toast('장수 해금 · ' + res.newlyUnlockedGenerals.join(', '), 2200);
 }
 
+/* [v82] QA: ?gold=26419 — 화면 검증용으로 표시 금화만 메모리에서 바꾼다(저장하지 않음) */
+(function qaGoldDisplay() {
+  const g = new URLSearchParams(location.search).get('gold');
+  if (g == null || g === '') return;
+  const n = Math.max(0, Math.round(Number(g)));
+  if (isFinite(n)) SAVE.gold = n;
+})();
 let heroIdx = Math.max(0, Math.min(GENERALS.length - 1, SAVE.hero | 0));
 /* [v79] 기본 6장수(관우·장비·손책·태사자·장료·서황)는 세이브 상태와 무관하게 항상 해금.
    save_progression.js 의 _defaultGenerals 와 같은 목록이며, 구세이브·모듈 누락 시에도 6명이 열려 있게 보강한다. */
