@@ -1684,8 +1684,8 @@ function startWave(n) {
     S.burnZones = [];
     S.spawnLeft = WAVE_COUNT[n - 1];
   }
-  if ([4, 8, 12].includes(n)) S.box = { x: rnd(60, W - 60), y: rnd(170, H * .6), r: 20 };
-  else if (n >= 6 && n <= 14 && Math.random() < .14) S.box = { x: rnd(60, W - 60), y: rnd(170, H * .6), r: 20 };
+  if ([4, 8, 12].includes(n)) S.box = { x: rnd(enemyLaneInset(), W - enemyLaneInset()), y: rnd(170, H * .6), r: 20 };   // [v87] 상자도 레인 안쪽
+  else if (n >= 6 && n <= 14 && Math.random() < .14) S.box = { x: rnd(enemyLaneInset(), W - enemyLaneInset()), y: rnd(170, H * .6), r: 20 };
   syncHUD();
 }
 function showBanner() {
@@ -1735,7 +1735,7 @@ function spawnMinion(unit, x, y, lifeSec) {
   const baseHp = ENEMY_HP[Math.max(0, Math.min(ENEMY_HP.length - 1, w - 1))];
   const hp = Math.round(baseHp * 0.8);
   S.enemies.push({
-    x: Math.max(30, Math.min(W - 30, x)), lane: 2, y: Math.max(ENTER_Y + 24, y + 26), r: 14, hp, maxhp: hp,
+    x: enemyClampX(x), lane: 2, y: Math.max(ENTER_Y + 24, y + 26), r: 14, hp, maxhp: hp,   // [v87] 테두리 안쪽 클램프
     speed: rnd(42, 60), vy: 0, kind: 'grunt', hitT: 0, hitFlash: 0, vx: 0, weak: ATTRS[Math.floor(Math.random() * ATTRS.length)],
     t: 0, seed: rnd(0, 9), push: 0, wind: 0, windMax: 0, pattern: null, aimA: Math.PI / 2, walkT: rnd(0, 2), fireKick: 0, dash: 0, cd: 999,
     summoned: true, life: (typeof lifeSec === 'number' && lifeSec > 0) ? lifeSec : 12
@@ -1789,8 +1789,19 @@ function onBossEvent(ev) {
 function waveSpawnInterval(w) {
   return WAVE_INTERVAL[Math.max(0, Math.min(WAVE_INTERVAL.length - 1, w - 1))];
 }
+/* [v87] 좌우 전경 테두리(최대 돌출 = 화면 폭의 약 9.4%) 안쪽 전투 레인 경계.
+   적 스프라이트가 숲·목책·성벽 테두리 위로 걸치지 않도록 테두리 폭 + 스프라이트 반폭 여유를 더한다. */
+const SIDE_FRAME_FRAC = 0.094;      // v86 전경 테두리 최대 돌출 실측 9.4%(390px 기준 36.7px · 여기에 외곽선 포함)
+const ENEMY_SPRITE_PAD = 30;        // 적 스프라이트 반폭 최대 ~28px(방패 정예) + 걷기 기울기 여유
+const BOSS_SPRITE_PAD = 48;         // 보스 110px 스프라이트 반폭 ~39px + 좌우 기울기(±0.17rad) 여유
+const PLAYER_SPRITE_PAD = 26;       // 장수 74px 스프라이트 반폭 ~21px + 무기 휘두름 여유
+function enemyLaneInset() { return W * SIDE_FRAME_FRAC + ENEMY_SPRITE_PAD; }             // 390px → 66.7px (레인 66.7 ~ 323.3)
+function bossLaneInset() { return Math.max(46, W * SIDE_FRAME_FRAC + BOSS_SPRITE_PAD); }  // 390px → 84.7px (보스 84.7 ~ 305.3)
+function enemyClampX(x) { const m = enemyLaneInset(); return Math.max(m, Math.min(W - m, x)); }
+function bossClampX(x) { const m = bossLaneInset(); return Math.max(m, Math.min(W - m, x)); }
+function playerClampX(x) { const m = W * SIDE_FRAME_FRAC + PLAYER_SPRITE_PAD; return Math.max(m, Math.min(W - m, x)); }
 function laneX(lane) {
-  const pad = 46;
+  const pad = enemyLaneInset();      // [v87] 테두리 안쪽 전투 레인에 5레인 균등 배치
   return pad + (W - pad * 2) * (LANE_COUNT <= 1 ? 0 : lane / (LANE_COUNT - 1));
 }
 /* [v59] 적 종류별 차별화 —
@@ -1843,7 +1854,7 @@ function spawnEnemy() {
 
 function clampPlayer() {
   const p = S.player;
-  p.x = Math.max(40, Math.min(W - 24, p.x));
+  p.x = playerClampX(p.x);   // [v87] 좌우 전경 테두리 안쪽(대칭) — 기존 40 ~ W-24 비대칭 클램프 정리
   p.y = Math.max(152, Math.min(H - 60, p.y));   // [v59] 상단 HUD+슬롯 줄 아래로 — 장수가 슬롯에 가리지 않게
 }
 
@@ -2419,10 +2430,11 @@ function update(dt) {
     }
   }
   // [D51 칠성보도] 좌우 화면 경계에서 반사 (상하 반사 없음)
+  const wallBX = W * SIDE_FRAME_FRAC + 6;   // [v87] 반사 벽도 테두리 안쪽 레인 경계(10 → 0.094W+6 ≈ 42.7px)
   for (const b of S.bullets) {
     if (b.wallBounce > 0) {
-      if (b.x < 10) { b.x = 10; b.vx = Math.abs(b.vx); b.wallBounce--; b.path.push({ x: 10, y: b.y }); spawnWallFx(10, b.y); }
-      else if (b.x > W - 10) { b.x = W - 10; b.vx = -Math.abs(b.vx); b.wallBounce--; b.path.push({ x: W - 10, y: b.y }); spawnWallFx(W - 10, b.y); }
+      if (b.x < wallBX) { b.x = wallBX; b.vx = Math.abs(b.vx); b.wallBounce--; b.path.push({ x: wallBX, y: b.y }); spawnWallFx(wallBX, b.y); }
+      else if (b.x > W - wallBX) { b.x = W - wallBX; b.vx = -Math.abs(b.vx); b.wallBounce--; b.path.push({ x: W - wallBX, y: b.y }); spawnWallFx(W - wallBX, b.y); }
     }
   }
   pruneArr(S.bullets, (b) => b.x > -40 && b.x < W + 40 && b.y > (b.wallBounce > 0 ? -H * 0.5 : -60) && b.y < H + 40 && (!b.life || b.t < b.life));
@@ -2446,9 +2458,9 @@ function update(dt) {
       if (!S.bossAI.isDashing()) {
         // 보스 상단 고정 구역(y 140~240px)을 2차 사인파로 오간다; 돌진 중에는 모듈이 x·y 를 잡는다
         const bx0 = e.x, by0 = e.y;
-        const cx = W / 2 + Math.sin(e.t * 0.9 + e.seed) * Math.max(40, W / 2 - 78) + Math.sin(e.t * 1.9 + e.seed * 2.1) * 14;
+        const cx = W / 2 + Math.sin(e.t * 0.9 + e.seed) * Math.max(24, W / 2 - bossLaneInset() - 16) + Math.sin(e.t * 1.9 + e.seed * 2.1) * 14;
         const cy = 190 + Math.sin(e.t * 0.62 + e.seed * 1.7) * 50;
-        e.x += (Math.max(46, Math.min(W - 46, cx)) - e.x) * Math.min(1, edt * 3.2);
+        e.x += (bossClampX(cx) - e.x) * Math.min(1, edt * 3.2);   // [v87] 테두리 안쪽 보스 레인
         e.y += (Math.max(BOSS_Y_MIN, Math.min(BOSS_Y_MAX, cy)) - e.y) * Math.min(1, edt * 2.6);
         e.y = Math.max(BOSS_Y_MIN, Math.min(BOSS_Y_MAX, e.y));
         e.vx = (e.x - bx0) / Math.max(edt, 0.001);
@@ -2456,6 +2468,7 @@ function update(dt) {
       } else { e.vx = 0; e.vy = 0; }
       e.walkT = (e.walkT || 0) + (Math.hypot(e.vx, e.vy) / (e.r * 1.5)) * edt;
       S.bossAI.update(edt, e, S.player, onBossEvent);
+      e.x = bossClampX(e.x);   // [v87] 보스 돌진(dash)도 테두리 안쪽에서 멈춘다
       const ph = S.bossAI.getPhase();
       if (ph) { e.phase = ph.phase; e.phaseName = ph.name; }
     } else if (e.wind > 0) {
@@ -2470,9 +2483,9 @@ function update(dt) {
     } else if (e.boss) {
       // [v59] 보스 상단 고정 구역(y 140~240px) — 보스 AI 모듈이 없는 경우의 기존 사인 이동
       const bx0 = e.x, by0 = e.y;
-      const cx = W / 2 + Math.sin(e.t * 0.9 + e.seed) * Math.max(40, W / 2 - 78) + Math.sin(e.t * 1.9 + e.seed * 2.1) * 14;
+      const cx = W / 2 + Math.sin(e.t * 0.9 + e.seed) * Math.max(24, W / 2 - bossLaneInset() - 16) + Math.sin(e.t * 1.9 + e.seed * 2.1) * 14;
       const cy = 190 + Math.sin(e.t * 0.62 + e.seed * 1.7) * 50;   // 140 ~ 240
-      e.x += (Math.max(46, Math.min(W - 46, cx)) - e.x) * Math.min(1, edt * 3.2);
+      e.x += (bossClampX(cx) - e.x) * Math.min(1, edt * 3.2);   // [v87] 테두리 안쪽 보스 레인
       e.y += (Math.max(BOSS_Y_MIN, Math.min(BOSS_Y_MAX, cy)) - e.y) * Math.min(1, edt * 2.6);
       e.y = Math.max(BOSS_Y_MIN, Math.min(BOSS_Y_MAX, e.y));
       e.vx = (e.x - bx0) / Math.max(edt, 0.001);
@@ -2552,7 +2565,7 @@ function update(dt) {
         b.x += ux * push; b.y += uy * push;
       }
     }
-    a.x = Math.max(30, Math.min(W - 30, a.x));
+    a.x = enemyClampX(a.x);   // [v87] 적끼리 밀어내기에도 테두리 안쪽 클램프
   }
   // 적 탄 (꼬리 잔상 기록 + 피격 판정)
   for (const b of S.ebullets) {
@@ -2581,7 +2594,7 @@ function update(dt) {
       // 타격감: 짧은 뒤로 밀림(넉백 y -= 10~14) + 흰 번쩍임 + 타격 파편
       if (!e.boss) {
         e.y = Math.max(ENTER_Y + e.r, e.y - rnd(10, 14));
-        e.x = Math.max(30, Math.min(W - 30, e.x));
+        e.x = enemyClampX(e.x);   // [v87]
       }
       const isHeavy = !!e.boss || e.kind === 'shield';
       const hitAng = Math.atan2(b.vy, b.vx);
