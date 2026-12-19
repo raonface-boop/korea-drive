@@ -179,6 +179,8 @@ button{font-family:inherit;color:inherit}
 /* 로비 스킨 재화 위치 */
 .lbTop.theme-lobby .res.gold{left:calc(344 * var(--k));top:calc(34 * var(--k));width:calc(190 * var(--k))}
 .lbTop.theme-lobby .res.jade{left:calc(544 * var(--k));top:calc(34 * var(--k));width:calc(186 * var(--k))}
+/* 숫자를 캡슐 정중앙에 오게 보정(아이콘/＋ 슬롯 폭 차이 상쇄) */
+.lbTop.theme-lobby .res b{padding-right:calc(18 * var(--k))}
 /* 탭 시트 스킨 재화 위치 · 축소 캡슐 */
 .lbTop:not(.theme-lobby) .res{
   top:calc(31 * var(--k));height:calc(42 * var(--k));border-radius:calc(9 * var(--k));padding:0 calc(3 * var(--k)) 0 calc(1 * var(--k));
@@ -187,7 +189,7 @@ button{font-family:inherit;color:inherit}
 .lbTop:not(.theme-lobby) .res.gold{left:calc(344 * var(--k));width:calc(180 * var(--k))}
 .lbTop:not(.theme-lobby) .res.jade{left:calc(534 * var(--k));width:calc(180 * var(--k))}
 .lbTop:not(.theme-lobby) .res .resIcon{width:calc(44 * var(--k));height:calc(44 * var(--k));margin-left:calc(-10 * var(--k))}
-.lbTop:not(.theme-lobby) .res b{font-size:calc(25 * var(--k))}
+.lbTop:not(.theme-lobby) .res b{font-size:calc(25 * var(--k));padding-right:calc(8 * var(--k))}
 .lbTop:not(.theme-lobby) .res .plus{width:calc(24 * var(--k));height:calc(24 * var(--k));font-size:calc(19 * var(--k))}
 
 /* =========================================================
@@ -420,8 +422,7 @@ button{font-family:inherit;color:inherit}
 }
 .sheetCard .backBtn svg{width:calc(58 * var(--k));height:calc(44 * var(--k));display:block;filter:drop-shadow(0 calc(2 * var(--k)) 0 rgba(28,13,4,.55))}
 .sheetCard .backBtn:active{transform:translateY(-50%) translateY(calc(2.5 * var(--k)));filter:none;box-shadow:inset 0 0 0 calc(2.5 * var(--k)) #e2b45a,inset 0 calc(2 * var(--k)) 0 rgba(255,255,255,.2)}
-.sheetCard.gear .backBtn,.sheetCard.hero .backBtn{left:calc(10 * var(--k))}
-.sheetCard.book .backBtn{left:calc(30 * var(--k));top:calc(50 * var(--k))}
+.sheetCard.book .backBtn{left:calc(30 * var(--k))}
 
 .sheetBody{position:relative;z-index:1;flex:1 1 auto;min-height:0;overflow-y:auto;padding:calc(10 * var(--k));display:flex;flex-direction:column;gap:calc(10 * var(--k));scrollbar-width:thin;scrollbar-color:#8a5527 transparent}
 .sheetBody::-webkit-scrollbar{width:calc(6 * var(--k))}
@@ -431,7 +432,7 @@ button{font-family:inherit;color:inherit}
 /* =========================================================
    5. 상점 탭
    ========================================================= */
-.sheetBody.shopBody{gap:calc(8 * var(--k));padding:calc(8 * var(--k)) calc(10 * var(--k)) calc(16 * var(--k));justify-content:space-between;scrollbar-width:none}
+.sheetBody.shopBody{gap:calc(8 * var(--k));padding:calc(8 * var(--k)) calc(10 * var(--k)) calc(26 * var(--k));justify-content:space-between;scrollbar-width:none}
 .sheetBody.shopBody::-webkit-scrollbar{display:none}
 .shopSec{display:flex;flex-direction:column;align-items:center;gap:calc(4 * var(--k));flex:0 0 auto;min-height:0}
 .secHead{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;flex:none;padding-top:calc(6 * var(--k))}
