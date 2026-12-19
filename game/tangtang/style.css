@@ -1128,7 +1128,7 @@ button{font-family:inherit;color:inherit}
 
 #roulette{background:rgba(18,11,4,.66);justify-content:center;gap:8px}
 .supBanner{position:relative;width:100%;max-width:400px;display:flex;align-items:center;justify-content:center;flex:none}
-.supTxt{font-family:var(--font-display);font-weight:900;font-size:clamp(20px,5.6vw,26px);letter-spacing:.4px;line-height:1.15;color:#ffd94a;-webkit-text-stroke:0;text-shadow:var(--stroke8);white-space:nowrap;text-align:center;padding:0 8px}
+.supTxt{font-family:var(--font-display);font-weight:900;font-size:clamp(17px,4.7vw,22px);letter-spacing:.2px;line-height:1.15;color:#ffd94a;-webkit-text-stroke:0;text-shadow:var(--stroke8);white-space:nowrap;text-align:center;padding:0 40px}
 .supBanner .xBtn{position:absolute;right:2px;top:-14px}
 .wheelWrap{width:100%;display:flex;justify-content:center;flex:none}
 .wheelFrame{position:relative;width:min(348px,90vw);aspect-ratio:1;padding:8px;border-radius:14px;background:linear-gradient(#fbf2dc,#e8d4aa);border:3px solid var(--line);box-shadow:inset 0 0 0 3px #e9b94c,5px 5px 0 var(--line)}
