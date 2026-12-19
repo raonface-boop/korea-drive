@@ -2096,3 +2096,11 @@ img{display:block}
 .lbTop.theme-lobby .res.jade b{left:calc(80 * var(--k));right:calc(0 * var(--k));font-size:calc(40 * var(--k))}
 .stageRibbon .stageSub{top:63%;font-size:calc(25 * var(--k))}
 .stageRibbon .stageTitle2{bottom:calc(-5 * var(--k));font-size:calc(20 * var(--k))}
+
+
+/* ===== [v78 FINAL] 마무리 미세 조정 ===== */
+.lbTop.theme-lobby .res b{transform:translateY(-50%) scaleX(.74)}
+.lbTop.theme-lobby .res.gold b{font-size:calc(38 * var(--k))}
+.lbTop.theme-lobby .res.jade b{font-size:calc(38 * var(--k))}
+.stageRibbon .stageTitle2{bottom:calc(-7 * var(--k))}
+#topBar:not(.theme-lobby) .tbSheet{background-position:calc(24 * var(--k)) calc(12 * var(--k))}
