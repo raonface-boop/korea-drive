@@ -2074,3 +2074,17 @@ img{display:block}
 .lbTop.theme-shop .res b,.lbTop.theme-gear .res b,.lbTop.theme-hero .res b,.lbTop.theme-book .res b,.lbTop.theme-ach .res b,.lbTop.theme-stage .res b{color:#fff;text-shadow:0 calc(2 * var(--k)) 0 rgba(0,0,0,.42)}
 /* 구형 상단 바( lbHeroCard 등) 잔재가 새 구조에 끼어들지 않게 */
 #topBar .lbHeroCard,#topBar .lbStars{display:none!important}
+
+/* ===== [v78.1] 로비 1차 스크린샷 검수 수정 ===== */
+.lbPlate #genName{left:calc(6 * var(--k));top:calc(11 * var(--k));width:calc(90 * var(--k));height:calc(42 * var(--k));display:flex;align-items:center;justify-content:center;font-size:calc(33 * var(--k));line-height:1;overflow:visible;padding-top:calc(1 * var(--k))}
+.lbTop.theme-lobby .res.gold b{left:calc(60 * var(--k));right:calc(4 * var(--k));font-size:calc(36 * var(--k))}
+.lbTop.theme-lobby .res.jade b{left:calc(72 * var(--k));right:calc(2 * var(--k));font-size:calc(36 * var(--k))}
+.stageRibbon{width:calc(580 * var(--k));height:calc(166 * var(--k));margin:calc(2 * var(--k)) auto calc(15 * var(--k))}
+.stageRibbon .stageNum{top:6.5%}
+.stageRibbon .stageSub{top:62%;font-size:calc(28 * var(--k))}
+.stageRibbon .stageTitle2{font-size:calc(19 * var(--k));bottom:calc(-2 * var(--k))}
+.lobbyActions{height:calc(142 * var(--k));margin:0 calc(22 * var(--k)) calc(22 * var(--k))}
+.lobbyActions .actBtn.patrol{width:calc(296 * var(--k));height:calc(115 * var(--k));background:url(./assets/ui/d44_btn_patrol.webp) center/contain no-repeat;border:0;box-shadow:none;border-radius:0}
+.lobbyActions .actBtn.battle{width:calc(330 * var(--k));height:calc(142 * var(--k));background:url(./assets/ui/d44_btn_sortie.webp) center/contain no-repeat;border:0;box-shadow:none;border-radius:0}
+.lobbyActions .actBtn.patrol:active,.lobbyActions .actBtn.battle:active{transform:translateY(2px) scale(.985);box-shadow:none}
+.lobbyActions .actBtn::before,.lobbyActions .actBtn::after{display:none!important;content:none!important}
