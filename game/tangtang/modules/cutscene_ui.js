@@ -67,12 +67,12 @@ window.TANGTANG_MODULES = window.TANGTANG_MODULES || {};
   };
 
   var GENERAL_IMG = {
-    '관우': './assets/generals/guanyu_neo_front.webp?v=81',
-    '장비': './assets/generals/zhangfei_neo_front.webp',
-    '손책': './assets/generals/sunce_neo_front.webp',
-    '태사자': './assets/generals/taishici_neo_front.webp',
-    '장료': './assets/generals/zhangliao_neo_front.webp',
-    '서황': './assets/generals/xuhuang_neo_front.webp'
+    '관우': './assets/generals/guanyu_neo_front.webp?v=84',
+    '장비': './assets/generals/zhangfei_neo_front.webp?v=84',
+    '손책': './assets/generals/sunce_neo_front.webp?v=84',
+    '태사자': './assets/generals/taishici_neo_front.webp?v=84',
+    '장료': './assets/generals/zhangliao_neo_front.webp?v=84',
+    '서황': './assets/generals/xuhuang_neo_front.webp?v=84'
   };
 
   var TEAM_COLORS = {
@@ -140,13 +140,13 @@ window.TANGTANG_MODULES = window.TANGTANG_MODULES || {};
      2. 스타일 주입 (외부 CSS 의존 없음)
      --------------------------------------------------------- */
   var CSS = [
-    '.ttc-overlay{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(20,12,8,.74);box-sizing:border-box;font-family:"Jua","Black Han Sans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent;animation:ttcFade .16s ease-out}',
+    '.ttc-overlay{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(20,12,8,.74);box-sizing:border-box;font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;animation:ttcFade .16s ease-out}',
     '.ttc-overlay *{box-sizing:border-box}',
     '.ttc-panel{width:100%;max-width:430px;max-height:92vh;display:flex;flex-direction:column;background:#f8ebc8;color:#23160a;border:4px solid #1a120b;border-radius:20px;box-shadow:8px 8px 0 #1a120b;overflow:hidden;animation:ttcPop .2s cubic-bezier(.2,1.4,.5,1);font-family:inherit}',
     '.ttc-btn{flex:1 1 0;min-height:52px;border:3px solid #1a120b;border-radius:14px;font-family:inherit;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #1a120b;background:#fffdf5;color:#1a120b;touch-action:manipulation;padding:0 10px;line-height:1.15}',
     '.ttc-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #1a120b}',
     '.ttc-btn-skip{flex:0 0 34%;background:#e9d7a8;font-size:16px}',
-    '.ttc-btn-next{background:#e8452c;color:#fff;text-shadow:0 2px 0 #7d1b0e}',
+    '.ttc-btn-next{background:#e8452c;color:#fff;text-shadow:0 1.5px 0 #7d1b0e}',
     '.ttc-btn-ok{background:#ffd23f}',
     '.ttc-btn-close{flex:0 0 auto;width:46px;height:46px;min-height:46px;border-radius:12px;padding:0;font-size:20px;background:#fffdf5}',
     /* --- 입장 컷신 --- */
@@ -160,7 +160,7 @@ window.TANGTANG_MODULES = window.TANGTANG_MODULES || {};
     '.ttc-cs-stage{display:flex;gap:12px;padding:16px 14px 14px;align-items:flex-end;cursor:pointer;min-height:196px;background:radial-gradient(circle at 50% 28%, #ffe9a8 0%, #f3d98f 58%, #e4bf66 100%);touch-action:manipulation;-webkit-user-select:none;user-select:none}',
     '.ttc-cs-avatar-host{flex:0 0 auto}',
     '.ttc-avatar{position:relative;width:112px;height:112px;border:4px solid #1a120b;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:4px 4px 0 #1a120b;background:#e0a800}',
-    '.ttc-avatar-fallback{font-size:54px;font-weight:900;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.55);line-height:1}',
+    '.ttc-avatar-fallback{font-size:54px;font-weight:900;color:#fff;text-shadow:0 1.5px 0 rgba(0,0,0,.45);line-height:1}',
     '.ttc-avatar-img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:block}',
     '.ttc-cs-bubble{position:relative;flex:1 1 auto;min-width:0;min-height:112px;background:#fffdf5;border:4px solid #1a120b;border-radius:16px 16px 16px 4px;padding:10px 12px 12px;box-shadow:4px 4px 0 #1a120b}',
     '.ttc-cs-who{display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap}',
@@ -169,7 +169,7 @@ window.TANGTANG_MODULES = window.TANGTANG_MODULES || {};
     '.ttc-cs-text{font-size:17px;line-height:1.52;font-weight:700;min-height:3.1em;word-break:keep-all;color:#23160a}',
     '.ttc-cs-foot{display:flex;gap:10px;padding:12px 14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#f1dfae;border-top:4px solid #1a120b}',
     /* --- 우두머리 등장 띠 --- */
-    '.ttc-banner{position:fixed;left:0;right:0;top:0;z-index:9500;margin:0 auto;width:100%;max-width:540px;padding-top:env(safe-area-inset-top,0px);transform:translateY(-130%);opacity:0;transition:transform .28s cubic-bezier(.2,1.3,.4,1),opacity .22s ease;pointer-events:auto;cursor:pointer;font-family:"Jua","Black Han Sans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}',
+    '.ttc-banner{position:fixed;left:0;right:0;top:0;z-index:9500;margin:0 auto;width:100%;max-width:540px;padding-top:env(safe-area-inset-top,0px);transform:translateY(-130%);opacity:0;transition:transform .28s cubic-bezier(.2,1.3,.4,1),opacity .22s ease;pointer-events:auto;cursor:pointer;font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}',
     '.ttc-banner-inner{position:relative;margin:10px 12px 0;background:#1a120b;color:#fff7df;border:4px solid #1a120b;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.35);overflow:hidden}',
     '.ttc-banner-stripe{position:absolute;left:0;top:0;bottom:0;width:12px;background:#e8452c}',
     '.ttc-banner-body{padding:9px 14px 10px 24px}',
