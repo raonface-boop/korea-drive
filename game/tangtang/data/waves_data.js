@@ -172,15 +172,15 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
     {
       id: '1-1', order: 1, name: '대흥산의 첫 칼', subtitle: '1-1 황건적 토벌', part: '1부 황건적의 난', difficulty: '강',
       race: 'yellowturban', raceName: '황건', mapTheme: 'yellowturban', mapLabel: '황건적편',
-      identity: '[v93] 기준 구간. W1~W3은 1방 파워 판타지, W4부터 돌진병(5명)·체력 1,000과 함께 2→3→4방 단계 상승. 궁수는 빨간 조준선, 방패 정예는 5물결부터 앞줄 버팀. 15물결 이론 402.5초(6.71분).',
-      modifiers: { countScale: 1, hpScale: 1, expScale: 1, source: '[v93] 1-1은 game.js WAVE_COUNT_FB·WAVE_INTERVAL_FB·ENEMY_HP_FB·WAVE_COMP_FB [코드] / 다른 구간은 [제안]', hitsAtBaseRule: '기본 공격력 200(스킬 0) 기준 · 방패는 전면 50% 경감 반영(200×0.5)' },
+      identity: '[v94b] 기준 구간. W1~W3은 1방 파워 판타지, W4부터 돌진병(5명)과 함께 졸병 3→4→5방 단계 상승. 보스 보급은 W5·W10·W15 3회. 레벨업 8~10회(최종 Lv.9~11)·헤드리스 실측 15웨이브 6.5~6.8분·보스 TTK 15~25초.',
+      modifiers: { countScale: 1, hpScale: 1, expScale: 1, source: '[v94b] 1-1은 game.js WAVE_COUNT_FB·WAVE_INTERVAL_FB·ENEMY_HP_FB·WAVE_COMP_FB [코드] / 다른 구간은 [제안]', hitsAtBaseRule: '기본 공격력 200(스킬 0) 기준 · 방패는 전면 50% 경감 반영(200×0.5)' },
       bosses: {
-        5: { name: '정원지', hp: 68000, weak: '낙뢰', finalBoss: false, repeat: false },
-        10: { name: '배원소', hp: 69000, weak: '불', finalBoss: false, repeat: false },
-        15: { name: '장만성', hp: 121000, weak: '물', finalBoss: true, repeat: false }
+        5: { name: '정원지', hp: 21000, weak: '낙뢰', finalBoss: false, repeat: false },
+        10: { name: '배원소', hp: 12500, weak: '불', finalBoss: false, repeat: false },
+        15: { name: '장만성', hp: 13000, weak: '물', finalBoss: true, repeat: false }
       },
-      summary: { totalEnemies: 407, note: '[v93] WAVE_COUNT_FB 합계 407 · 기준 빌드 종료 Lv11 · 15웨이브 이론 402.5초(6.71분) · 보스 68,000 / 69,000 / 121,000',
-        anchors: [ { wave: 1, levelAtEnd: 2 }, { wave: 2, levelAtEnd: 3 }, { wave: 3, levelAtEnd: 4 }, { wave: 5, levelAtEnd: 6 }, { wave: 7, levelAtEnd: 7 }, { wave: 10, levelAtEnd: 9 }, { wave: 13, levelAtEnd: 10 }, { wave: 15, levelAtEnd: 11 } ] },
+      summary: { totalEnemies: 407, note: '[v94b] WAVE_COUNT_FB 합계 407 · 기준 빌드 종료 Lv.10(레벨업 9회, 레벨업 실측 8~10회) · 15웨이브 실측 6.5~6.8분 · 보스 21,000 / 12,500 / 13,000',
+        anchors: [ { wave: 1, levelAtEnd: 2 }, { wave: 2, levelAtEnd: 3 }, { wave: 3, levelAtEnd: 3 }, { wave: 4, levelAtEnd: 4 }, { wave: 6, levelAtEnd: 5 }, { wave: 7, levelAtEnd: 6 }, { wave: 9, levelAtEnd: 7 }, { wave: 10, levelAtEnd: 8 }, { wave: 12, levelAtEnd: 9 }, { wave: 14, levelAtEnd: 10 }, { wave: 15, levelAtEnd: 10 } ] },
       waves: [
         {
           wave: 1, tier: '입문', timeSec: [0, 28],
@@ -221,7 +221,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           composition: { grunt: 15, spear: 5, shield: 0, archer: 4 },
           ratioPct: { grunt: 62, spear: 21, shield: 0, archer: 17 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [68, 92], hp: { design: 1000, code: 1000 },
+          rowSpeedPx: [68, 92], hp: { design: 1550, code: 1550 },
           hitsAtBase: { grunt: 5, spear: 6, shield: null, archer: 4 }, guaranteed: '',
           boss: null,
           exp: { gems: 48, gemValue: 1, waveExp: 48, cumulative: 132, levelAtEnd: 4, targetLevel: 4 }
@@ -232,9 +232,9 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           composition: { grunt: 10, spear: 2, shield: 2, archer: 4 },
           ratioPct: { grunt: 56, spear: 11, shield: 11, archer: 22 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [71, 95], hp: { design: 1300, code: 1300 },
+          rowSpeedPx: [71, 95], hp: { design: 2050, code: 2050 },
           hitsAtBase: { grunt: 6, spear: 8, shield: 13, archer: 5 }, guaranteed: '우두머리 하나가 앞줄 가운데에 등장',
-          boss: { name: '정원지', hp: 68000, weak: '낙뢰', finalBoss: false, docFinalBoss: false, repeat: false },
+          boss: { name: '정원지', hp: 21000, weak: '낙뢰', finalBoss: false, docFinalBoss: false, repeat: false },
           exp: { gems: 71, gemValue: 1, waveExp: 71, cumulative: 203, levelAtEnd: 5, targetLevel: 5 }
         },
         {
@@ -243,7 +243,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           composition: { grunt: 16, spear: 6, shield: 1, archer: 5 },
           ratioPct: { grunt: 57, spear: 21, shield: 4, archer: 18 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [74, 98], hp: { design: 1600, code: 1600 },
+          rowSpeedPx: [74, 98], hp: { design: 2500, code: 2500 },
           hitsAtBase: { grunt: 7, spear: 10, shield: 16, archer: 6 }, guaranteed: '',
           boss: null,
           exp: { gems: 54, gemValue: 2, waveExp: 108, cumulative: 311, levelAtEnd: 6, targetLevel: null }
@@ -254,7 +254,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           composition: { grunt: 15, spear: 7, shield: 3, archer: 5 },
           ratioPct: { grunt: 50, spear: 23, shield: 10, archer: 17 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [77, 101], hp: { design: 1850, code: 1850 },
+          rowSpeedPx: [77, 101], hp: { design: 2950, code: 2950 },
           hitsAtBase: { grunt: 8, spear: 11, shield: 19, archer: 7 }, guaranteed: '',
           boss: null,
           exp: { gems: 60, gemValue: 2, waveExp: 120, cumulative: 431, levelAtEnd: 7, targetLevel: null }
@@ -265,7 +265,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           composition: { grunt: 15, spear: 8, shield: 3, archer: 6 },
           ratioPct: { grunt: 47, spear: 25, shield: 9, archer: 19 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [80, 104], hp: { design: 2200, code: 2200 },
+          rowSpeedPx: [80, 104], hp: { design: 3450, code: 3450 },
           hitsAtBase: { grunt: 10, spear: 13, shield: 22, archer: 8 }, guaranteed: '',
           boss: null,
           exp: { gems: 64, gemValue: 2, waveExp: 128, cumulative: 559, levelAtEnd: 7, targetLevel: null }
@@ -276,7 +276,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           composition: { grunt: 16, spear: 8, shield: 4, archer: 6 },
           ratioPct: { grunt: 47, spear: 24, shield: 12, archer: 18 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [83, 107], hp: { design: 2450, code: 2450 },
+          rowSpeedPx: [83, 107], hp: { design: 3850, code: 3850 },
           hitsAtBase: { grunt: 11, spear: 15, shield: 25, archer: 9 }, guaranteed: '',
           boss: null,
           exp: { gems: 70, gemValue: 2, waveExp: 140, cumulative: 699, levelAtEnd: 8, targetLevel: 8 }
@@ -287,9 +287,9 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           composition: { grunt: 11, spear: 4, shield: 3, archer: 4 },
           ratioPct: { grunt: 50, spear: 18, shield: 14, archer: 18 },
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
-          rowSpeedPx: [86, 110], hp: { design: 2550, code: 2550 },
+          rowSpeedPx: [86, 110], hp: { design: 4050, code: 4050 },
           hitsAtBase: { grunt: 11, spear: 15, shield: 26, archer: 9 }, guaranteed: '우두머리 하나가 앞줄 가운데에 등장',
-          boss: { name: '배원소', hp: 69000, weak: '불', finalBoss: false, docFinalBoss: false, repeat: false },
+          boss: { name: '배원소', hp: 12500, weak: '불', finalBoss: false, docFinalBoss: false, repeat: false },
           exp: { gems: 86, gemValue: 2, waveExp: 132, cumulative: 831, levelAtEnd: 9, targetLevel: 9 }
         },
         {
@@ -298,7 +298,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           composition: { grunt: 15, spear: 9, shield: 3, archer: 7 },
           ratioPct: { grunt: 44, spear: 26, shield: 9, archer: 21 },
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
-          rowSpeedPx: [89, 113], hp: { design: 2800, code: 2800 },
+          rowSpeedPx: [89, 113], hp: { design: 4400, code: 4400 },
           hitsAtBase: { grunt: 12, spear: 17, shield: 28, archer: 10 }, guaranteed: '',
           boss: null,
           exp: { gems: 74, gemValue: 2, waveExp: 148, cumulative: 979, levelAtEnd: 10, targetLevel: null }
@@ -309,7 +309,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           composition: { grunt: 15, spear: 9, shield: 4, archer: 7 },
           ratioPct: { grunt: 43, spear: 26, shield: 11, archer: 20 },
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
-          rowSpeedPx: [92, 116], hp: { design: 3100, code: 3100 },
+          rowSpeedPx: [92, 116], hp: { design: 4900, code: 4900 },
           hitsAtBase: { grunt: 14, spear: 18, shield: 31, archer: 11 }, guaranteed: '',
           boss: null,
           exp: { gems: 78, gemValue: 2, waveExp: 156, cumulative: 1135, levelAtEnd: 10, targetLevel: null }
@@ -320,7 +320,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           composition: { grunt: 15, spear: 8, shield: 5, archer: 8 },
           ratioPct: { grunt: 42, spear: 22, shield: 14, archer: 22 },
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
-          rowSpeedPx: [95, 119], hp: { design: 3450, code: 3450 },
+          rowSpeedPx: [95, 119], hp: { design: 5450, code: 5450 },
           hitsAtBase: { grunt: 15, spear: 20, shield: 35, archer: 13 }, guaranteed: '',
           boss: null,
           exp: { gems: 78, gemValue: 2, waveExp: 156, cumulative: 1291, levelAtEnd: 11, targetLevel: null }
@@ -331,7 +331,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           composition: { grunt: 14, spear: 9, shield: 5, archer: 8 },
           ratioPct: { grunt: 39, spear: 25, shield: 14, archer: 22 },
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
-          rowSpeedPx: [98, 122], hp: { design: 4100, code: 4100 },
+          rowSpeedPx: [98, 122], hp: { design: 6450, code: 6450 },
           hitsAtBase: { grunt: 18, spear: 24, shield: 41, archer: 15 }, guaranteed: '',
           boss: null,
           exp: { gems: 78, gemValue: 2, waveExp: 156, cumulative: 1447, levelAtEnd: 12, targetLevel: 12 }
@@ -344,7 +344,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
           rowSpeedPx: [101, 125], hp: { design: 4300, code: 4300 },
           hitsAtBase: { grunt: 19, spear: 25, shield: 43, archer: 16 }, guaranteed: '우두머리 하나가 앞줄 가운데에 등장',
-          boss: { name: '장만성', hp: 121000, weak: '물', finalBoss: true, docFinalBoss: true, repeat: false },
+          boss: { name: '장만성', hp: 13000, weak: '물', finalBoss: true, docFinalBoss: true, repeat: false },
           exp: { gems: 101, gemValue: 2, waveExp: 162, cumulative: 1609, levelAtEnd: 13, targetLevel: 13 }
         }
       ]

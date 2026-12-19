@@ -131,7 +131,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     /* ============ 1-1 W5 정원지 ============ */
     '정원지': {
       order: 1, stage: '1-1', wave: 5, team: '황건', epithet: '오만한 돌격 대장',
-      hp: 68000, hpSource: 'v90 안 C game.js BOSSES 값',
+      hp: 21000, hpSource: 'v94b game.js BOSSES 값(헤드리스 실측 TTK 15~25초)',
       weak: '낙뢰', finalBoss: false,
       identity: '느린 세 갈래 구슬로 길을 열고, 좁은 부채·투척 도끼·띠 예고 돌진으로 옆을 막는다. 가장 느린 첫 보스.',
       projectileMix: ['proj_orb', 'proj_axe'],
@@ -176,7 +176,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     /* ============ 1-1 W10 배원소 ============ */
     '배원소': {
       order: 2, stage: '1-1', wave: 10, team: '황건', epithet: '말을 탐한 잔당 두목',
-      hp: 69000, hpSource: 'v90 안 C game.js BOSSES 값',
+      hp: 12500, hpSource: 'v94b game.js BOSSES 값(헤드리스 실측 TTK 15~25초)',
       weak: '불', finalBoss: false,
       identity: '빠른 단검을 좁은 각도로 쏘고, 약탈하듯 띠 예고 돌진을 건다. 정면 한 줄만 피하면 되는 패턴이 많다.',
       projectileMix: ['proj_dagger', 'proj_axe'],
@@ -238,7 +238,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     /* ============ 1-1 W15 장만성 (스테이지 최종) ============ */
     '장만성': {
       order: 3, stage: '1-1', wave: 15, team: '황건', epithet: '신상사',
-      hp: 121000, hpSource: 'v90 안 C game.js BOSSES 값',
+      hp: 13000, hpSource: 'v94b game.js BOSSES 값(헤드리스 실측 TTK 15~25초)',
       weak: '물', finalBoss: true,
       identity: '무거운 돌을 넓게 뿌리고, 원형 장판(낙석)으로 양옆을 막고, 황건 졸병을 불러내 시선을 끈다. 25% 이하에서 여섯 갈래 대지 뒤집기가 온다.',
       projectileMix: ['proj_rock', 'proj_orb'],

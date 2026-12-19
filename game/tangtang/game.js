@@ -263,7 +263,7 @@ function applyStage(id) {
   const k = normStageId(id) || '1-1';
   ACTIVE_STAGE = k;
   STAGE_DATA = stageDefOf(k);
-  const fallback = { 5: { name: '정원지', hp: 68000 }, 10: { name: '배원소', hp: 69000 }, 15: { name: '장만성', hp: 121000 } };   // [v90 안 C] 보스 HP
+  const fallback = { 5: { name: '정원지', hp: 21000 }, 10: { name: '배원소', hp: 12500 }, 15: { name: '장만성', hp: 13000 } };   // [v94b] 보스 HP — 헤드리스 실측 TTK 15~25초(정원지 ~23.5·배원소 ~22·장만성 ~22.5초)에 맞춘 값
   if (!STAGE_DATA || !STAGE_DATA.bossWaves || k === '1-1') {
     BOSSES = fallback;
   } else {
@@ -291,13 +291,15 @@ function applyStage(id) {
 // [v88] 초반 스폰 수·밀도 축소 배율 (웨이브 1~3) — 데이터 모듈 스테이지에도 동일 적용
 const EARLY_COUNT_SCALE = [0.65, 0.70, 0.68];
 const EARLY_INTERVAL_SCALE = [1.21, 1.16, 1.16];
-// [v88] 성장 곡선: 시작 스킬 1개 + 레벨업 가속 — 보석 exp 1→2, 요구량 초반~중반 20~30% 하향 (Lv.2 10→8, Lv.3 30→20)
-const EXP_NEED = [8, 20, 38, 60, 84, 108, 128, 146, 162, 176, 190, 202, 214, 226, 238, 250];
+// [v94b] 성장 곡선 — 한 판(15웨이브) 레벨업 8~10회(최종 Lv.9~11) 페이스: 초반 1분 2~3회, 중반(W4~W10) +4~5회, 후반(W11~W15) +2~3회.
+// [v88] 커브(8·20·38·60…)는 W1~W3 54처치(108exp)에 이미 Lv.4 → 0:24 W4에서 Lv.5가 되는 과속이었다. 초반 요구량을 올리고 후반을 완만하게 폈다(보석 2exp·보스 60exp 유지).
+const EXP_NEED = [16, 32, 58, 66, 72, 76, 78, 80, 80, 90, 96, 100, 104, 108, 112, 116];
 // 웨이브별 난이도 곡선(W1~W15): 스폰 수 · 스폰 간격(초) · 일반몹 기본 HP
 // [v93] 1-1 난이도 곡선 — W1~W3 1방 파워 판타지, W4부터 체력·컷 단계 상승 (《탕탕에이스》 벤치마크 §1)
 const WAVE_COUNT_FB    = [16, 18, 20, 24, 18, 28, 30, 32, 34, 22, 34, 35, 36, 36, 24];
 const WAVE_INTERVAL_FB = [0.30, 0.32, 0.30, 0.30, 0.34, 0.28, 0.27, 0.26, 0.25, 0.30, 0.24, 0.23, 0.22, 0.21, 0.28];
-const ENEMY_HP_FB      = [220, 440, 470, 1000, 1300, 1600, 1850, 2200, 2450, 2550, 2800, 3100, 3450, 4100, 4300];
+// [v94b] W1~W3은 그대로 1방(220/440/470) 파워 판타지, W4~W14 일반 몹 HP는 레벨업이 8~10회로 줄어든 화력 곡선에 맞춰 상향(실측 15웨이브 6.5~6.8분·졸병 3→4→5방), W15는 최종 보스 집중을 위해 기본 유지
+const ENEMY_HP_FB      = [220, 440, 470, 1550, 2050, 2500, 2950, 3450, 3850, 4050, 4400, 4900, 5450, 6450, 4300];
 // [v93] 웨이브별 편성(졸병/궁수/돌진병/방패 정예) — 합은 WAVE_COUNT_FB와 같다
 const WAVE_COMP_FB = [[16,0,0,0],[15,3,0,0],[16,4,0,0],[15,4,5,0],[10,4,2,2],[16,5,6,1],[15,5,7,3],
                       [15,6,8,3],[16,6,8,4],[11,4,4,3],[15,7,9,3],[15,7,9,4],[15,8,8,5],[14,8,9,5],[10,5,5,4]];
@@ -1734,8 +1736,8 @@ function startWave(n) {
     S.bossAI = null;
     S.burnZones = [];
   }
-  if ([4, 8, 12].includes(n)) S.box = { x: rnd(enemyLaneInset(), W - enemyLaneInset()), y: rnd(170, H * .6), r: 20 };   // [v87] 상자도 레인 안쪽
-  else if (n >= 6 && n <= 14 && Math.random() < .14) S.box = { x: rnd(enemyLaneInset(), W - enemyLaneInset()), y: rnd(170, H * .6), r: 20 };
+  /* [v94b] 보스 보급 3회 — 보스 웨이브 W5·W10·W15 시작에만 보급 상자가 떨어진다(무작위 추가 상자 폐기, 판당 정확히 3회) */
+  if ([5, 10, 15].includes(n)) S.box = { x: rnd(enemyLaneInset(), W - enemyLaneInset()), y: rnd(170, H * .6), r: 20 };   // [v87] 상자도 레인 안쪽
   if (S.box) toast('본진에서 보급이 도착했습니다', 1800);   // [v88] 보급 상자 등장 문구 통일
   syncHUD();
 }
@@ -2214,7 +2216,7 @@ function clampPlayer() {
 /* ---------- 무기 발사 ---------- */
 // [v88] ENTER_Y(38px) 아래로 진입한 적만 피격·자동 타겟팅 대상 — 화면 상단에 들어오자마자 조준·발사
 function targetable(e) {
-  return !!e.boss || (e.y - e.r) >= ENTER_Y;
+  return !!e.boss || (e.y - e.r) >= ENTER_Y - 0.5;   // [v94b] 밀어내기로 진입선(38)에 딱 붙은 적이 부동소수점 오차로 타겟 불가(웨이브 영구 정지)가 되지 않게 0.5px 여유
 }
 // [v59] 이미 플레이어를 지나친 적(적 y > 플레이어 y - 40)은 발사하지 않는다. 보스는 상단 고정이라 예외.
 function canEnemyFire(e) {
@@ -2769,7 +2771,7 @@ function spinRoulette(picked, btn) {
   function finishSpin(idx) {
     if (prev >= 0) cells[prev].classList.remove('lit');
     const roll = Math.random();
-    const count = S.rouletteCount === 0 ? 1 : (roll < .06 ? 5 : roll < .28 ? 3 : 1);
+    const count = S.rouletteCount === 0 ? 1 : (roll < .05 ? 5 : roll < .25 ? 3 : 1);   // [v94b] 1·3·5칸 = 75/20/5% (05-progression 기준) — 첫 상자 1칸 확정
     S.rouletteCount++;
     const idxs = [idx % picked.length];
     const used = new Set(idxs);
@@ -3191,9 +3193,13 @@ function update(dt) {
         const ux = dx / d, uy = dy / d;
         a.x -= ux * push; a.y -= uy * push;
         b.x += ux * push; b.y += uy * push;
+        /* [v94b] 적끼리 밀어내기가 적을 진입선 위로 밀어 올려 타겟 불가(웨이브 영구 정지)가 되지 않도록 y 하한 고정 */
+        a.y = Math.max(ENTER_Y + a.r, a.y);
+        b.y = Math.max(ENTER_Y + b.r, b.y);
       }
     }
     a.x = enemyClampX(a.x);   // [v87] 적끼리 밀어내기에도 테두리 안쪽 클램프
+    a.y = Math.max(ENTER_Y + a.r, a.y);   // [v94b] 진입선 아래 고정
   }
   // 적 탄 (꼬리 잔상 기록 + 피격 판정)
   for (const b of S.ebullets) {
