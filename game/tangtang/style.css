@@ -2429,7 +2429,7 @@ img{display:block}
 .lbLvTag{z-index:5}
 .lbPlate{z-index:1}
 /* 3) 로비 경험치 캡슐 — 파란 바 안 어두운 트랙 안쪽 높이(13k)에 얇게 쏙 */
-.lbExp{left:calc(146 * var(--k));top:calc(102 * var(--k));width:calc(158 * var(--k));height:calc(13 * var(--k));border-radius:999px;overflow:hidden}
+.lbExp{z-index:2;left:calc(146 * var(--k));top:calc(102 * var(--k));width:calc(158 * var(--k));height:calc(13 * var(--k));border-radius:999px;overflow:hidden}
 .lbExpFill{height:100%;width:42%;border-radius:999px;box-shadow:inset 0 calc(1.5 * var(--k)) 0 rgba(255,255,255,.55)}
 
 /* 8) 뒤로가기(←) 버튼 — 입체 목재 + 금테 버튼(새 d44_back_arrow.webp) 으로 크기·대비 보강 */
@@ -2437,9 +2437,10 @@ img{display:block}
 .sheetCard.shop .backBtn:active,.sheetCard.gear .backBtn:active,.sheetCard.hero .backBtn:active,.sheetCard.book .backBtn:active{transform:translateY(-50%) translateY(2px);box-shadow:none;filter:brightness(.92)}
 
 /* 4·9) 장수 탭 강화(초록) / 출전 중(금) — D44 3D 금테 버튼 + 두 버튼 텍스트 스타일 통일 */
-.heroSheetTop .hBtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1 * var(--k));height:calc(68 * var(--k));padding:calc(6 * var(--k)) calc(4 * var(--k)) calc(8 * var(--k));border:0;border-radius:0;border-image:none;background:center/100% 100% no-repeat;box-shadow:none;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:calc(27 * var(--k));line-height:1.05;letter-spacing:calc(.5 * var(--k));color:#fffbe8;-webkit-text-stroke:calc(1.3 * var(--k)) #2a1708;text-shadow:0 calc(2 * var(--k)) 0 rgba(30,16,4,.75)}
+.heroSheetTop .hBtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1 * var(--k));height:calc(68 * var(--k));padding:calc(5 * var(--k)) calc(4 * var(--k)) calc(7 * var(--k));border:0;border-radius:0;border-image:none;background:center/100% 100% no-repeat;box-shadow:none;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:calc(25 * var(--k));line-height:1.05;letter-spacing:calc(.5 * var(--k));color:#fffbe8;-webkit-text-stroke:0;text-shadow:calc(-1 * var(--k)) 0 0 #2a1708,calc(1 * var(--k)) 0 0 #2a1708,0 calc(-1 * var(--k)) 0 #2a1708,0 calc(1 * var(--k)) 0 #2a1708,0 calc(2.5 * var(--k)) 0 rgba(20,10,4,.6)}
 .heroSheetTop .hBtn.green{background-image:url(./assets/ui/d44_btn_upgrade.webp?v=82)}
-.heroSheetTop .hBtn.gold{background-image:url(./assets/ui/d44_btn_deploy.webp?v=82);color:#fffbe8;-webkit-text-stroke:calc(1.3 * var(--k)) #2a1708;text-shadow:0 calc(2 * var(--k)) 0 rgba(30,16,4,.75)}
-.heroSheetTop .hBtn small{display:inline-flex;align-items:center;justify-content:center;gap:calc(2 * var(--k));font-family:'Jua',sans-serif;font-weight:700;font-size:calc(16 * var(--k));line-height:1.1;color:#fffbe8;-webkit-text-stroke:calc(.9 * var(--k)) #2a1708;text-shadow:0 calc(1.5 * var(--k)) 0 rgba(30,16,4,.7);white-space:nowrap}
-.heroSheetTop .hBtn.gold small{color:#fffbe8;-webkit-text-stroke:calc(.9 * var(--k)) #2a1708;text-shadow:0 calc(1.5 * var(--k)) 0 rgba(30,16,4,.7)}
+.heroSheetTop .hBtn.gold{background-image:url(./assets/ui/d44_btn_deploy.webp?v=82);color:#fffbe8;-webkit-text-stroke:0;text-shadow:calc(-1 * var(--k)) 0 0 #2a1708,calc(1 * var(--k)) 0 0 #2a1708,0 calc(-1 * var(--k)) 0 #2a1708,0 calc(1 * var(--k)) 0 #2a1708,0 calc(2.5 * var(--k)) 0 rgba(20,10,4,.6)}
+.heroSheetTop .hBtn small{display:inline-flex;align-items:center;justify-content:center;gap:calc(2 * var(--k));font-family:'Jua',sans-serif;font-weight:700;font-size:calc(15 * var(--k));line-height:1.1;color:#fff4d0;-webkit-text-stroke:0;text-shadow:calc(-.8 * var(--k)) 0 0 #2a1708,calc(.8 * var(--k)) 0 0 #2a1708,0 calc(-.8 * var(--k)) 0 #2a1708,0 calc(.8 * var(--k)) 0 #2a1708;white-space:nowrap}
+.heroSheetTop .hBtn.gold small{color:#fff4d0;-webkit-text-stroke:0;text-shadow:calc(-.8 * var(--k)) 0 0 #2a1708,calc(.8 * var(--k)) 0 0 #2a1708,0 calc(-.8 * var(--k)) 0 #2a1708,0 calc(.8 * var(--k)) 0 #2a1708}
 .heroSheetTop .hBtn:active{transform:translateY(2px);box-shadow:none;filter:brightness(.94)}
+.cxCard.unknown{cursor:default}
