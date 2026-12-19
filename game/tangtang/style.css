@@ -305,18 +305,18 @@ button{font-family:inherit;color:inherit}
 /* 단원 제목 — 크림골드 굵은 글씨 + 8방향 외곽선 */
 .stageRibbon .stageSub{
   grid-area:sub;justify-self:start;align-self:end;z-index:2;margin:0;
-  font-family:var(--font-display);font-weight:900;font-size:calc(33 * var(--k));line-height:1.05;letter-spacing:calc(1 * var(--k));
+  font-family:var(--font-display);font-weight:900;font-size:calc(34 * var(--k));line-height:1.05;letter-spacing:calc(1 * var(--k));
   color:#ffe9b4;-webkit-text-stroke:0;text-shadow:var(--stroke8);white-space:nowrap;
 }
 .stageRibbon .stageSub b{font-weight:900}
 .stageRibbon .stageSub::before,.stageRibbon .stageSub::after{content:none}
 /* 부제 — 배경 모래색에 묻히지 않게 어두운 반투명 필 + 가는 금테 안에 통합 */
 .stageRibbon .stageTitle2{
-  grid-area:title;justify-self:start;align-self:start;z-index:2;
+  grid-area:title;justify-self:center;align-self:start;z-index:2;
   display:inline-flex;align-items:center;gap:calc(6 * var(--k));
   padding:calc(2.5 * var(--k)) calc(12 * var(--k));
   background:rgba(12,6,2,.46);border:calc(1.5 * var(--k)) solid rgba(232,188,92,.55);border-radius:calc(999 * var(--k));
-  font-family:var(--font-body);font-size:calc(18 * var(--k));font-weight:700;line-height:1.15;letter-spacing:calc(.3 * var(--k));
+  font-family:var(--font-body);font-size:calc(20 * var(--k));font-weight:700;line-height:1.15;letter-spacing:calc(.3 * var(--k));
   color:#ffe2a0;white-space:nowrap;text-shadow:none;-webkit-text-stroke:0;
 }
 .stageRibbon .stageTitle2::before{content:'';flex:none;width:calc(6 * var(--k));height:calc(6 * var(--k));transform:rotate(45deg);background:#e8bc5c;border-radius:calc(1 * var(--k))}
