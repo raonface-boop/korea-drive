@@ -1067,9 +1067,10 @@ function heroSheetHTML() {
 }
 
 const CODEX_BOSSES = [
-  { name: '정원지', img: 'boss', known: true },
-  { name: '배원소', img: 'bossBaewonso', known: true },
-  { name: '장만성', img: 'bossJangmanseong', known: true },
+  /* [v82] 초기 도감은 전원 미확인(??? 0/18) — 실제 전투에서 조우하면 codexEntries 에 등록된다 */
+  { name: '정원지', img: 'boss', known: false },
+  { name: '배원소', img: 'bossBaewonso', known: false },
+  { name: '장만성', img: 'bossJangmanseong', known: false },
   { name: '파재', img: 'bossPajae', known: false }, { name: '한충', img: 'bossHanchung', known: false },
   { name: '장보', img: 'bossJangbo', known: false },
   { name: '장량', img: 'bossJangryang', known: false }, { name: '장각', img: 'bossJanggak', known: false }
@@ -1281,6 +1282,21 @@ function closeCodexModal() {
   $('#codexModal').classList.add('hidden');
   CXM = { type: null, key: null, tab: null };
 }
+/* [v82] 도감 조우 해금 — 실제 전투에서 적(일반 몹·보스)을 만나면 이름을 도감에 등록한다 */
+function codexSeen(name) {
+  if (!name) return false;
+  if (PROG && PROG.state && PROG.state.counters && Array.isArray(PROG.state.counters.codexEntries)) {
+    return PROG.state.counters.codexEntries.indexOf(name) >= 0;
+  }
+  return false;
+}
+function markCodexSeen(name) {
+  if (!name || codexSeen(name)) return false;
+  if (PROG && typeof PROG.recordCodexEntry === 'function') {
+    try { const r = PROG.recordCodexEntry(name); return !!(r && r.ok); } catch (e) { return false; }
+  }
+  return false;
+}
 /* [v79] 도감 탭 — D44 시안 1:1 (용 문양 머리 + 장수·부장·몬스터 탭 + 수집률 + 금테 카드)
    미확인 항목은 가짜 검은 자루 대신 실제 캐릭터 이미지를 블랙 실루엣(외곽선 유지) + ? 로 표시한다. */
 function codexHTML() {
@@ -1304,27 +1320,30 @@ function codexHTML() {
     </div>`;
   if (codexTab === 'monster') {
     const allBosses = CODEX_BOSSES.concat(CODEX_BOSSES_DONGZHUO, CODEX_BOSSES_PART2);
-    const known = allBosses.filter((b) => b.known || b.part2).length;
+    /* [v82] 초기 0 / 18 — 실제 조우(codexEntries)한 우두머리만 확인됨으로 센다 */
+    const known = allBosses.filter((b) => codexSeen(b.name)).length;
     const bossCard = (b) => {
+      if (!codexSeen(b.name)) return unknownCard(b.name, b.img || null);
       if (b.part2) {
         const hasArt = b.img && SPRITE_SRC[b.img];
         return `<div class="cxCard known part2" data-cx-open="boss" data-cx-key="${b.name}" role="button" tabindex="0" title="${b.name} 연의·정사 해설과 패턴 보기">
           <div class="cxArt">${hasArt ? `<img src="${SPRITE_SRC[b.img]}" alt="${b.name}">` : `<span class="cxInitial">${b.name.charAt(0)}</span>`}</div>
           <div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`;
       }
-      if (b.known) {
-        return `<div class="cxCard known" data-cx-open="boss" data-cx-key="${b.name}" role="button" tabindex="0" title="연의·정사 해설과 패턴 보기">
-          <div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div>
-          <div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`;
-      }
-      return unknownCard(b.name, b.img);
+      return `<div class="cxCard known" data-cx-open="boss" data-cx-key="${b.name}" role="button" tabindex="0" title="연의·정사 해설과 패턴 보기">
+        <div class="cxArt"><img src="${SPRITE_SRC[b.img]}" alt="${b.name}"></div>
+        <div class="cxPlate">${b.name}</div><div class="cxStars">${starRow(3)}</div><small class="cxOk">확인됨</small></div>`;
     };
     const cards = CODEX_BOSSES.map(bossCard).join('');
     const dongCards = CODEX_BOSSES_DONGZHUO.map(bossCard).join('');
     const p2Cards = CODEX_BOSSES_PART2.map(bossCard).join('');
-    const mobCard = (m) => `<div class="cxCard mob" data-cx-open="mob" data-cx-key="${m.name}" role="button" tabindex="0" title="${m.name} 소개 보기">
-      <div class="cxArt"><img src="${SPRITE_SRC[m.img]}" alt="${m.name}"></div>
-      <div class="cxPlate">${m.name}</div><small class="cxOk">확인됨</small></div>`;
+    const mobCard = (m) => {
+      /* [v82] 일반 몬스터도 초기 미확인(??? 실루엣) — 전투에서 조우하면 해금 */
+      if (!codexSeen(m.name)) return unknownCard(m.name, m.img, 'mob');
+      return `<div class="cxCard mob" data-cx-open="mob" data-cx-key="${m.name}" role="button" tabindex="0" title="${m.name} 소개 보기">
+        <div class="cxArt"><img src="${SPRITE_SRC[m.img]}" alt="${m.name}"></div>
+        <div class="cxPlate">${m.name}</div><small class="cxOk">확인됨</small></div>`;
+    };
     const mobs = CODEX_MOBS.map(mobCard).join('');
     const dzMobs = CODEX_MOBS_DONGZHUO.map(mobCard).join('');
     return `${tabs}
@@ -1607,6 +1626,7 @@ function startWave(n) {
       ringN: n >= 15 ? 14 : n >= 10 ? 12 : 10, ringOff: Math.random() * Math.PI * 2
     };
     S.enemies.push(S.boss);
+    markCodexSeen(bname);   /* [v82] 우두머리 조우 → 도감 해금 */
     S.spawnLeft = WAVE_COUNT[n - 1];
     /* [v75] 우두머리 AI 모듈 연결 — 3페이즈·7패턴·예고·탄 상한 120발 (보스 11인 + 2부·3부 7인) */
     S.bossAI = null;
@@ -1781,6 +1801,11 @@ function spawnEnemy() {
     walkT: rnd(0, 2), fireKick: 0, dash: 0,
     cd: kind === 'archer' ? rnd(1.4, 2.0) : kind === 'shield' ? rnd(2.6, 3.6) : 999
   });
+  /* [v82] 일반 몬스터 조우 → 도감 해금 (구간에 따라 황건 / 동탁군 이름) */
+  const mobNames = /^2-/.test(ACTIVE_STAGE || '')
+    ? { grunt: '동탁군 졸병', spear: '동탁군 창병', archer: '동탁군 궁수', shield: '동탁군 방패 정예' }
+    : { grunt: '황건 졸병', spear: '황건 창병', archer: '황건 궁수', shield: '방패 정예' };
+  markCodexSeen(mobNames[kind]);
 }
 
 function clampPlayer() {

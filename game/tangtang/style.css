@@ -1917,7 +1917,7 @@ img{display:block}
 #topBar .tbSheet{display:none}
 #topBar:not(.theme-lobby) .tbLobby{display:none}
 #topBar:not(.theme-lobby){background:linear-gradient(#f2e4c4 0%,#f0e0bd 100%);box-shadow:none}
-#topBar:not(.theme-lobby) .tbSheet{display:block;background:url(./assets/ui/d44_top_sheet.webp) calc(24 * var(--k)) calc(6 * var(--k)) / calc(696 * var(--k)) auto no-repeat}
+#topBar:not(.theme-lobby) .tbSheet{display:block;background:url(./assets/ui/d44_top_sheet.webp?v=82) calc(24 * var(--k)) calc(6 * var(--k)) / calc(696 * var(--k)) auto no-repeat}
 
 /* 로비 스킨 — 금테 원형 초상화 + Lv 뱃지 + 금테 네이비 명패 + 경험치 */
 .lbPortrait{position:absolute;left:calc(22 * var(--k));top:calc(31 * var(--k));width:calc(105 * var(--k));height:calc(105 * var(--k));border-radius:50%;overflow:hidden;border:0;box-shadow:none;background:radial-gradient(circle at 50% 30%,#7fa3d8 0%,#3d5a8e 70%,#263b5c 100%)}
@@ -1936,8 +1936,8 @@ img{display:block}
 .lbTop .res{position:absolute;display:block;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;height:auto;gap:0}
 .lbTop .res .resIcon{display:none}
 .lbTop .res b{position:absolute;top:50%;transform:translateY(-50%);font-family:'Black Han Sans',sans-serif;font-weight:400;line-height:1;color:#fff;letter-spacing:0;white-space:nowrap;text-shadow:0 calc(2 * var(--k)) 0 rgba(0,0,0,.42);text-align:center}
-.lbTop.theme-lobby .res.gold{left:calc(368 * var(--k));top:calc(38 * var(--k));width:calc(182 * var(--k));height:calc(68 * var(--k));background:url(./assets/ui/d44_top_coin.webp) center/100% 100% no-repeat}
-.lbTop.theme-lobby .res.jade{left:calc(554 * var(--k));top:calc(38 * var(--k));width:calc(182 * var(--k));height:calc(68 * var(--k));background:url(./assets/ui/d44_top_jade.webp) center/100% 100% no-repeat}
+.lbTop.theme-lobby .res.gold{left:calc(368 * var(--k));top:calc(38 * var(--k));width:calc(182 * var(--k));height:calc(68 * var(--k));background:url(./assets/ui/d44_top_coin.webp?v=82) center/100% 100% no-repeat}
+.lbTop.theme-lobby .res.jade{left:calc(554 * var(--k));top:calc(38 * var(--k));width:calc(182 * var(--k));height:calc(68 * var(--k));background:url(./assets/ui/d44_top_jade.webp?v=82) center/100% 100% no-repeat}
 .lbTop.theme-lobby .res.gold b{left:calc(68 * var(--k));right:calc(8 * var(--k));font-size:calc(44 * var(--k))}
 .lbTop.theme-lobby .res.jade b{left:calc(80 * var(--k));right:calc(2 * var(--k));font-size:calc(44 * var(--k))}
 .lbTop.theme-lobby .res .plus{position:absolute;left:calc(34 * var(--k));top:calc(40 * var(--k));width:calc(40 * var(--k));height:calc(30 * var(--k));padding:0;margin:0;border:0;background:none;box-shadow:none;opacity:0;font-size:0;cursor:pointer}
@@ -2002,10 +2002,10 @@ img{display:block}
 .sheetCard.shop{background:transparent}
 .sheetCard.shop .sheetHead{position:relative;display:block;height:calc(150 * var(--k));margin:0;padding:0;background:url(./assets/ui/d44_shop_header_bg.webp) top center/100% auto no-repeat,linear-gradient(#f0e0bd 0%,#f3e7cb 100%);border-bottom:0;box-shadow:none}
 .sheetCard.shop .sheetHead::before,.sheetCard.shop .sheetHead::after{display:none}
-.sheetCard.shop .sheetBanner{position:absolute;left:50%;top:calc(10 * var(--k));transform:translateX(-50%);display:block;width:calc(440 * var(--k));height:calc(108 * var(--k));min-width:0;max-width:none;padding:0;margin:0;border:0;border-radius:0;background:url(./assets/ui/d44_shop_title.webp) center/100% 100% no-repeat;box-shadow:none;z-index:2}
+.sheetCard.shop .sheetBanner{position:absolute;left:50%;top:calc(10 * var(--k));transform:translateX(-50%);display:block;width:calc(440 * var(--k));height:calc(108 * var(--k));min-width:0;max-width:none;padding:0;margin:0;border:0;border-radius:0;background:url(./assets/ui/d44_shop_title.webp?v=82) center/100% 100% no-repeat;box-shadow:none;z-index:2}
 .sheetCard.shop .sheetBanner::before,.sheetCard.shop .sheetBanner::after{display:none}
 .sheetCard.shop .sheetBanner h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;margin:0;border:0}
-.sheetCard.shop .backBtn{position:absolute;left:0;top:calc(36 * var(--k));transform:none;width:calc(102 * var(--k));height:calc(74 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp) center/100% 100% no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:3;display:block}
+.sheetCard.shop .backBtn{position:absolute;left:0;top:calc(36 * var(--k));transform:none;width:calc(102 * var(--k));height:calc(74 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp?v=82) center/100% 100% no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:3;display:block}
 .sheetCard.shop .backBtn:active{transform:translateY(2px);box-shadow:none}
 .sheetCard.shop .sheetBody{display:flex;flex-direction:column;justify-content:space-between;gap:calc(6 * var(--k));padding:calc(4 * var(--k)) calc(8 * var(--k)) calc(14 * var(--k));background:transparent;scrollbar-width:none}
 .sheetCard.shop .sheetBody::-webkit-scrollbar{display:none}
@@ -2124,7 +2124,7 @@ img{display:block}
 .sheetCard.gear .sheetBanner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:calc(300 * var(--k));height:calc(62 * var(--k));min-width:0;max-width:none;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;z-index:2}
 .sheetCard.gear .sheetBanner::before,.sheetCard.gear .sheetBanner::after{display:none}
 .sheetCard.gear .sheetBanner h2{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:calc(50 * var(--k));line-height:1;letter-spacing:calc(2 * var(--k));color:#f7e4ae;-webkit-text-stroke:calc(2 * var(--k)) #2a1708;text-shadow:0 calc(3 * var(--k)) 0 #3a220c;padding:0;margin:0}
-.sheetCard.gear .backBtn{position:absolute;left:calc(2 * var(--k));top:50%;transform:translateY(-50%);width:calc(74 * var(--k));height:calc(54 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp) center/contain no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:4;display:block}
+.sheetCard.gear .backBtn{position:absolute;left:calc(2 * var(--k));top:50%;transform:translateY(-50%);width:calc(74 * var(--k));height:calc(54 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp?v=82) center/contain no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:4;display:block}
 .sheetCard.gear .backBtn:active{transform:translateY(-50%) translateY(2px);box-shadow:none}
 .sheetBody.gearBody{gap:0;padding:0 0 calc(6 * var(--k));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8a5527 transparent}
 
@@ -2202,7 +2202,7 @@ img{display:block}
 .sheetCard.hero .sheetHead::before,.sheetCard.hero .sheetHead::after{display:none}
 .sheetCard.hero .sheetBanner{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;background:none;box-shadow:none;padding:0;margin:0}
 .sheetCard.hero .sheetBanner::before,.sheetCard.hero .sheetBanner::after{display:none}
-.sheetCard.hero .backBtn{left:auto;right:calc(10 * var(--k));top:50%;transform:translateY(-50%);width:calc(70 * var(--k));height:calc(50 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp) center/contain no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:4;display:block;filter:brightness(1.15)}
+.sheetCard.hero .backBtn{left:auto;right:calc(10 * var(--k));top:50%;transform:translateY(-50%);width:calc(70 * var(--k));height:calc(50 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp?v=82) center/contain no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:4;display:block;filter:brightness(1.15)}
 .sheetCard.hero .backBtn:active{transform:translateY(-50%) translateY(2px);box-shadow:none}
 .sheetBody.heroBody{gap:0;padding:0 0 calc(32 * var(--k));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8a5527 transparent}
 .heroSheetTop{position:relative;display:flex;align-items:stretch;gap:calc(4 * var(--k));flex:none;height:calc(478 * var(--k));padding:0 calc(8 * var(--k)) 0 calc(2 * var(--k));margin:0;background:none !important;border:0 !important;border-radius:0 !important;border-image:none !important;box-shadow:none !important;overflow:hidden}
@@ -2273,7 +2273,7 @@ img{display:block}
 .sheetCard.book .sheetHead::before,.sheetCard.book .sheetHead::after{display:none}
 .sheetCard.book .sheetBanner{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;background:none;box-shadow:none;padding:0;margin:0}
 .sheetCard.book .sheetBanner::before,.sheetCard.book .sheetBanner::after{display:none}
-.sheetCard.book .backBtn{left:calc(30 * var(--k));top:calc(38 * var(--k));transform:none;width:calc(66 * var(--k));height:calc(48 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp) center/contain no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:5;display:block}
+.sheetCard.book .backBtn{left:calc(30 * var(--k));top:calc(38 * var(--k));transform:none;width:calc(66 * var(--k));height:calc(48 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp?v=82) center/contain no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:5;display:block}
 .sheetCard.book .backBtn:active{transform:translateY(2px);box-shadow:none}
 .sheetBody.bookBody{gap:calc(8 * var(--k));padding:calc(4 * var(--k)) calc(16 * var(--k)) calc(40 * var(--k));overflow-y:auto;scrollbar-width:none;background:transparent}
 .sheetBody.bookBody::-webkit-scrollbar{display:none}
@@ -2353,7 +2353,7 @@ img{display:block}
 .tbExpFill{height:100%;width:66%;border-radius:999px;background:linear-gradient(#ffe58a 0%,#ffc63c 55%,#e0941a 100%);box-shadow:inset 0 calc(2 * var(--k)) 0 rgba(255,255,255,.65)}
 
 /* 2·6) 뒤로가기 화살표 — 상점·장비·장수·도감 4탭 모두 좌측 상단 고정 + 완전 투명 누끼 */
-.sheetCard.shop .backBtn,.sheetCard.gear .backBtn,.sheetCard.hero .backBtn,.sheetCard.book .backBtn{position:absolute;left:calc(2 * var(--k));right:auto;top:50%;transform:translateY(-50%);width:calc(88 * var(--k));height:calc(51 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp) left center/100% 100% no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:5;display:block;filter:none}
+.sheetCard.shop .backBtn,.sheetCard.gear .backBtn,.sheetCard.hero .backBtn,.sheetCard.book .backBtn{position:absolute;left:calc(2 * var(--k));right:auto;top:50%;transform:translateY(-50%);width:calc(88 * var(--k));height:calc(51 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp?v=82) left center/100% 100% no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:5;display:block;filter:none}
 .sheetCard.shop .backBtn:active,.sheetCard.gear .backBtn:active,.sheetCard.hero .backBtn:active,.sheetCard.book .backBtn:active{transform:translateY(-50%) translateY(2px);box-shadow:none;filter:brightness(.92)}
 
 /* 4) 로비 좌상단 프로필 — Lv 뱃지 중심 정렬 + 네이비 바 안쪽 경험치 게이지 정렬 */
@@ -2393,3 +2393,53 @@ img{display:block}
 
 /* 12) 로비 퀵메뉴 라벨 — 반투명 어두운 배지 + 외곽선으로 가독성 보강 */
 .qmBtn b{font-size:calc(24 * var(--k));line-height:1.15;color:#fff8e0;text-shadow:0 calc(1.5 * var(--k)) 0 #1c0d04,0 calc(-1 * var(--k)) 0 #1c0d04,calc(1 * var(--k)) 0 0 #1c0d04,calc(-1 * var(--k)) 0 0 #1c0d04,0 calc(2 * var(--k)) calc(2 * var(--k)) rgba(0,0,0,.6);background:rgba(28,13,4,.72);border:calc(1.5 * var(--k)) solid rgba(255,220,140,.55);border-radius:calc(6 * var(--k));padding:calc(1 * var(--k)) calc(7 * var(--k));box-shadow:0 calc(1 * var(--k)) 0 rgba(0,0,0,.35)}
+
+
+/* =========================================================
+   [v82] 실기기 결함 9건 일괄 수정 — 상단 바 단일 슬롯·경험치 정렬 · 용머리 누끼 ·
+   로비 재화 정렬/원형 프레임 · 탭 헤더 단차 · LV 방패 왕관 · 뒤로가기 · 장수 버튼 · 도감 0/18
+   ========================================================= */
+#frame{--topSheetH:calc(104 * var(--k))}
+
+/* 1) 모달(시트) 상단 바 — d44_top_sheet.webp 에서 갈색 슬롯 2개 제거 → CSS 남색 금테 슬롯 1개만.
+      LV 방패 위 빈 부분은 금색 왕관 문양으로 채워 온전한 실루엣. 경험치 캡슐은 트랙 안쪽에 납작 쏙. */
+#topBar:not(.theme-lobby){background:transparent}
+#topBar:not(.theme-lobby) .tbSheet{background-position:calc(24 * var(--k)) 0}
+.tbShield{top:calc(58 * var(--k))}
+.tbExp{left:calc(150 * var(--k));top:calc(46 * var(--k));width:calc(132 * var(--k));height:calc(28 * var(--k));border-radius:calc(9 * var(--k))}
+.tbExpFill{height:100%;border-radius:calc(9 * var(--k));box-shadow:inset 0 calc(2 * var(--k)) 0 rgba(255,255,255,.65)}
+
+/* 7) 상단 목판 바 아래 빈 베이지 틈 제거 → 탭 헤더와 한 프레임처럼 딱 이어 붙임 */
+#sheet{top:var(--topSheetH)}
+
+/* 6) 재화 숫자 — 로비·모달 모두 각 재화 박스 정중앙(수직·수평) 정렬, + 는 박스 안 끝에 딱 */
+.lbTop.theme-lobby .res{left:auto;display:flex;align-items:center;justify-content:center;padding:0 calc(8 * var(--k)) 0 calc(56 * var(--k))}
+.lbTop.theme-lobby .res.gold{left:calc(348 * var(--k));top:calc(38 * var(--k));width:calc(190 * var(--k));height:calc(68 * var(--k));background:url(./assets/ui/d44_top_coin.webp?v=82) center/100% 100% no-repeat}
+.lbTop.theme-lobby .res.jade{left:calc(546 * var(--k));top:calc(38 * var(--k));width:calc(190 * var(--k));height:calc(68 * var(--k));background:url(./assets/ui/d44_top_jade.webp?v=82) center/100% 100% no-repeat}
+.lbTop.theme-lobby .res.gold b,.lbTop.theme-lobby .res.jade b{position:static;top:auto;left:auto;right:auto;transform:none;flex:1 1 auto;display:flex;align-items:center;justify-content:center;height:100%;width:auto;font-size:calc(30 * var(--k));line-height:1;letter-spacing:0;text-align:center;text-shadow:0 calc(2 * var(--k)) 0 rgba(0,0,0,.45)}
+.lbTop.theme-lobby .res .plus,.lbTop.theme-lobby .res.jade .plus{position:absolute;left:calc(35 * var(--k));top:calc(37 * var(--k));width:calc(23 * var(--k));height:calc(23 * var(--k));opacity:1;display:flex;align-items:center;justify-content:center;padding:0 0 calc(2 * var(--k)) 0;border:calc(2 * var(--k)) solid #2a1708;border-radius:50%;background:linear-gradient(#ffe88a,#e8a41e);color:#2a1708;font-family:'Jua',sans-serif;font-size:calc(19 * var(--k));line-height:1;box-shadow:0 calc(1.5 * var(--k)) 0 rgba(28,13,4,.55);z-index:2}
+.lbTop:not(.theme-lobby) .res{top:calc(47 * var(--k));height:calc(34 * var(--k));display:flex;align-items:center;justify-content:center;padding:0 calc(26 * var(--k)) 0 calc(6 * var(--k));border-image:url(./assets/ui/plate_navy.webp) 50 64 56 64 fill / calc(6 * var(--k)) calc(10 * var(--k)) / 0 stretch}
+.lbTop:not(.theme-lobby) .res.gold{left:calc(364 * var(--k));width:calc(156 * var(--k))}
+.lbTop:not(.theme-lobby) .res.jade{left:calc(580 * var(--k));width:calc(136 * var(--k))}
+.lbTop:not(.theme-lobby) .res.gold b,.lbTop:not(.theme-lobby) .res.jade b{position:static;top:auto;left:auto;right:auto;transform:none;flex:1 1 auto;display:flex;align-items:center;justify-content:center;height:100%;width:auto;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:calc(28 * var(--k));line-height:1;letter-spacing:0;text-align:center;color:#fff;text-shadow:0 calc(2 * var(--k)) 0 rgba(0,0,0,.45)}
+.lbTop:not(.theme-lobby) .res .plus,.lbTop:not(.theme-lobby) .res.jade .plus{position:absolute;left:auto;right:calc(3 * var(--k));top:50%;transform:translateY(-50%);width:calc(24 * var(--k));height:calc(24 * var(--k));padding:0;margin:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:calc(2 * var(--k)) solid #3a1f08;background:linear-gradient(#ffe27a,#e8a41e);color:#2a1708;font-family:'Jua',sans-serif;font-size:calc(20 * var(--k));line-height:1;box-shadow:0 calc(1.5 * var(--k)) 0 rgba(28,13,4,.45);cursor:pointer}
+
+/* 6) 로비 좌상단 관우 원형 금테 — 파란 명패 위로 z-index 를 올려 원형 테두리가 온전히 보이게 */
+.lbPortrait{z-index:4}
+.lbLvTag{z-index:5}
+.lbPlate{z-index:1}
+/* 3) 로비 경험치 캡슐 — 파란 바 안 어두운 트랙 안쪽 높이(13k)에 얇게 쏙 */
+.lbExp{left:calc(146 * var(--k));top:calc(102 * var(--k));width:calc(158 * var(--k));height:calc(13 * var(--k));border-radius:999px;overflow:hidden}
+.lbExpFill{height:100%;width:42%;border-radius:999px;box-shadow:inset 0 calc(1.5 * var(--k)) 0 rgba(255,255,255,.55)}
+
+/* 8) 뒤로가기(←) 버튼 — 입체 목재 + 금테 버튼(새 d44_back_arrow.webp) 으로 크기·대비 보강 */
+.sheetCard.shop .backBtn,.sheetCard.gear .backBtn,.sheetCard.hero .backBtn,.sheetCard.book .backBtn{position:absolute;left:calc(4 * var(--k));right:auto;top:50%;transform:translateY(-50%);width:calc(100 * var(--k));height:calc(58 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp?v=82) center/100% 100% no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:5;display:block;filter:drop-shadow(0 calc(2 * var(--k)) 0 rgba(28,13,4,.35))}
+.sheetCard.shop .backBtn:active,.sheetCard.gear .backBtn:active,.sheetCard.hero .backBtn:active,.sheetCard.book .backBtn:active{transform:translateY(-50%) translateY(2px);box-shadow:none;filter:brightness(.92)}
+
+/* 4·9) 장수 탭 강화(초록) / 출전 중(금) — D44 3D 금테 버튼 + 두 버튼 텍스트 스타일 통일 */
+.heroSheetTop .hBtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1 * var(--k));height:calc(68 * var(--k));padding:calc(6 * var(--k)) calc(4 * var(--k)) calc(8 * var(--k));border:0;border-radius:0;border-image:none;background:center/100% 100% no-repeat;box-shadow:none;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:calc(27 * var(--k));line-height:1.05;letter-spacing:calc(.5 * var(--k));color:#fffbe8;-webkit-text-stroke:calc(1.3 * var(--k)) #2a1708;text-shadow:0 calc(2 * var(--k)) 0 rgba(30,16,4,.75)}
+.heroSheetTop .hBtn.green{background-image:url(./assets/ui/d44_btn_upgrade.webp?v=82)}
+.heroSheetTop .hBtn.gold{background-image:url(./assets/ui/d44_btn_deploy.webp?v=82);color:#fffbe8;-webkit-text-stroke:calc(1.3 * var(--k)) #2a1708;text-shadow:0 calc(2 * var(--k)) 0 rgba(30,16,4,.75)}
+.heroSheetTop .hBtn small{display:inline-flex;align-items:center;justify-content:center;gap:calc(2 * var(--k));font-family:'Jua',sans-serif;font-weight:700;font-size:calc(16 * var(--k));line-height:1.1;color:#fffbe8;-webkit-text-stroke:calc(.9 * var(--k)) #2a1708;text-shadow:0 calc(1.5 * var(--k)) 0 rgba(30,16,4,.7);white-space:nowrap}
+.heroSheetTop .hBtn.gold small{color:#fffbe8;-webkit-text-stroke:calc(.9 * var(--k)) #2a1708;text-shadow:0 calc(1.5 * var(--k)) 0 rgba(30,16,4,.7)}
+.heroSheetTop .hBtn:active{transform:translateY(2px);box-shadow:none;filter:brightness(.94)}
