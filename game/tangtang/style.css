@@ -2321,3 +2321,19 @@ img{display:block}
 .cxLock b{font-size:calc(27 * var(--k))}
 .cxLock p{font-size:calc(21 * var(--k))}
 .cxTapHint{font-size:calc(19 * var(--k));line-height:1.35;padding:calc(6 * var(--k)) calc(10 * var(--k))}
+
+/* ===== [v79.1] 1차 스크린샷 검수 수정 ===== */
+/* 상단 목판 바 재화 캡슐 — 아이콘(동전·비취)과 겹치지 않게 캡슐을 아이콘 오른쪽으로 분리 */
+.lbTop:not(.theme-lobby) .res.gold{left:calc(368 * var(--k));width:calc(158 * var(--k))}
+.lbTop:not(.theme-lobby) .res.jade{left:calc(584 * var(--k));width:calc(132 * var(--k))}
+.lbTop:not(.theme-lobby) .res.gold b{left:calc(6 * var(--k));right:calc(32 * var(--k));width:auto;text-align:center;font-size:calc(32 * var(--k))}
+.lbTop:not(.theme-lobby) .res.jade b{left:calc(4 * var(--k));right:calc(30 * var(--k));width:auto;text-align:center;font-size:calc(32 * var(--k))}
+.lbTop:not(.theme-lobby) .res .plus{left:auto;right:calc(4 * var(--k));top:calc(22 * var(--k));width:calc(26 * var(--k));height:calc(26 * var(--k));font-size:calc(21 * var(--k))}
+.lbTop:not(.theme-lobby) .res.jade .plus{left:auto;right:calc(4 * var(--k))}
+/* 도감 하단 모서리 오버레이 제거(스크롤 내용을 가리지 않게) */
+.sheetCard.book .sheetFrame::after{display:none}
+.sheetCard.book .backBtn{left:calc(30 * var(--k));top:calc(12 * var(--k));width:calc(62 * var(--k));height:calc(46 * var(--k))}
+/* 도감 수집률 바 — flex:1 높이 붕괴 수정 */
+.cxProgress .cxTrack{flex:none}
+/* 장수 석재 단상 — 돌 무늬가 보이게 톤 조정 */
+.heroStand .pedestal{width:calc(282 * var(--k));height:calc(70 * var(--k));background:linear-gradient(rgba(240,228,202,.18),rgba(206,188,152,.22)),url(./assets/ui/d44_stone_tile.webp) center/cover no-repeat}
