@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=77">
+<link rel="stylesheet" href="style.css?v=78">
 </head>
 <body>
 <div id="frame">
@@ -16,27 +16,32 @@
   <!-- ===================== 전장 캔버스 ===================== -->
   <canvas id="cv"></canvas>
 
-  <!-- ===================== 상단 고정 재화 바 (로비·4탭 상시 노출) ===================== -->
-  <header id="topBar" class="lbTop">
-    <div class="lbHeroCard">
+  <!-- ===================== 상단 고정 재화 바 (로비·탭 상시 노출 · v78 D44 시안 1:1) ===================== -->
+  <header id="topBar" class="lbTop theme-lobby">
+    <!-- 로비 스킨: 금테 원형 초상화 + Lv 뱃지 + 금테 네이비 명패/경험치 -->
+    <div class="tbLobby">
       <div class="lbPortrait">
         <img id="lbPortrait" alt="장수" src="./assets/generals/guanyu_neo_front.webp">
-        <span class="lbLvTag">Lv.<b id="lbLv">1</b></span>
       </div>
+      <span class="lbLvTag">Lv.<b id="lbLv">1</b></span>
       <div class="lbPlate">
         <b id="genName">관우</b>
-        <div class="lbStars" id="genStars"></div>
-        <div class="lbExp"><div class="lbExpFill"></div></div>
       </div>
+      <div class="lbExp"><div class="lbExpFill"></div></div>
     </div>
+    <!-- 시트 스킨(상점·장비·장수·도감): 목판 바 + 날개 방패 Lv + 경험치 -->
+    <div class="tbSheet">
+      <div class="tbShield"><b id="lbLv2">1</b></div>
+      <div class="tbExp"><div class="tbExpFill"></div></div>
+    </div>
+    <!-- 우측 재화 캡슐 -->
     <div class="res gold">
-      <img class="resIcon" src="./assets/ui/icon_gold.webp" alt="">
       <b id="goldTxt">12,345</b>
       <button class="plus" data-plus="gold" aria-label="금화 충전">+</button>
     </div>
     <div class="res jade">
-      <img class="resIcon" src="./assets/ui/icon_jade.webp" alt="">
       <b id="diamondTxt">0</b>
+      <button class="plus" data-plus="jade" aria-label="비취 충전">+</button>
     </div>
   </header>
 
@@ -49,7 +54,7 @@
         <button class="qmBtn" data-qm="업적"><img class="qmIcon" src="./assets/ui/icon_trophy.webp" alt=""><b>업적</b></button>
         <button class="qmBtn" data-qm="퀘스트"><img class="qmIcon" src="./assets/ui/icon_scroll.webp" alt=""><b>퀘스트</b></button>
         <button class="qmBtn" data-qm="이벤트"><img class="qmIcon" src="./assets/ui/icon_gift.webp" alt=""><b>이벤트</b></button>
-        <button class="qmBtn" id="settingsBtn" aria-label="설정"><span class="qmIcon" data-ic="gear"></span><b>설정</b></button>
+        <button class="qmBtn" id="settingsBtn" aria-label="설정"><img class="qmIcon" src="./assets/ui/icon_gear.webp" alt=""><b>설정</b></button>
       </div>
 
       <button class="arrow left" id="prevGen" aria-label="이전 장수">
@@ -80,13 +85,14 @@
     </div>
 
     <div class="stageRibbon">
-      <div class="srBand"><i class="srTail l"></i><i class="srTail r"></i><div class="stageNum">1-1</div></div>
-      <div class="stageSub">황건적 토벌 <small>제1장 · 184년</small></div>
+      <div class="stageNum">1-1</div>
+      <div class="stageSub"><b>황건적 토벌</b></div>
+      <small class="stageTitle2">대흥산의 첫 칼</small>
     </div>
 
     <div class="lobbyActions">
-      <button class="actBtn patrol" id="patrolBtn"><span class="actIcon" data-ic="map"></span><b>순찰</b></button>
-      <button class="actBtn battle" id="sortie"><span class="actIcon" data-ic="swords"></span><b>출진</b></button>
+      <button class="actBtn patrol" id="patrolBtn" aria-label="순찰"><b class="srOnly">순찰</b></button>
+      <button class="actBtn battle" id="sortie" aria-label="출진"><b class="srOnly">출진</b></button>
     </div>
 
     <div class="stageMeta">
@@ -97,11 +103,11 @@
     </div>
   </section>
 
-  <!-- ===================== 하단 고정 5탭 (상점 | 장비 | 출진=로비 | 장수 | 도감) ===================== -->
-  <nav id="tabBar" class="tabs">
+  <!-- ===================== 하단 고정 5탭 (상점 | 장비 | 대기=로비 | 장수 | 도감) ===================== -->
+  <nav id="tabBar" class="tabs theme-lobby">
     <button class="tab" data-tab="shop"><img class="tabImg" src="./assets/ui/tab_shop.webp" alt=""><b>상점</b></button>
     <button class="tab" data-tab="gear"><img class="tabImg" src="./assets/ui/tab_gear.webp" alt=""><b>장비</b></button>
-    <button class="tab tabLobby on" data-tab="lobby" aria-label="출진 · 로비"><span class="tabImg tabLobbyIcon" data-ic="swords"></span><b>출진</b></button>
+    <button class="tab tabLobby on" data-tab="lobby" aria-label="대기 · 로비"><img class="tabImg" src="./assets/ui/tab_wait.webp" alt=""><b>대기</b></button>
     <button class="tab" data-tab="hero"><img class="tabImg" src="./assets/ui/tab_hero.webp" alt=""><b>장수</b></button>
     <button class="tab" data-tab="book"><img class="tabImg" src="./assets/ui/tab_book.webp" alt=""><b>도감</b></button>
   </nav>
@@ -311,17 +317,17 @@
 
   <div id="toast" class="toast hidden"></div>
 </div>
-<script src="data/story_dialogues.js?v=77"></script>
-<script src="data/boss_patterns.js?v=77"></script>
-<script src="data/equipment_data.js?v=77"></script>
-<script src="data/generals_data.js?v=77"></script>
-<script src="data/weapons_adjutants_data.js?v=77"></script>
-<script src="data/waves_data.js?v=77"></script>
-<script src="data/part2_guandu_data.js?v=77"></script>
-<script src="modules/boss_ai.js?v=77"></script>
-<script src="modules/save_progression.js?v=77"></script>
-<script src="modules/cutscene_ui.js?v=77"></script>
+<script src="data/story_dialogues.js?v=78"></script>
+<script src="data/boss_patterns.js?v=78"></script>
+<script src="data/equipment_data.js?v=78"></script>
+<script src="data/generals_data.js?v=78"></script>
+<script src="data/weapons_adjutants_data.js?v=78"></script>
+<script src="data/waves_data.js?v=78"></script>
+<script src="data/part2_guandu_data.js?v=78"></script>
+<script src="modules/boss_ai.js?v=78"></script>
+<script src="modules/save_progression.js?v=78"></script>
+<script src="modules/cutscene_ui.js?v=78"></script>
 <script src="sfx.js?v=3"></script>
-<script src="game.js?v=77"></script>
+<script src="game.js?v=78"></script>
 <div id="fps" style="position:fixed;right:8px;bottom:8px;font-size:11px"></div></body>
 </html>

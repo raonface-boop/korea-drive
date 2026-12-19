@@ -595,11 +595,12 @@ function renderLobby() {
   $('#goldTxt').textContent = fmt(SAVE.gold);
   $('#diamondTxt').textContent = fmt(SAVE.diamond || 0);
   $('#genName').textContent = g.name;
-  $('#genStars').innerHTML = starRow(3);
+  const gs = $('#genStars'); if (gs) gs.innerHTML = starRow(3);
   $('#genWeapon').textContent = g.base.name + ' · ' + g.base.attack + ' · ' + g.base.attr;
   $('#heroImg').src = SPRITE_SRC[g.img];
   const lbP = $('#lbPortrait'); if (lbP) lbP.src = SPRITE_SRC[g.img];
   const lbLv = $('#lbLv'); if (lbLv) lbLv.textContent = '1';
+  const lbLv2 = $('#lbLv2'); if (lbLv2) lbLv2.textContent = '1';
   $('#genPassiveName').textContent = g.passiveName;
   $('#genPassiveEff').textContent = g.passiveEff;
   $('#passiveIcon').innerHTML = `<img src="${SPRITE_SRC[g.img]}" alt="${g.name}">`;
@@ -608,7 +609,13 @@ function renderLobby() {
   const sd = STAGE_DATA || stageDefOf(ACTIVE_STAGE);
   if (sd) {
     const sn = $('.stageNum'); if (sn) sn.textContent = sd.id;
-    const ss = $('.stageSub'); if (ss) ss.innerHTML = (sd.title || sd.subtitle || '') + ' <small>' + [sd.part, sd.year ? sd.year + '년' : ''].filter(Boolean).join(' · ') + '</small>';
+    const ss = $('.stageSub');
+    if (ss) {
+      const main = (sd.subtitle || '').replace(/^\s*\d+-\d+\s*/, '') || sd.title || '';
+      ss.innerHTML = `<b>${main}</b>`;
+    }
+    const st2 = $('.stageTitle2');
+    if (st2) { st2.textContent = (sd.title && sd.title !== (sd.subtitle || '').replace(/^\s*\d+-\d+\s*/, '')) ? sd.title : ''; }
   }
 }
 function cycleGen(dir) {
@@ -848,23 +855,29 @@ function shopHTML() {
   const deals = deal.map((d) => `<button class="dealCard" data-shop="${d.name}">
       <b class="dealName">${d.name}</b>
       <span class="dealArtWrap">${ui(d.ic)}</span>
-      <span class="priceTag ${d.cur}">${ui(d.cur === 'gold' ? 'icon_gold' : 'icon_jade', 'curIcon')}${fmt(d.price)}</span>
+      <span class="priceTag"><span class="priceInner">${ui(d.cur === 'gold' ? 'icon_gold' : 'icon_jade', 'curIcon')}<b>${fmt(d.price)}</b></span></span>
     </button>`).join('');
   const goldFreeNow = (PROG && PROG.getChestPrice) ? PROG.getChestPrice('gold', 1).free : goldP.singleFirstFree;
+  /* [v78] D44 상점 시안의 '남은 시간' 갱신 문구 — 자정(KST)까지 남은 시간 */
+  const nowK = new Date(Date.now() + 9 * 3600000);
+  const leftMin = Math.max(1, 1440 - (nowK.getUTCHours() * 60 + nowK.getUTCMinutes()));
+  const timerTxt = Math.floor(leftMin / 60) + '시간 ' + (leftMin % 60) + '분 후 갱신';
   return `
     <div class="shopSec dealSec">
-      <div class="secRibbon blue">오늘의 특가</div>
+      <div class="secHead"><div class="secRibbon blue" role="heading" aria-label="오늘의 특가"></div>
+        <div class="dealTimer"><span class="tmrIc">◷</span><span id="dealTimerTxt">${timerTxt}</span></div>
+      </div>
       <div class="dealRow">${deals}</div>
     </div>
     <div class="shopSec chestSec">
-      <div class="secRibbon red">보물 상자</div>
+      <div class="secHead"><div class="secRibbon red chest" role="heading" aria-label="보물 상자"></div></div>
       <div class="chestRow">
         <div class="chestCard gold">
           <b class="chestName">황금 상자</b>
           <span class="chestArtWrap">${ui('icon_chest_free', 'chestArt')}</span>
           <div class="chestBtns">
-            <button class="buyBtn gold" data-shop="황금 상자 1회 열기"><span>1회 열기</span><small>${goldFreeNow ? '무료 / ' : ''}${ui('icon_gold', 'curIcon')}${fmt(goldP.single)}</small></button>
-            <button class="buyBtn gold" data-shop="황금 상자 10회 열기"><span>10회 열기</span><small>${ui('icon_gold', 'curIcon')}${fmt(goldP.ten)}</small></button>
+            <button class="buyBtn gold" data-shop="황금 상자 1회 열기"><span>1회 열기</span><small>${goldFreeNow ? '<em class="freeTag">무료 /</em>' : ''}${ui('icon_gold', 'curIcon')}<b>${fmt(goldP.single)}</b></small></button>
+            <button class="buyBtn gold" data-shop="황금 상자 10회 열기"><span>10회 열기</span><small>${ui('icon_gold', 'curIcon')}<b>${fmt(goldP.ten)}</b></small></button>
           </div>
           ${rateRow('gold')}
         </div>
@@ -872,15 +885,15 @@ function shopHTML() {
           <b class="chestName">비취 상자</b>
           <span class="chestArtWrap">${ui('icon_chest_jade', 'chestArt')}</span>
           <div class="chestBtns">
-            <button class="buyBtn jade" data-shop="비취 상자 1회 열기"><span>1회 열기</span><small>${ui('icon_jade', 'curIcon')}${fmt(jadeP.single)}</small></button>
-            <button class="buyBtn jade" data-shop="비취 상자 10회 열기"><span>10회 열기</span><small>${ui('icon_jade', 'curIcon')}${fmt(jadeP.ten)}</small></button>
+            <button class="buyBtn jade" data-shop="비취 상자 1회 열기"><span>1회 열기</span><small>${ui('icon_jade', 'curIcon')}<b>${fmt(jadeP.single)}</b></small></button>
+            <button class="buyBtn jade" data-shop="비취 상자 10회 열기"><span>10회 열기</span><small>${ui('icon_jade', 'curIcon')}<b>${fmt(jadeP.ten)}</b></small></button>
           </div>
           ${rateRow('jade')}
         </div>
       </div>
     </div>
     <div class="shopSec jadeSec">
-      <div class="secRibbon red">비취 충전</div>
+      <div class="secHead"><div class="secRibbon red jade" role="heading" aria-label="비취 충전"></div></div>
       <div class="jadeRow">
         <button class="jadeCard" data-shop="비취 주머니"><b>비취 주머니</b><span class="jadeArtWrap">${ui('icon_jade_bag', 'jadeArt')}</span><em>1,500원</em></button>
         <button class="jadeCard" data-shop="비취 상자"><b>비취 상자</b><span class="jadeArtWrap">${ui('icon_chest_jade', 'jadeArt')}</span><em>6,000원</em></button>
@@ -3861,7 +3874,7 @@ $('#setSfx').addEventListener('change', (e) => {
 $('#setVib').addEventListener('change', (e) => { SAVE.vib = e.target.checked; saveNow(); });
 $$('[data-plus]').forEach((b) => b.addEventListener('click', () => {
   const k = b.getAttribute('data-plus');
-  toast('금화는 전투 보상으로 모인다');
+  toast(k === 'jade' ? '비취는 업적 보상으로 모인다' : '금화는 전투 보상으로 모인다');
 }));
 function renderPause() {
   if (!S) return;
