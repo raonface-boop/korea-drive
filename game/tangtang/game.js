@@ -2168,7 +2168,7 @@ function cardHTML(c) {
     <div class="cardArt"><div class="hex"><img src="${d.icon}" alt="${d.name}"></div>${hitWeak ? '<span class="weakTag">▲ 약점</span>' : ''}</div>
     <div class="pipRow">${pips.join('')}</div>
     <div class="cardBody">
-      <div class="cardTag">[${isVariant ? d.tag : '보조'}]${subTag ? ' ' + subTag : ''}</div>
+      <div class="cardTag">[${isVariant ? d.tag : '보조'}]${!isVariant && d.owner && d.owner !== '일반' ? ' · ' + d.owner : ''}</div>
       <p class="cardDesc">${bodyText}</p>
     </div>
     <div class="cardFoot"><span class="attrBadge ${ac[1]}">${ac[0]}</span></div>
@@ -2242,6 +2242,7 @@ function showStartSelect() {
   LU.kind = 'start'; LU.rerolls = 1;
   const ribbon = $('#luRibbonTxt');
   if (ribbon) ribbon.textContent = '초기 무기';
+  const mb = $('#missionBanner'); if (mb) mb.classList.add('hidden');
   renderLevelupCards(pickStartCards(3));
   $('#levelup').classList.remove('hidden');
 }
@@ -2253,6 +2254,7 @@ function showLevelUp() {
   S.state = 'levelup';
   const ribbon = $('#luRibbonTxt');
   if (ribbon) ribbon.textContent = '업그레이드';
+  const mb = $('#missionBanner'); if (mb) mb.classList.add('hidden');
   const picks = pickCards(3);
   if (!picks.length) {   // 고를 것이 없으면 금화로 바꾼다
     S.gold += 400; grantGold(400);
