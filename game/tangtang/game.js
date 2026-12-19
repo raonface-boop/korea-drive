@@ -670,6 +670,7 @@ function openSheet(kind) {
   else if (kind === 'stage') body.innerHTML = stageListHTML();
   else { codexTab = 'monster'; body.innerHTML = codexHTML(); }
   injectIcons(body);
+  body.scrollTop = 0;   /* [v79] 탭을 열 때마다 맨 위부터 보여 준다 */
   $$('.tab').forEach((t) => t.classList.toggle('on', t.getAttribute('data-tab') === kind));
   $('#tabBar').className = 'tabs theme-' + kind;
   $('#topBar').className = 'lbTop theme-' + kind;
@@ -772,7 +773,7 @@ function bindSheet(kind, body) {
   } else {
     $$('[data-cx]', body).forEach((b) => b.addEventListener('click', () => {
       codexTab = b.getAttribute('data-cx');
-      body.innerHTML = codexHTML(); injectIcons(body); bindSheet('book', body); sfx('pick');
+      body.innerHTML = codexHTML(); injectIcons(body); bindSheet('book', body); body.scrollTop = 0; sfx('pick');
     }));
     $$('[data-cx-open]', body).forEach((el) => el.addEventListener('click', () => {
       openCodexModal(el.getAttribute('data-cx-open'), el.getAttribute('data-cx-key'));

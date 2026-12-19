@@ -2337,3 +2337,6 @@ img{display:block}
 .cxProgress .cxTrack{flex:none}
 /* 장수 석재 단상 — 돌 무늬가 보이게 톤 조정 */
 .heroStand .pedestal{width:calc(282 * var(--k));height:calc(70 * var(--k));background:linear-gradient(rgba(240,228,202,.18),rgba(206,188,152,.22)),url(./assets/ui/d44_stone_tile.webp) center/cover no-repeat}
+/* 장비 상세 동작 버튼 여백 보정 */
+.gdBtns .invBtn{display:inline-flex;align-items:center;justify-content:center;min-height:calc(46 * var(--k));padding:calc(6 * var(--k)) calc(12 * var(--k)) calc(8 * var(--k));font-size:calc(21 * var(--k));line-height:1.15;border-image-width:5px 9px}
+.gdBtns .invBtn small{font-size:calc(17 * var(--k));line-height:1.15}
