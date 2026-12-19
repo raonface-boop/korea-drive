@@ -1791,15 +1791,17 @@ function waveSpawnInterval(w) {
 }
 /* [v87] 좌우 전경 테두리(최대 돌출 = 화면 폭의 약 9.4%) 안쪽 전투 레인 경계.
    적 스프라이트가 숲·목책·성벽 테두리 위로 걸치지 않도록 테두리 폭 + 스프라이트 반폭 여유를 더한다. */
-const SIDE_FRAME_FRAC = 0.094;      // v86 전경 테두리 최대 돌출 실측 9.4%(390px 기준 36.7px · 여기에 외곽선 포함)
-const ENEMY_SPRITE_PAD = 30;        // 적 스프라이트 반폭 최대 ~28px(방패 정예) + 걷기 기울기 여유
+const SIDE_FRAME_FRAC = 0.094;      // v86 전경 테두리 기본 폭 9.4%(390px 기준 36.7px)
+const ENEMY_SPRITE_PAD = 30;        // 적 스프라이트 반폭 최대 ~28px(방패 정예 외곽 포함) + 걷기 기울기 여유
 const BOSS_SPRITE_PAD = 48;         // 보스 110px 스프라이트 반폭 ~39px + 좌우 기울기(±0.17rad) 여유
-const PLAYER_SPRITE_PAD = 26;       // 장수 74px 스프라이트 반폭 ~21px + 무기 휘두름 여유
-function enemyLaneInset() { return W * SIDE_FRAME_FRAC + ENEMY_SPRITE_PAD; }             // 390px → 66.7px (레인 66.7 ~ 323.3)
-function bossLaneInset() { return Math.max(46, W * SIDE_FRAME_FRAC + BOSS_SPRITE_PAD); }  // 390px → 84.7px (보스 84.7 ~ 305.3)
+const PLAYER_SPRITE_PAD = 26;       // 장수 74px 스프라이트 반폭 ~21px + 기울기 여유
+/* 테두리 안쪽 최대 돌출 — 기본 폭 + 구조물(황건: 깃발·목책 ~5px / 동탁: 화로 철망 ~8px + 외곽선) */
+function sideFrameMax() { return W * SIDE_FRAME_FRAC + (MAP_THEME === 'dongzhuo' ? 8 : 5); }   // 390px → 황건 41.7 / 동탁 44.7px
+function enemyLaneInset() { return sideFrameMax() + ENEMY_SPRITE_PAD; }                  // 390px → 황건 71.7 / 동탁 75.7px
+function bossLaneInset() { return Math.max(46, sideFrameMax() + BOSS_SPRITE_PAD); }      // 390px → 황건 89.7 / 동탁 92.7px
 function enemyClampX(x) { const m = enemyLaneInset(); return Math.max(m, Math.min(W - m, x)); }
 function bossClampX(x) { const m = bossLaneInset(); return Math.max(m, Math.min(W - m, x)); }
-function playerClampX(x) { const m = W * SIDE_FRAME_FRAC + PLAYER_SPRITE_PAD; return Math.max(m, Math.min(W - m, x)); }
+function playerClampX(x) { const m = sideFrameMax() + PLAYER_SPRITE_PAD; return Math.max(m, Math.min(W - m, x)); }
 function laneX(lane) {
   const pad = enemyLaneInset();      // [v87] 테두리 안쪽 전투 레인에 5레인 균등 배치
   return pad + (W - pad * 2) * (LANE_COUNT <= 1 ? 0 : lane / (LANE_COUNT - 1));
@@ -2430,7 +2432,7 @@ function update(dt) {
     }
   }
   // [D51 칠성보도] 좌우 화면 경계에서 반사 (상하 반사 없음)
-  const wallBX = W * SIDE_FRAME_FRAC + 6;   // [v87] 반사 벽도 테두리 안쪽 레인 경계(10 → 0.094W+6 ≈ 42.7px)
+  const wallBX = sideFrameMax() + 4;   // [v87] 반사 벽도 테두리 안쪽 레인 경계(10 → 테두리 끝+4 ≈ 45.7px)
   for (const b of S.bullets) {
     if (b.wallBounce > 0) {
       if (b.x < wallBX) { b.x = wallBX; b.vx = Math.abs(b.vx); b.wallBounce--; b.path.push({ x: wallBX, y: b.y }); spawnWallFx(wallBX, b.y); }
@@ -3279,7 +3281,11 @@ function drawSideFrame(themeKey) {
     const y = frac - k * FG_TILE_H;
     if (y > H || y + FG_TILE_H < 0) continue;
     ctx.drawImage(z.L, 0, y, z.TW, FG_TILE_H);
-    ctx.drawImage(z.R, W - z.TW, y, z.TW, FG_TILE_H);
+    /* [v87] 우측 테두리는 타일을 좌우 반전해 화면 오른쪽 가장자리에 붙인다.
+       (v86은 반전 없이 W-TW에 그려 성벽·숲이 화면 안쪽 ~322px에 떠 있고 오른쪽 끝 30px이 비어 있었다) */
+    ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1);
+    ctx.drawImage(z.R, 0, y, z.TW, FG_TILE_H);
+    ctx.restore();
   }
   // 동탁전 화로·성루 불빛 깜빡임(캐시 글로우 1겹 — 가벼움)
   if (z.flames && z.flames.length) {
@@ -3293,7 +3299,7 @@ function drawSideFrame(themeKey) {
         const fl = 0.52 + 0.30 * Math.sin(t * 12 + f.seed) + 0.14 * Math.sin(t * 23 + f.seed * 2.1);
         const r = f.r * (0.9 + 0.16 * Math.sin(t * 15 + f.seed));
         ctx.globalAlpha = Math.max(0, Math.min(1, fl)) * 0.8;
-        const sx = f.side === 'L' ? f.x : W - z.TW + f.x;
+        const sx = f.side === 'L' ? f.x : W - f.x;   // [v87] 우측 반전 타일에 맞춰 불빛도 반사
         ctx.drawImage(gl, sx - r, yy - r, r * 2, r * 2);
       }
     }
