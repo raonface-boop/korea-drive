@@ -2330,8 +2330,12 @@ function supplyPool() {
 }
 /* 12칸 고정 배정 — 장수별 제외 규칙: 관우=청룡언월도 → (4,2) 태평요술서 / 장비·마초·조인=장팔사모 → (4,3) 독안개 */
 function supplyCellItem(id, hero) {
-  if (hero === '관우' && id === 'cheongryong') id = 'taiping';
-  if (['장비', '마초', '조인'].includes(hero) && id === 'jangpal') id = 'dokangae';
+  const v0 = VARIANT_MAP[id];
+  if (v0 && v0.excl.includes(hero)) {   // 장수별 제외 규칙 — 같은 속성의 다른 칸으로 대체
+    if (id === 'cheongryong') id = 'taiping';      // 관우·위연·감녕 제외 → 낙뢰 유물 태평요술서
+    else if (id === 'jangpal') id = 'dokangae';    // 장비·마초·조인 제외 → 독성 독안개
+    else if (id === 'chilseong') id = 'cheonggang'; // 장료·서황·조운·여몽·하후돈·장합 제외 → 물 청강검
+  }
   const v = VARIANT_MAP[id];
   if (v) return { kind: 'variant', def: v, label: v.name, icon: v.icon, attr: v.attr };
   const r = RELIC_MAP[id];
