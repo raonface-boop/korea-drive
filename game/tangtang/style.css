@@ -1872,3 +1872,35 @@ img{display:block}
   border-image: url('./assets/ui/plate_navy.webp') 50 64 56 64 fill / 8px 14px / 0 stretch;
   padding: 8px 20px 10px; color: #ffe58a;
 }
+
+/* =========================================================
+   [v77] 18명 전면 연동 + 실기기 UI 겹침·잘림 3곳 수정
+   ========================================================= */
+
+/* 1) 로비 — 퀵메뉴 4개(업적·퀘스트·이벤트·설정)를 2×2로 모아 설정 톱니가 ▶ 화살표와 겹치지 않게 함 */
+.quickMenu{display:grid;grid-template-columns:repeat(2,54px);gap:4px 2px;justify-items:center;top:6px;right:2px}
+.qmBtn{width:52px}
+.qmIcon{width:34px;height:34px}
+.qmIcon svg{width:28px;height:28px}
+.qmBtn b{font-size:11px}
+.arrow{top:50%}
+/* 로비 스테이지 리본: ribbon_green.webp 에 양끝 테일이 들어 있어 옛 CSS 가짜 꼬리(::before/::after)가 떠 보이던 것 제거 */
+.stageRibbon::before,.stageRibbon::after{display:none!important;content:none!important}
+
+/* 2) 상점 — 섹션을 자연 높이로 두고 상하 여백을 확보해
+      '보물 상자' 리본이 위 가격표를, '비취 충전' 리본이 위 상자 확률 줄을 덮지 않게 함 */
+.sheetBody.shopBody{gap:20px;padding-bottom:26px}
+.shopSec{flex:0 0 auto}
+.shopSec .secRibbon{margin:8px auto 2px}
+.shopSec.dealSec .secRibbon{margin-top:0}
+.dealRow{margin:10px 2px 16px}
+.chestRow{padding-bottom:2px}
+.jadeRow{padding-bottom:2px}
+.jadeCard em{bottom:-10px}
+
+/* 3) 장수 — 18명 3열×6줄 스크롤. 마지막 줄 이름표가 탭 바 위에서 잘리지 않게 카드 높이·하단 여백 확보 */
+.sheetBody.heroBody{padding-bottom:34px}
+.heroGrid4{grid-template-rows:none;grid-auto-rows:138px;flex:none;min-height:0;gap:9px 8px}
+.heroCard{min-height:138px;padding:18px 4px 24px}
+.hcPlate{font-size:14px}
+.heroCard.locked .hcPlate{font-size:12.5px;letter-spacing:0}

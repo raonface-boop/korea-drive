@@ -103,11 +103,11 @@ const VARIANTS = [
   { id: 'jaung',       name: '자웅일대검', tag: '전방 쌍발', attr: '바람', tone: 'blue',   icon: 'assets/weapons/jaung.webp',       max: 3, excl: [],               desc: '주무기 전방 발사 줄 수 +1 (중첩 시 2줄→3줄→4줄)' },
   { id: 'bangcheon',   name: '방천화극',   tag: '다중 연사', attr: '물리', tone: 'green',  icon: 'assets/weapons/bangcheon.webp',   max: 4, excl: [],               desc: '한 번 공격 시 연속 발사 횟수 +1 (멀티샷)' },
   { id: 'samcheom',    name: '삼첨도',     tag: '사선 발사', attr: '바람', tone: 'blue',   icon: 'assets/weapons/samcheom.webp',    max: 2, excl: [],               desc: '주무기 좌우 대각선(+30°/-30°)에 1발씩 추가 (자웅일대검 줄 수와 무관, 중첩 시 ±60°도 1발씩)' },
-  { id: 'jangpal',     name: '장팔사모',   tag: '도탄',      attr: '물리', tone: 'blue',   icon: 'assets/weapons/jangpal.webp',     max: 3, excl: ['장비'],         desc: '내 주무기가 적 명중 시 옆 적으로 튕김 (장비 제외, 중첩 시 튕김 횟수↑)' },
+  { id: 'jangpal',     name: '장팔사모',   tag: '도탄',      attr: '물리', tone: 'blue',   icon: 'assets/weapons/jangpal.webp',     max: 3, excl: ['장비', '마초', '조인'],         desc: '내 주무기가 적 명중 시 옆 적으로 튕김 (장비·마초·조인 제외, 중첩 시 튕김 횟수↑)' },
   { id: 'cheonggang',  name: '청강검',     tag: '관통',      attr: '냉기', tone: 'blue',   icon: 'assets/weapons/cheonggang.webp',  max: 3, excl: [],               desc: '내 주무기가 적을 뚫고 뒤 적까지 관통' },
-  { id: 'chilseong',   name: '칠성보도',   tag: '벽 반사',   attr: '냉기', tone: 'purple', icon: 'assets/weapons/chilseong.webp',   max: 2, excl: ['장료', '서황'], desc: '내 주무기가 좌우 화면 경계에서 반사' },
+  { id: 'chilseong',   name: '칠성보도',   tag: '벽 반사',   attr: '냉기', tone: 'purple', icon: 'assets/weapons/chilseong.webp',   max: 2, excl: ['장료', '서황', '조운', '여몽', '하후돈', '장합'], desc: '내 주무기가 좌우 화면 경계에서 반사' },
   { id: 'uicheon',     name: '의천검',     tag: '신속 연타', attr: '화염', tone: 'gold',   icon: 'assets/weapons/uicheon.webp',     max: 4, excl: [],               desc: '공격 속도 대폭 상승 (중첩 시 레이저처럼 연속 사출)' },
-  { id: 'cheongryong', name: '청룡언월도', tag: '충격 파동', attr: '뇌',   tone: 'green',  icon: 'assets/weapons/cheongryong.webp', max: 3, excl: ['관우'],         desc: '적 명중 시 주변 범위 폭발 파동 추가 (관우 제외)' }
+  { id: 'cheongryong', name: '청룡언월도', tag: '충격 파동', attr: '뇌',   tone: 'green',  icon: 'assets/weapons/cheongryong.webp', max: 3, excl: ['관우', '위연', '감녕'],         desc: '적 명중 시 주변 범위 폭발 파동 추가 (관우·위연·감녕 제외)' }
 ];
 const VARIANT_MAP = Object.fromEntries(VARIANTS.map((v) => [v.id, v]));
 const SUPPORTS = [
@@ -124,7 +124,20 @@ const GENERALS = [
   { name: '손책', img: 'sunce', base: { name: '고정도', attack: '확률 폭발', kind: 'trail', attr: '화염', desc: '지나간 자리에 불꽃이 남는다' }, passiveName: '소패왕 · 무력92 통솔91', passiveEff: '화염 피해 +20% · 부장 주유(업적 해금)', passive: 'fire' },
   { name: '태사자', img: 'taishici', base: { name: '활', attack: '멀티샷', kind: 'fan', attr: '바람', desc: '7갈래 부채꼴 멀티샷' }, passiveName: '신궁 · 무력93 통솔76', passiveEff: '이동 속도 +12% · 부장 슬롯(업적 해금)', passive: 'spd' },
   { name: '장료', img: 'zhangliao', base: { name: '장료지제', attack: '직선 돌파/연타', kind: 'laser', attr: '냉기', desc: '곧게 뻗는 직선 돌파/연타' }, passiveName: '돌격 · 무력92 통솔94', passiveEff: '경험치 +15% · 부장 이전(업적 해금)', passive: 'exp' },
-  { name: '서황', img: 'xuhuang', base: { name: '대부', attack: '부채꼴 베기', kind: 'boomerang', attr: '물리', desc: '돌아오는 도끼 부메랑' }, passiveName: '엄정 · 무력90 통솔88', passiveEff: '레벨업 시 체력 회복 · 부장 슬롯(업적 해금)', passive: 'heal' }
+  { name: '서황', img: 'xuhuang', base: { name: '대부', attack: '부채꼴 베기', kind: 'boomerang', attr: '물리', desc: '돌아오는 도끼 부메랑' }, passiveName: '엄정 · 무력90 통솔88', passiveEff: '레벨업 시 체력 회복 · 부장 슬롯(업적 해금)', passive: 'heal' },
+  /* [v77] 추가 12장수 — 2026-12-19 편입, 18명 체제(촉 6 · 오 6 · 위 6). 순서는 generals_data.js RAW_GENERALS와 같다 */
+  { name: '조운', img: 'zhaoyun', base: { name: '용담창', attack: '관통 창', kind: 'laser', attr: '냉기', desc: '곧게 뻗는 창으로 앞줄을 꿰뚫는다' }, passiveName: '백룡의 기세 · 무력96 통솔91', passiveEff: '이동 속도 +12%', passive: 'spd' },
+  { name: '황충', img: 'huangzhong', base: { name: '천석궁', attack: '노 연사', kind: 'fan', attr: '바람', desc: '한 번에 여러 발의 화살을 부채꼴로 발사한다' }, passiveName: '노장의 명중 · 무력93 통솔82', passiveEff: '약점 피해 +20%', passive: 'atk' },
+  { name: '마초', img: 'machao', base: { name: '호담창', attack: '도탄 장창', kind: 'bounce', attr: '물리', desc: '적을 맞히면 튕겨 다른 적에게 가는 장창' }, passiveName: '서량의 철기 · 무력97 통솔88', passiveEff: '적을 밀쳐낸다', passive: 'knock' },
+  { name: '위연', img: 'weiyan', base: { name: '파군도', attack: '추격 칼날', kind: 'homing', attr: '뇌', desc: '번개처럼 적을 쫓아가는 칼날' }, passiveName: '반골의 칼날 · 무력92 통솔80', passiveEff: '약점 피해 +20%', passive: 'atk' },
+  { name: '주유', img: 'zhouyu', base: { name: '화운선', attack: '화공 불길', kind: 'trail', attr: '화염', desc: '지나간 자리에 불길이 남는다' }, passiveName: '적벽의 화공 · 무력70 통솔97', passiveEff: '화염 피해 +20%', passive: 'fire' },
+  { name: '육손', img: 'luxun', base: { name: '화공검', attack: '불길 연쇄', kind: 'trail', attr: '화염', desc: '지나간 자리에 불길이 남는다' }, passiveName: '이릉의 불길 · 무력68 통솔95', passiveEff: '화염 피해 +20%', passive: 'fire' },
+  { name: '여몽', img: 'lumeng', base: { name: '설랑도', attack: '회전 도', kind: 'boomerang', attr: '냉기', desc: '돌아오는 큰 칼' }, passiveName: '손권의 권학 · 무력84 통솔92', passiveEff: '경험치 +15%', passive: 'exp' },
+  { name: '감녕', img: 'ganning', base: { name: '금범도', attack: '추격 곡도', kind: 'homing', attr: '물리', desc: '적을 쫓아가는 곡도' }, passiveName: '백기겁조 · 무력94 통솔86', passiveEff: '이동 속도 +12%', passive: 'spd' },
+  { name: '하후돈', img: 'xiahoudun', base: { name: '노호도', attack: '회전 대도', kind: 'boomerang', attr: '물리', desc: '돌아오는 큰 칼' }, passiveName: '독안의 투지 · 무력90 통솔89', passiveEff: '레벨업 시 체력 회복', passive: 'heal' },
+  { name: '하후연', img: 'xiahouyuan', base: { name: '천리궁', attack: '원거리 연사', kind: 'fan', attr: '바람', desc: '한 번에 여러 발의 화살을 부채꼴로 발사한다' }, passiveName: '정서의 대응 · 무력88 통솔86', passiveEff: '레벨업 시 체력 회복', passive: 'heal' },
+  { name: '장합', img: 'zhanghe', base: { name: '철기창', attack: '직선 돌파', kind: 'laser', attr: '냉기', desc: '곧게 뻗는 창으로 앞줄을 꿰뚫는다' }, passiveName: '준예의 판단 · 무력91 통솔89', passiveEff: '경험치 +15%', passive: 'exp' },
+  { name: '조인', img: 'caoren', base: { name: '철벽도', attack: '도탄 대도', kind: 'bounce', attr: '물리', desc: '적을 맞히면 튕겨 다른 적에게 가는 큰 칼' }, passiveName: '철벽의 수비 · 무력87 통솔90', passiveEff: '적을 밀쳐낸다', passive: 'knock' }
 ];
 /* [v75] 속성 유물 3종(보류 유물) — assets/weapons/relic_{taiping,hwagong,baeguseon}.webp */
 const RELICS = [
@@ -261,8 +274,13 @@ const DMG_CONTACT = 240;                    // 적 접촉 피해
 const DMG_ARROW = 280;                      // 궁수 화살 피해
 const DMG_ELITE = 280;                      // 정예(방패병) 전방 1발 피해
 const DMG_BOSS = 300;                       // 보스 탄막 피해
-const KINGDOM = ['green', 'green', 'red', 'red', 'blue', 'blue'];   // 관우·장비=촉(초록), 손책·태사자=오(빨강), 장료·서황=위(파랑)
-const HERO_ORDER = [0, 1, 5, 4, 3, 2];      // 장수 탭 3x2 배치 (관우·장비·서황 / 장료·태사자·손책)
+/* [v77] 18명 체제 — GENERALS 순서(관우·장비·손책·태사자·장료·서황 → 촉4·오4·위4)에 맞춘 세력 색 */
+const KINGDOM = ['green', 'green', 'red', 'red', 'blue', 'blue',
+  'green', 'green', 'green', 'green',
+  'red', 'red', 'red', 'red',
+  'blue', 'blue', 'blue', 'blue'];   // 관우·장비·조운·황충·마초·위연=촉(초록), 손책·태사자·주유·육손·여몽·감녕=오(빨강), 장료·서황·하후돈·하후연·장합·조인=위(파랑)
+/* 장수 탭 3열 × 6줄 배치 — 세력별 두 줄씩 (촉6 → 오6 → 위6) */
+const HERO_ORDER = [0, 1, 6,  7, 8, 9,  2, 3, 10,  11, 12, 13,  4, 5, 14,  15, 16, 17];
 const SPRITE_SRC = {
   guanyu:       './assets/generals/guanyu_neo_front.webp',
   guanyuMove1:  './assets/generals/guanyu/guanyu_neo_walk1.webp',
@@ -385,6 +403,23 @@ const SPRITE_SRC = {
   fxExplosionBig:'./assets/fx/fx_explosion_big.webp',
   fxTracer:'./assets/fx/fx_tracer.webp'
 };
+/* [v77] 장수 18명 전원 — 정면 초상화 + 12시 정후면 4포즈(idle·walk1·walk2·attack) 실물 WebP 경로를 한 번에 연결한다.
+   파일 규칙: assets/generals/{id}_neo_front.webp · assets/generals/{id}/{id}_neo_{idle,walk1,walk2,attack}.webp */
+const HERO_IMG_IDS = ['guanyu', 'zhangfei', 'sunce', 'taishici', 'zhangliao', 'xuhuang',
+  'zhaoyun', 'huangzhong', 'machao', 'weiyan', 'zhouyu', 'luxun', 'lumeng', 'ganning',
+  'xiahoudun', 'xiahouyuan', 'zhanghe', 'caoren'];
+HERO_IMG_IDS.forEach((id) => {
+  if (!SPRITE_SRC[id]) SPRITE_SRC[id] = './assets/generals/' + id + '_neo_front.webp';
+  SPRITE_SRC[id + 'Back'] = './assets/generals/' + id + '/' + id + '_neo_idle.webp';
+  SPRITE_SRC[id + 'Move1'] = './assets/generals/' + id + '/' + id + '_neo_walk1.webp';
+  SPRITE_SRC[id + 'Move2'] = './assets/generals/' + id + '/' + id + '_neo_walk2.webp';
+  SPRITE_SRC[id + 'Attack'] = './assets/generals/' + id + '/' + id + '_neo_attack.webp';
+});
+/* [v77] 인게임 12시 정후면 4포즈 세트 — 18명 전원 연결. 공격 전용 변환(attackSpecial)은 관우만 쓴다 */
+const HERO_SPRITE_SET = {};
+HERO_IMG_IDS.forEach((id) => {
+  HERO_SPRITE_SET[id] = { idle: id + 'Back', move1: id + 'Move1', move2: id + 'Move2', attack: id + 'Attack', attackSpecial: id === 'guanyu' };
+});
 /* [v70] 적 종류별 3포즈(대기·걷기1·걷기2) · 보스별 4포즈(대기·걷기1·걷기2·공격) 매핑 */
 const ENEMY_ART = {
   grunt:  { idle: 'enemy',       walk1: 'enemyWalk1',       walk2: 'enemyWalk2' },
@@ -510,7 +545,19 @@ function reportProgUnlocks(res) {
 }
 
 let heroIdx = Math.max(0, Math.min(GENERALS.length - 1, SAVE.hero | 0));
-if (PROG && PROG.isGeneralUnlocked && !PROG.isGeneralUnlocked(GENERALS[heroIdx].name)) {
+/* [v77] QA: ?unlock=all — 화면 검증용으로 18명 전원 해금 상태를 메모리에만 만든다(저장하지 않음) */
+const URL_UNLOCK_ALL = (new URLSearchParams(location.search).get('unlock') || '').toLowerCase() === 'all';
+if (URL_UNLOCK_ALL && PROG && PROG.state && PROG.state.generals && Array.isArray(PROG.state.generals.unlocked)) {
+  GENERALS.forEach((g) => { if (PROG.state.generals.unlocked.indexOf(g.name) < 0) PROG.state.generals.unlocked.push(g.name); });
+}
+/* [v77] QA: ?hero=machao|조운 — 잠금과 무관하게 그 장수로 로비·출진을 연다 (18명 아무 장수나 바로 확인) */
+const URL_HERO = (new URLSearchParams(location.search).get('hero') || '').trim();
+if (URL_HERO) {
+  const ql = URL_HERO.toLowerCase();
+  const hi = GENERALS.findIndex((g) => g.img === ql || g.name === URL_HERO);
+  if (hi >= 0) heroIdx = hi;
+}
+if (!URL_HERO && PROG && PROG.isGeneralUnlocked && !PROG.isGeneralUnlocked(GENERALS[heroIdx].name)) {
   const ui = GENERALS.findIndex((g) => PROG.isGeneralUnlocked(g.name));
   if (ui >= 0) heroIdx = ui;
 }
@@ -1249,15 +1296,17 @@ function codexHTML() {
       <p class="cxTapHint">카드를 누르면 큰 그림과 연의·정사 해설, 우두머리 3페이즈 패턴이 열린다.</p>`;
   }
   if (codexTab === 'hero') {
+    const heroTotal = GENERALS.length;
     const cards = GENERALS.map((h, i) => {
       const gd = GN && GN.byName ? GN.byName[h.name] : null;
-      return `<div class="cxHero k-${KINGDOM[i]}" data-cx-open="hero" data-cx-key="${h.name}" role="button" tabindex="0" title="${h.name} 열전 보기">
+      const kd = GN && GN.byName && GN.byName[h.name] && GN.byName[h.name].kingdomKey ? GN.byName[h.name].kingdomKey : KINGDOM[i];
+      return `<div class="cxHero k-${kd}" data-cx-open="hero" data-cx-key="${h.name}" role="button" tabindex="0" title="${h.name} 열전 보기">
         <img src="${SPRITE_SRC[h.img]}" alt="${h.name}">
         <b>${h.name}</b><small>${gd ? (gd.courtesy + ' · ') : ''}${h.base.name}</small>
       </div>`;
     }).join('');
     return `${tabs}
-      <div class="cxProgress"><span>수집 6 / 6</span><div class="cxTrack"><div class="cxFill" style="width:100%"></div><em>100%</em></div></div>
+      <div class="cxProgress"><span>수집 ${heroTotal} / ${heroTotal}</span><div class="cxTrack"><div class="cxFill" style="width:100%"></div><em>100%</em></div></div>
       <div class="codexHeroGrid">${cards}</div>
       <p class="cxTapHint">장수 카드를 누르면 큰 그림과 연의·정사 열전이 열린다.</p>`;
   }
@@ -3027,11 +3076,7 @@ function draw() {
   ctx.drawImage(sprAura(), p.x - arx, p.y + 8 - ary, arx * 2, ary * 2);
   // [v72] 장수 발밑 부드러운 타원 그림자(radial gradient 캐시 스프라이트)
   drawSoftShadow(p.x, p.y + 22, 33, 13, 0.95);
-  // [v73] 장수별 인게임 12시 정후면 4포즈 세트 — 손책 4포즈 추가(관우와 같은 방식, 공격 전용 변환은 관우만)
-  const HERO_SPRITE_SET = {
-    guanyu: { idle: 'guanyuBack', move1: 'guanyuMove1', move2: 'guanyuMove2', attack: 'guanyuAttack', attackSpecial: true },
-    sunce:  { idle: 'sunceBack',  move1: 'sunceMove1',  move2: 'sunceMove2',  attack: 'sunceAttack' }
-  };
+  // [v77] 장수별 인게임 12시 정후면 4포즈 세트 — 18명 전원 HERO_SPRITE_SET(상단 상수)에서 읽는다
   const hset = HERO_SPRITE_SET[GENERALS[heroIdx].img];
   let pimg = IMG[GENERALS[heroIdx].img];
   if (hset) {
