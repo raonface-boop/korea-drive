@@ -571,6 +571,30 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
           times: 2, betweenSec: 0.25,
           telegraph: 0.75, telegraphKind: 'chargeRail', cooldown: 2.4,
           gap: '폭 64픽셀 직선 레일이 0.75초 먼저 화면 벽까지 그어지고 잠금 원이 표적을 표시한다. 0.26초 기 모으기 뒤 980픽셀/초로 곧장 돌진해 벽에서 멈추며, 벽에 박힌 1.00초 후딜 뒤 0.25초 틈을 두고 두 번째 레일(0.55초)이 다시 그어진다. 레일 밖으로 반걸음(47픽셀)만 옆으로 나가면 두 번 모두 빗나가고, 후딜 1.00초가 공격 창이다.'
+        }
+      },
+      phases: [
+        { phase: 1, name: '사수관의 맹장', hpFromPct: 100, hpToPct: 50, speedMul: 1.0, cooldownMul: 1.0, gapAfterPattern: 0.85, loop: ['axeFan', 'daggerRain'] },
+        { phase: 2, name: '거침없는 돌진', hpFromPct: 50, hpToPct: 25, speedMul: 1.03, cooldownMul: 0.92, gapAfterPattern: 0.75, loop: ['daggerRain', 'fierceDash', 'axeFan'] },
+        { phase: 3, name: '격노', hpFromPct: 25, hpToPct: 0, speedMul: 1.06, cooldownMul: 0.88, gapAfterPattern: 0.7, loop: ['rageCharge', 'daggerRain', 'axeFan'] }
+      ]
+    },
+
+    /* ============ 2-1 동탁전 W10 서영 ============ */
+    '서영': {
+      order: 10, stage: '2-1', wave: 10, team: '동탁군', epithet: '형양의 매복장',
+      hp: 76000, hpSource: '제안(1-1 배원소 62000 기준, 동탁전 W10 +23%)',
+      weak: '불', finalBoss: false,
+      identity: '조준선 저격(한 줄·세 줄), 화살 부채, 불화살 세 줄, 그리고 매복에서 튀어나오는 기습 돌진.',
+      projectileMix: ['proj_arrow', 'proj_fire_arrow'],
+      counterplay: '조준선이 뜨면 그 줄에서 옆으로 반걸음. 세 줄 저격은 70픽셀 틈 또는 세 줄 모두 밖으로. 화살 부채는 21° 간격.',
+      patterns: {
+        snipeLine: {
+          name: '저격 조준선', type: 'aimLine', projectile: 'proj_arrow',
+          radius: 9, damage: 330,
+          lines: [{ lockX: 'player', offsetPx: 0, count: 1, interval: 0, speed: 320 }],
+          telegraph: 0.8, telegraphKind: 'aimLine', cooldown: 2.0,
+          gap: '굵은 빨간 점선 한 줄이 0.8초 먼저 뜨고 그 자리에서만 날아온다. 선에서 반걸음(40픽셀) 옆으로 서면 된다.'
         },
         arrowVolley: {
           name: '형양의 화살비', type: 'fan', projectile: 'proj_arrow',

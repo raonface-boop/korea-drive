@@ -353,6 +353,30 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
           dash: { railWidthPx: 64, maxLengthPx: 760, wallStop: true, chargeSec: 0.30, speed: 960, recoverSec: 1.00, returnSec: 0.45, contactDamage: 340 },
           telegraph: 0.85, telegraphKind: 'chargeRail', cooldown: 2.4,
           gap: '폭 64픽셀 직선 레일이 0.85초 먼저 화면 벽까지 그어지고 잠금 원이 표적을 표시한다. 0.3초 기 모으기 뒤 960픽셀/초로 곧장 돌진해 벽에서 멈추며, 레일 밖으로 반걸음(47픽셀)만 옆으로 나가면 피하고, 벽에 박힌 1.00초 후딜이 공격 창이다.'
+        }
+      },
+      phases: [
+        { phase: 1, name: '도적의 견제', hpFromPct: 100, hpToPct: 50, speedMul: 1.0, cooldownMul: 1.0, gapAfterPattern: 0.9, loop: ['fan5', 'sideAxe'] },
+        { phase: 2, name: '태산의 반격', hpFromPct: 50, hpToPct: 25, speedMul: 1.03, cooldownMul: 0.92, gapAfterPattern: 0.8, loop: ['daggerRain', 'sideAxe', 'dashCharge'] },
+        { phase: 3, name: '격노', hpFromPct: 25, hpToPct: 0, speedMul: 1.06, cooldownMul: 0.9, gapAfterPattern: 0.75, loop: ['fan5', 'daggerRain', 'dashCharge'] }
+      ]
+    },
+
+    /* ============ 2-2 W10 진궁 ============ */
+    '진궁': {
+      order: 2, stage: '2-2', wave: 10, team: '여포군', epithet: '하비의 책사',
+      hp: 88000, hpSource: '제안(2-1 서영 76000 기준, 2-2 강 구간 +16%)',
+      weak: '화염', finalBoss: false,
+      identity: '지략가답게 판을 짜서 옥죄는 티어형. 조준선 사격으로 발을 묶고, 양옆 원형 불길 장판으로 빈틈을 지우며, 복병 궁병 두 줄기로 정면을 압박한다.',
+      projectileMix: ['proj_arrow', 'proj_rock'],
+      counterplay: '조준선은 뜨는 순간 옆으로 반걸음. 불길 장판은 양옆 80칸에만 생기니 가운데 76칸 통로로. 복병 궁병은 정가운데 64°가 비어 있다.',
+      patterns: {
+        aimLines: {
+          name: '책사의 조준선', type: 'aimLine', projectile: 'proj_arrow',
+          radius: 9, damage: 280,
+          lines: [{ lockX: 'player', offsetPx: 0, count: 3, interval: 0.18, speed: 255 }],
+          telegraph: 0.55, telegraphKind: 'aimLine', cooldown: 2.0,
+          gap: '조준선이 0.55초 먼저 뜨고, 한 줄로 세 발이 0.18초 간격으로 날아온다. 조준선에서 옆으로 반걸음만 나가면 세 발 모두 빗나간다.'
         },
         fireZones: {
           name: '불길 장판', type: 'groundZone', projectile: 'proj_rock',
@@ -460,6 +484,35 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
           dash: { railWidthPx: 64, maxLengthPx: 760, wallStop: true, chargeSec: 0.28, speed: 990, recoverSec: 1.00, returnSec: 0.45, contactDamage: 340 },
           telegraph: 0.80, telegraphKind: 'chargeRail', cooldown: 2.3,
           gap: '폭 64픽셀 직선 레일이 0.8초 먼저 화면 벽까지 그어지고 잠금 원이 표적을 표시한다. 0.28초 기 모으기 뒤 990픽셀/초로 곧장 돌진해 벽에서 멈추며, 레일 밖으로 반걸음(47픽셀)만 옆으로 나가면 피하고, 벽에 박힌 1.00초 후딜이 공격 창이다.'
+        }
+      },
+      phases: [
+        { phase: 1, name: '하북의 맹장', hpFromPct: 100, hpToPct: 50, speedMul: 1.0, cooldownMul: 1.0, gapAfterPattern: 0.85, loop: ['arrowFan', 'aimShot'] },
+        { phase: 2, name: '전열을 무너뜨린다', hpFromPct: 50, hpToPct: 25, speedMul: 1.03, cooldownMul: 0.92, gapAfterPattern: 0.78, loop: ['arrowFan', 'aimShot', 'braveDash'] },
+        { phase: 3, name: '격노', hpFromPct: 25, hpToPct: 0, speedMul: 1.06, cooldownMul: 0.88, gapAfterPattern: 0.72, loop: ['arrowFan', 'braveDash', 'aimShot'] }
+      ]
+    },
+
+    /* ============ 3-1 W10·W15 문추 (3-1 구간 최종·repeatFinal) ============ */
+    '문추': {
+      order: 5, stage: '3-1', wave: 10, team: '원소군', epithet: '하북의 쌍벽',
+      hp: 96000, hpSource: '제안(3-1 강 구간, 진궁 88000 기준 +9%)',
+      finalWaveHp: 175000, finalWaveSpeedMul: 1.08,
+      finalWaveNote: '3-1은 우두머리가 둘뿐이라 15물결에 문추가 결전 형태로 다시 나온다. 체력 175000, 탄속 +8%.',
+      weak: '화염', finalBoss: true,
+      identity: '쌍벽다운 속사형. 좌우 두 줄기 연사와 도끼 부채로 쏟아 붓고, 띠 예고 돌진으로 거리를 좁힌다. 25% 이하에서 미끼를 벗어 던진 듯한 최후 연사를 퍼붓는다.',
+      projectileMix: ['proj_arrow', 'proj_axe'],
+      counterplay: '속사 두 줄기는 정가운데 50° 통로가 비어 있고, 도끼 부채는 21° 간격 틈으로. 돌진은 띠 밖으로. 최후 연사는 정중앙 28° 구멍으로 들어간다.',
+      patterns: {
+        arrowStreams: {
+          name: '쌍벽 속사', type: 'volley', projectile: 'proj_arrow',
+          radius: 9, damage: 280,
+          streams: [
+            { angleDeg: -25, count: 3, interval: 0.14, speed: 270 },
+            { angleDeg: 25, count: 3, interval: 0.14, speed: 270 }
+          ],
+          telegraph: 0.5, telegraphKind: 'muzzleFlash', cooldown: 2.0,
+          gap: '±25° 두 줄기만 쏟아지고 정가운데 50° 통로는 비어 있다. 세 발은 0.14초 간격이라 한 줄만 벗어나면 된다.'
         },
         axeFan: {
           name: '도끼 부채', type: 'fan', projectile: 'proj_axe',
