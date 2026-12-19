@@ -1655,6 +1655,8 @@ function newGame() {
   if (window.BGM) window.BGM.setScene(S.boss ? 'boss' : 'battle');   // [v70] 로비 → 전투 테마 전환 · [v73] ?wave= 보스 웨이브로 바로 시작하면 보스 테마
   const entryLine = STAGE_DATA && STAGE_DATA.entryLine;   // [v73] D15 입장 1문장 (story_dialogues.js)
   if (entryLine) toast(entryLine, 2600);
+  /* [v88] QA: ?box=1 — 보급 상자 검증용으로 플레이어 바로 앞에 보급 상자를 놓는다(메모리에서만) */
+  if (new URLSearchParams(location.search).get('box') === '1') S.box = { x: S.player.x, y: S.player.y - 30, r: 20 };
   showMission();   // [v86] 가벼운 미션 배너(탕탕에이스식 얇은 띠) — 3.6초 뒤 자동으로 사라진다
   showStartSelect();   // [v88] 전투 진입 0초 — 시작 스킬 1개 선택 팝업(고르기 전까지 일시정지)
 }
