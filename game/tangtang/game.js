@@ -895,13 +895,13 @@ function shopHTML() {
   const timerTxt = Math.floor(leftMin / 60) + '시간 ' + (leftMin % 60) + '분 후 갱신';
   return `
     <div class="shopSec dealSec">
-      <div class="secHead"><div class="secRibbon blue" role="heading" aria-label="오늘의 특가"></div>
+      <div class="secHead"><div class="secRibbon blue" role="heading" aria-label="오늘의 특가"><span>오늘의 특가</span></div>
         <div class="dealTimer"><span class="tmrIc">◷</span><span id="dealTimerTxt">${timerTxt}</span></div>
       </div>
       <div class="dealRow">${deals}</div>
     </div>
     <div class="shopSec chestSec">
-      <div class="secHead"><div class="secRibbon red chest" role="heading" aria-label="보물 상자"></div></div>
+      <div class="secHead"><div class="secRibbon red chest" role="heading" aria-label="보물 상자"><span>보물 상자</span></div></div>
       <div class="chestRow">
         <div class="chestCard gold">
           <b class="chestName">황금 상자</b>
@@ -924,10 +924,10 @@ function shopHTML() {
       </div>
     </div>
     <div class="shopSec jadeSec">
-      <div class="secHead"><div class="secRibbon red jade" role="heading" aria-label="비취 충전"></div></div>
+      <div class="secHead"><div class="secRibbon red jade" role="heading" aria-label="비취 충전"><span>비취 충전</span></div></div>
       <div class="jadeRow">
         <button class="jadeCard" data-shop="비취 주머니"><b>비취 주머니</b><span class="jadeArtWrap">${ui('icon_jade_bag', 'jadeArt')}</span><em>1,500원</em></button>
-        <button class="jadeCard" data-shop="비취 상자"><b>비취 상자</b><span class="jadeArtWrap">${ui('d44_jade_open_chest', 'jadeArt')}</span><em>6,000원</em></button>
+        <button class="jadeCard" data-shop="비취 상자"><b>비취 상자</b><span class="jadeArtWrap">${ui('icon_chest_jade_open', 'jadeArt')}</span><em>6,000원</em></button>
         <button class="jadeCard" data-shop="매일 광고"><b>매일 광고</b><span class="jadeArtWrap">${ui('icon_ad', 'jadeArt')}</span><em>무료 획득</em></button>
       </div>
     </div>`;
@@ -1017,7 +1017,7 @@ function gearHTML() {
       <span class="gStat"><i data-ic="heart"></i><em>체력</em><b>${fmt(gHp)}</b></span>
     </div>
     <div class="gearPanel">
-      <div class="gearPanelHead"><span class="srOnly">보유 장비</span></div>
+      <div class="gearPanelHead"><span>보유 장비</span></div>
       <div class="gearFilterRow">${filters}</div>
       ${detailHTML}
       ${filtList.length ? `<div class="gearGrid">${cards}</div>` : emptyHTML}
