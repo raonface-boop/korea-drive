@@ -2342,3 +2342,52 @@ img{display:block}
 .gdBtns .invBtn small{font-size:calc(17 * var(--k));line-height:1.15}
 /* [v79.2] 장비 탭 장수 이미지 시안 비율로 한 단계 더 확대 */
 .gearChar img{height:calc(432 * var(--k))}
+
+/* =========================================================
+   [v80] 실기기 결함 12건 일괄 수정 — 알파 누끼 · LV/경험치 정렬 · 가독성 · 미해금 ??? 표기
+   ========================================================= */
+/* 3·7) 탭 상단 목판 바 — 날개 방패 LV 숫자(금색/크림·정중앙)와 경험치 캡슐을 트랙 안에 납작 정렬 */
+.tbShield{left:calc(56 * var(--k));top:calc(70 * var(--k));width:calc(70 * var(--k));height:calc(48 * var(--k));font-size:calc(44 * var(--k));line-height:1;color:#fff3c4;-webkit-text-stroke:calc(2.4 * var(--k)) #2a1608;text-shadow:0 calc(2.5 * var(--k)) 0 #5a3410,0 calc(4 * var(--k)) 0 rgba(10,6,2,.45)}
+.tbShield b{font-weight:400}
+.tbExp{left:calc(145 * var(--k));top:calc(56 * var(--k));width:calc(137 * var(--k));height:calc(32 * var(--k));border-radius:999px;overflow:hidden}
+.tbExpFill{height:100%;width:66%;border-radius:999px;background:linear-gradient(#ffe58a 0%,#ffc63c 55%,#e0941a 100%);box-shadow:inset 0 calc(2 * var(--k)) 0 rgba(255,255,255,.65)}
+
+/* 2·6) 뒤로가기 화살표 — 상점·장비·장수·도감 4탭 모두 좌측 상단 고정 + 완전 투명 누끼 */
+.sheetCard.shop .backBtn,.sheetCard.gear .backBtn,.sheetCard.hero .backBtn,.sheetCard.book .backBtn{position:absolute;left:calc(2 * var(--k));right:auto;top:50%;transform:translateY(-50%);width:calc(88 * var(--k));height:calc(51 * var(--k));padding:0;border:0;border-radius:0;background:url(./assets/ui/d44_back_arrow.webp) left center/100% 100% no-repeat;box-shadow:none;font-size:0;color:transparent;z-index:5;display:block;filter:none}
+.sheetCard.shop .backBtn:active,.sheetCard.gear .backBtn:active,.sheetCard.hero .backBtn:active,.sheetCard.book .backBtn:active{transform:translateY(-50%) translateY(2px);box-shadow:none;filter:brightness(.92)}
+
+/* 4) 로비 좌상단 프로필 — Lv 뱃지 중심 정렬 + 네이비 바 안쪽 경험치 게이지 정렬 */
+.lbLvTag{left:calc(36 * var(--k));top:calc(115 * var(--k));width:calc(78 * var(--k));height:calc(39 * var(--k));font-size:calc(24 * var(--k))}
+.lbExp{left:calc(142 * var(--k));top:calc(99 * var(--k));width:calc(173 * var(--k));height:calc(21 * var(--k));border-radius:999px;overflow:hidden;padding:0;background:none}
+.lbExpFill{height:100%;width:42%;border-radius:999px;background:linear-gradient(#ffe88a 0%,#ffc93c 55%,#e59a1a 100%);box-shadow:inset 0 calc(2 * var(--k)) 0 rgba(255,255,255,.55)}
+.lbPortrait img{object-position:50% 16%;transform:scale(1.55);transform-origin:50% 20%}
+
+/* 5) 1-1 리본 — 번호는 초록 리본 안, 황건적 토벌·대흥산의 첫 칼은 두루마리 종이 안 중앙 */
+.stageRibbon .stageNum{left:58.9%;top:45%;transform:translate(-50%,-50%);font-size:calc(46 * var(--k));line-height:1;letter-spacing:calc(1.5 * var(--k))}
+.stageRibbon .stageSub{left:58.9%;top:73.5%;transform:translate(-50%,-50%);margin:0;font-size:calc(21 * var(--k));line-height:1}
+.stageRibbon .stageTitle2{left:58.9%;top:84.5%;bottom:auto;transform:translate(-50%,-50%);font-size:calc(15 * var(--k));line-height:1}
+
+/* 8) 상점 — 특가 가격·황금 상자 버튼 글자 대비 강화(짙은 갈색 글씨 + 밝은 하이라이트) */
+.priceTag{color:#3a1e08;-webkit-text-stroke:calc(0.8 * var(--k)) #ffeec2;text-shadow:0 calc(1.5 * var(--k)) 0 rgba(255,240,200,.55)}
+.buyBtn.gold span,.buyBtn.gold small,.buyBtn.gold .freeTag{color:#3a1e08;-webkit-text-stroke:0;text-shadow:0 calc(1.5 * var(--k)) 0 rgba(255,244,210,.6)}
+.buyBtn.gold small b{color:#3a1e08}
+.buyBtn.jade span{color:#0b3d22}
+.buyBtn.jade small{color:#fff;-webkit-text-stroke:calc(1.1 * var(--k)) #0f4a2a;text-shadow:0 calc(1.5 * var(--k)) 0 rgba(6,30,16,.55)}
+
+/* 9) 장비 — 빈 슬롯 우상단 갈색 네모 장식 제거 */
+.gearSlot::after{display:none!important;content:none!important}
+
+/* 10) 장수 — 카드 별·이름 바 겹침, 강화 버튼 잘림, 발판 → 원형 그림자 */
+.heroCard .hcPlate{line-height:1.15}
+.heroCard .hcStars{bottom:calc(60 * var(--k))}
+.heroInfo{padding:calc(16 * var(--k)) calc(4 * var(--k)) calc(26 * var(--k)) 0;gap:calc(4 * var(--k))}
+.heroSheetTop .hBtn{padding:calc(7 * var(--k)) calc(4 * var(--k)) calc(9 * var(--k))}
+.heroSheetTop .hBtn small{display:inline-flex;align-items:center;justify-content:center;gap:calc(2 * var(--k));font-size:calc(17 * var(--k));line-height:1.15;white-space:nowrap}
+.heroSheetTop .hBtn small .curIcon{width:calc(19 * var(--k));height:calc(19 * var(--k));display:block;object-fit:contain}
+.heroStand .pedestal{left:50%;bottom:calc(16 * var(--k));transform:translateX(-50%);width:calc(210 * var(--k));height:calc(36 * var(--k));border:0;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(70,40,12,.46) 0%,rgba(70,40,12,.2) 55%,rgba(70,40,12,0) 78%);box-shadow:none}
+
+/* 11) 도감 — 56% 게이지 숫자 가독성 */
+.cxTrack em{color:#fff;-webkit-text-stroke:calc(1.4 * var(--k)) #12331f;text-shadow:0 calc(1.5 * var(--k)) 0 rgba(8,24,14,.9),0 0 calc(3 * var(--k)) rgba(0,0,0,.45)}
+
+/* 12) 로비 퀵메뉴 라벨 — 반투명 어두운 배지 + 외곽선으로 가독성 보강 */
+.qmBtn b{font-size:calc(24 * var(--k));line-height:1.15;color:#fff8e0;text-shadow:0 calc(1.5 * var(--k)) 0 #1c0d04,0 calc(-1 * var(--k)) 0 #1c0d04,calc(1 * var(--k)) 0 0 #1c0d04,calc(-1 * var(--k)) 0 0 #1c0d04,0 calc(2 * var(--k)) calc(2 * var(--k)) rgba(0,0,0,.6);background:rgba(28,13,4,.72);border:calc(1.5 * var(--k)) solid rgba(255,220,140,.55);border-radius:calc(6 * var(--k));padding:calc(1 * var(--k)) calc(7 * var(--k));box-shadow:0 calc(1 * var(--k)) 0 rgba(0,0,0,.35)}

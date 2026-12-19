@@ -730,13 +730,20 @@ function bindSheet(kind, body) {
       const idx = +el.getAttribute('data-hero');
       const g = GENERALS[idx];
       if (PROG && g && !isHeroUnlocked(g.name)) {
-        sfx('pick'); toast(g.name + ' 장수는 아직 잠겨 있다 — 업적을 달성하면 열린다', 1900); return;
+        sfx('pick'); toast('??? 장수는 아직 잠겨 있다 — 업적을 달성하면 열린다', 1900); return;
       }
       heroIdx = idx;
       sfx('pick'); renderLobby(); openSheet('hero');
     }));
     $$('[data-hero-act]', body).forEach((b) => b.addEventListener('click', () => {
-      if (b.getAttribute('data-hero-act') === 'upgrade') toast('강화는 다음 장에서 열린다');
+      if (b.getAttribute('data-hero-act') === 'upgrade') {
+        const gg = GENERALS[heroIdx];
+        const l1 = GN && GN.growthAt ? GN.growthAt(gg.name, 1) : null;
+        const l2 = GN && GN.growthAt ? GN.growthAt(gg.name, 2) : null;
+        const cost = l1 && l1.nextGold != null ? l1.nextGold : null;
+        const gain = (l1 && l2 && l2.attack > l1.attack) ? (l2.attack - l1.attack) : null;
+        toast(cost != null ? '강화는 다음 장에서 열린다 · 비용 금화 ' + fmt(cost) + (gain ? ' · 공격 +' + gain : '') : '강화는 다음 장에서 열린다', 1900);
+      }
       else toast(GENERALS[heroIdx].name + ' 출전 준비 완료!');
       sfx('pick');
     }));
@@ -984,8 +991,8 @@ function gearHTML() {
     </button>`).join('');
   const emptyHTML = `<div class="gearEmptyBox">
       <span class="gearEmptyMark" aria-hidden="true">❖</span>
-      <p>${gearFilter === 'all' ? '아직 보유한 장비가 없다' : slotNameOf(gearFilter) + ' 장비가 없다'}</p>
-      <small>${gearFilter === 'all' ? '상점의 황금 상자·비취 상자에서 방어구를 얻는다' : '다른 부위를 눌러 보유 장비를 확인한다'}</small>
+      <p>${gearFilter === 'all' ? '보유한 장비가 없습니다' : slotNameOf(gearFilter) + ' 장비가 없습니다'}</p>
+      <small>${gearFilter === 'all' ? '상점의 황금·비취 상자에서 획득할 수 있습니다' : '다른 부위를 눌러 보유 장비를 확인하세요'}</small>
     </div>`;
   const filters = [['all', '전체'], ['helm', '투구'], ['armor', '갑옷'], ['boots', '신발'], ['gloves', '장갑']]
     .map(([id, label]) => `<button class="gFilter${gearFilter === id ? ' on' : ''}" data-gfilter="${id}">${label}</button>`).join('');
@@ -1019,16 +1026,19 @@ function heroSheetHTML() {
     const k = KINGDOM[i];
     const locked = !isHeroUnlocked(h.name);
     const isSel = i === heroIdx;
-    return `<button class="heroCard k-${k} ${isSel ? 'sel' : ''}${locked ? ' locked' : ''}" data-hero="${i}"${locked ? ' aria-disabled="true"' : ''} aria-label="${locked ? h.name + ' 미해금' : h.name}">
+    return `<button class="heroCard k-${k} ${isSel ? 'sel' : ''}${locked ? ' locked' : ''}" data-hero="${i}"${locked ? ' aria-disabled="true"' : ''} aria-label="${locked ? '??? 미해금' : h.name}">
       ${locked ? '' : `<span class="hcKingdom k-${k}">${KN[k]}</span>`}
       <span class="hcArt"><img src="${SPRITE_SRC[h.img]}" alt="${locked ? '' : h.name}"></span>
       ${locked
         ? `<span class="hcLockTag"><i aria-hidden="true">${ICONS.lock}</i><em>미해금</em></span>`
         : `<span class="hcStars">${starRow(5, 5)}</span>${isSel ? '<i class="hcCheck">✓</i>' : ''}`}
-      <span class="hcPlate">${h.name}</span>
+      <span class="hcPlate">${locked ? '???' : h.name}</span>
     </button>`;
   }).join('');
   const gr = (GN && GN.growthAt) ? GN.growthAt(g.name, 1) : null;
+  const gr2 = (GN && GN.growthAt) ? GN.growthAt(g.name, 2) : null;
+  const upCost = gr && gr.nextGold != null ? gr.nextGold : null;
+  const upGain = (gr && gr2 && gr2.attack > gr.attack) ? (gr2.attack - gr.attack) : null;
   const waAl = (WA && WA.allowedFor) ? WA.allowedFor(g.name) : null;
   return `
     <div class="heroSheetTop">
@@ -1046,7 +1056,7 @@ function heroSheetHTML() {
         </div>
         ${waAl ? `<small class="heroVarNote">변형 무기 허용 ${waAl.allowedCount}종${(waAl.excludedNames || []).length ? ' · 제외: ' + waAl.excludedNames.join(', ') : ''}</small>` : ''}
         <div class="heroBtns">
-          <button class="hBtn green" data-hero-act="upgrade">강화<small>다음 장</small></button>
+          <button class="hBtn green" data-hero-act="upgrade"${upGain != null || upCost != null ? ` title="${upGain != null ? '공격 +' + upGain : ''}${upGain != null && upCost != null ? ' · ' : ''}${upCost != null ? '비용 금화 ' + fmt(upCost) : ''}"` : ''}>강화<small>${upCost != null ? `비용: <img class="curIcon" src="assets/ui/icon_gold.webp" alt="">${fmt(upCost)}` : '최고 강화'}</small></button>
           <button class="hBtn gold" data-hero-act="deploy">출전 중<small>장착 완료</small></button>
         </div>
       </div>
@@ -1287,9 +1297,9 @@ function codexHTML() {
     </div>`;
   };
   /* 미확인 카드 — 실제 캐릭터 이미지의 블랙 실루엣 + 금색 ? 오버레이 */
-  const unknownCard = (name, imgKey, extraCls = '') => `<div class="cxCard unknown${extraCls ? ' ' + extraCls : ''}" title="${name} 미확인">
+  const unknownCard = (name, imgKey, extraCls = '') => `<div class="cxCard unknown${extraCls ? ' ' + extraCls : ''}" title="??? 미확인">
       <div class="cxArt">${imgKey && SPRITE_SRC[imgKey] ? `<img class="cxSilImg" src="${SPRITE_SRC[imgKey]}" alt="">` : ''}<span class="cxQ">?</span></div>
-      <div class="cxPlate">${name}</div>
+      <div class="cxPlate">???</div>
       <small class="cxNo">미확인</small>
     </div>`;
   if (codexTab === 'monster') {
