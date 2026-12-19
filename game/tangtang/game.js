@@ -115,23 +115,23 @@ const ATTR_META = {
    카드/UI 문구는 D51 정의로 통일(구버전 문구 폐기). 아이콘은 assets/weapons/ WebP. */
 const VARIANT_MAX_SLOTS = 9;   // [v90] 변형 보물 9종(독안개 추가) 전부 보유 가능 (HUD는 최소 5칸, 보유 수만큼 확장 표시)
 const VARIANTS = [
-  { id: 'jaung',       name: '자웅일대검', tag: '전방 쌍발', attr: '바람', tone: 'blue',   icon: 'assets/weapons/jaung.webp?v=90',       max: 3, excl: [],               desc: '주무기 전방 발사 줄 수 +1 (중첩 시 2줄→3줄→4줄)' },
-  { id: 'bangcheon',   name: '방천화극',   tag: '다중 연사', attr: '불',   tone: 'green',  icon: 'assets/weapons/bangcheon.webp?v=90',   max: 4, excl: [],               desc: '한 번 공격 시 연속 발사 횟수 +1 (멀티샷)' },
-  { id: 'samcheom',    name: '삼첨도',     tag: '사선 발사', attr: '바람', tone: 'blue',   icon: 'assets/weapons/samcheom.webp?v=90',    max: 2, excl: [],               desc: '주무기 좌우 대각선(+30°/-30°)에 1발씩 추가 (자웅일대검 줄 수와 무관, 중첩 시 ±60°도 1발씩)' },
-  { id: 'jangpal',     name: '장팔사모',   tag: '도탄 중독', attr: '독성', tone: 'blue',   icon: 'assets/weapons/jangpal.webp?v=90',     max: 3, excl: ['장비', '마초', '조인'],         desc: '내 주무기가 적 명중 시 옆 적으로 튕김 (도탄 명중 적 3초 중독 · 장비·마초·조인 제외, 중첩 시 튕김 횟수↑)' },
-  { id: 'cheonggang',  name: '청강검',     tag: '관통',      attr: '물',   tone: 'blue',   icon: 'assets/weapons/cheonggang.webp?v=90',  max: 3, excl: [],               desc: '내 주무기가 적을 뚫고 뒤 적까지 관통' },
-  { id: 'chilseong',   name: '칠성보도',   tag: '벽 반사',   attr: '물',   tone: 'purple', icon: 'assets/weapons/chilseong.webp?v=90',   max: 2, excl: ['장료', '서황', '조운', '여몽', '하후돈', '장합'], desc: '내 주무기가 좌우·상단 화면 경계에서 반사 (장팔사모 도탄과 연동)' },
-  { id: 'uicheon',     name: '의천검',     tag: '신속 연타', attr: '불',   tone: 'gold',   icon: 'assets/weapons/uicheon.webp?v=90',     max: 4, excl: [],               desc: '공격 속도 대폭 상승 (중첩 시 레이저처럼 연속 사출)' },
-  { id: 'cheongryong', name: '청룡언월도', tag: '충격 파동', attr: '낙뢰', tone: 'green',  icon: 'assets/weapons/cheongryong.webp?v=90', max: 3, excl: ['관우', '위연', '감녕'],         desc: '적 명중 시 주변 범위 폭발 파동 추가 (관우·위연·감녕 제외)' },
-  { id: 'dokangae',    name: '독안개',     tag: '독 장판',   attr: '독성', tone: 'purple', icon: 'assets/weapons/dokangae.webp?v=90',    max: 2, excl: [],               desc: '공격 명중 지점에 3.5초간 독안개 장판 — 범위 내 적에게 0.5초마다 공격력 10% 독 피해(총 70%)' }
+  { id: 'jaung',       name: '자웅일대검', tag: '전방 쌍발', attr: '바람', tone: 'blue',   icon: 'assets/weapons/jaung.webp?v=93',       max: 3, excl: [],               desc: '주무기 전방 발사 줄 수 +1 (중첩 시 2줄→3줄→4줄)' },
+  { id: 'bangcheon',   name: '방천화극',   tag: '다중 연사', attr: '불',   tone: 'green',  icon: 'assets/weapons/bangcheon.webp?v=93',   max: 4, excl: [],               desc: '한 번 공격 시 연속 발사 횟수 +1 (멀티샷)' },
+  { id: 'samcheom',    name: '삼첨도',     tag: '사선 발사', attr: '바람', tone: 'blue',   icon: 'assets/weapons/samcheom.webp?v=93',    max: 2, excl: [],               desc: '주무기 좌우 대각선(+30°/-30°)에 1발씩 추가 (자웅일대검 줄 수와 무관, 중첩 시 ±60°도 1발씩)' },
+  { id: 'jangpal',     name: '장팔사모',   tag: '도탄 중독', attr: '독성', tone: 'blue',   icon: 'assets/weapons/jangpal.webp?v=93',     max: 3, excl: ['장비', '마초', '조인'],         desc: '내 주무기가 적 명중 시 옆 적으로 튕김 (도탄 명중 적 3초 중독 · 장비·마초·조인 제외, 중첩 시 튕김 횟수↑)' },
+  { id: 'cheonggang',  name: '청강검',     tag: '관통',      attr: '물',   tone: 'blue',   icon: 'assets/weapons/cheonggang.webp?v=93',  max: 3, excl: [],               desc: '내 주무기가 적을 뚫고 뒤 적까지 관통' },
+  { id: 'chilseong',   name: '칠성보도',   tag: '벽 반사',   attr: '물',   tone: 'purple', icon: 'assets/weapons/chilseong.webp?v=93',   max: 2, excl: ['장료', '서황', '조운', '여몽', '하후돈', '장합'], desc: '내 주무기가 좌우·상단 화면 경계에서 반사 (장팔사모 도탄과 연동)' },
+  { id: 'uicheon',     name: '의천검',     tag: '신속 연타', attr: '불',   tone: 'gold',   icon: 'assets/weapons/uicheon.webp?v=93',     max: 4, excl: [],               desc: '공격 속도 대폭 상승 (중첩 시 레이저처럼 연속 사출)' },
+  { id: 'cheongryong', name: '청룡언월도', tag: '충격 파동', attr: '낙뢰', tone: 'green',  icon: 'assets/weapons/cheongryong.webp?v=93', max: 3, excl: ['관우', '위연', '감녕'],         desc: '적 명중 시 주변 범위 폭발 파동 추가 (관우·위연·감녕 제외)' },
+  { id: 'dokangae',    name: '독안개',     tag: '독 장판',   attr: '독성', tone: 'purple', icon: 'assets/weapons/dokangae.webp?v=93',    max: 2, excl: [],               desc: '공격 명중 지점에 3.5초간 독안개 장판 — 범위 내 적에게 0.5초마다 공격력 10% 독 피해(총 70%)' }
 ];
 const VARIANT_MAP = Object.fromEntries(VARIANTS.map((v) => [v.id, v]));
 const SUPPORTS = [
-  { id: 'saddle', name: '명마 안장', owner: '일반', icon: 'assets/weapons/saddle.webp?v=90', attr: '물리', desc: '이동 속도가 빨라진다' },
-  { id: 'herb', name: '화타의 약초', owner: '화타의 것', icon: 'assets/weapons/herb.webp?v=90', attr: '자연', desc: '최대 체력 증가와 회복' },
-  { id: 'book', name: '손자병법', owner: '손무의 것', icon: 'assets/weapons/book2.webp?v=90', attr: '지략', desc: '경험치 획득 증가' },
-  { id: 'paljin', name: '팔진도', owner: '진법', icon: 'assets/weapons/paljin.webp?v=90', attr: '진법', desc: '피격을 15% 확률로 흘린다' },
-  { id: 'gourd', name: '표주박', owner: '술법사의 것', icon: 'assets/weapons/gourd.webp?v=90', attr: '자석', desc: '경험치 자석 범위 증가' }
+  { id: 'saddle', name: '명마 안장', owner: '일반', icon: 'assets/weapons/saddle.webp?v=93', attr: '물리', desc: '이동 속도가 빨라진다' },
+  { id: 'herb', name: '화타의 약초', owner: '화타의 것', icon: 'assets/weapons/herb.webp?v=93', attr: '자연', desc: '최대 체력 증가와 회복' },
+  { id: 'book', name: '손자병법', owner: '손무의 것', icon: 'assets/weapons/book2.webp?v=93', attr: '지략', desc: '경험치 획득 증가' },
+  { id: 'paljin', name: '팔진도', owner: '진법', icon: 'assets/weapons/paljin.webp?v=93', attr: '진법', desc: '피격을 15% 확률로 흘린다' },
+  { id: 'gourd', name: '표주박', owner: '술법사의 것', icon: 'assets/weapons/gourd.webp?v=93', attr: '자석', desc: '경험치 자석 범위 증가' }
 ];
 const SUPPORT_MAP = Object.fromEntries(SUPPORTS.map((s) => [s.id, s]));
 /* 장수 고유 기본 공격(D39). D51 변형 8종은 이 기본 공격 자체에 누적 중첩된다. */
@@ -158,9 +158,9 @@ const GENERALS = [
 ];
 /* [v75] 속성 유물 3종(보류 유물) — assets/weapons/relic_{taiping,hwagong,baeguseon}.webp */
 const RELICS = [
-  { id: 'taiping', name: '태평요술서', attr: '낙뢰', img: 'relicTaiping', icon: 'assets/weapons/relic_taiping.webp?v=90', max: 3, desc: '태평요술서 — 낙뢰 속성 부여 · 낙뢰 피해 강화' },
-  { id: 'hwagong', name: '화공서', attr: '불', img: 'relicHwagong', icon: 'assets/weapons/relic_hwagong.webp?v=90', max: 3, desc: '화공서 — 불 속성 부여 · 불 피해 강화' },
-  { id: 'baeguseon', name: '백우선', attr: '바람', img: 'relicBaeguseon', icon: 'assets/weapons/relic_baeguseon.webp?v=90', max: 3, desc: '백우선 — 바람 속성 부여 · 바람 피해 강화' }
+  { id: 'taiping', name: '태평요술서', attr: '낙뢰', img: 'relicTaiping', icon: 'assets/weapons/relic_taiping.webp?v=93', max: 3, desc: '태평요술서 — 낙뢰 속성 부여 · 낙뢰 피해 강화' },
+  { id: 'hwagong', name: '화공서', attr: '불', img: 'relicHwagong', icon: 'assets/weapons/relic_hwagong.webp?v=93', max: 3, desc: '화공서 — 불 속성 부여 · 불 피해 강화' },
+  { id: 'baeguseon', name: '백우선', attr: '바람', img: 'relicBaeguseon', icon: 'assets/weapons/relic_baeguseon.webp?v=93', max: 3, desc: '백우선 — 바람 속성 부여 · 바람 피해 강화' }
 ];
 const RELIC_MAP = Object.fromEntries(RELICS.map((r) => [r.id, r]));
 /* [v75] 부장 3인 — 오소리 님 지시로 조운·황충 대신 관평·장포·전위로 교체(2026-12-19 2e8780f 데이터 확정).
@@ -293,12 +293,14 @@ const EARLY_COUNT_SCALE = [0.65, 0.70, 0.68];
 const EARLY_INTERVAL_SCALE = [1.21, 1.16, 1.16];
 // [v88] 성장 곡선: 시작 스킬 1개 + 레벨업 가속 — 보석 exp 1→2, 요구량 초반~중반 20~30% 하향 (Lv.2 10→8, Lv.3 30→20)
 const EXP_NEED = [8, 20, 38, 60, 84, 108, 128, 146, 162, 176, 190, 202, 214, 226, 238, 250];
-// 웨이브별 난이도 곡선(W3~W15): 스폰 수 · 스폰 간격(초) · 일반몹 기본 HP
-// [v88] 1-1 원본(W1~W3): 20/20/44마리 · 0.38/0.55/0.38초 → applyStage에서 축소 배율 적용해 13/14/30마리 · 0.46/0.64/0.44초
-const WAVE_COUNT_FB = [22, 21, 23, 22, 16, 18, 17, 17, 16, 18, 18, 17, 19, 19, 18];   // [v90 안 C] 25초 예산 · 16~23마리
-const WAVE_INTERVAL_FB = [0.46, 0.64, 0.44, 0.36, 0.35, 0.33, 0.31, 0.29, 0.27, 0.26, 0.25, 0.24, 0.23, 0.22, 0.21];   // [v90] W1~W3 v88 최종 간격 고정
-// [v88] 초반 HP 소폭 상향(W1 880→920 · W2 920→940 · W3 980→1000) — 기본 공격력 220→200 하향에 맞춰 초반 긴장감 유지
-const ENEMY_HP_FB = [917, 1388, 1516, 2021, 2510, 2713, 3376, 3912, 4031, 4317, 4840, 4975, 5301, 7328, 7516];   // [v90 안 C]
+// 웨이브별 난이도 곡선(W1~W15): 스폰 수 · 스폰 간격(초) · 일반몹 기본 HP
+// [v93] 1-1 난이도 곡선 — W1~W3 1방 파워 판타지, W4부터 체력·컷 단계 상승 (《탕탕에이스》 벤치마크 §1)
+const WAVE_COUNT_FB    = [16, 18, 20, 24, 18, 28, 30, 32, 34, 22, 34, 35, 36, 36, 24];
+const WAVE_INTERVAL_FB = [0.30, 0.32, 0.30, 0.30, 0.34, 0.28, 0.27, 0.26, 0.25, 0.30, 0.24, 0.23, 0.22, 0.21, 0.28];
+const ENEMY_HP_FB      = [220, 440, 470, 1000, 1300, 1600, 1850, 2200, 2450, 2550, 2800, 3100, 3450, 4100, 4300];
+// [v93] 웨이브별 편성(졸병/궁수/돌진병/방패 정예) — 합은 WAVE_COUNT_FB와 같다
+const WAVE_COMP_FB = [[16,0,0,0],[15,3,0,0],[16,4,0,0],[15,4,5,0],[10,4,2,2],[16,5,6,1],[15,5,7,3],
+                      [15,6,8,3],[16,6,8,4],[11,4,4,3],[15,7,9,3],[15,7,9,4],[15,8,8,5],[14,8,9,5],[10,5,5,4]];
 applyStage(ACTIVE_STAGE);
 const ENTER_Y = 38;         // [v88] 124 → 38 (요청 68→38 수준) — 적 상단(e.y-e.r)이 화면 상단에 진입하자마자 피격·자동 타겟팅
 const SPAWN_Y = -20;        // [v52] 적 스폰은 화면 밖 바로 위(y=-20) 기준 — 화면에 보이자마자 진입선(ENTER_Y=38)으로 들어온다
@@ -425,9 +427,9 @@ const SPRITE_SRC = {
   adjDianweiW2:   './assets/adjutants/dianwei/walk2.webp',
   adjDianweiAtk:  './assets/adjutants/dianwei/attack.webp',
   /* [v75] 속성 유물 3종(태평요술서·화공서·백우선) — 보류 유물 아이콘 */
-  relicTaiping:  './assets/weapons/relic_taiping.webp?v=90',
-  relicHwagong:  './assets/weapons/relic_hwagong.webp?v=90',
-  relicBaeguseon:'./assets/weapons/relic_baeguseon.webp?v=90',
+  relicTaiping:  './assets/weapons/relic_taiping.webp?v=93',
+  relicHwagong:  './assets/weapons/relic_hwagong.webp?v=93',
+  relicBaeguseon:'./assets/weapons/relic_baeguseon.webp?v=93',
   bgFar:        './assets/parallax/bg_far.webp',
   bgMid:        './assets/parallax/bg_mid.webp',
   bgNear:       './assets/parallax/bg_near.webp',
@@ -1157,14 +1159,14 @@ const CODEX_BOSSES_PART2 = [
 ];
 const CODEX_MOBS = [
   { name: '황건 졸병', img: 'enemy', kind: 'grunt', section: '황건' },
-  { name: '황건 창병', img: 'enemySpear', kind: 'spear', section: '황건' },
+  { name: '황건 돌진병', img: 'enemySpear', kind: 'spear', section: '황건' },
   { name: '황건 궁수', img: 'enemyArcher', kind: 'archer', section: '황건' },
   { name: '방패 정예', img: 'enemyElite', kind: 'shield', section: '황건' }
 ];
 /* [v73] 동탁전 일반몹·정예 4종 (04-enemies-bosses.md 동탁군 병사 외형 교체) */
 const CODEX_MOBS_DONGZHUO = [
   { name: '동탁군 졸병', img: 'dzGrunt', kind: 'grunt', section: '동탁군' },
-  { name: '동탁군 창병', img: 'dzSpear', kind: 'spear', section: '동탁군' },
+  { name: '동탁군 돌진병', img: 'dzSpear', kind: 'spear', section: '동탁군' },
   { name: '동탁군 궁수', img: 'dzArcher', kind: 'archer', section: '동탁군' },
   { name: '동탁군 방패 정예', img: 'dzElite', kind: 'shield', section: '동탁군' }
 ];
@@ -1642,7 +1644,7 @@ function newGame() {
     t: 0, wave: 0, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0, hitTaken: 0, bossKills: [],
     hitstop: 0, shake: 0, firstLvAt: null, bossAI: null, burnZones: [], poisonZones: [], relics: {}, forceAttr: null,
     variants: {}, supports: [], enemies: [], bullets: [], ebullets: [], ebursts: [], gems: [], trails: [], volleys: [], shocks: [],
-    floats: [], particles: [], rings: [], vfx: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0, spawnIdx: 0, rowSpeed: 0, rowPlan: null, atkCd: 0,
+    floats: [], particles: [], rings: [], vfx: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0, spawnIdx: 0, rowSpeed: 0, rowPlan: null, atkCd: 0, waveT: 0, spawnQueue: [],
     player: { x: W / 2, y: H * .62, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .62, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0, atkPose: 0, walkT: 0, recoil: 0 }
   };
   /* [v75] 장비 스탯(장착 4부위 합산)을 전투 시작 체력·공격력에 반영한다 */
@@ -1692,6 +1694,8 @@ function showMission() {
 
 function startWave(n) {
   S.wave = n; S.spawnT = 0; S.enemies = S.enemies.filter((e) => e.boss); S.ebullets = []; S.ebursts = []; S.spawnIdx = 0; S.rowSpeed = 0; S.rowPlan = null; S.poisonZones = [];
+  /* [v93] 웨이브 시작 시 편대 편성 큐를 1회 생성한다(틱마다 확률 추첨 폐기) */
+  S.waveT = 0; S.spawnQueue = buildWaveQueue(n); S.spawnLeft = S.spawnQueue.length;
   const boss = BOSSES[n];
   if (boss) {
     // [v59] 보스는 화면 상단 고정 구역(y 140~240px)에서만 이동·공격 — 플레이어를 추격하지 않는다
@@ -1707,12 +1711,12 @@ function startWave(n) {
     };
     S.enemies.push(S.boss);
     markCodexSeen(bname);   /* [v82] 우두머리 조우 → 도감 해금 */
-    S.spawnLeft = WAVE_COUNT[n - 1];
     /* [v75] 우두머리 AI 모듈 연결 — 3페이즈·7패턴·예고·탄 상한 120발 (보스 11인 + 2부·3부 7인) */
     S.bossAI = null;
     if (BossAI && BossAI.create) {
       const ai = BossAI.create(bname, {
         screenW: W, screenH: H, playerRadius: S.player.r,
+        arena: { left: bossLaneInset(), right: W - bossLaneInset(), top: 70, bottom: H - 70 },   // [v93] 돌진 레일 벽
         getBulletCount: function () { return S && S.ebullets ? S.ebullets.length : 0; },
         getSummonAlive: function () { return S && S.enemies ? S.enemies.filter((x) => x.summoned).length : 0; }
       });
@@ -1729,7 +1733,6 @@ function startWave(n) {
     S.boss = null;
     S.bossAI = null;
     S.burnZones = [];
-    S.spawnLeft = WAVE_COUNT[n - 1];
   }
   if ([4, 8, 12].includes(n)) S.box = { x: rnd(enemyLaneInset(), W - enemyLaneInset()), y: rnd(170, H * .6), r: 20 };   // [v87] 상자도 레인 안쪽
   else if (n >= 6 && n <= 14 && Math.random() < .14) S.box = { x: rnd(enemyLaneInset(), W - enemyLaneInset()), y: rnd(170, H * .6), r: 20 };
@@ -1780,7 +1783,8 @@ function spawnMinion(unit, x, y, lifeSec) {
   S.enemies.push({
     x: enemyClampX(x), lane: 2, y: Math.max(ENTER_Y + 24, y + 26), r: 14, hp, maxhp: hp,   // [v87] 테두리 안쪽 클램프
     speed: rnd(42, 60), vy: 0, kind: 'grunt', hitT: 0, hitFlash: 0, vx: 0, weak: ATTRS[Math.floor(Math.random() * ATTRS.length)],
-    t: 0, seed: rnd(0, 9), push: 0, wind: 0, windMax: 0, pattern: null, aimA: Math.PI / 2, walkT: rnd(0, 2), fireKick: 0, dash: 0, cd: 999,
+    t: 0, seed: rnd(0, 9), push: 0, wind: 0, windMax: 0, pattern: null, aimA: Math.PI / 2, walkT: rnd(0, 2), fireKick: 0, dash: 0, cd: 0,
+    state: 'march', stT: 0, stateDur: 0, stopY: H + 80, lockX: null, lockY: null, dirX: 0, dirY: 1, railLen: 0, traveled: 0,
     summoned: true, life: (typeof lifeSec === 'number' && lifeSec > 0) ? lifeSec : 12
   });
 }
@@ -1819,7 +1823,33 @@ function onBossEvent(ev) {
       if (S.burnZones) S.burnZones = S.burnZones.filter((z) => !(Math.abs(z.x - ev.x) < 2 && Math.abs(z.y - ev.y) < 2));
       break;
     case 'playerHit':
-      if (ev.source === 'dash' || ev.source === 'groundZone') hurt(ev.damage);
+      /* [v93] 접촉 피해 중복 차단 — 보스 돌진·장판 피해는 hurtCd 안에서 1회만 들어간다 */
+      if (ev.source === 'dash' || ev.source === 'groundZone') {
+        if (S.hurtCd <= 0) { hurt(ev.damage); S.hurtCd = 0.55; }
+      }
+      break;
+    case 'chargeStart':
+      if (boss) boss.fireKick = Math.max(boss.fireKick || 0, 0.6);
+      sfx('shoot', 140);
+      break;
+    case 'dashStart':
+      triggerJuice(0, 3, 20);
+      sfx('shoot', 120);
+      break;
+    case 'dashEnd':
+      if (boss) {
+        S.rings.push({ x: boss.x, y: boss.y, r0: 14, r1: ev.wall === false ? 40 : 58, t: 0, life: 0.28 });
+        if (ev.wall !== false) { S.shake = Math.max(S.shake || 0, 7); sfx('hit', 120); }
+      }
+      break;
+    case 'dashAborted':
+      if (boss) {
+        S.rings.push({ x: ev.fromX != null ? ev.fromX : boss.x, y: ev.fromY != null ? ev.fromY : boss.y, r0: 12, r1: 44, t: 0, life: 0.24 });
+        S.rings.push({ x: ev.x, y: ev.y, r0: 12, r1: 44, t: 0, life: 0.24 });
+      }
+      break;
+    case 'dashAbortEnd':
+      if (boss) S.rings.push({ x: ev.x, y: ev.y, r0: 10, r1: 34, t: 0, life: 0.22 });
       break;
     case 'summon':
       (ev.spawns || []).forEach((sp) => spawnMinion(sp.unit || sp.fallbackUnit, sp.x, sp.y, sp.lifetimeSec));
@@ -1849,52 +1879,330 @@ function laneX(lane) {
   const pad = enemyLaneInset();      // [v87] 테두리 안쪽 전투 레인에 5레인 균등 배치
   return pad + (W - pad * 2) * (LANE_COUNT <= 1 ? 0 : lane / (LANE_COUNT - 1));
 }
-/* [v59] 적 종류별 차별화 —
-   · hwanggeon_grunt(졸병)   : 탄막 없음 · 낮은 HP · 빠른 직진 돌격
-   · hwanggeon_spear(창병)   : 높은 HP 탱킹 · 느린 직진 · 탄막 없음
-   · hwanggeon_elite(방패 정예): 높은 HP 탱킹 · 느린 직진 · 짧은 전방 1발(고정 수직)
-   · hwanggeon_archer(궁수)  : 낮은 HP · 멈춰 서서 고정 수직/대각선 화살
-   [v59] 진형 스폰: 행마다 5개 레인 중 3~4개만 사용해 최소 1~2개의 빈 통로를 남긴다 */
-function spawnEnemy() {
-  const w = S.wave;
-  if (S.enemies.length > 60) return;
-  const idx = S.spawnIdx++;
-  const roll = Math.random();
-  let kind;
-  if (w <= 4) kind = roll < 0.16 ? 'archer' : 'grunt';
-  else if (roll < 0.20) kind = 'archer';
-  else if (roll < 0.38) kind = 'spear';
-  else if (roll < 0.54) kind = 'shield';
-  else kind = 'grunt';
-  if (w <= 2 && idx === 2) kind = 'archer';   // W1~W2 첫 줄 가운데 칸은 궁병 보장
-  const baseHp = ENEMY_HP[Math.max(0, Math.min(ENEMY_HP.length - 1, w - 1))];
-  const hpMul = kind === 'shield' ? 1.8 : kind === 'spear' ? 1.6 : kind === 'archer' ? 0.7 : 0.85;
-  const hp = Math.round(baseHp * hpMul);
-  // 행별 빈 레인 계획: 5레인 중 3~4개만 열어 1~2개의 빈 통로를 확보
-  if (!S.rowPlan || S.rowPlan.k >= S.rowPlan.lanes.length) {
-    const openN = Math.random() < 0.5 ? 3 : 4;
-    const all = [0, 1, 2, 3, 4];
-    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = all[i]; all[i] = all[j]; all[j] = t; }
-    S.rowPlan = { lanes: all.slice(0, openN), k: 0 };
-    S.rowSpeed = rnd(56, 80) + w * 3.0;
+/* [v93] 적 역할 4종 상태머신 — 《탕탕에이스》 벤치마크 §2
+   · grunt  (졸병)       : 횡렬·V자·포위 떼몰이, 직진 하강(중반 가속 +55%)
+   · archer (궁수)       : 정지선 → settle 0.15s → aim 0.60s(빨간 점선 잠금) → fire 0.10s → cool 0.90s
+                           W2~8 단발 · W9~ 3줄 부채(잠금 ±46px) · W6~ 불화살 · W12~ 속도 360
+   · spear  (황건 돌진병): 정지선 → rail 0.55s(직선 레일 예고) → wind 0.12s → dash 560px/s → pause 0.80s
+   · shield (방패 정예)  : 정지선 버팀(guard) + 0.40s wind → ↓ 직선 투척, 주기 3.4~4.2s
+   화면 아래로 빠진 적은 재진입하지 않고 소멸한다(처치·보석 없음). */
+const ENEMY_ROLE_MUL = {
+  grunt:  { hp: 0.85, spd: 1.30, r: 14, stop: null },
+  archer: { hp: 0.70, spd: 0.95, r: 14, stop: [0.30, 40, 190, 0.42] },   // H*0.30 + rnd(0,40) → clamp 190 ~ H*0.42
+  spear:  { hp: 1.15, spd: 0.95, r: 15, stop: [0.36, 40, 220, 0.46] },   // [v93] 창병 → 황건 돌진병 (hpMul 1.6→1.15, spdMul 0.72→0.95)
+  shield: { hp: 1.00, spd: 0.62, r: 16, stop: [0.26, 20, 170, 0.34] }    // [v93] hpMul 1.80→1.00 · 전면 경감 0.50
+};
+const ARCHER_SETTLE = 0.15, ARCHER_AIM = 0.60, ARCHER_FIRE = 0.10, ARCHER_COOL = 0.90, ARCHER_MAX_AIM = 2;
+const SPEAR_RAIL_WIND = 0.55, SPEAR_WIND_SEC = 0.12, SPEAR_DASH_SPD = 560, SPEAR_PAUSE = 0.80, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 280, SPEAR_COOL = 2.2;
+const SHIELD_WIND_SEC = 0.40;
+function enemyStopY(kind) {
+  const s = ENEMY_ROLE_MUL[kind] && ENEMY_ROLE_MUL[kind].stop;
+  if (!s) return H + 80;
+  return Math.max(s[2], Math.min(H * s[3], H * s[0] + rnd(0, s[1])));
+}
+function countEnemyState(states) {
+  let n = 0;
+  for (const e of S.enemies) if (!e.boss && states.indexOf(e.state) >= 0) n++;
+  return n;
+}
+function distPointToSegment(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const l2 = dx * dx + dy * dy;
+  let t = l2 === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / l2;
+  t = Math.max(0, Math.min(1, t));
+  const cx = x1 + dx * t, cy = y1 + dy * t;
+  return Math.sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+}
+/* 웨이브 편성 수량 — 1-1은 WAVE_COMP_FB, 데이터 모듈 스테이지는 waves_data.js composition */
+function waveComposition(w) {
+  const i = Math.max(0, Math.min(14, w - 1));
+  if (WAVE_DATA && WAVE_DATA[i] && WAVE_DATA[i].composition) {
+    const c = WAVE_DATA[i].composition;
+    return { grunt: c.grunt || 0, archer: c.archer || 0, spear: c.spear || 0, shield: c.shield || 0 };
   }
-  const lane = S.rowPlan.lanes[S.rowPlan.k++];
-  const spdMul = kind === 'grunt' ? 1.3 : kind === 'spear' ? 0.72 : kind === 'shield' ? 0.66 : 0.95;
-  const speed = Math.max(24, (S.rowSpeed || (rnd(56, 80) + w * 3.0)) * spdMul);
-  const y = SPAWN_Y;
-  S.enemies.push({
-    x: laneX(lane), lane, y, r: kind === 'shield' ? 16 : kind === 'spear' ? 15 : 14,
-    hp, maxhp: hp, speed, vy: speed, kind, hitT: 0, hitFlash: 0, vx: 0,
+  const c = WAVE_COMP_FB[i] || WAVE_COMP_FB[WAVE_COMP_FB.length - 1];
+  return { grunt: c[0], archer: c[1], spear: c[2], shield: c[3] };
+}
+/* [v93] 편대 편성 큐 — 웨이브 시작 때 1회 생성. 항목 { t(초), kind, lane, driftFrom?, driftTo? } 시각순 정렬
+   편대: 횡렬(line) · V자(vee) · 포위(pincer, 좌우 바깥 레인→안쪽 수렴) · 사격 엄호(archers: 정지선 조준 중 졸병 통과) */
+function buildWaveQueue(w) {
+  const comp = waveComposition(w);
+  const iv = waveSpawnInterval(w);
+  const rem = { grunt: comp.grunt, archer: comp.archer, spear: comp.spear, shield: comp.shield };
+  const q = [];
+  let t = 0.2;
+  const gap = Math.max(0.06, Math.min(0.18, iv * 0.5));
+  const add = (kind, lane, at, extra) => {
+    if (rem[kind] <= 0) return false;
+    rem[kind]--;
+    const item = Object.assign({ t: Math.max(0, at), kind, lane }, extra || {});
+    q.push(item);
+    return true;
+  };
+  const line = (lanes) => {           // 횡렬 — 같은 시각 0.05초 간격
+    for (let i = 0; i < lanes.length; i++) add('grunt', lanes[i], t + i * 0.05);
+    t += gap + (lanes.length - 1) * 0.05 + gap;
+  };
+  const vee = () => {                 // V자 — 중앙 리더 → 좌우 쌍 0.30초 → 바깥 쌍 0.60초
+    add('grunt', 2, t); add('grunt', 1, t + 0.30); add('grunt', 3, t + 0.30); add('grunt', 0, t + 0.60); add('grunt', 4, t + 0.60);
+    t += gap + 0.60 + gap;
+  };
+  const pincer = (n) => {             // 포위 — 좌우 바깥 레인(0·4)에서 출발해 안쪽(1·3)으로 수렴, 5명째는 중앙
+    const base = [[0, 1], [4, 3], [0, 1], [4, 3], [2, 2]];
+    for (let k = 0; k < n; k++) {
+      const pair = base[k % base.length];
+      add('grunt', pair[0], t + k * 0.12, pair[0] !== pair[1] ? { driftFrom: laneX(pair[0]), driftTo: laneX(pair[1]) } : null);
+    }
+    t += gap + Math.max(0, n - 1) * 0.12 + gap;
+  };
+  const archers = (lanes) => {
+    for (let i = 0; i < lanes.length; i++) add('archer', lanes[i], t + i * 0.18);
+    t += gap + Math.max(0, lanes.length - 1) * 0.18 + gap;
+  };
+  const spears = (lanes) => {
+    for (let i = 0; i < lanes.length; i++) add('spear', lanes[i], t + i * 0.30);
+    t += gap + Math.max(0, lanes.length - 1) * 0.30 + gap;
+  };
+  const shields = (lanes) => {
+    for (let i = 0; i < lanes.length; i++) add('shield', lanes[i], t + i * 0.25);
+    t += gap + Math.max(0, lanes.length - 1) * 0.25 + gap;
+  };
+  const single = (kind, lane) => { add(kind, lane, t); t += gap; };
+  switch (w) {
+    case 1: line([1, 2, 3, 4]); line([0, 1, 3]); vee(); line([1, 2]); single('grunt', 0); single('grunt', 4); break;
+    case 2: line([1, 2, 3, 4]); vee(); archers([1, 3]); line([0, 1, 2, 3]); archers([2]); single('grunt', 0); single('grunt', 4); break;
+    case 3: line([0, 1, 2, 3, 4]); pincer(4); vee(); archers([1, 3]); line([2, 3]); archers([0, 4]); break;
+    case 4: line([1, 2, 3, 4]); spears([1, 3]); vee(); archers([1, 3]); spears([0, 4]); line([0, 1, 2]); archers([2, 4]); spears([2]); line([0, 1, 3]); break;
+    case 5: line([1, 2, 3, 4]); vee(); archers([1, 3]); spears([2]); shields([1]); archers([0, 4]); shields([3]); spears([1]); single('grunt', 0); break;
+    case 6: line([0, 1, 2, 3, 4]); spears([1, 3]); vee(); archers([0, 2, 4]); shields([2]); spears([0, 4]); pincer(4); archers([1, 3]); spears([2, 3]); line([1, 2]); break;
+    case 7: vee(); spears([0, 4]); archers([1, 3]); shields([1, 3]); line([0, 1, 2, 3]); spears([1, 2, 3]); pincer(4); archers([0, 2, 4]); shields([2]); spears([0, 4]); line([1, 2]); break;
+    case 8: line([1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); vee(); shields([0, 4]); pincer(4); archers([0, 4]); spears([1, 2, 3]); shields([2]); archers([1, 3]); spears([0, 2, 4]); line([2, 3]); break;
+    case 9: line([0, 1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); vee(); shields([1, 3]); pincer(4); archers([0, 4]); spears([1, 2, 3]); shields([2]); archers([1, 4]); spears([0, 2, 4]); shields([0]); line([1, 3]); break;
+    case 10: line([1, 2, 3, 4]); spears([0, 4]); archers([1, 3]); vee(); shields([1, 3]); pincer(2); spears([1, 2]); archers([0, 4]); shields([2]); break;
+    case 11: line([0, 1, 2, 3, 4]); spears([0, 4]); archers([0, 2, 4]); vee(); shields([1, 3]); spears([1, 2, 3]); pincer(5); archers([1, 3]); shields([2]); spears([0, 4]); archers([0, 4]); spears([1, 3]); break;
+    case 12: line([0, 1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); pincer(4); shields([1, 3]); vee(); single('grunt', 2); archers([0, 2, 4]); spears([1, 2, 3]); shields([0, 4]); archers([1, 3]); spears([0, 4]); spears([2, 3]); break;
+    case 13: line([0, 1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); pincer(5); shields([1, 3]); archers([0, 4]); vee(); spears([1, 2, 3]); shields([0, 4]); archers([2]); spears([0, 4]); shields([2]); archers([1, 3]); spears([2]); break;
+    case 14: line([1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); pincer(5); shields([1, 3]); vee(); archers([0, 2, 4]); spears([1, 2, 3]); shields([0, 4]); archers([1, 3]); spears([0, 4]); spears([2, 3]); shields([2]); break;
+    case 15: line([1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); vee(); shields([1, 3]); archers([0, 4]); spears([1, 2]); shields([0, 4]); single('grunt', 2); archers([2]); spears([3]); break;
+    default: break;
+  }
+  // 표에 남은 잔여 수량(데이터 모듈 스테이지·부록 누락분)은 개별 출현으로 채운다 — 합은 항상 웨이브 편성과 일치
+  const order = ['grunt', 'archer', 'spear', 'shield'];
+  const lanes = [2, 1, 3, 0, 4];
+  let li = 0;
+  for (const k of order) while (rem[k] > 0) { add(k, lanes[li++ % lanes.length], t); t += gap; }
+  q.sort((a, b) => a.t - b.t);
+  return q;
+}
+function mobNameOf(kind) {
+  const dongzhuo = /^2-/.test(ACTIVE_STAGE || '');
+  if (dongzhuo) return { grunt: '동탁군 졸병', spear: '동탁군 돌진병', archer: '동탁군 궁수', shield: '동탁군 방패 정예' }[kind];
+  return { grunt: '황건 졸병', spear: '황건 돌진병', archer: '황건 궁수', shield: '방패 정예' }[kind];   // [v93] spear 표기명 '황건 돌진병'
+}
+function spawnFromQueue(item) {
+  if (!item || !S) return null;
+  const w = S.wave;
+  if (S.enemies.length > 60) return null;
+  const kind = item.kind;
+  const role = ENEMY_ROLE_MUL[kind] || ENEMY_ROLE_MUL.grunt;
+  const baseHp = ENEMY_HP[Math.max(0, Math.min(ENEMY_HP.length - 1, w - 1))];
+  const hp = Math.round(baseHp * role.hp);
+  const rowSpeed = rnd(56, 80) + w * 3.0;
+  const speed = Math.max(24, rowSpeed * role.spd);
+  const lane = item.lane;
+  const e = {
+    x: laneX(lane), lane, y: SPAWN_Y, r: role.r,
+    hp, maxhp: hp, speed, vy: speed, kind, role: kind, hitT: 0, hitFlash: 0, vx: 0,
     weak: ATTRS[Math.floor(Math.random() * ATTRS.length)], t: 0, seed: rnd(0, 9), push: 0,
     wind: 0, windMax: 0, pattern: null, aimA: Math.PI / 2,
     walkT: rnd(0, 2), fireKick: 0, dash: 0,
-    cd: kind === 'archer' ? rnd(1.4, 2.0) : kind === 'shield' ? rnd(2.6, 3.6) : 999
-  });
+    state: 'march', stT: 0, stateDur: 0, stopY: enemyStopY(kind),
+    lockX: null, lockY: null, dirX: 0, dirY: 1, railLen: 0, traveled: 0, dashHit: false,
+    cd: kind === 'archer' ? rnd(0.4, 0.8) : kind === 'shield' ? 1.2 : kind === 'spear' ? rnd(0.6, 1.2) : 0
+  };
+  if (item.driftFrom !== undefined) { e.driftFrom = item.driftFrom; e.driftTo = item.driftTo; }
+  S.enemies.push(e);
   /* [v82] 일반 몬스터 조우 → 도감 해금 (구간에 따라 황건 / 동탁군 이름) */
-  const mobNames = /^2-/.test(ACTIVE_STAGE || '')
-    ? { grunt: '동탁군 졸병', spear: '동탁군 창병', archer: '동탁군 궁수', shield: '동탁군 방패 정예' }
-    : { grunt: '황건 졸병', spear: '황건 창병', archer: '황건 궁수', shield: '방패 정예' };
-  markCodexSeen(mobNames[kind]);
+  markCodexSeen(mobNameOf(kind));
+  return e;
+}
+/* 궁수 조준 잠금점 목록 — W9~ 3줄 부채(잠금 x ±46) */
+function archerAimTargets(e) {
+  if (S.wave >= 9) return [{ x: e.lockX - 46, y: e.lockY }, { x: e.lockX, y: e.lockY }, { x: e.lockX + 46, y: e.lockY }];
+  return [{ x: e.lockX, y: e.lockY }];
+}
+function fireArcher(e) {
+  const sp = S.wave >= 12 ? 360 : 320;
+  const kind = S.wave >= 6 ? 'firearrow' : 'arrow';
+  const bx = e.x, by = e.y + e.r * 0.6;
+  for (const tg of archerAimTargets(e)) {
+    let dx = tg.x - bx, dy = tg.y - by;
+    if (dy < 1) dy = 1;
+    const a = Math.atan2(dy, dx);
+    S.ebullets.push({ x: bx, y: by, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 9, dmg: DMG_ARROW, kind, t: 0, trail: [] });
+  }
+}
+function throwShieldWeapon(e) {
+  S.ebullets.push({
+    x: e.x, y: e.y + e.r * 0.6, vx: 0, vy: 250, r: 11, dmg: DMG_ELITE,
+    kind: S.wave >= 10 ? 'dagger' : 'axe', t: 0, trail: []
+  });
+}
+/* [v93] 일반 몹 역할 상태머신 — 매 프레임 1회 호출 */
+function updateEnemyRole(e, edt) {
+  e.stT += edt;
+  const p = S.player;
+  const toState = (st, dur) => { e.state = st; e.stT = 0; e.stateDur = dur || 0; };
+  const marchDown = () => {
+    let bonus = 0;
+    if (e.kind === 'grunt' || e.kind === 'spear') {
+      const inZone = e.y > H * 0.20 && e.y < H * 0.74;
+      e.dash = (e.dash || 0) + ((inZone ? 1 : 0) - (e.dash || 0)) * Math.min(1, edt * 4.2);
+      bonus = (e.dash || 0) * (e.kind === 'grunt' ? 0.55 : 0.42);
+    } else e.dash = 0;
+    e.vx = 0; e.vy = e.speed * (1 + bonus);
+    e.y += e.vy * edt;
+    e.walkT = (e.walkT || 0) + (Math.abs(e.vy) / (e.r * 2.2)) * edt;
+  };
+  const applyDrift = () => {   // 포위 편대 — 하강하며 안쪽 레인으로 수렴
+    if (e.driftFrom === undefined) return;
+    const k = Math.max(0, Math.min(1, (e.y - (SPAWN_Y + 20)) / (H * 0.34)));
+    e.x = e.driftFrom + (e.driftTo - e.driftFrom) * k;
+  };
+  switch (e.state) {
+    case 'march': {
+      if (e.kind === 'archer') {
+        marchDown();
+        if (e.driftFrom !== undefined) applyDrift();
+        if (e.y >= e.stopY && canEnemyFire(e)) {
+          e.vy = 0; e.y = Math.min(e.y, e.stopY);
+          toState('settle', ARCHER_SETTLE);
+        }
+        return;
+      }
+      if (e.kind === 'spear') {
+        if (e.cd > 0) e.cd -= edt;
+        if (e.y >= e.stopY && e.y < H * 0.58 && e.cd <= 0) {
+          // 동시 레일 1명 제한 — 다른 돌진병이 예고·기력·돌진 중이면 정지선에서 대기
+          if (countEnemyState(['rail', 'wind', 'dash']) > 0) { e.vy = 0; e.walkT = (e.walkT || 0) + edt * 2.4; return; }
+          e.lockX = p.x; e.lockY = p.y;
+          let dx = e.lockX - e.x, dy = e.lockY - e.y;
+          const dl = Math.hypot(dx, dy) || 1;
+          e.dirX = dx / dl; e.dirY = dy / dl;
+          e.railLen = Math.max(180, Math.min(260, dl + 40));
+          e.traveled = 0; e.dashHit = false; e.vy = 0; e.vx = 0;
+          toState('rail', SPEAR_RAIL_WIND);
+          return;
+        }
+        marchDown();
+        if (e.driftFrom !== undefined) applyDrift();
+        return;
+      }
+      if (e.kind === 'shield') {
+        if (e.y >= e.stopY && p.y >= e.y - 10) {
+          e.vy = 0; e.vx = 0;
+          toState('guard', 0);
+          if (!e.guardArrived) { e.guardArrived = true; e.cd = 1.2; }   // 도착 후 첫 투척까지 1.2초
+          return;
+        }
+        if (e.y >= e.stopY) e.stopY = Math.max(e.stopY, e.y);   // 플레이어가 위로 올라갔으면 버팀 해제하고 천천히 통과
+        marchDown();
+        if (e.driftFrom !== undefined) applyDrift();
+        return;
+      }
+      marchDown();
+      if (e.driftFrom !== undefined) applyDrift();
+      return;
+    }
+    case 'settle': {     // 궁수: 정지선 0.15초 정지 후 조준(동시 조준 2명 제한)
+      e.vy = 0;
+      if (e.stT >= ARCHER_SETTLE) {
+        if (canEnemyFire(e) && countEnemyState(['aim']) < ARCHER_MAX_AIM) {
+          e.lockX = Math.max(enemyLaneInset() + 10, Math.min(W - enemyLaneInset() - 10, p.x));
+          e.lockY = p.y;
+          const bx = e.x, by = e.y + e.r * 0.6;
+          let dx = e.lockX - bx, dy = e.lockY - by;
+          if (dy < 1) dy = 1;
+          e.aimA = Math.atan2(dy, dx);
+          toState('aim', ARCHER_AIM);
+        } else if (!canEnemyFire(e)) toState('march', 0);
+        else e.stT = ARCHER_SETTLE - 0.05;
+      }
+      return;
+    }
+    case 'aim': {        // 조준 0.60초 — 잠금 위치(lockX·lockY) 고정, 피격돼도 취소 없음
+      e.vy = 0;
+      if (e.stT >= ARCHER_AIM) toState('fire', ARCHER_FIRE);
+      return;
+    }
+    case 'fire': {       // 발사 0.10초
+      e.vy = 0;
+      if (e.stT >= ARCHER_FIRE) {
+        fireArcher(e); e.fireKick = 1;
+        toState('cool', ARCHER_COOL);
+      }
+      return;
+    }
+    case 'cool': {       // 0.90초 정지 → 정지선을 24px 내려 다시 march
+      e.vy = 0;
+      if (e.stT >= ARCHER_COOL) {
+        e.stopY = Math.min(H * 0.42, e.stopY + 24);
+        toState('march', 0);
+      }
+      return;
+    }
+    case 'rail': {       // 돌진병: 0.55초 직선 레일 예고
+      e.vy = 0; e.vx = 0;
+      if (e.stT >= SPEAR_RAIL_WIND) toState('wind', SPEAR_WIND_SEC);
+      return;
+    }
+    case 'wind': {       // 기 모으기 — 돌진병 0.12초 / 방패 정예 0.40초
+      e.vy = 0; e.vx = 0;
+      if (e.kind === 'shield') {
+        if (e.stT >= SHIELD_WIND_SEC) { throwShieldWeapon(e); e.fireKick = 1; toState('guard', 0); e.cd = rnd(3.4, 4.2); }
+        return;
+      }
+      if (e.stT >= SPEAR_WIND_SEC) { e.traveled = 0; e.dashHit = false; toState('dash', 0); }
+      return;
+    }
+    case 'dash': {       // 돌진 560px/s — 레일 길이 또는 벽(좌우 레인·아래 H−70)에서 정지
+      const step = Math.min(SPEAR_DASH_SPD * edt, Math.max(0, e.railLen - e.traveled));
+      const ox = e.x, oy = e.y;
+      const nx = ox + e.dirX * step, ny = oy + e.dirY * step;
+      const m = enemyLaneInset();
+      const cx = Math.max(m, Math.min(W - m, nx)), cy = Math.max(ENTER_Y + 4, Math.min(H - 70, ny));
+      const hitWall = (cx !== nx || cy !== ny);
+      e.vx = e.dirX * SPEAR_DASH_SPD; e.vy = e.dirY * SPEAR_DASH_SPD;
+      e.x = cx; e.y = cy;
+      const moved = Math.hypot(cx - ox, cy - oy);
+      e.traveled += moved;
+      e.walkT = (e.walkT || 0) + edt * 9;
+      if (!e.dashHit && distPointToSegment(p.x, p.y, ox, oy, cx, cy) <= 22 + p.r) {
+        if (S.hurtCd <= 0) { e.dashHit = true; hurt(SPEAR_DASH_DMG); S.hurtCd = 0.45; }
+      }
+      if (hitWall || e.traveled >= e.railLen - 1e-6) { e.vx = 0; e.vy = 0; toState('pause', SPEAR_PAUSE); }
+      return;
+    }
+    case 'pause': {      // 후딜 0.80초 정지 → 다시 하강(다음 레일까지 쿨 2.2초)
+      e.vy = 0; e.vx = 0;
+      if (e.stT >= SPEAR_PAUSE) {
+        e.stopY = Math.min(H * 0.58, e.y + 90);
+        e.cd = SPEAR_COOL;
+        toState('march', 0);
+      }
+      return;
+    }
+    case 'guard': {      // 방패 정예: 정지선 버팀 + 주기 3.4~4.2초 투척
+      e.vy = 0;
+      if (p.y < e.y - 10) { toState('march', 0); return; }
+      e.cd -= edt;
+      if (e.cd <= 0) toState('wind', SHIELD_WIND_SEC);
+      return;
+    }
+    default:
+      toState('march', 0);
+      return;
+  }
 }
 
 function clampPlayer() {
@@ -2302,35 +2610,14 @@ function relicMul(attr) {
   if (S && S.relics) for (const r of RELICS) if (r.attr === attr && S.relics[r.id]) m *= 1 + 0.15 * Math.min(r.max, S.relics[r.id]);
   return m;
 }
-function supplyEntry(def, kind) {
-  const relic = kind === 'relic';
-  const cur = relic ? (S.relics[def.id] || 0) : (S.variants[def.id] || 0);
-  return { kind, def, label: def.name, icon: def.icon, img: true, tone: relic ? 'purple' : def.tone, weight: cur > 0 ? (relic ? 3 : 4) : 1, owned: cur > 0 && cur < def.max };
-}
-function supplyPool() {
-  const hero = GENERALS[heroIdx].name;
-  const owned = [], fresh = [];
-  for (const v of VARIANTS) {
-    if (v.excl.includes(hero)) continue;
-    const cur = S.variants[v.id] || 0;
-    if (cur > 0 && cur < v.max) owned.push(supplyEntry(v, 'variant'));
-    else if (cur === 0 && variantCount() < VARIANT_MAX_SLOTS) fresh.push(supplyEntry(v, 'variant'));
-  }
-  /* [v90] 속성 유물 3종(태평요술서·화공서·백우선)도 보급 풀에 포함 */
-  for (const r of RELICS) {
-    const cur = S.relics[r.id] || 0;
-    if (cur > 0 && cur < r.max) owned.push(supplyEntry(r, 'relic'));
-    else if (cur === 0) fresh.push(supplyEntry(r, 'relic'));
-  }
-  const pool = owned.concat(fresh);
-  if (!pool.length) {   /* 모든 스킬이 만렙이거나 슬롯이 꽉 찼을 때도 금화 같은 잡보상 없이 보유 스킬만 보여 준다 */
-    for (const v of VARIANTS) if (!v.excl.includes(hero) && (S.variants[v.id] || 0) > 0) pool.push(supplyEntry(v, 'variant'));
-  }
-  if (!pool.length) {
-    for (const v of VARIANTS) if (!v.excl.includes(hero)) pool.push(supplyEntry(v, 'variant'));
-  }
-  return pool;
-}
+/* [v93] 보급 칸 표기 — 기능 태그(1~2단어)로 검 4종·창 3종·책 2종을 글자로도 구분한다 */
+const SUPPLY_TAG = {
+  jaung: '쌍검', bangcheon: '연사', samcheom: '삼지', cheonggang: '관통', chilseong: '반사', uicheon: '신속',
+  dokangae: '독안개', jangpal: '도탄', cheongryong: '파동',
+  taiping: '번개책', hwagong: '불꽃책', baeguseon: '깃부채',
+  saddle: '안장', book: '병법', paljin: '팔진도', herb: '약초', gourd: '표주박'
+};
+const SUP_SUP_MAX = 5;
 /* [v91] 12칸 고정 배정 — 장수별 제외 무기는 같은 유물 중복 대체를 폐기하고 비속성 보조 아이템으로 채워 항상 서로 다른 12종
    · 관우·위연·감녕 = 청룡언월도 제외 → 명마 안장 / 장비·마초·조인 = 장팔사모 제외 → 손자병법
    · 칠성보도 제외(장료·서황·조운·여몽·하후돈·장합) → 팔진도 */
@@ -2338,49 +2625,78 @@ const SUP_SUPPORT_ALT = { cheongryong: 'saddle', jangpal: 'book', chilseong: 'pa
 const SUP_SUPPORT_ORDER = ['saddle', 'book', 'paljin', 'herb', 'gourd'];
 function supplySupportItem(id) {
   const s = SUPPORT_MAP[id];
-  return { kind: 'support', def: s, label: s.name, icon: s.icon, attr: s.attr };
+  return { kind: 'support', def: s, label: s.name, icon: s.icon, attr: s.attr, tag: SUPPLY_TAG[id] || '' };
 }
 function supplyCellItem(id, hero) {
   const v0 = VARIANT_MAP[id];
   if (v0 && v0.excl.includes(hero)) return supplySupportItem(SUP_SUPPORT_ALT[id] || 'saddle');
   const v = VARIANT_MAP[id];
-  if (v) return { kind: 'variant', def: v, label: v.name, icon: v.icon, attr: v.attr };
+  if (v) return { kind: 'variant', def: v, label: v.name, icon: v.icon, attr: v.attr, tag: SUPPLY_TAG[id] || '' };
   const r = RELIC_MAP[id];
-  return { kind: 'relic', def: r, label: r.name, icon: r.icon, attr: r.attr };
+  return { kind: 'relic', def: r, label: r.name, icon: r.icon, attr: r.attr, tag: SUPPLY_TAG[id] || '' };
 }
-function buildSupplyCells(pool, max) {
-  const limit = max || 12;
-  const cells = [], used = new Set();
-  const takeDistinct = (arr) => {
-    const a = arr.slice();
-    while (a.length && cells.length < limit) {
-      const it = a.splice(Math.floor(Math.random() * a.length), 1)[0];
-      if (used.has(it.def.id)) continue;
-      used.add(it.def.id); cells.push(it);
-    }
-  };
-  takeDistinct(pool.filter((it) => it.owned));   // 보유 스킬(강화 후보) 먼저
-  takeDistinct(pool.filter((it) => !it.owned));  // 신규 스킬 보충
-  const total = pool.reduce((a, c) => a + (c.weight || 1), 0);
-  let guard = 0;
-  while (cells.length < limit && guard++ < 300) {   // 남는 칸은 가중치 랜덤(보유 4 : 신규 1)
-    let r = Math.random() * total;
-    for (const it of pool) { r -= (it.weight || 1); if (r <= 0) { cells.push(it); break; } }
+/* [v93] 칸 상태 배지 — 신규(초록) / 중첩 n/max(주황) / 만렙(회색) */
+function supplyStatus(it) {
+  const id = it.def.id;
+  if (it.kind === 'variant' || it.kind === 'relic') {
+    const cur = it.kind === 'relic' ? (S.relics[id] || 0) : (S.variants[id] || 0);
+    const mx = it.def.max;
+    if (cur <= 0) return { cls: 'new', text: '신규', cur: 0, max: mx };
+    if (cur >= mx) return { cls: 'own', text: '만렙', cur, max: mx };
+    return { cls: 'up', text: '중첩 ' + cur + '/' + mx, cur, max: mx };
   }
-  while (cells.length < limit) cells.push(pool[cells.length % pool.length]);
-  return cells;
+  const cur = (S.supports || []).find((x) => x.id === id);
+  const st = cur ? (cur.stage || 1) : 0;
+  if (st <= 0) return { cls: 'new', text: '신규', cur: 0, max: SUP_SUP_MAX };
+  if (st >= SUP_SUP_MAX) return { cls: 'own', text: '만렙', cur: st, max: SUP_SUP_MAX };
+  return { cls: 'up', text: '중첩 ' + st + '/' + SUP_SUP_MAX, cur: st, max: SUP_SUP_MAX };
 }
-function pickSupplyReward(pool) {
-  const total = pool.reduce((a, c) => a + (c.weight || 1), 0);
+/* [v93] 3·5칸 추가 보상 — 12칸 중 아직 안 뽑힌 칸에서 가중 선택(보유 강화 4 : 신규 1 : 만렙 0.25) */
+function pickExtraFromGrid(picked, used) {
+  const cand = [];
+  let total = 0;
+  for (let i = 0; i < picked.length; i++) {
+    if (used.has(i)) continue;
+    const st = supplyStatus(picked[i]);
+    const w = st.cls === 'up' ? 4 : st.cls === 'new' ? 1 : 0.25;
+    cand.push({ i, w }); total += w;
+  }
+  if (!cand.length || total <= 0) return -1;
   let r = Math.random() * total;
-  for (const it of pool) { r -= (it.weight || 1); if (r <= 0) return it; }
-  return pool[pool.length - 1];
+  for (const c of cand) { r -= c.w; if (r <= 0) return c.i; }
+  return cand[cand.length - 1].i;
+}
+function supplyStatusLine(r) {
+  if (r.maxed || !r.ok) return '최대 — 다른 아이템으로 대체';
+  if (r.kind === 'support') return r.prev > 0 ? ('강화 ' + r.prev + ' → ' + r.next + ' / ' + r.max) : '신규 획득';
+  return r.prev > 0 ? ('중첩 ' + r.prev + ' → ' + r.next + ' / ' + r.max) : '신규 획득';
+}
+function supAttrChip(attr, cls) {
+  const am = ATTR_META[attr] || { main: '#c3ccd9', dark: '#5a6578', glyph: '' };
+  const glyph = am.glyph || '보조';
+  return `<span class="${cls || 'supChip'}" style="--ac:${am.main};--acd:${am.dark}"><i></i>${glyph}</span>`;
+}
+/* [v93] 결과 패널 — 당첨 아이콘 56px(금테) + 이름 22px + 속성 배지 + 신규/중첩 변화 + 효과 1줄, 3·5칸이면 ②③④⑤ 칩 나열 */
+function renderSupplyResult(got) {
+  const el = $('#rouletteMsg'); if (!el) return;
+  const r = got[0];
+  let h = `<div class="supRes">
+    <div class="supResIcon" style="--ac:${(ATTR_META[r.attr] || { main: '#c3ccd9' }).main}"><img src="${r.icon}" alt="${r.name}"></div>
+    <div class="supResBody">
+      <div class="supResTop"><b class="supResName">${r.name}</b>${supAttrChip(r.attr)}<span class="supResUp${r.maxed || !r.ok ? ' max' : ''}">${supplyStatusLine(r)}</span></div>
+      <div class="supResDesc">${r.desc || ''}</div>
+    </div>
+  </div>`;
+  if (got.length > 1) {
+    const NUMS = ['①', '②', '③', '④', '⑤'];
+    h += '<div class="supResChips">' + got.map((g, k) => `<span class="supResChip"><i>${NUMS[k]}</i>${g.name} · ${supplyStatusLine(g)}</span>`).join('') + '</div>';
+  }
+  el.innerHTML = h;
 }
 function openRoulette() {
   S.state = 'roulette';
   const gridEl = $('#wheelGrid');
   const hero = GENERALS[heroIdx].name;
-  const pool = supplyPool();
   /* [v91] 12칸 모두 서로 다른 아이템 — 제외 장수 대체 칸이 다른 칸과 겹치면 아직 안 쓴 보조 아이템으로 바꾼다 */
   const picked = [], usedIds = new Set();
   for (const cell of SUP_LAYOUT) {
@@ -2392,102 +2708,159 @@ function openRoulette() {
     usedIds.add(it.def.id);
     picked.push(it);
   }
+  const weakAttr = currentWeak();
   let html = '';
   for (let i = 0; i < SUP_LAYOUT.length; i++) {
     const { r, c } = SUP_LAYOUT[i];
     const it = picked[i];
     const am = ATTR_META[it.attr] || { cls: 'neutral', main: '#c3ccd9', dark: '#5a6578', glyph: '' };
-    html += `<div class="wcell attr-${am.cls}" data-cell data-ring="${i}" style="grid-row:${r};grid-column:${c};--ac:${am.main};--acd:${am.dark}" aria-label="${it.label}"><img class="wcellImg" src="${it.icon}" alt="${it.label}"></div>`;
+    const st = supplyStatus(it);
+    const isWeak = (it.kind === 'variant' || it.kind === 'relic') && it.attr === weakAttr;
+    const glyph = am.glyph || '보조';
+    html += `<div class="wcell attr-${am.cls}${isWeak ? ' weak' : ''}" data-cell data-ring="${i}" style="grid-row:${r};grid-column:${c};--ac:${am.main};--acd:${am.dark}" aria-label="${it.label} · ${it.tag}">
+      <span class="wAttr">${glyph}</span>
+      <span class="wState ${st.cls}">${st.text}</span>
+      <img class="wcellImg" src="${it.icon}" alt="${it.label}">
+      <span class="wTag">${it.tag || ''}</span>
+      <span class="wName">${it.label}</span>
+    </div>`;
   }
   const g = GENERALS[heroIdx];
   html += `<div class="dial supArt">
     <img class="supHero" src="${SPRITE_SRC[g.img]}" alt="${g.name}">
   </div>`;
   gridEl.innerHTML = html;
-  $('#rouletteMsg').textContent = '';
+  /* 속성 범례 — 색+문자 이중 표기(색맹 대응) */
+  const lg = $('#supLegend');
+  if (lg) {
+    const keys = ['물', '불', '독성', '바람', '낙뢰', '물리'];
+    lg.innerHTML = keys.map((k) => supAttrChip(k, 'supChip')).join('') + '<span class="supLegendTxt">속성 배지</span>';
+  }
+  $('#rouletteMsg').innerHTML = '';
   const btn = $('#rouletteBtn');
   btn.disabled = false; btn.textContent = '보급 받기!';
-  btn.onclick = () => spinRoulette(picked, pool, btn);
+  btn.onclick = () => spinRoulette(picked, btn);
   $('#roulette').classList.remove('hidden');
 }
 function closeRoulette() {
   $('#roulette').classList.add('hidden');
   S.state = 'play';
 }
-function spinRoulette(picked, pool, btn) {
-  btn.disabled = true;
+/* [v93] 룰렛 — 칸 이동마다 틱 소리, 멈춘 칸 1.22배 금테+광선, 3·5칸은 12칸 안에서 ②③④⑤ 순번 */
+function spinRoulette(picked, btn) {
+  btn.disabled = true; btn.textContent = '보급 받는 중…';
   const cells = $$('[data-cell]', $('#wheelGrid'));
   const n = cells.length || 12;
   const total = 30 + Math.floor(Math.random() * 14);
-  let step = 0;
+  let step = 0, prev = -1;
+  const msg = $('#rouletteMsg'); if (msg) msg.innerHTML = '';
   const tick = () => {
-    cells.forEach((c) => c.classList.remove('lit'));
-    cells[step % n].classList.add('lit');
+    if (prev >= 0) cells[prev].classList.remove('lit');
+    const cur = step % n;
+    cells[cur].classList.add('lit');
+    prev = cur;
+    if (step > 3) { sfx('tick', 35); if (navigator.vibrate && SAVE.vib && step % 3 === 0) navigator.vibrate(5); }
     step++;
-    if (step >= total) { finishSpin((step - 1) % n, btn); return; }
+    if (step >= total) { finishSpin((step - 1) % n); return; }
     const p = step / total;
     setTimeout(tick, 34 + Math.pow(p, 2.4) * 190);
   };
   setTimeout(tick, 40);
-  function finishSpin(idx, btn) {
+  function finishSpin(idx) {
+    if (prev >= 0) cells[prev].classList.remove('lit');
     const roll = Math.random();
     const count = S.rouletteCount === 0 ? 1 : (roll < .06 ? 5 : roll < .28 ? 3 : 1);
     S.rouletteCount++;
-    const got = [awardItem(picked[idx % picked.length])];
-    for (let i = 1; i < count; i++) got.push(awardItem(pickSupplyReward(pool)));
+    const idxs = [idx % picked.length];
+    const used = new Set(idxs);
+    let guard = 0;
+    while (idxs.length < count && guard++ < 80) {
+      const next = pickExtraFromGrid(picked, used);
+      if (next < 0) break;
+      idxs.push(next); used.add(next);
+    }
+    const got = idxs.map((ci) => awardItem(picked[ci]));
     saveNow();
-    $('#rouletteMsg').textContent = count + '칸 획득! ' + got.join(' · ');
-    cells[idx].classList.add('lit');
+    cells.forEach((c, i) => {
+      c.classList.remove('lit');
+      if (!used.has(i)) c.classList.add('dim');
+    });
+    const NUMS = ['①', '②', '③', '④', '⑤'];
+    idxs.forEach((ci, k) => {
+      const cell = cells[ci]; if (!cell) return;
+      cell.classList.add(k === 0 ? 'win' : 'winSub');
+      const badge = document.createElement('span');
+      badge.className = 'wNum'; badge.textContent = NUMS[k] || String(k + 1);
+      cell.appendChild(badge);
+      if (k === 0) {
+        for (let pi = 0; pi < 8; pi++) {
+          const a = (pi / 8) * Math.PI * 2;
+          const dot = document.createElement('i');
+          dot.className = 'wSpark';
+          dot.style.setProperty('--sx', (Math.cos(a) * 34).toFixed(1) + 'px');
+          dot.style.setProperty('--sy', (Math.sin(a) * 34).toFixed(1) + 'px');
+          cell.appendChild(dot);
+        }
+      }
+    });
+    renderSupplyResult(got);
+    sfx('levelup');   // 당첨 팡파레
+    if (navigator.vibrate && SAVE.vib) navigator.vibrate(count > 1 ? 30 : 15);
     btn.disabled = false; btn.textContent = '확인';
     btn.onclick = () => closeRoulette();
-    if (navigator.vibrate && SAVE.vib) navigator.vibrate(30);
   }
 }
 
-/* [v91] 보급 보상 지급 — 변형 보물(보유 시 중첩 강화)·속성 유물(속성 부여 + 피해 강화, 최대 3중첩)·비속성 보조 아이템(명마 안장·손자병법 등) */
+/* [v93] 보급 보상 지급 — 구조화 결과 반환 { ok, id, name, kind, attr, icon, desc, prev, next, max, maxed }
+   · 변형 보물(보유 시 중첩 강화)·속성 유물(속성 부여 + 피해 강화, 최대 3중첩)·비속성 보조 아이템(최대 5단계) */
 function awardItem(it) {
   const v = it.def;
+  const out = { ok: false, id: v.id, name: v.name || it.label, kind: it.kind, attr: it.attr, icon: it.icon, desc: v.desc || '', prev: 0, next: 0, max: 0, maxed: false };
   if (it.kind === 'support') {
     S.supports = S.supports || [];
     const cur = S.supports.find((s) => s.id === v.id);
     if (cur) {
-      if ((cur.stage || 1) < 5) {
-        cur.stage = (cur.stage || 1) + 1;
+      out.prev = cur.stage || 1; out.max = SUP_SUP_MAX;
+      if ((cur.stage || 1) < SUP_SUP_MAX) {
+        cur.stage = (cur.stage || 1) + 1; out.next = cur.stage; out.ok = true;
         if (v.id === 'herb') { S.player.maxhp += 160; S.player.hp += 160; }
         if (v.id === 'saddle') S.player.speed += 18;
         syncHUD();
-        return v.name + ' 강화 ' + cur.stage;
-      }
-      return v.name + ' 최대';
+      } else out.maxed = true;
+      return out;
     }
     if (S.supports.length < 4) {
       S.supports.push(Object.assign({}, v, { stage: 1 }));
+      out.prev = 0; out.next = 1; out.max = SUP_SUP_MAX; out.ok = true;
       if (v.id === 'herb') { S.player.maxhp += 260; S.player.hp += 260; }
       if (v.id === 'saddle') S.player.speed += 32;
       syncHUD();
-      return v.name;
+      return out;
     }
-    return v.name + ' 최대';
+    out.maxed = true;
+    return out;
   }
   if (it.kind === 'relic') {
     const cur = S.relics[v.id] || 0;
+    out.prev = cur; out.max = v.max;
     if (cur < v.max) {
-      S.relics[v.id] = cur + 1;
+      S.relics[v.id] = cur + 1; out.next = cur + 1; out.ok = true;
       S.forceAttr = v.attr;   // [v90] 속성 부여 — 내 공격 속성을 유물 속성으로 바꾼다
       syncHUD();
-      return v.name + (cur > 0 ? ' 강화 ' + (cur + 1) : '');
-    }
-    return v.name + ' 최대';
+    } else out.maxed = true;
+    return out;
   }
   const cur = S.variants[v.id] || 0;
+  out.prev = cur; out.max = v.max;
   if (cur > 0) {
-    if (cur < v.max) { S.variants[v.id] = cur + 1; renderSlots(); syncHUD(); return v.name + ' 중첩 ' + (cur + 1); }
-    return v.name + ' 최대';
+    if (cur < v.max) { S.variants[v.id] = cur + 1; out.next = cur + 1; out.ok = true; renderSlots(); syncHUD(); }
+    else out.maxed = true;
+    return out;
   }
   if (variantCount() < VARIANT_MAX_SLOTS) {
-    S.variants[v.id] = 1; renderSlots(); syncHUD(); return v.name;
-  }
-  return v.name + ' 최대';
+    S.variants[v.id] = 1; out.prev = 0; out.next = 1; out.ok = true; renderSlots(); syncHUD();
+  } else out.maxed = true;
+  return out;
 }
 
 /* =========================================================
@@ -2560,6 +2933,14 @@ function update(dt) {
       S.state = 'qafreeze';
       return;
     }
+    if (QA_FREEZE === 'charge' && aiSt.dash && aiSt.dash.stage === 'charge') { S.state = 'qafreeze'; return; }
+    if (QA_FREEZE === 'recover' && aiSt.dash && aiSt.dash.stage === 'recover' && aiSt.dash.recoverT < 0.05) { S.state = 'qafreeze'; return; }
+  }
+  /* [v93] QA: ?freeze=aim(궁수 조준선) · ?freeze=rail(돌진병 레일) — 해당 상태가 화면에 차면 정지 */
+  if (QA_FREEZE === 'aim' || QA_FREEZE === 'rail') {
+    for (const e of S.enemies) {
+      if (!e.boss && e.state === QA_FREEZE && e.stT >= (e.stateDur || 0) * 0.78) { S.state = 'qafreeze'; return; }
+    }
   }
   if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 28);
   if (S.hitstop > 0) { S.hitstop = Math.max(0, S.hitstop - dt); return; }
@@ -2582,9 +2963,11 @@ function update(dt) {
   if (p.moveAmt > 0.12) p.walkT = (p.walkT || 0) + dt;   // 이동 중에만 걷기 1↔2 교차
   S.hurtCd = Math.max(0, (S.hurtCd || 0) - dt);
 
-  if (S.spawnLeft > 0) {
-    S.spawnT -= edt;
-    if (S.spawnT <= 0) { spawnEnemy(); S.spawnLeft--; S.spawnT = waveSpawnInterval(S.wave); }
+  /* [v93] 편대 편성 큐 — 웨이브 시작 때 buildWaveQueue()로 만든 항목을 시각순으로 출현 */
+  if (S.spawnQueue && S.spawnQueue.length) {
+    S.waveT = (S.waveT || 0) + edt;
+    while (S.spawnQueue.length && S.spawnQueue[0].t <= S.waveT) spawnFromQueue(S.spawnQueue.shift());
+    S.spawnLeft = S.spawnQueue.length;
   }
   // [D51] 기본 공격 1개 + 변형 8종 누적 중첩 (의천검이 공격 간격을 줄인다)
   S.atkCd = (S.atkCd || 0) - dt;
@@ -2709,9 +3092,10 @@ function update(dt) {
     if (e.boss && S.bossAI) {
       /* [v75] 우두머리 AI 모듈(boss_ai.js) — 3페이즈·7패턴·예고·탄 상한 120발 */
       if (e.wind > 0) e.wind = Math.max(0, e.wind - edt);
-      if (!S.bossAI.isDashing()) {
-        // 보스 상단 고정 구역(y 140~240px)을 2차 사인파로 오간다; 돌진 중에는 모듈이 x·y 를 잡는다
-        const bx0 = e.x, by0 = e.y;
+      const bx0 = e.x, by0 = e.y;
+      const bossBusy = S.bossAI.isDashing();   // [v93] 레일·기 모으기·돌진·후딜·도약 복귀 중에는 사인 궤도를 멈춘다
+      if (!bossBusy) {
+        // 보스 상단 고정 구역(y 140~240px)을 2차 사인파로 오간다
         const cx = W / 2 + Math.sin(e.t * 0.9 + e.seed) * Math.max(24, W / 2 - bossLaneInset() - 16) + Math.sin(e.t * 1.9 + e.seed * 2.1) * 14;
         const cy = 190 + Math.sin(e.t * 0.62 + e.seed * 1.7) * 50;
         e.x += (bossClampX(cx) - e.x) * Math.min(1, edt * 3.2);   // [v87] 테두리 안쪽 보스 레인
@@ -2720,9 +3104,15 @@ function update(dt) {
         e.vx = (e.x - bx0) / Math.max(edt, 0.001);
         e.vy = (e.y - by0) / Math.max(edt, 0.001);
       } else { e.vx = 0; e.vy = 0; }
-      e.walkT = (e.walkT || 0) + (Math.hypot(e.vx, e.vy) / (e.r * 1.5)) * edt;
       S.bossAI.update(edt, e, S.player, onBossEvent);
       e.x = bossClampX(e.x);   // [v87] 보스 돌진(dash)도 테두리 안쪽에서 멈춘다
+      if (bossBusy) {
+        /* [v93] 돌진 상태머신은 보스 위치를 직접 잡는다 — 위 여백 70 / 아래 H−70, 미끄러짐 없도록 이동량으로 걷기 위상을 굴린다 */
+        e.y = Math.max(70, Math.min(H - 70, e.y));
+        e.vx = (e.x - bx0) / Math.max(edt, 0.001);
+        e.vy = (e.y - by0) / Math.max(edt, 0.001);
+      }
+      e.walkT = (e.walkT || 0) + (Math.hypot(e.vx, e.vy) / (e.r * 1.5)) * edt;
       const ph = S.bossAI.getPhase();
       if (ph) { e.phase = ph.phase; e.phaseName = ph.name; }
     } else if (e.wind > 0) {
@@ -2750,20 +3140,11 @@ function update(dt) {
         if (ph) { e.phase = ph.phase; e.phaseName = ph.name; e.phaseSpeedMul = ph.speedMul || 1; e.phaseCdMul = ph.cooldownMul || 1; }
       }
     } else {
-      // 탕탕에이스식 수직 종스크롤: 플레이어 X를 추적하지 않고 고정 레인에서 위→아래로만 하강 (vx = 0, vy > 0)
-      // [v70] 돌격형(졸병·창병): 화면 중반 구간에 들어서면 가속 돌진(e.dash 0→1), 속도·보행 위상이 함께 빨라진다
-      let dashBonus = 0;
-      if (e.kind === 'grunt' || e.kind === 'spear') {
-        const inZone = e.y > H * 0.20 && e.y < H * 0.74;
-        e.dash = (e.dash || 0) + ((inZone ? 1 : 0) - (e.dash || 0)) * Math.min(1, edt * 4.2);
-        dashBonus = (e.dash || 0) * (e.kind === 'grunt' ? 0.55 : 0.42);
-      } else e.dash = 0;
-      e.vx = 0; e.vy = e.speed * (1 + dashBonus);
-      e.y += e.vy * edt;
-      e.walkT = (e.walkT || 0) + (e.vy / (e.r * 2.2)) * edt;   // [v70] 실제 이동 속도에 비례한 walk1↔walk2 프레임 교차
+      /* [v93] 일반 몹 4종 역할 상태머신 (졸병 march · 궁수 settle/aim/fire/cool · 돌진병 rail/wind/dash/pause · 방패 guard/wind) */
+      updateEnemyRole(e, edt);
       if (e.y > H + 40) {
         if (e.summoned) { e.hp = 0; e.expired = true; }   // [v75] 소환수는 화면 아래로 나가면 사라진다
-        else { e.y = SPAWN_Y; e.hitT = 0; e.hitFlash = 0; e.wind = 0; e.pattern = null; e.dash = 0; }   // 화면 아래로 빠지면 같은 레인 위쪽(SPAWN_Y)에서 재진입
+        else { e.hp = 0; e.gone = true; }   // [v93] 화면 아래로 빠지면 재진입 없이 소멸(처치·보석 없음)
       }
     }
     /* [v75] 소환수 수명 — 다하면 소리 없이 사라진다 */
@@ -2771,26 +3152,17 @@ function update(dt) {
       e.life -= edt;
       if (e.life <= 0) { e.hp = 0; e.expired = true; }
     }
-    // [v59] 적 공격 예고 시작 (보스 AI 모듈이 있는 보스는 모듈이 패턴을 잡는다)
-    if (!(e.boss && S.bossAI) && e.wind <= 0) {
-      if (e.boss) {
-        if (targetable(e)) {
-          e.cd -= edt;
-          if (e.cd <= 0) {
-            const pat = bossNextPattern(e);
-            startEnemyWind(e, pat, pat === 'boss_aim' ? 0.9 : 0.6);
-          }
-        }
-      } else if (targetable(e) && canEnemyFire(e)) {
-        e.cd -= edt;
-        if (e.cd <= 0) {
-          if (e.kind === 'archer') startEnemyWind(e, 'arrow', 0.3);
-          else if (e.kind === 'shield') startEnemyWind(e, 'shock', 0.3);
-          else e.cd = 999;   // 졸병·창병은 탄막 없음
-        }
+    // [v59] 적 공격 예고 시작 — 일반 몹은 updateEnemyRole 상태머신이 잡고, 여기서는 보스 AI 모듈이 없는 폴백 보스만 처리한다
+    if (e.boss && !S.bossAI && e.wind <= 0 && targetable(e)) {
+      e.cd -= edt;
+      if (e.cd <= 0) {
+        const pat = bossNextPattern(e);
+        startEnemyWind(e, pat, pat === 'boss_aim' ? 0.9 : 0.6);
       }
     }
-    if (targetable(e) && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r && S.hurtCd <= 0) { hurt(DMG_CONTACT); S.hurtCd = 0.6; }
+    /* [v93] 접촉 피해 — 보스 돌진 상태머신 중이거나 돌진 중인 돌진병은 면제(돌진 판정으로 단일 적용) */
+    const noContact = (e.boss && S.bossAI && S.bossAI.isDashing()) || (e.kind === 'spear' && e.state === 'dash');
+    if (targetable(e) && !noContact && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r && S.hurtCd <= 0) { hurt(DMG_CONTACT); S.hurtCd = 0.6; }
   }
   /* [v75] 불길 장판(burnStart) — 원 안에 서 있으면 0.35초마다 피해 */
   if (S.burnZones && S.burnZones.length) {
@@ -2803,12 +3175,14 @@ function update(dt) {
     S.burnZones = S.burnZones.filter((z) => z.t > 0);
   }
   // 적끼리 밀어내기 — 한 점에 겹쳐 쌓이지 않게 한다
+  /* [v93] 예고·돌진 상태의 돌진병은 밀어내기에서 제외한다 — 레일·조준선 위치가 틀어지지 않게 */
+  const noPush = (x) => !x.boss && x.kind === 'spear' && (x.state === 'rail' || x.state === 'wind' || x.state === 'dash' || x.state === 'pause');
   for (let i = 0; i < S.enemies.length; i++) {
     const a = S.enemies[i];
-    if (a.boss) continue;
+    if (a.boss || noPush(a)) continue;
     for (let j = i + 1; j < S.enemies.length; j++) {
       const b = S.enemies[j];
-      if (b.boss) continue;
+      if (b.boss || noPush(b)) continue;
       const dx = b.x - a.x, dy = b.y - a.y;
       const min = (a.r + b.r) * 1.25;
       const d2 = dx * dx + dy * dy;
@@ -2843,7 +3217,7 @@ function update(dt) {
       let dmg = b.dmg;
       const isWeak = !!(b.attr && b.attr === e.weak);
       if (isWeak) dmg *= 1.6;
-      if (e.kind === 'shield' && b.y > e.y) dmg *= .35;
+      if (e.kind === 'shield' && b.y > e.y) dmg *= .50;   // [v93] 방패 정예 전면 경감 0.35→0.50 (hpMul 1.80→1.00)
       e.hp -= dmg; e.hitT = 1; e.hitFlash = 1;
       // 타격감: 짧은 뒤로 밀림(넉백 y -= 10~14) + 흰 번쩍임 + 타격 파편
       if (!e.boss) {
@@ -2902,6 +3276,7 @@ function update(dt) {
   for (let i = 0; i < S.enemies.length; i++) {
     const e = S.enemies[i];
     if (e.hp > 0) { S.enemies[aliveN++] = e; continue; }
+    if (e.gone) continue;   // [v93] 화면 아래로 빠져 소멸 — 처치 수·보석·이펙트 없음
     if (e.expired) { spawnDeathFx(e.x, e.y, e.r, false, e.kind); continue; }   // [v75] 소환수 수명 만료 — 처치 수·보석 없음
     S.kills++;
     if (e.boss) sfx('boss_kill'); else sfx('kill', 40);
@@ -2969,7 +3344,7 @@ function update(dt) {
   // 레벨업
   if (S.pending > 0 && S.state === 'play') { S.pending--; showLevelUp(); return; }
   // 웨이브 진행
-  if (S.spawnLeft <= 0 && S.enemies.length === 0) {
+  if ((!S.spawnQueue || S.spawnQueue.length === 0) && S.enemies.length === 0) {
     if (S.wave >= 15) endGame(true);
     else startWave(S.wave + 1);
   }
@@ -3672,10 +4047,15 @@ function draw() {
     const art = isBoss ? (BOSS_ART[e.name] || BOSS_ART['정원지']) : (artTable[e.kind] || artTable.grunt);
     const phase = e.walkT || 0;
     const step = Math.sin(phase * Math.PI * 2);
-    const winding = e.wind > 0 && e.pattern;                                   // 발사 전 예고(전조) 중
-    const wk = winding ? Math.max(0, Math.min(1, 1 - e.wind / (e.windMax || 1))) : 0;   // 0(예고 시작)→1(발사 직전)
+    /* [v93] 새 상태머신 예고(궁수 aim · 돌진병 rail/wind · 방패 wind)도 전조 자세로 그린다 */
+    const roleWarn = !isBoss && (e.state === 'aim' || e.state === 'rail' || e.state === 'wind');
+    const winding = (e.wind > 0 && e.pattern) || roleWarn;                     // 발사 전 예고(전조) 중
+    const wk = (e.wind > 0 && e.pattern) ? Math.max(0, Math.min(1, 1 - e.wind / (e.windMax || 1)))
+      : roleWarn ? Math.max(0, Math.min(1, (e.stT || 0) / (e.stateDur || 0.6))) : 0;   // 0(예고 시작)→1(발사 직전)
     const kick = e.fireKick || 0;                                              // 발사 직후 반동 0→1→0
-    const dash = e.dash || 0;                                                  // 돌격 가속도 0→1
+    const dash = (e.kind === 'spear' && e.state === 'dash') ? 1 : (e.dash || 0);   // 돌격 가속도 0→1
+    const bossDash = (isBoss && S.bossAI && S.bossAI.dash) ? S.bossAI.dash : null;
+    const bossStage = bossDash ? bossDash.stage : null;
     let key;
     if (isBoss) key = (winding && wk > 0.3) ? art.attack : ((Math.floor(phase) % 2 === 0) ? art.walk1 : art.walk2);
     else key = winding ? art.idle : ((Math.floor(phase) % 2 === 0) ? art.walk1 : art.walk2);
@@ -3694,6 +4074,39 @@ function draw() {
       oy -= wk * (isBoss ? 7 : 3.2);
       tilt += tremble * (isBoss ? 0.035 : 0.025);
     }
+    /* [v93] 황건 돌진병: wind 0.12초 동안 −dir로 6px 당기고, dash 중에는 몸을 진행 방향으로 기울인다 */
+    if (!isBoss && e.kind === 'spear' && e.state === 'wind') {
+      const wk2 = Math.max(0, Math.min(1, (e.stT || 0) / SPEAR_WIND_SEC));
+      ox -= (e.dirX || 0) * 6 * wk2; oy -= (e.dirY || 0) * 6 * wk2;
+      sx = 1.04; sy = 0.94;
+    }
+    if (!isBoss && e.kind === 'spear' && e.state === 'dash') { tilt += (e.dirX || 0) * 0.12; }
+    if (!isBoss && e.kind === 'spear' && e.state === 'pause') {
+      tilt += Math.sin(S.t * 30 + (e.seed || 0)) * 0.08;   // 후딜 0.80초 휘청
+    }
+    /* [v93] 보스 돌진 상태머신 연출 — charge: −dir로 10px 당김·스쿼시 / dash: 속도선 / recover: 휘청 / return: 포물선 오프셋 */
+    if (bossDash) {
+      if (bossStage === 'charge') {
+        const ck = 1 - Math.min(1, (bossDash.chargeT || 0) / Math.max(0.001, bossDash.chargeSec || 0.3));
+        ox -= bossDash.dir.x * 10 * ck; oy -= bossDash.dir.y * 10 * ck;
+        sx = 1 + 0.08 * ck; sy = 1 - 0.10 * ck;
+      } else if (bossStage === 'dash') {
+        tilt += bossDash.dir.x * 0.10;
+        ctx.save();
+        ctx.globalAlpha = 0.35; ctx.strokeStyle = '#fff6d8'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+        for (const off of [-0.5, 0, 0.5]) {
+          const px0 = e.x - bossDash.dir.x * 40 - bossDash.dir.y * 22 * off;
+          const py0 = e.y - bossDash.dir.y * 40 + bossDash.dir.x * 22 * off;
+          ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px0 - bossDash.dir.x * 26, py0 - bossDash.dir.y * 26); ctx.stroke();
+        }
+        ctx.restore();
+      } else if (bossStage === 'recover') {
+        tilt += Math.sin(S.t * 32 + (e.seed || 0)) * 0.09;
+      } else if (bossStage === 'return') {
+        const rp = 1 - Math.max(0, Math.min(1, (bossDash.returnT || 0) / Math.max(0.001, bossDash.returnSec || 0.45)));
+        oy -= Math.sin(rp * Math.PI) * 24;
+      }
+    }
     if (kick > 0) {
       const k = Math.sin(Math.min(1, kick) * Math.PI);
       const back = isBoss ? 8 : 5;
@@ -3711,8 +4124,17 @@ function draw() {
       ctx.save();
       ctx.globalAlpha = 0.30 * dash; ctx.strokeStyle = '#fff6d8'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
       const sl = 10 + 12 * dash;
-      for (const dx of [-0.66, 0.66]) {
-        ctx.beginPath(); ctx.moveTo(e.x + e.r * dx, e.y - e.r * 1.55 - 4); ctx.lineTo(e.x + e.r * dx, e.y - e.r * 1.55 - 4 - sl); ctx.stroke();
+      if (e.kind === 'spear' && e.state === 'dash') {
+        // 돌진 중: 진행 반대 방향으로 속도선 3줄
+        for (const off of [-0.55, 0, 0.55]) {
+          const bx = e.x - (e.dirX || 0) * e.r * 1.5 - (e.dirY || 0) * 14 * off;
+          const by = e.y - (e.dirY || 0) * e.r * 1.5 + (e.dirX || 0) * 14 * off;
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - (e.dirX || 0) * 26, by - (e.dirY || 0) * 26); ctx.stroke();
+        }
+      } else {
+        for (const dx of [-0.66, 0.66]) {
+          ctx.beginPath(); ctx.moveTo(e.x + e.r * dx, e.y - e.r * 1.55 - 4); ctx.lineTo(e.x + e.r * dx, e.y - e.r * 1.55 - 4 - sl); ctx.stroke();
+        }
       }
       ctx.restore();
     }
@@ -3850,37 +4272,87 @@ function draw() {
    · 일반 적(궁수·정예 방패병·졸병 돌): 예고선 없이 발사 0.3초 전 무기 끝(발사 지점)이 하얗게 반짝(작고 선명한 흰 십자 섬광) → 발사
    · 보스: 조준 공격(W10~) 1줄에만 얇고 반투명한 빨간 예고선. 방사형 다수 줄·충전 링은 생략 */
 function drawTelegraphs() {
-  /* [v75] 우두머리 AI 모듈의 예고 — 조준선·돌진 띠·원형 장판·소환진·머즐 섬광 */
+  /* [v75] 우두머리 AI 모듈의 예고 — 레일·조준선·원형 장판·소환진·머즐 섬광 */
   if (S.bossAI && S.boss) S.bossAI.drawTelegraphs(ctx);
   for (const e of S.enemies) {
-    if (!e.wind || e.wind <= 0 || !e.pattern) continue;
-    const k = Math.max(0, Math.min(1, 1 - e.wind / (e.windMax || 1)));   // 0(예고 시작) → 1(발사 직전)
-    if (e.boss) {
-      if (S.bossAI) continue;   // [v75] 모듈이 예고를 그린다 (기존 고정 예고선·섬광 생략)
-      // [v59] 장만성의 '얇은 예고선 1줄 후 탄막' 패턴에만: 보스 상단 고정 위치에서 전방 하향(↓) 얇은 빨간 점선 1줄
-      if (e.pattern === 'boss_aim') {
-        const blink = 0.85 + 0.15 * Math.sin(S.t * 22);
-        const a = (0.32 + 0.36 * k) * blink;
-        const len = Math.max(W, H) * 1.8;
-        const sx = e.x, sy = e.y + e.r + 8;
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, a);
-        ctx.strokeStyle = '#ff2a1a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-        ctx.setLineDash([10, 8]); ctx.lineDashOffset = -S.t * 90;
-        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + len); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
+    if (!e.boss) {
+      /* [v93] 일반 몹 역할 예고 — 궁수 빨간 점선(0.60s) · 황건 돌진병 레일(0.55s) · 방패 정예 섬광(0.40s) */
+      if (e.kind === 'archer' && e.state === 'aim') drawArcherAimLines(e);
+      else if (e.kind === 'spear' && (e.state === 'rail' || e.state === 'wind')) drawSpearRail(e);
+      else if (e.kind === 'shield' && e.state === 'wind') {
+        const ks = Math.max(0, Math.min(1, (e.stT || 0) / SHIELD_WIND_SEC));
+        drawFireGlint(e.x, e.y + e.r + 13, Math.PI / 2, ks, false);
       }
-      // 보스 발사 지점의 작은 주황빛 섬광(고정 하향) — 몸·얼굴을 가리지 않는 크기
-      const tipD = e.r + 28;
-      drawFireGlint(e.x, e.y + tipD, Math.PI / 2, k, true);
+      if (e.kind === 'spear' && e.state === 'wind') {
+        const kw = Math.max(0, Math.min(1, (e.stT || 0) / SPEAR_WIND_SEC));
+        drawFireGlint(e.x + (e.dirX || 0) * (e.r + 13), e.y + (e.dirY || 0) * (e.r + 13), Math.atan2(e.dirY || 0, e.dirX || 1), kw, false);
+      }
       continue;
     }
-    // 일반 적: 무기 끝(발사 지점)이 하얗게 반짝 — 작고 선명한 흰색 십자/원형 섬광
-    const tipD = e.r + (e.kind === 'shield' ? 13 : 11);
-    const fx = e.x + Math.cos(e.aimA) * tipD, fy = e.y + Math.sin(e.aimA) * tipD;
-    drawFireGlint(fx, fy, e.aimA, k, false);
+    if (!e.wind || e.wind <= 0 || !e.pattern) continue;
+    const k = Math.max(0, Math.min(1, 1 - e.wind / (e.windMax || 1)));   // 0(예고 시작) → 1(발사 직전)
+    if (S.bossAI) continue;   // [v75] 모듈이 예고를 그린다 (기존 고정 예고선·섬광 생략)
+    // [v59] 장만성의 '얇은 예고선 1줄 후 탄막' 패턴에만: 보스 상단 고정 위치에서 전방 하향(↓) 얇은 빨간 점선 1줄
+    if (e.pattern === 'boss_aim') {
+      const blink = 0.85 + 0.15 * Math.sin(S.t * 22);
+      const a = (0.32 + 0.36 * k) * blink;
+      const len = Math.max(W, H) * 1.8;
+      const sx = e.x, sy = e.y + e.r + 8;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, a);
+      ctx.strokeStyle = '#ff2a1a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      ctx.setLineDash([10, 8]); ctx.lineDashOffset = -S.t * 90;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + len); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+    // 보스 발사 지점의 작은 주황빛 섬광(고정 하향) — 몸·얼굴을 가리지 않는 크기
+    const tipD = e.r + 28;
+    drawFireGlint(e.x, e.y + tipD, Math.PI / 2, k, true);
   }
+}
+/* [v93] 궁수 조준선 — 활시위 위치에서 잠금점을 지나 화면 아래까지 얇은 빨간 점선(2px #ff3b2e, dash 6·7, 흐름 −t×90) + 잠금점 반지름 12px 조준 원 */
+function drawArcherAimLines(e) {
+  const k = Math.max(0, Math.min(1, (e.stT || 0) / ARCHER_AIM));
+  const bx = e.x, by = e.y + e.r * 0.6;
+  const targets = archerAimTargets(e);
+  ctx.save();
+  ctx.strokeStyle = '#ff3b2e'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.globalAlpha = 0.35 + 0.45 * k;
+  ctx.setLineDash([6, 7]); ctx.lineDashOffset = -S.t * 90;
+  for (const t of targets) {
+    let dx = t.x - bx, dy = t.y - by;
+    if (dy < 1) dy = 1;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const ext = Math.min(1400, (H + 6 - by) / Math.max(0.2, uy));
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + ux * ext, by + uy * ext); ctx.stroke();
+  }
+  ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  ctx.globalAlpha = Math.min(1, 0.55 + 0.45 * k);
+  ctx.lineWidth = 2;
+  for (const t of targets) { ctx.beginPath(); ctx.arc(t.x, t.y, 12, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.restore();
+}
+/* [v93] 황건 돌진병 레일 예고 — 폭 44px 반투명 빨강 띠 + 2px 점선 중앙선 + 화살촉 + 시작→끝 진행 채움 */
+function drawSpearRail(e) {
+  const k = (e.state === 'wind') ? 1 : Math.max(0, Math.min(1, (e.stT || 0) / SPEAR_RAIL_WIND));
+  const ang = Math.atan2(e.dirY || 0, e.dirX || 1);
+  const len = e.railLen || 200, hw = SPEAR_RAIL_W / 2;
+  ctx.save();
+  ctx.translate(e.x, e.y); ctx.rotate(ang);
+  ctx.fillStyle = 'rgba(255,60,40,' + (0.10 + 0.12 * k).toFixed(2) + ')';
+  ctx.fillRect(0, -hw, len, SPEAR_RAIL_W);
+  ctx.fillStyle = 'rgba(255,120,60,' + (0.12 + 0.18 * k).toFixed(2) + ')';
+  ctx.fillRect(0, -hw, len * k, SPEAR_RAIL_W);
+  ctx.strokeStyle = 'rgba(255,70,50,0.85)'; ctx.lineWidth = 2;
+  ctx.strokeRect(0, -hw, len, SPEAR_RAIL_W);
+  ctx.strokeStyle = '#ff2a1a'; ctx.lineWidth = 2; ctx.setLineDash([8, 7]); ctx.lineDashOffset = -S.t * 90;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, 0); ctx.stroke();
+  ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  ctx.fillStyle = 'rgba(255,90,60,0.95)';
+  ctx.beginPath(); ctx.moveTo(len + 12, 0); ctx.lineTo(len - 2, -9); ctx.lineTo(len - 2, 9); ctx.closePath(); ctx.fill();
+  ctx.restore();
 }
 /* [v57] 발사 직전 섬광(0.3초): 캐시한 흰 발광 스프라이트 + 선명한 흰 십자 섬광(발사 방향으로 긴 축) */
 let _glintCv = null;
@@ -4634,7 +5106,12 @@ window.__ttState = function () {
     variants: Object.assign({}, S.variants), box: S.box ? { x: Math.round(S.box.x), y: Math.round(S.box.y) } : null,
     supports: (S.supports || []).map((s) => s.id + ':' + (s.stage || 1)), poisonZones: (S.poisonZones || []).length, shocks: (S.shocks || []).length, relics: Object.assign({}, S.relics),
     rouletteCount: S.rouletteCount, vib: !!SAVE.vib, enterY: ENTER_Y,
-    bounceBullets: S.bullets.filter((b) => b.bounceMax > 0).length, wallBullets: S.bullets.filter((b) => b.wallMax > 0).length
+    bounceBullets: S.bullets.filter((b) => b.bounceMax > 0).length, wallBullets: S.bullets.filter((b) => b.wallMax > 0).length,
+    /* [v93] 검증용 — 편성 큐·적 역할 상태·보스 돌진 상태머신 단계 */
+    spawnQueue: S.spawnQueue ? S.spawnQueue.length : 0,
+    enemyStates: (function () { const o = {}; for (const e of S.enemies) { if (e.boss) continue; const k = e.kind + ':' + e.state; o[k] = (o[k] || 0) + 1; } return o; })(),
+    bossDash: (S.bossAI && S.bossAI.dash) ? { stage: S.bossAI.dash.stage, iteration: S.bossAI.dash.iteration, times: S.bossAI.dash.times, traveled: Math.round(S.bossAI.dash.traveled || 0), lengthPx: Math.round(S.bossAI.dash.lengthPx || 0), dirX: S.bossAI.dash.dir.x, dirY: S.bossAI.dash.dir.y, lockX: Math.round(S.bossAI.dash.lock.x), lockY: Math.round(S.bossAI.dash.lock.y) } : null,
+    waveT: Math.round((S.waveT || 0) * 100) / 100
   };
 };
 

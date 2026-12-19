@@ -1,5 +1,5 @@
 /* 《삼국질주기》 사운드 모듈 — WebAudio 합성 효과음 8종 + BGM 3곡(assets/audio/*.mp3 루프)
-   효과음: SFX.play('shoot'|'hit'|'kill'|'boss_warn'|'levelup'|'pick'|'gem'|'boss_kill')
+   효과음: SFX.play('shoot'|'hit'|'kill'|'boss_warn'|'levelup'|'pick'|'gem'|'boss_kill'|'tick')
    음소거: SFX.muted = true/false 또는 SFX.toggle() — localStorage에 저장됨
    BGM: BGM.setScene('lobby'|'battle'|'boss') · BGM.setEnabled(bool) · 첫 터치/클릭에서 자동재생 잠금 해제
    [v73] boss 트랙(bgm_boss.mp3)은 보스 등장 시점에 지연 로드해 첫 로딩 부담을 줄인다. */
@@ -95,6 +95,7 @@
       });
     },
     pick: function (t) { tone(t, 740, 980, 0.06, 'square', 0.1); },
+    tick: function (t) { tone(t, 1320, 1040, 0.035, 'square', 0.045); },   // [v93] 보급 룰렛 칸 이동 틱
     gem: function (t) { // 맑은 딩, 피치 랜덤으로 연속 획득이 단조롭지 않게
       var f = 1180 * (1 + Math.random() * 0.35);
       tone(t, f, f * 1.25, 0.12, 'sine', 0.1);

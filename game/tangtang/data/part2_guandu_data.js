@@ -272,7 +272,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       volley: 'streams: [{ angleDeg, count, interval(초), speed, projectile?(줄기별 덮어쓰기) }]',
       aimLine: 'lines: [{ lockX(\'player\'|\'fixed\'), offsetPx, count, interval, speed }] — lockX=player 이면 예고 시작 순간의 플레이어 x를 기준으로 고정된다.',
       groundZone: 'zones: [{ dxFromPlayer(플레이어 기준 좌우 오프셋, 칸), radius, delay(초) }] · damage',
-      dash: 'dash: { lengthPx, speed, holdSec, returnSpeed, contactDamage } · times(기본 1, 연속 돌진 횟수) · betweenSec(연속 돌진 사이 간격)',
+      dash: '[v93] dash: { railWidthPx: 64, maxLengthPx: 760, wallStop: true, chargeSec: 0.30, speed: 960, recoverSec: 1.00, returnSec: 0.45, contactDamage: 320 } · times(기본 1, 연속 돌진 횟수) · betweenSec(연속 돌진 사이 간격 0.25) — 레일 0.80s → 기 모으기 → 고속 돌진(벽에서 정지) → 후딜 1.00s → 도약 복귀 0.45s',
       summon: 'summon: { unit, fallbackUnit, count, maxAlive, spawnOffsetsPx, lifetimeSec } — 소환은 우두머리 좌우에서만, 화면에 최대 4명.'
     }
   };
@@ -300,7 +300,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     standardGaps: {
       fanSpacingDegMin: 20,
       pixelGapMin: 56,
-      dashBandWidthPx: 60,
+      dashBandWidthPx: 64,
       groundZoneGapNote: '원형 장판 두 개는 중심 간격 160~180칸, 반지름 42~44칸로 잡아 가운데 76~92칸 통로를 남긴다.'
     }
   };
@@ -350,33 +350,9 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
         },
         dashCharge: {
           name: '성문 돌진', type: 'dash',
-          dash: { lengthPx: 150, speed: 410, holdSec: 0.3, returnSpeed: 160, contactDamage: 350 },
-          telegraph: 0.85, telegraphKind: 'chargeBand', cooldown: 2.4,
-          gap: '폭 60칸 돌진 띠가 0.85초 먼저 뜬다. 띠 밖으로 반걸음만 옆으로 나가면 피한다. 돌진이 끝나고 되돌아올 때 0.3초 이상 틈이 있다.'
-        }
-      },
-      phases: [
-        { phase: 1, name: '도적의 견제', hpFromPct: 100, hpToPct: 50, speedMul: 1.0, cooldownMul: 1.0, gapAfterPattern: 0.9, loop: ['fan5', 'sideAxe'] },
-        { phase: 2, name: '태산의 반격', hpFromPct: 50, hpToPct: 25, speedMul: 1.03, cooldownMul: 0.92, gapAfterPattern: 0.8, loop: ['daggerRain', 'sideAxe', 'dashCharge'] },
-        { phase: 3, name: '격노', hpFromPct: 25, hpToPct: 0, speedMul: 1.06, cooldownMul: 0.9, gapAfterPattern: 0.75, loop: ['fan5', 'daggerRain', 'dashCharge'] }
-      ]
-    },
-
-    /* ============ 2-2 W10 진궁 ============ */
-    '진궁': {
-      order: 2, stage: '2-2', wave: 10, team: '여포군', epithet: '하비의 책사',
-      hp: 88000, hpSource: '제안(2-1 서영 76000 기준, 2-2 강 구간 +16%)',
-      weak: '화염', finalBoss: false,
-      identity: '지략가답게 판을 짜서 옥죄는 티어형. 조준선 사격으로 발을 묶고, 양옆 원형 불길 장판으로 빈틈을 지우며, 복병 궁병 두 줄기로 정면을 압박한다.',
-      projectileMix: ['proj_arrow', 'proj_rock'],
-      counterplay: '조준선은 뜨는 순간 옆으로 반걸음. 불길 장판은 양옆 80칸에만 생기니 가운데 76칸 통로로. 복병 궁병은 정가운데 64°가 비어 있다.',
-      patterns: {
-        aimLines: {
-          name: '책사의 조준선', type: 'aimLine', projectile: 'proj_arrow',
-          radius: 9, damage: 280,
-          lines: [{ lockX: 'player', offsetPx: 0, count: 3, interval: 0.18, speed: 255 }],
-          telegraph: 0.55, telegraphKind: 'aimLine', cooldown: 2.0,
-          gap: '조준선이 0.55초 먼저 뜨고, 한 줄로 세 발이 0.18초 간격으로 날아온다. 조준선에서 옆으로 반걸음만 나가면 세 발 모두 빗나간다.'
+          dash: { railWidthPx: 64, maxLengthPx: 760, wallStop: true, chargeSec: 0.30, speed: 960, recoverSec: 1.00, returnSec: 0.45, contactDamage: 340 },
+          telegraph: 0.85, telegraphKind: 'chargeRail', cooldown: 2.4,
+          gap: '폭 64픽셀 직선 레일이 0.85초 먼저 화면 벽까지 그어지고 잠금 원이 표적을 표시한다. 0.3초 기 모으기 뒤 960픽셀/초로 곧장 돌진해 벽에서 멈추며, 레일 밖으로 반걸음(47픽셀)만 옆으로 나가면 피하고, 벽에 박힌 1.00초 후딜이 공격 창이다.'
         },
         fireZones: {
           name: '불길 장판', type: 'groundZone', projectile: 'proj_rock',
@@ -438,10 +414,10 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
         },
         horseDash: {
           name: '적토마 돌진', type: 'dash',
-          dash: { lengthPx: 170, speed: 460, holdSec: 0.25, returnSpeed: 180, contactDamage: 380 },
-          times: 2, betweenSec: 0.35,
-          telegraph: 0.8, telegraphKind: 'chargeBand', cooldown: 2.6,
-          gap: '폭 60칸 띠가 0.8초 먼저 뜨고, 돌진이 끝나면 0.35초 틈을 두고 같은 띠로 한 번 더 달려온다. 띠 밖으로 비켜서면 두 번 모두 빗나간다.'
+          dash: { railWidthPx: 64, maxLengthPx: 760, wallStop: true, chargeSec: 0.26, speed: 1040, recoverSec: 1.00, returnSec: 0.45, contactDamage: 360 },
+          times: 2, betweenSec: 0.25,
+          telegraph: 0.80, telegraphKind: 'chargeRail', cooldown: 2.6,
+          gap: '폭 64픽셀 직선 레일이 0.8초 먼저 화면 벽까지 그어지고 잠금 원이 표적을 표시한다. 0.26초 기 모으기 뒤 1040픽셀/초로 곧장 돌진해 벽에서 멈추며, 벽에 박힌 1.00초 후딜 뒤 0.25초 틈을 두고 두 번째 레일(0.55초)이 다시 그어진다. 레일 밖으로 반걸음(47픽셀)만 옆으로 나가면 두 번 모두 빗나가고, 후딜 1.00초가 공격 창이다.'
         },
         finalFury: {
           name: '천하무쌍', type: 'fan', projectile: 'proj_orb', final: true,
@@ -481,38 +457,9 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
         },
         braveDash: {
           name: '맹장의 돌격', type: 'dash',
-          dash: { lengthPx: 150, speed: 430, holdSec: 0.25, returnSpeed: 170, contactDamage: 350 },
-          telegraph: 0.8, telegraphKind: 'chargeBand', cooldown: 2.3,
-          gap: '폭 60칸 돌진 띠가 0.8초 먼저 뜬다. 띠 밖으로 반걸음만 옆으로 나가면 피한다.'
-        }
-      },
-      phases: [
-        { phase: 1, name: '하북의 맹장', hpFromPct: 100, hpToPct: 50, speedMul: 1.0, cooldownMul: 1.0, gapAfterPattern: 0.85, loop: ['arrowFan', 'aimShot'] },
-        { phase: 2, name: '전열을 무너뜨린다', hpFromPct: 50, hpToPct: 25, speedMul: 1.03, cooldownMul: 0.92, gapAfterPattern: 0.78, loop: ['arrowFan', 'aimShot', 'braveDash'] },
-        { phase: 3, name: '격노', hpFromPct: 25, hpToPct: 0, speedMul: 1.06, cooldownMul: 0.88, gapAfterPattern: 0.72, loop: ['arrowFan', 'braveDash', 'aimShot'] }
-      ]
-    },
-
-    /* ============ 3-1 W10·W15 문추 (3-1 구간 최종·repeatFinal) ============ */
-    '문추': {
-      order: 5, stage: '3-1', wave: 10, team: '원소군', epithet: '하북의 쌍벽',
-      hp: 96000, hpSource: '제안(3-1 강 구간, 진궁 88000 기준 +9%)',
-      finalWaveHp: 175000, finalWaveSpeedMul: 1.08,
-      finalWaveNote: '3-1은 우두머리가 둘뿐이라 15물결에 문추가 결전 형태로 다시 나온다. 체력 175000, 탄속 +8%.',
-      weak: '화염', finalBoss: true,
-      identity: '쌍벽다운 속사형. 좌우 두 줄기 연사와 도끼 부채로 쏟아 붓고, 띠 예고 돌진으로 거리를 좁힌다. 25% 이하에서 미끼를 벗어 던진 듯한 최후 연사를 퍼붓는다.',
-      projectileMix: ['proj_arrow', 'proj_axe'],
-      counterplay: '속사 두 줄기는 정가운데 50° 통로가 비어 있고, 도끼 부채는 21° 간격 틈으로. 돌진은 띠 밖으로. 최후 연사는 정중앙 28° 구멍으로 들어간다.',
-      patterns: {
-        arrowStreams: {
-          name: '쌍벽 속사', type: 'volley', projectile: 'proj_arrow',
-          radius: 9, damage: 280,
-          streams: [
-            { angleDeg: -25, count: 3, interval: 0.14, speed: 270 },
-            { angleDeg: 25, count: 3, interval: 0.14, speed: 270 }
-          ],
-          telegraph: 0.5, telegraphKind: 'muzzleFlash', cooldown: 2.0,
-          gap: '±25° 두 줄기만 쏟아지고 정가운데 50° 통로는 비어 있다. 세 발은 0.14초 간격이라 한 줄만 벗어나면 된다.'
+          dash: { railWidthPx: 64, maxLengthPx: 760, wallStop: true, chargeSec: 0.28, speed: 990, recoverSec: 1.00, returnSec: 0.45, contactDamage: 340 },
+          telegraph: 0.80, telegraphKind: 'chargeRail', cooldown: 2.3,
+          gap: '폭 64픽셀 직선 레일이 0.8초 먼저 화면 벽까지 그어지고 잠금 원이 표적을 표시한다. 0.28초 기 모으기 뒤 990픽셀/초로 곧장 돌진해 벽에서 멈추며, 레일 밖으로 반걸음(47픽셀)만 옆으로 나가면 피하고, 벽에 박힌 1.00초 후딜이 공격 창이다.'
         },
         axeFan: {
           name: '도끼 부채', type: 'fan', projectile: 'proj_axe',
@@ -522,9 +469,9 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
         },
         truckDash: {
           name: '수레길 돌진', type: 'dash',
-          dash: { lengthPx: 150, speed: 420, holdSec: 0.3, returnSpeed: 160, contactDamage: 350 },
-          telegraph: 0.85, telegraphKind: 'chargeBand', cooldown: 2.4,
-          gap: '폭 60칸 돌진 띠가 0.85초 먼저 뜬다. 띠 밖으로 반걸음만 옆으로 나가면 피한다. 되돌아올 때 0.3초 이상 틈이 있다.'
+          dash: { railWidthPx: 64, maxLengthPx: 760, wallStop: true, chargeSec: 0.30, speed: 960, recoverSec: 1.00, returnSec: 0.45, contactDamage: 340 },
+          telegraph: 0.85, telegraphKind: 'chargeRail', cooldown: 2.4,
+          gap: '폭 64픽셀 직선 레일이 0.85초 먼저 화면 벽까지 그어지고 잠금 원이 표적을 표시한다. 0.3초 기 모으기 뒤 960픽셀/초로 곧장 돌진해 벽에서 멈추며, 레일 밖으로 반걸음(47픽셀)만 옆으로 나가면 피하고, 벽에 박힌 1.00초 후딜이 공격 창이다.'
         },
         finalVolley: {
           name: '쌍벽 최후의 연사', type: 'fan', projectile: 'proj_arrow', final: true,
@@ -675,6 +622,12 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
           }
           if (pat.type === 'dash') {
             if ((pat.telegraph || 0) < 0.7) errors.push(name + '.' + pid + ': 돌진 예고가 0.7초 미만이다');
+            /* [v93] 돌진 상태머신 파라미터 검증 — recoverSec ≥ 0.9 · chargeSec 0.2~0.4 · speed 800~1200 · railWidthPx ≥ 56 */
+            var dcheck = pat.dash || {};
+            if (!((dcheck.recoverSec || 0) >= 0.9)) errors.push(name + '.' + pid + ': 돌진 후딜(recoverSec)이 0.9초 미만이다');
+            if (!(dcheck.chargeSec >= 0.2 && dcheck.chargeSec <= 0.4)) errors.push(name + '.' + pid + ': 기 모으기(chargeSec)가 0.2~0.4초 밖이다');
+            if (!(dcheck.speed >= 800 && dcheck.speed <= 1200)) errors.push(name + '.' + pid + ': 돌진 속도(speed)가 800~1200 밖이다');
+            if (!((dcheck.railWidthPx || 0) >= 56)) errors.push(name + '.' + pid + ': 레일 폭(railWidthPx)이 56픽셀 미만이다');
           }
           if (pat.type === 'groundZone') {
             (pat.zones || []).forEach(function (z) {

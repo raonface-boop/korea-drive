@@ -65,10 +65,18 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
   var DEFAULT_PLAYER_RADIUS = 14;
   var DEFAULT_BOSS_Y = 190;
   var DEFAULT_BOSS_R = 30;
-  var DASH_HOLD_DEFAULT = 0.3;
-  var DASH_BETWEEN_DEFAULT = 0.45;
+  var DASH_HOLD_DEFAULT = 0.3;          /* (구) v92 호환 — v93부터 미사용 */
+  var DASH_BETWEEN_DEFAULT = 0.25;      /* [v93] 2연속 돌진 사이 간격 */
   var POST_FIRE_SEC = 0.06;
-  var DASH_BAND_DEFAULT = 60;
+  var DASH_BAND_DEFAULT = 64;           /* [v93] 레일 폭 64px (판정 반폭 32 + 플레이어 15 = 47px → 회피 이동 0.19초) */
+  /* [v93] 돌진 상태머신 — rail(telegraph) → charge 0.30s → dash 960px/s → recover 1.00s → return 0.45s */
+  var DASH_CHARGE_DEFAULT = 0.30;
+  var DASH_RECOVER_DEFAULT = 1.00;
+  var DASH_RETURN_DEFAULT = 0.45;
+  var DASH_RAIL_MAX_DEFAULT = 760;
+  var DASH_RELOCK_RAIL = 0.55;          /* 2연속 돌진의 두 번째 레일 예고 */
+  var DASH_RELOCK_CHARGE = 0.25;        /* 두 번째 돌진 기 모으기 */
+  var DASH_ABORT_RETURN = 0.20;         /* 페이즈 전환 취소 시 원위치 복귀 시간 (순간이동 금지) */
   var DEFAULT_SUMMON_HOLD = 1.0;
   /* gap 문장에 적힌 "소환 직후 n초간 공격하지 않는다"를 보스별로 옮긴 값 */
   var SUMMON_HOLD = { '장만성': 0.8, '장보': 1.0, '동탁': 1.0 };
@@ -210,6 +218,12 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     this.pos = { x: this.screenW / 2, y: DEFAULT_BOSS_Y, r: DEFAULT_BOSS_R };
     this.player = { x: this.screenW / 2, y: this.screenH * 0.62, r: num(this.opts.playerRadius, DEFAULT_PLAYER_RADIUS) };
     this.bossRef = null;
+    /* [v93] 돌진 레일 벽 — game.js가 보스 레인(좌우)·위 70·아래 H−70 을 넘겨준다 */
+    this.arena = (opts.arena && typeof opts.arena === 'object') ? {
+      left: num(opts.arena.left, 48), right: num(opts.arena.right, this.screenW - 48),
+      top: num(opts.arena.top, 70), bottom: num(opts.arena.bottom, this.screenH - 70)
+    } : null;
+    this.returning = null;   /* [v93] 페이즈 전환으로 취소된 돌진의 0.20초 복귀 보간 */
 
     this.stats = {
       patterns: 0, patternsDone: 0, shots: 0, purges: 0, dashes: 0, summons: 0,
@@ -269,8 +283,13 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       summonsAlive: this._aliveSummons(),
       dash: d ? {
         iteration: d.iteration, times: d.times, stage: d.stage,
-        dirX: round3(d.dir.x), dirY: round3(d.dir.y), traveled: round3(d.traveled || 0)
+        dirX: round3(d.dir.x), dirY: round3(d.dir.y), traveled: round3(d.traveled || 0),
+        lengthPx: round1(d.lengthPx || 0), railWidthPx: d.railWidthPx || 0,
+        lockX: round1(d.lock ? d.lock.x : 0), lockY: round1(d.lock ? d.lock.y : 0),
+        chargeT: round3(Math.max(0, d.chargeT || 0)), recoverT: round3(Math.max(0, d.recoverT || 0)),
+        returnT: round3(Math.max(0, d.returnT || 0))
       } : null,
+      returning: !!this.returning,
       dead: this.dead,
       time: round3(this.time),
       stats: copyStats(this.stats)
@@ -368,7 +387,41 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     if (this.state === 'dead') return this.getState();
 
     this._tick(dt, ev);
+    this._advanceReturning(dt, ev);
     return this.getState();
+  };
+
+  /* [v93] 취소된 돌진 복귀 — 0.20초 동안 원위치로 보간(순간이동 금지) */
+  BossAI.prototype._advanceReturning = function (dt, ev) {
+    var r = this.returning;
+    if (!r) return;
+    r.t += dt;
+    var p = clamp(r.t / r.dur, 0, 1);
+    var e2 = 1 - (1 - p) * (1 - p);
+    this._setBossPos(r.fromX + (r.originX - r.fromX) * e2, r.fromY + (r.originY - r.fromY) * e2);
+    if (p >= 1) {
+      this._setBossPos(r.originX, r.originY);
+      this.returning = null;
+      this._emit(ev, { type: 'dashAbortEnd', boss: this.bossName, phase: this.phaseNumber, x: round1(r.originX), y: round1(r.originY) });
+    }
+  };
+
+  /* [v93] 직선 레일 계산 — 보스 위치에서 잠금점 방향으로 화면 벽까지(최대 maxLengthPx) */
+  BossAI.prototype._calcRail = function (px, py, lockX, lockY, dd) {
+    var ar = this.arena || { left: 48, right: this.screenW - 48, top: 70, bottom: this.screenH - 70 };
+    var dx = lockX - px, dy = lockY - py;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 1e-6) { dx = 0; dy = 1; len = 1; }
+    var ux = dx / len, uy = dy / len;
+    var maxLen = Math.max(1, num(dd.maxLengthPx, DASH_RAIL_MAX_DEFAULT));
+    var tMax = Infinity;
+    if (ux > 1e-6) tMax = Math.min(tMax, (ar.right - px) / ux);
+    else if (ux < -1e-6) tMax = Math.min(tMax, (ar.left - px) / ux);
+    if (uy > 1e-6) tMax = Math.min(tMax, (ar.bottom - py) / uy);
+    else if (uy < -1e-6) tMax = Math.min(tMax, (ar.top - py) / uy);
+    if (!(tMax > 0) || !isFinite(tMax)) tMax = maxLen;
+    var wall = tMax <= maxLen + 1e-6;
+    return { dir: { x: ux, y: uy }, lengthPx: Math.max(1, Math.min(tMax, maxLen)), wall: wall };
   };
 
   /* ---------------------------------------------------------
@@ -483,8 +536,9 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       var d = this.dash;
       var moved = Math.abs(this.pos.x - d.origin.x) > 0.01 || Math.abs(this.pos.y - d.origin.y) > 0.01;
       if (moved) {
-        this._setBossPos(d.origin.x, d.origin.y);
-        this._emit(ev, { type: 'dashAborted', boss: this.bossName, phase: this.phaseNumber, patternId: this.patternId, x: round1(this.pos.x), y: round1(this.pos.y) });
+        /* [v93] 순간이동 대신 0.20초 복귀 보간 시작 — 연기 FX는 게임이 dashAborted로 그린다 */
+        this.returning = { fromX: this.pos.x, fromY: this.pos.y, originX: d.origin.x, originY: d.origin.y, t: 0, dur: DASH_ABORT_RETURN };
+        this._emit(ev, { type: 'dashAborted', boss: this.bossName, phase: this.phaseNumber, patternId: this.patternId, x: round1(d.origin.x), y: round1(d.origin.y), fromX: round1(this.pos.x), fromY: round1(this.pos.y) });
       }
     }
     this.dash = null;
@@ -590,21 +644,30 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
         });
       }
     } else if (pat.type === 'dash') {
+      /* [v93] 돌진 패턴 시작 — 표적 잠금(현재 플레이어 좌표) + 화면 벽까지 직선 레일 */
       var dd = pat.dash || {};
+      var lockX = clamp(this.player.x, 8, this.screenW - 8);
+      var lockY = clamp(this.player.y, 8, this.screenH - 8);
+      var rl = this._calcRail(this.pos.x, this.pos.y, lockX, lockY, dd);
       this.dash = {
         origin: { x: this.pos.x, y: this.pos.y },
         fromX: this.pos.x, fromY: this.pos.y,
-        dir: this._dirToPlayer(),
+        lock: { x: lockX, y: lockY },
+        dir: rl.dir,
+        lengthPx: rl.lengthPx,
+        wallStop: dd.wallStop !== false,
         iteration: 1,
         times: Math.max(1, Math.round(num(pat.times, 1))),
         betweenSec: Math.max(0, num(pat.betweenSec, DASH_BETWEEN_DEFAULT)),
-        stage: 'warn', awaitingDash: true, hit: false, traveled: 0, holdT: 0, betweenT: 0,
-        lengthPx: Math.max(1, num(dd.lengthPx, 150)),
-        speed: Math.max(1, num(dd.speed, 420)),
-        holdSec: Math.max(0, num(dd.holdSec, DASH_HOLD_DEFAULT)),
-        returnSpeed: Math.max(1, num(dd.returnSpeed, 160)),
-        contactDamage: num(dd.contactDamage, 340),
-        widthPx: Math.max(1, num(pat.widthPx, num(this.opts.dashBandWidthPx, DASH_BAND_DEFAULT)))
+        stage: 'rail', awaitingDash: true, hit: false, traveled: 0,
+        betweenT: 0, chargeT: 0, recoverT: 0, returnT: 0, returnFrom: null, reachedWall: false,
+        railWidthPx: Math.max(1, num(dd.railWidthPx, num(this.opts.dashBandWidthPx, DASH_BAND_DEFAULT))),
+        chargeSec: Math.max(0, num(dd.chargeSec, DASH_CHARGE_DEFAULT)),
+        speed: Math.max(1, num(dd.speed, 960)),
+        recoverSec: Math.max(0, num(dd.recoverSec, DASH_RECOVER_DEFAULT)),
+        returnSec: Math.max(0.05, num(dd.returnSec, DASH_RETURN_DEFAULT)),
+        contactDamage: num(dd.contactDamage, 320),
+        widthPx: Math.max(1, num(dd.railWidthPx, num(pat.widthPx, num(this.opts.dashBandWidthPx, DASH_BAND_DEFAULT))))
       };
     }
 
@@ -811,21 +874,37 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
   /* ---------------------------------------------------------
      돌진(dash)
      --------------------------------------------------------- */
+  /* [v93] 레일 예고가 끝나면 돌진이 아니라 '기 모으기(charge)'를 먼저 연다 */
   BossAI.prototype._startDashMove = function (ev) {
     var dash = this.dash;
     if (!dash) { this._finishPattern(ev); return; }
-    dash.stage = 'dash';
+    dash.stage = 'charge';
+    dash.chargeT = dash.chargeSec;
     dash.traveled = 0;
     dash.hit = false;
     dash.awaitingDash = false;
+    this._emit(ev, {
+      type: 'chargeStart', boss: this.bossName, phase: this.phaseNumber, patternId: this.patternId,
+      index: dash.iteration, times: dash.times, x: round1(this.pos.x), y: round1(this.pos.y),
+      dirX: round3(dash.dir.x), dirY: round3(dash.dir.y), chargeSec: dash.chargeSec,
+      lengthPx: round1(dash.lengthPx)
+    });
+  };
+  BossAI.prototype._beginDashRun = function (ev) {
+    var dash = this.dash;
+    dash.stage = 'dash';
+    dash.traveled = 0;
+    dash.hit = false;
+    dash.reachedWall = false;
     this.stats.dashes++;
     this._emit(ev, {
       type: 'dashStart', boss: this.bossName, phase: this.phaseNumber, patternId: this.patternId,
       index: dash.iteration, times: dash.times, x: round1(this.pos.x), y: round1(this.pos.y),
       originX: round1(dash.origin.x), originY: round1(dash.origin.y),
       dirX: round3(dash.dir.x), dirY: round3(dash.dir.y),
-      lengthPx: dash.lengthPx, speed: dash.speed, widthPx: dash.widthPx,
-      contactDamage: dash.contactDamage
+      lengthPx: round1(dash.lengthPx), speed: dash.speed, widthPx: dash.railWidthPx,
+      contactDamage: dash.contactDamage,
+      rail: { x: round1(dash.fromX), y: round1(dash.fromY), dirX: round3(dash.dir.x), dirY: round3(dash.dir.y), lengthPx: round1(dash.lengthPx), widthPx: dash.railWidthPx }
     });
   };
 
@@ -843,18 +922,26 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     var dash = this.dash;
     dash.fromX = this.pos.x;
     dash.fromY = this.pos.y;
-    dash.dir = this._dirToPlayer();
+    var dd = (pat && pat.dash) || {};
+    /* 2연속 돌진은 벽에 박힌 자리에서 현재 플레이어 위치를 다시 잠근다 — rail 0.55s · charge 0.25s */
+    var lockX = clamp(this.player.x, 8, this.screenW - 8);
+    var lockY = clamp(this.player.y, 8, this.screenH - 8);
+    var rl = this._calcRail(this.pos.x, this.pos.y, lockX, lockY, dd);
+    dash.lock = { x: lockX, y: lockY };
+    dash.dir = rl.dir;
+    dash.lengthPx = rl.lengthPx;
+    dash.chargeSec = Math.min(dash.chargeSec, DASH_RELOCK_CHARGE);
     dash.awaitingDash = true;
-    dash.stage = 'warn';
+    dash.stage = 'rail';
     this.telegraphExtra = 0;
-    this.telegraphKind = pat.telegraphKind || 'chargeBand';
-    this.telegraphDur = Math.max(0, num(pat.telegraph, 0.7));
+    this.telegraphKind = pat.telegraphKind || 'chargeRail';
+    this.telegraphDur = Math.min(Math.max(0, num(pat.telegraph, 0.8)), DASH_RELOCK_RAIL);
     this.telegraphT = this.telegraphDur;
     this.state = 'telegraph';
     this._emit(ev, {
       type: 'telegraph', boss: this.bossName, patternId: this.patternId, name: pat.name,
       patternType: 'dash', kind: this.telegraphKind, duration: this.telegraphDur,
-      baseDuration: num(pat.telegraph, 0), extra: 0, dashIteration: dash.iteration,
+      baseDuration: this.telegraphDur, extra: 0, dashIteration: dash.iteration,
       x: round1(this.pos.x), y: round1(this.pos.y)
     });
   };
@@ -863,18 +950,32 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
     var dash = this.dash;
     if (!dash) { this._finishPattern(ev); return; }
 
+    /* [v93] 1) 기 모으기 charge 0.30s */
+    if (dash.stage === 'charge') {
+      dash.chargeT -= dt;
+      if (dash.chargeT <= 0) { dash.chargeT = 0; this._beginDashRun(ev); }
+      return;
+    }
+    /* 2) 직선 고속 돌진 dash — 잠금 방향 고정, wallStop(좌우 보스레인·위 70·아래 H−70) 또는 레일 끝에서 정지 */
     if (dash.stage === 'dash') {
+      var phaseMul = num(this.phase && this.phase.speedMul, 1);
       var remain = dash.lengthPx - dash.traveled;
-      var step = Math.min(remain, dash.speed * dt);
+      var step = Math.min(remain, dash.speed * phaseMul * dt);
       var ox = this.pos.x, oy = this.pos.y;
-      var nx = ox + dash.dir.x * step;
-      var ny = oy + dash.dir.y * step;
+      var nx = ox + dash.dir.x * step, ny = oy + dash.dir.y * step;
+      var ar = this.arena || { left: 48, right: this.screenW - 48, top: 70, bottom: this.screenH - 70 };
+      var wall = false;
+      if (dash.wallStop) {
+        var cx = clamp(nx, ar.left, ar.right), cy = clamp(ny, ar.top, ar.bottom);
+        if (cx !== nx || cy !== ny) { wall = true; nx = cx; ny = cy; }
+      }
       this._setBossPos(nx, ny);
-      dash.traveled += step;
+      var moved = Math.sqrt((nx - ox) * (nx - ox) + (ny - oy) * (ny - oy));
+      dash.traveled += moved;
       if (!dash.hit) {
         var pr = num(this.player.r, num(this.opts.playerRadius, DEFAULT_PLAYER_RADIUS));
         var dist = this._distPointToSegment(this.player.x, this.player.y, ox, oy, nx, ny);
-        if (dist <= dash.widthPx / 2 + pr) {
+        if (dist <= dash.railWidthPx / 2 + pr) {
           dash.hit = true;
           this.stats.playerHits++;
           this._emit(ev, {
@@ -883,46 +984,56 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
           });
         }
       }
-      if (dash.traveled >= dash.lengthPx - 1e-9) {
-        dash.stage = 'hold';
-        dash.holdT = dash.holdSec;
-        this._emit(ev, { type: 'dashEnd', boss: this.bossName, phase: this.phaseNumber, patternId: this.patternId, index: dash.iteration, x: round1(this.pos.x), y: round1(this.pos.y) });
+      if (wall || dash.traveled >= dash.lengthPx - 1e-6 || moved < 1e-6) {
+        dash.reachedWall = wall;
+        dash.stage = 'recover';
+        dash.recoverT = dash.recoverSec;
+        this._emit(ev, {
+          type: 'dashEnd', boss: this.bossName, phase: this.phaseNumber, patternId: this.patternId,
+          index: dash.iteration, x: round1(this.pos.x), y: round1(this.pos.y), wall: wall
+        });
       }
       return;
     }
-    if (dash.stage === 'hold') {
-      dash.holdT -= dt;
-      if (dash.holdT > 0) return;
+    /* 3) 무방비 후딜 recover 1.00s — 벽에 박힌 채 휘청 */
+    if (dash.stage === 'recover') {
+      dash.recoverT -= dt;
+      if (dash.recoverT > 0) return;
       if (dash.iteration < dash.times) {
         dash.stage = 'between';
         dash.betweenT = dash.betweenSec;
         return;
       }
       dash.stage = 'return';
+      dash.returnT = dash.returnSec;
+      dash.returnFrom = { x: this.pos.x, y: this.pos.y };
       this._emit(ev, {
         type: 'dashReturnStart', boss: this.bossName, phase: this.phaseNumber, patternId: this.patternId,
         x: round1(this.pos.x), y: round1(this.pos.y),
-        originX: round1(dash.origin.x), originY: round1(dash.origin.y), returnSpeed: dash.returnSpeed
+        originX: round1(dash.origin.x), originY: round1(dash.origin.y), returnSec: dash.returnSec
       });
       return;
     }
+    /* 2연속 돌진 between 0.25s → 두 번째 레일(0.55s)부터 다시 */
     if (dash.stage === 'between') {
       dash.betweenT -= dt;
       if (dash.betweenT > 0) return;
       dash.iteration += 1;
-      this._relockDash(ev);   // 두 번째 돌진도 띠 예고부터 (gap 문장: "매번 띠가 0.75초 먼저 뜨고")
+      this._relockDash(ev);
       return;
     }
+    /* 4) 도약 복귀 return 0.45s — origin으로 보간(포물선 연출은 게임 그림이 그린다) */
     if (dash.stage === 'return') {
-      var tx = dash.origin.x - this.pos.x, ty = dash.origin.y - this.pos.y;
-      var dl = Math.sqrt(tx * tx + ty * ty);
-      var mv = dash.returnSpeed * dt;
-      if (dl <= mv || dl < 1e-6) {
+      dash.returnT -= dt;
+      var p = clamp(1 - dash.returnT / dash.returnSec, 0, 1);
+      var e2 = 1 - (1 - p) * (1 - p);
+      var fx = dash.returnFrom ? dash.returnFrom.x : dash.origin.x;
+      var fy = dash.returnFrom ? dash.returnFrom.y : dash.origin.y;
+      this._setBossPos(fx + (dash.origin.x - fx) * e2, fy + (dash.origin.y - fy) * e2);
+      if (dash.returnT <= 0) {
         this._setBossPos(dash.origin.x, dash.origin.y);
         this._emit(ev, { type: 'dashReturnEnd', boss: this.bossName, phase: this.phaseNumber, patternId: this.patternId, x: round1(this.pos.x), y: round1(this.pos.y) });
         this._finishPattern(ev);
-      } else {
-        this._setBossPos(this.pos.x + (tx / dl) * mv, this.pos.y + (ty / dl) * mv);
       }
       return;
     }
@@ -1033,12 +1144,13 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
         var lines = [];
         for (var li = 0; li < (this.aimLines || []).length; li++) lines.push(round1(this.aimLines[li].x));
         out.push({ kind: 'aimLine', lines: lines, progress: round3(k) });
-      } else if (kind === 'chargeBand' && this.dash) {
+      } else if ((kind === 'chargeRail' || kind === 'chargeBand') && this.dash) {
         var d = this.dash;
         out.push({
-          kind: 'chargeBand', x: round1(d.fromX), y: round1(d.fromY),
+          kind: 'chargeRail', x: round1(d.fromX), y: round1(d.fromY),
           dirX: round3(d.dir.x), dirY: round3(d.dir.y),
-          lengthPx: d.lengthPx, widthPx: d.widthPx, progress: round3(k),
+          lengthPx: round1(d.lengthPx), widthPx: d.railWidthPx, progress: round3(k),
+          phase: 'rail', showLock: true, lockX: round1(d.lock.x), lockY: round1(d.lock.y),
           iteration: d.iteration, times: d.times
         });
       } else if (kind === 'groundCircle') {
@@ -1057,6 +1169,23 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
       }
     }
     if (!hasGroundEntry && warnZones.length) out.push({ kind: 'groundCircle', zones: warnZones, progress: 1 });
+    /* [v93] 돌진 실행 단계 — charge(레일 1.5배 밝게) · recover(머리 위 별 2개) */
+    if (this.dash && this.pat && this.pat.type === 'dash') {
+      var dd = this.dash;
+      if (dd.stage === 'charge') {
+        out.push({
+          kind: 'chargeRail', x: round1(dd.fromX), y: round1(dd.fromY),
+          dirX: round3(dd.dir.x), dirY: round3(dd.dir.y),
+          lengthPx: round1(dd.lengthPx), widthPx: dd.railWidthPx, progress: 1,
+          phase: 'charge', showLock: false, iteration: dd.iteration, times: dd.times
+        });
+      } else if (dd.stage === 'recover') {
+        out.push({
+          kind: 'dashRecover', x: round1(this.pos.x), y: round1(this.pos.y), r: this.pos.r,
+          progress: round3(clamp(1 - dd.recoverT / Math.max(0.001, dd.recoverSec), 0, 1))
+        });
+      }
+    }
     return out;
   };
 
@@ -1105,21 +1234,69 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
         ctx.setLineDash([]);
         ctx.lineDashOffset = 0;
         drawn++;
-      } else if (t.kind === 'chargeBand') {
+      } else if (t.kind === 'chargeRail') {
         ctx.save();
         ctx.translate(t.x, t.y);
         ctx.rotate(Math.atan2(t.dirY, t.dirX));
-        var hw = t.widthPx / 2;
-        ctx.fillStyle = 'rgba(255,60,40,' + (0.14 + 0.12 * k).toFixed(2) + ')';
-        ctx.fillRect(0, -hw, t.lengthPx, t.widthPx);
-        ctx.fillStyle = 'rgba(255,110,60,' + (0.10 + 0.16 * k).toFixed(2) + ')';
-        ctx.fillRect(0, -hw, t.lengthPx * k, t.widthPx);
-        ctx.strokeStyle = 'rgba(255,70,50,0.75)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(0, -hw, t.lengthPx, t.widthPx);
+        var hw = t.widthPx / 2, rlen = t.lengthPx;
+        var isCharge = t.phase === 'charge';
+        var boost = isCharge ? 1.5 : 1;
+        /* 1) 띠 — 바깥 채움 rgba(255,60,40, 0.10+0.14k) */
+        ctx.fillStyle = 'rgba(255,60,40,' + Math.min(1, (0.10 + 0.14 * k) * boost).toFixed(2) + ')';
+        ctx.fillRect(0, -hw, rlen, t.widthPx);
+        /* 2) 진행 채움 — 시작→끝 rgba(255,120,60, 0.10+0.18k) */
+        ctx.fillStyle = 'rgba(255,120,60,' + Math.min(1, (0.10 + 0.18 * k) * boost).toFixed(2) + ')';
+        ctx.fillRect(0, -hw, rlen * k, t.widthPx);
+        if (isCharge) { ctx.fillStyle = 'rgba(255,138,90,0.24)'; ctx.fillRect(0, -hw, rlen, t.widthPx); }
+        /* 3) 테두리 2.5px */
+        ctx.strokeStyle = isCharge ? 'rgba(255,150,100,0.95)' : 'rgba(255,70,50,0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(0, -hw, rlen, t.widthPx);
+        /* 4) 중앙 점선 2px #ff2a1a [10,8] 흐름 −time×110 */
+        ctx.strokeStyle = '#ff2a1a'; ctx.lineWidth = 2; ctx.lineCap = 'butt';
+        ctx.setLineDash([10, 8]); ctx.lineDashOffset = -this.time * 110;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(rlen, 0); ctx.stroke();
+        ctx.setLineDash([]); ctx.lineDashOffset = 0;
+        /* 5) 끝 화살촉 14px */
+        ctx.fillStyle = 'rgba(255,90,60,0.95)';
+        ctx.beginPath(); ctx.moveTo(rlen + 14, 0); ctx.lineTo(rlen - 2, -9); ctx.lineTo(rlen - 2, 9); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        /* 6) 잠금 표시 — 표적 위치 반지름 22px 빨간 원 + 십자선(깜빡임 0.85+0.15sin(time×22)), 레일 0.8초 동안만 */
+        if (t.showLock && t.lockX != null) {
+          var bl = 0.85 + 0.15 * Math.sin(this.time * 22);
+          ctx.save();
+          ctx.globalAlpha = bl;
+          ctx.strokeStyle = '#ff3b2e'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(t.lockX, t.lockY, 22, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(t.lockX - 32, t.lockY); ctx.lineTo(t.lockX - 11, t.lockY);
+          ctx.moveTo(t.lockX + 11, t.lockY); ctx.lineTo(t.lockX + 32, t.lockY);
+          ctx.moveTo(t.lockX, t.lockY - 32); ctx.lineTo(t.lockX, t.lockY - 11);
+          ctx.moveTo(t.lockX, t.lockY + 11); ctx.lineTo(t.lockX, t.lockY + 32);
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawn++;
+      } else if (t.kind === 'dashRecover') {
+        /* 후딜 — 머리 위 노란 별 2개 회전 */
+        ctx.save();
+        var bx = t.x, by = t.y - t.r - 22;
+        for (var si = 0; si < 2; si++) {
+          var an = this.time * 4.6 + si * Math.PI;
+          var sx = bx + Math.cos(an) * 16, sy = by + Math.sin(an) * 5;
+          ctx.fillStyle = '#ffe066'; ctx.strokeStyle = 'rgba(60,30,0,0.9)'; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (var pt = 0; pt < 10; pt++) {
+            var rr = (pt % 2 === 0) ? 6.5 : 2.8;
+            var pa = -Math.PI / 2 + pt * Math.PI / 5;
+            var px = sx + Math.cos(pa) * rr, py = sy + Math.sin(pa) * rr;
+            if (pt === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
         ctx.restore();
         drawn++;
-      } else if (t.kind === 'groundCircle') {
+            } else if (t.kind === 'groundCircle') {
         for (var zi = 0; zi < t.zones.length; zi++) {
           var z = t.zones[zi];
           var zk = clamp(num(z.progress, 0), 0, 1);

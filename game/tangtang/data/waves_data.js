@@ -57,7 +57,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
       zoneFromPct: 20, zoneToPct: 74,
       gruntDashMul: 0.55, spearDashMul: 0.42
     },
-    reenterRule: '일반 적이 화면 아래로 빠지면 같은 길 맨 위(세로 −20)에서 다시 들어온다. 물결은 그 물결의 출현 수를 다 보내고 화면의 적을 모두 잡아야 끝난다.'
+    reenterRule: '[v93] 일반 적이 화면 아래로 빠지면 재진입하지 않고 소멸한다(처치 수·보석 없음). 물결은 그 물결의 편성 큐를 다 보내고 화면의 적을 모두 잡으면 끝난다.'
   };
   /* ---------------------------------------------------------
      2. 적 4종 — 체력·속도 배율은 물결 기본 체력에 곱한다 [코드]
@@ -66,38 +66,44 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
   var ENEMY_KINDS = {
     grunt: {
       id: 'grunt', name: '졸병', screenName: '황건 졸병', dongzhuoName: '동탁군 병사',
-      role: '기본 물량', screenDesc: '느리게 곧장 내려온다. 탄을 쏘지 않는다.',
+      role: '소형 떼몰이', screenDesc: '[v93] 횡렬·V자·포위 편대로 들어온다. 탄을 쏘지 않고, 화면 아래로 빠지면 사라진다.',
       hpMul: 0.85, speedMul: 1.3, radiusPx: 14, ranged: false,
-      dash: '중반 구간에서 가속(최대 +55%)', basis: 'game.js v72 spawnEnemy [코드]'
+      dash: '직진 하강 + 중반 구간(y 20~74%) 가속(최대 +55%). 편대: 횡렬·V자·포위', basis: 'game.js v93 updateEnemyRole [코드]'
     },
     spear: {
-      id: 'spear', name: '창병', screenName: '황건 창병', dongzhuoName: '동탁군 창병',
-      role: '막아서는 탱커', screenDesc: '체력이 높고 느리게 곧장 내려온다. 탄을 쏘지 않는다.',
-      hpMul: 1.6, speedMul: 0.72, radiusPx: 15, ranged: false,
-      dash: '중반 구간에서 가속(최대 +42%)', basis: 'game.js v72 spawnEnemy [코드]'
+      id: 'spear', name: '황건 돌진병', screenName: '황건 돌진병', dongzhuoName: '동탁군 돌진병',
+      role: '직선 레일 돌진병', screenDesc: '[v93] 정지선에서 멈춰 0.55초 직선 레일을 예고하고 560픽셀/초로 돌진한 뒤 0.80초 후딜을 보낸다. 동시 레일 1명.',
+      hpMul: 1.15, speedMul: 0.95, radiusPx: 15, ranged: false,
+      shot: {
+        pattern: '직선 레일 돌진 (정지선 → 레일 0.55초 → 기 모으기 0.12초 → 560픽셀/초 돌진 → 후딜 0.80초)',
+        windSec: 0.55, speedPx: 560, damage: 280, railWidthPx: 44, railLenPx: [180, 260], pauseSec: 0.80,
+        nextCooldownSec: 2.2
+      },
+      dash: '정지선(화면 36~46%)에서 0.55초 레일 예고 → 560픽셀/초 돌진(레일 길이 180~260px, 폭 44px) → 0.80초 후딜. 동시 레일 1명 제한.', basis: 'game.js v93 updateEnemyRole [코드]'
     },
     shield: {
       id: 'shield', name: '방패 정예', screenName: '방패 정예', dongzhuoName: '동탁군 방패 정예',
-      role: '높은 체력 + 짧은 전방 사격', screenDesc: '체력이 가장 높고 느리다. 멈춰 서서 정면 아래로 한 발 던진다.',
-      hpMul: 1.8, speedMul: 0.66, radiusPx: 16, ranged: true,
+      role: '앞줄 버티개 탱커', screenDesc: '[v93] 정지선(화면 26~34%)에서 서서 3.4~4.2초마다 정면 아래로 한 발 던진다. 플레이어가 위로 올라가면 버팀을 풀고 천천히 내려온다.',
+      hpMul: 1.0, speedMul: 0.62, radiusPx: 16, ranged: true,
       shot: {
-        pattern: '정면 아래 한 발 (고정)', windSec: 0.3, speedPx: 250, damage: 280,
-        firstCooldownSec: [2.6, 3.6], nextCooldownSec: [4.2, 5.6],
-        frontHitMul: 0.35, frontNote: '앞면(탄이 적 중심보다 아래에서 맞음)으로 맞히면 피해가 35%만 들어간다. 뒤에서 맞히면 100%.',
+        pattern: '정면 아래 한 발 (고정)', windSec: 0.40, speedPx: 250, damage: 280,
+        firstCooldownSec: [1.2, 1.2], nextCooldownSec: [3.4, 4.2],
+        frontHitMul: 0.50, frontNote: '[v93] 앞면(탄이 적 중심보다 아래에서 맞음)으로 맞히면 피해가 50%만 들어간다(0.35→0.50, hpMul 1.80→1.00). 뒤에서 맞히면 100%.',
         projectileNameFromWave: { 1: '도끼', 10: '단검' }
       },
-      basis: 'game.js v72 spawnEnemy·fireEnemyPattern [코드]'
+      basis: 'game.js v93 updateEnemyRole [코드]'
     },
     archer: {
       id: 'archer', name: '궁수', screenName: '황건 궁수', dongzhuoName: '동탁군 궁수',
-      role: '원거리 압박', screenDesc: '낮은 체력으로 멈춰 서서 고정 세로·대각선 화살을 쏜다.',
+      role: '사격병 (조준선)', screenDesc: '[v93] 정지선(화면 30~42%)에서 0.60초 빨간 점선으로 잠근 자리를 향해 쏜다. 동시 조준 2명, W9~ 3줄 부채.',
       hpMul: 0.7, speedMul: 0.95, radiusPx: 14, ranged: true,
       shot: {
-        pattern: '고정 세로·대각선 화살 (왼쪽 길 ↘, 가운데 길 ↓, 오른쪽 길 ↙)', windSec: 0.3, speedPx: 320, damage: 280,
-        firstCooldownSec: [1.4, 2.0], nextCooldownSec: [1.8, 2.6],
+        pattern: '잠금 위치 조준선 화살 (0.60초 빨간 점선, 잠근 뒤 이동해도 안 쫓아감) · W9~ 3줄 부채(±46px)', windSec: 0.60, speedPx: 320, damage: 280,
+        firstCooldownSec: [0.4, 0.8], nextCooldownSec: [0.90, 0.90],
+        tripleFromWave: 9, fastSpeedFromWave: 12, fastSpeedPx: 360, maxAiming: 2,
         projectileNameFromWave: { 1: '화살', 6: '불화살' }
       },
-      basis: 'game.js v72 spawnEnemy·fireEnemyPattern [코드]'
+      basis: 'game.js v93 updateEnemyRole [코드]'
     }
   };
   var KIND_ORDER = ['grunt', 'spear', 'shield', 'archer'];
@@ -166,179 +172,179 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};(function () {
     {
       id: '1-1', order: 1, name: '대흥산의 첫 칼', subtitle: '1-1 황건적 토벌', part: '1부 황건적의 난', difficulty: '강',
       race: 'yellowturban', raceName: '황건', mapTheme: 'yellowturban', mapLabel: '황건적편',
-      identity: '기준 구간. 황건 졸병·궁수로 시작해 5물결부터 창병·방패 정예가 합류한다. 출현 수·간격·체력은 현재 값 그대로다.',
-      modifiers: { countScale: 1, hpScale: 1, expScale: 1, source: '1-1은 코드 기준 / 다른 구간은 [제안]' },
+      identity: '[v93] 기준 구간. W1~W3은 1방 파워 판타지, W4부터 돌진병(5명)·체력 1,000과 함께 2→3→4방 단계 상승. 궁수는 빨간 조준선, 방패 정예는 5물결부터 앞줄 버팀. 15물결 이론 402.5초(6.71분).',
+      modifiers: { countScale: 1, hpScale: 1, expScale: 1, source: '[v93] 1-1은 game.js WAVE_COUNT_FB·WAVE_INTERVAL_FB·ENEMY_HP_FB·WAVE_COMP_FB [코드] / 다른 구간은 [제안]', hitsAtBaseRule: '기본 공격력 200(스킬 0) 기준 · 방패는 전면 50% 경감 반영(200×0.5)' },
       bosses: {
-        5: { name: '정원지', hp: 26000, weak: '뇌', finalBoss: false, repeat: false },
-        10: { name: '배원소', hp: 62000, weak: '화염', finalBoss: false, repeat: false },
-        15: { name: '장만성', hp: 118000, weak: '냉기', finalBoss: true, repeat: false }
+        5: { name: '정원지', hp: 68000, weak: '낙뢰', finalBoss: false, repeat: false },
+        10: { name: '배원소', hp: 69000, weak: '불', finalBoss: false, repeat: false },
+        15: { name: '장만성', hp: 121000, weak: '물', finalBoss: true, repeat: false }
       },
-      summary: { totalEnemies: 826, totalGems: 946, totalExp: 1609, finalLevel: 13, firstLevelUpTargetSec: 20,
-        anchors: [ { wave: 1, targetLevel: 2, levelAtEnd: 2, met: true, cumulative: 20 }, { wave: 4, targetLevel: 4, levelAtEnd: 4, met: true, cumulative: 132 }, { wave: 5, targetLevel: 5, levelAtEnd: 5, met: true, cumulative: 203 }, { wave: 9, targetLevel: 8, levelAtEnd: 8, met: true, cumulative: 699 }, { wave: 10, targetLevel: 9, levelAtEnd: 9, met: true, cumulative: 831 }, { wave: 14, targetLevel: 12, levelAtEnd: 12, met: true, cumulative: 1447 }, { wave: 15, targetLevel: 13, levelAtEnd: 13, met: true, cumulative: 1609 } ] },
+      summary: { totalEnemies: 407, note: '[v93] WAVE_COUNT_FB 합계 407 · 기준 빌드 종료 Lv11 · 15웨이브 이론 402.5초(6.71분) · 보스 68,000 / 69,000 / 121,000',
+        anchors: [ { wave: 1, levelAtEnd: 2 }, { wave: 2, levelAtEnd: 3 }, { wave: 3, levelAtEnd: 4 }, { wave: 5, levelAtEnd: 6 }, { wave: 7, levelAtEnd: 7 }, { wave: 10, levelAtEnd: 9 }, { wave: 13, levelAtEnd: 10 }, { wave: 15, levelAtEnd: 11 } ] },
       waves: [
         {
           wave: 1, tier: '입문', timeSec: [0, 28],
-          spawnCount: 20, spawnInterval: 0.38, spawnDurationSec: 7.6,
-          composition: { grunt: 17, spear: 0, shield: 0, archer: 3 },
-          ratioPct: { grunt: 85, spear: 0, shield: 0, archer: 15 },
+          spawnCount: 16, spawnInterval: 0.30, spawnDurationSec: 4.5,
+          composition: { grunt: 16, spear: 0, shield: 0, archer: 0 },
+          ratioPct: { grunt: 100, spear: 0, shield: 0, archer: 0 },
           lanes: { openMin: 3, openMax: 3, emptyMin: 2, emptyMax: 2 },
-          rowSpeedPx: [59, 83], hp: { design: 180, code: 880 },
-          hitsAtBase: { grunt: 1, spear: null, shield: null, archer: 1 }, guaranteed: '세 번째로 나오는 적을 궁수로 보장(설명상 첫 줄 가운데 길)',
+          rowSpeedPx: [59, 83], hp: { design: 220, code: 220 },
+          hitsAtBase: { grunt: 1, spear: null, shield: null, archer: null }, guaranteed: '세 번째로 나오는 적을 궁수로 보장(설명상 첫 줄 가운데 길)',
           boss: null,
           exp: { gems: 20, gemValue: 1, waveExp: 20, cumulative: 20, levelAtEnd: 2, targetLevel: 2 }
         },
         {
           wave: 2, tier: '입문', timeSec: [28, 55],
-          spawnCount: 20, spawnInterval: 0.55, spawnDurationSec: 11,
-          composition: { grunt: 17, spear: 0, shield: 0, archer: 3 },
-          ratioPct: { grunt: 85, spear: 0, shield: 0, archer: 15 },
+          spawnCount: 18, spawnInterval: 0.32, spawnDurationSec: 5.44,
+          composition: { grunt: 15, spear: 0, shield: 0, archer: 3 },
+          ratioPct: { grunt: 83, spear: 0, shield: 0, archer: 17 },
           lanes: { openMin: 3, openMax: 3, emptyMin: 2, emptyMax: 2 },
-          rowSpeedPx: [62, 86], hp: { design: 200, code: 920 },
-          hitsAtBase: { grunt: 1, spear: null, shield: null, archer: 1 }, guaranteed: '세 번째로 나오는 적을 궁수로 보장(설명상 첫 줄 가운데 길)',
+          rowSpeedPx: [62, 86], hp: { design: 440, code: 440 },
+          hitsAtBase: { grunt: 2, spear: null, shield: null, archer: 2 }, guaranteed: '세 번째로 나오는 적을 궁수로 보장(설명상 첫 줄 가운데 길)',
           boss: null,
           exp: { gems: 20, gemValue: 1, waveExp: 20, cumulative: 40, levelAtEnd: 3, targetLevel: null }
         },
         {
           wave: 3, tier: '상승', timeSec: [55, 82],
-          spawnCount: 44, spawnInterval: 0.38, spawnDurationSec: 16.72,
-          composition: { grunt: 37, spear: 0, shield: 0, archer: 7 },
-          ratioPct: { grunt: 84, spear: 0, shield: 0, archer: 16 },
+          spawnCount: 20, spawnInterval: 0.30, spawnDurationSec: 5.7,
+          composition: { grunt: 16, spear: 0, shield: 0, archer: 4 },
+          ratioPct: { grunt: 80, spear: 0, shield: 0, archer: 20 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [65, 89], hp: { design: 300, code: 980 },
-          hitsAtBase: { grunt: 2, spear: null, shield: null, archer: 1 }, guaranteed: '',
+          rowSpeedPx: [65, 89], hp: { design: 470, code: 470 },
+          hitsAtBase: { grunt: 2, spear: null, shield: null, archer: 2 }, guaranteed: '',
           boss: null,
           exp: { gems: 44, gemValue: 1, waveExp: 44, cumulative: 84, levelAtEnd: 3, targetLevel: null }
         },
         {
           wave: 4, tier: '상승', timeSec: [82, 110],
-          spawnCount: 48, spawnInterval: 0.36, spawnDurationSec: 17.28,
-          composition: { grunt: 40, spear: 0, shield: 0, archer: 8 },
-          ratioPct: { grunt: 83, spear: 0, shield: 0, archer: 17 },
+          spawnCount: 24, spawnInterval: 0.30, spawnDurationSec: 6.9,
+          composition: { grunt: 15, spear: 5, shield: 0, archer: 4 },
+          ratioPct: { grunt: 62, spear: 21, shield: 0, archer: 17 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [68, 92], hp: { design: 420, code: 1060 },
-          hitsAtBase: { grunt: 2, spear: null, shield: null, archer: 2 }, guaranteed: '',
+          rowSpeedPx: [68, 92], hp: { design: 1000, code: 1000 },
+          hitsAtBase: { grunt: 5, spear: 6, shield: null, archer: 4 }, guaranteed: '',
           boss: null,
           exp: { gems: 48, gemValue: 1, waveExp: 48, cumulative: 132, levelAtEnd: 4, targetLevel: 4 }
         },
         {
           wave: 5, tier: '첫 우두머리', timeSec: [110, 140],
-          spawnCount: 31, spawnInterval: 0.35, spawnDurationSec: 10.85,
-          composition: { grunt: 14, spear: 6, shield: 5, archer: 6 },
-          ratioPct: { grunt: 46, spear: 19, shield: 16, archer: 19 },
+          spawnCount: 18, spawnInterval: 0.34, spawnDurationSec: 5.78,
+          composition: { grunt: 10, spear: 2, shield: 2, archer: 4 },
+          ratioPct: { grunt: 56, spear: 11, shield: 11, archer: 22 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [71, 95], hp: { design: 480, code: 1120 },
-          hitsAtBase: { grunt: 2, spear: 4, shield: 4, archer: 2 }, guaranteed: '우두머리 하나가 앞줄 가운데에 등장',
-          boss: { name: '정원지', hp: 26000, weak: '뇌', finalBoss: false, docFinalBoss: false, repeat: false },
+          rowSpeedPx: [71, 95], hp: { design: 1300, code: 1300 },
+          hitsAtBase: { grunt: 6, spear: 8, shield: 13, archer: 5 }, guaranteed: '우두머리 하나가 앞줄 가운데에 등장',
+          boss: { name: '정원지', hp: 68000, weak: '낙뢰', finalBoss: false, docFinalBoss: false, repeat: false },
           exp: { gems: 71, gemValue: 1, waveExp: 71, cumulative: 203, levelAtEnd: 5, targetLevel: 5 }
         },
         {
           wave: 6, tier: '정예 구간', timeSec: [140, 165],
-          spawnCount: 54, spawnInterval: 0.33, spawnDurationSec: 17.82,
-          composition: { grunt: 25, spear: 10, shield: 8, archer: 11 },
-          ratioPct: { grunt: 46, spear: 19, shield: 15, archer: 20 },
+          spawnCount: 28, spawnInterval: 0.28, spawnDurationSec: 7.56,
+          composition: { grunt: 16, spear: 6, shield: 1, archer: 5 },
+          ratioPct: { grunt: 57, spear: 21, shield: 4, archer: 18 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [74, 98], hp: { design: 700, code: 1280 },
-          hitsAtBase: { grunt: 3, spear: 6, shield: 6, archer: 3 }, guaranteed: '',
+          rowSpeedPx: [74, 98], hp: { design: 1600, code: 1600 },
+          hitsAtBase: { grunt: 7, spear: 10, shield: 16, archer: 6 }, guaranteed: '',
           boss: null,
           exp: { gems: 54, gemValue: 2, waveExp: 108, cumulative: 311, levelAtEnd: 6, targetLevel: null }
         },
         {
           wave: 7, tier: '정예 구간', timeSec: [165, 190],
-          spawnCount: 60, spawnInterval: 0.31, spawnDurationSec: 18.6,
-          composition: { grunt: 28, spear: 11, shield: 9, archer: 12 },
-          ratioPct: { grunt: 47, spear: 18, shield: 15, archer: 20 },
+          spawnCount: 30, spawnInterval: 0.27, spawnDurationSec: 7.83,
+          composition: { grunt: 15, spear: 7, shield: 3, archer: 5 },
+          ratioPct: { grunt: 50, spear: 23, shield: 10, archer: 17 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [77, 101], hp: { design: 900, code: 1490 },
-          hitsAtBase: { grunt: 4, spear: 7, shield: 8, archer: 3 }, guaranteed: '',
+          rowSpeedPx: [77, 101], hp: { design: 1850, code: 1850 },
+          hitsAtBase: { grunt: 8, spear: 11, shield: 19, archer: 7 }, guaranteed: '',
           boss: null,
           exp: { gems: 60, gemValue: 2, waveExp: 120, cumulative: 431, levelAtEnd: 7, targetLevel: null }
         },
         {
           wave: 8, tier: '정예 구간', timeSec: [190, 215],
-          spawnCount: 64, spawnInterval: 0.29, spawnDurationSec: 18.56,
-          composition: { grunt: 29, spear: 12, shield: 10, archer: 13 },
-          ratioPct: { grunt: 45, spear: 19, shield: 16, archer: 20 },
+          spawnCount: 32, spawnInterval: 0.26, spawnDurationSec: 8.06,
+          composition: { grunt: 15, spear: 8, shield: 3, archer: 6 },
+          ratioPct: { grunt: 47, spear: 25, shield: 9, archer: 19 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [80, 104], hp: { design: 1100, code: 1570 },
-          hitsAtBase: { grunt: 5, spear: 8, shield: 9, archer: 4 }, guaranteed: '',
+          rowSpeedPx: [80, 104], hp: { design: 2200, code: 2200 },
+          hitsAtBase: { grunt: 10, spear: 13, shield: 22, archer: 8 }, guaranteed: '',
           boss: null,
           exp: { gems: 64, gemValue: 2, waveExp: 128, cumulative: 559, levelAtEnd: 7, targetLevel: null }
         },
         {
           wave: 9, tier: '정예 구간', timeSec: [215, 240],
-          spawnCount: 70, spawnInterval: 0.27, spawnDurationSec: 18.9,
-          composition: { grunt: 32, spear: 13, shield: 11, archer: 14 },
-          ratioPct: { grunt: 45, spear: 19, shield: 16, archer: 20 },
+          spawnCount: 34, spawnInterval: 0.25, spawnDurationSec: 8.25,
+          composition: { grunt: 16, spear: 8, shield: 4, archer: 6 },
+          ratioPct: { grunt: 47, spear: 24, shield: 12, archer: 18 },
           lanes: { openMin: 3, openMax: 4, emptyMin: 1, emptyMax: 2 },
-          rowSpeedPx: [83, 107], hp: { design: 1260, code: 1660 },
-          hitsAtBase: { grunt: 5, spear: 10, shield: 11, archer: 5 }, guaranteed: '',
+          rowSpeedPx: [83, 107], hp: { design: 2450, code: 2450 },
+          hitsAtBase: { grunt: 11, spear: 15, shield: 25, archer: 9 }, guaranteed: '',
           boss: null,
           exp: { gems: 70, gemValue: 2, waveExp: 140, cumulative: 699, levelAtEnd: 8, targetLevel: 8 }
         },
         {
           wave: 10, tier: '둘째 우두머리', timeSec: [240, 270],
-          spawnCount: 46, spawnInterval: 0.26, spawnDurationSec: 11.96,
-          composition: { grunt: 21, spear: 8, shield: 8, archer: 9 },
-          ratioPct: { grunt: 46, spear: 17, shield: 17, archer: 20 },
+          spawnCount: 22, spawnInterval: 0.30, spawnDurationSec: 6.3,
+          composition: { grunt: 11, spear: 4, shield: 3, archer: 4 },
+          ratioPct: { grunt: 50, spear: 18, shield: 14, archer: 18 },
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
-          rowSpeedPx: [86, 110], hp: { design: 1350, code: 1650 },
-          hitsAtBase: { grunt: 6, spear: 10, shield: 12, archer: 5 }, guaranteed: '우두머리 하나가 앞줄 가운데에 등장',
-          boss: { name: '배원소', hp: 62000, weak: '화염', finalBoss: false, docFinalBoss: false, repeat: false },
+          rowSpeedPx: [86, 110], hp: { design: 2550, code: 2550 },
+          hitsAtBase: { grunt: 11, spear: 15, shield: 26, archer: 9 }, guaranteed: '우두머리 하나가 앞줄 가운데에 등장',
+          boss: { name: '배원소', hp: 69000, weak: '불', finalBoss: false, docFinalBoss: false, repeat: false },
           exp: { gems: 86, gemValue: 2, waveExp: 132, cumulative: 831, levelAtEnd: 9, targetLevel: 9 }
         },
         {
           wave: 11, tier: '최고 밀도', timeSec: [270, 300],
-          spawnCount: 74, spawnInterval: 0.25, spawnDurationSec: 18.5,
-          composition: { grunt: 34, spear: 13, shield: 12, archer: 15 },
-          ratioPct: { grunt: 46, spear: 18, shield: 16, archer: 20 },
+          spawnCount: 34, spawnInterval: 0.24, spawnDurationSec: 7.92,
+          composition: { grunt: 15, spear: 9, shield: 3, archer: 7 },
+          ratioPct: { grunt: 44, spear: 26, shield: 9, archer: 21 },
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
-          rowSpeedPx: [89, 113], hp: { design: 1700, code: 1950 },
-          hitsAtBase: { grunt: 7, spear: 13, shield: 14, archer: 6 }, guaranteed: '',
+          rowSpeedPx: [89, 113], hp: { design: 2800, code: 2800 },
+          hitsAtBase: { grunt: 12, spear: 17, shield: 28, archer: 10 }, guaranteed: '',
           boss: null,
           exp: { gems: 74, gemValue: 2, waveExp: 148, cumulative: 979, levelAtEnd: 10, targetLevel: null }
         },
         {
           wave: 12, tier: '최고 밀도', timeSec: [300, 330],
-          spawnCount: 78, spawnInterval: 0.24, spawnDurationSec: 18.72,
-          composition: { grunt: 36, spear: 14, shield: 12, archer: 16 },
-          ratioPct: { grunt: 46, spear: 18, shield: 15, archer: 21 },
+          spawnCount: 35, spawnInterval: 0.23, spawnDurationSec: 7.82,
+          composition: { grunt: 15, spear: 9, shield: 4, archer: 7 },
+          ratioPct: { grunt: 43, spear: 26, shield: 11, archer: 20 },
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
-          rowSpeedPx: [92, 116], hp: { design: 2000, code: 2340 },
-          hitsAtBase: { grunt: 8, spear: 15, shield: 17, archer: 7 }, guaranteed: '',
+          rowSpeedPx: [92, 116], hp: { design: 3100, code: 3100 },
+          hitsAtBase: { grunt: 14, spear: 18, shield: 31, archer: 11 }, guaranteed: '',
           boss: null,
           exp: { gems: 78, gemValue: 2, waveExp: 156, cumulative: 1135, levelAtEnd: 10, targetLevel: null }
         },
         {
           wave: 13, tier: '최고 밀도', timeSec: [330, 360],
-          spawnCount: 78, spawnInterval: 0.23, spawnDurationSec: 17.94,
-          composition: { grunt: 36, spear: 14, shield: 12, archer: 16 },
-          ratioPct: { grunt: 46, spear: 18, shield: 15, archer: 21 },
+          spawnCount: 36, spawnInterval: 0.22, spawnDurationSec: 7.7,
+          composition: { grunt: 15, spear: 8, shield: 5, archer: 8 },
+          ratioPct: { grunt: 42, spear: 22, shield: 14, archer: 22 },
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
-          rowSpeedPx: [95, 119], hp: { design: 2300, code: 2500 },
-          hitsAtBase: { grunt: 9, spear: 17, shield: 19, archer: 8 }, guaranteed: '',
+          rowSpeedPx: [95, 119], hp: { design: 3450, code: 3450 },
+          hitsAtBase: { grunt: 15, spear: 20, shield: 35, archer: 13 }, guaranteed: '',
           boss: null,
           exp: { gems: 78, gemValue: 2, waveExp: 156, cumulative: 1291, levelAtEnd: 11, targetLevel: null }
         },
         {
           wave: 14, tier: '최고 밀도', timeSec: [360, 380],
-          spawnCount: 78, spawnInterval: 0.22, spawnDurationSec: 17.16,
-          composition: { grunt: 36, spear: 14, shield: 12, archer: 16 },
-          ratioPct: { grunt: 46, spear: 18, shield: 15, archer: 21 },
+          spawnCount: 36, spawnInterval: 0.21, spawnDurationSec: 7.35,
+          composition: { grunt: 14, spear: 9, shield: 5, archer: 8 },
+          ratioPct: { grunt: 39, spear: 25, shield: 14, archer: 22 },
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
-          rowSpeedPx: [98, 122], hp: { design: 2600, code: 2670 },
-          hitsAtBase: { grunt: 11, spear: 19, shield: 22, archer: 9 }, guaranteed: '',
+          rowSpeedPx: [98, 122], hp: { design: 4100, code: 4100 },
+          hitsAtBase: { grunt: 18, spear: 24, shield: 41, archer: 15 }, guaranteed: '',
           boss: null,
           exp: { gems: 78, gemValue: 2, waveExp: 156, cumulative: 1447, levelAtEnd: 12, targetLevel: 12 }
         },
         {
           wave: 15, tier: '마지막 우두머리', timeSec: [380, 420],
-          spawnCount: 61, spawnInterval: 0.21, spawnDurationSec: 12.81,
-          composition: { grunt: 28, spear: 11, shield: 10, archer: 12 },
-          ratioPct: { grunt: 46, spear: 18, shield: 16, archer: 20 },
+          spawnCount: 24, spawnInterval: 0.28, spawnDurationSec: 6.44,
+          composition: { grunt: 10, spear: 5, shield: 4, archer: 5 },
+          ratioPct: { grunt: 42, spear: 21, shield: 17, archer: 21 },
           lanes: { openMin: 4, openMax: 4, emptyMin: 1, emptyMax: 1 },
-          rowSpeedPx: [101, 125], hp: { design: 2900, code: 2900 },
-          hitsAtBase: { grunt: 12, spear: 22, shield: 24, archer: 10 }, guaranteed: '우두머리 하나가 앞줄 가운데에 등장',
-          boss: { name: '장만성', hp: 118000, weak: '냉기', finalBoss: true, docFinalBoss: true, repeat: false },
+          rowSpeedPx: [101, 125], hp: { design: 4300, code: 4300 },
+          hitsAtBase: { grunt: 19, spear: 25, shield: 43, archer: 16 }, guaranteed: '우두머리 하나가 앞줄 가운데에 등장',
+          boss: { name: '장만성', hp: 121000, weak: '물', finalBoss: true, docFinalBoss: true, repeat: false },
           exp: { gems: 101, gemValue: 2, waveExp: 162, cumulative: 1609, levelAtEnd: 13, targetLevel: 13 }
         }
       ]
