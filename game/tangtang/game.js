@@ -551,6 +551,14 @@ function reportProgUnlocks(res) {
   const n = Math.max(0, Math.round(Number(g)));
   if (isFinite(n)) SAVE.gold = n;
 })();
+/* [v83] QA: ?frame=390x844 — 검증용으로 #frame 렌더 크기만 정확히 맞춘다(저장하지 않음, cqw 레이아웃 실측용) */
+(function qaFrameSize() {
+  const m = /^(\d{3,4})x(\d{3,4})$/.exec(new URLSearchParams(location.search).get('frame') || '');
+  if (!m) return;
+  const el = document.getElementById('frame');
+  if (!el) return;
+  el.style.width = m[1] + 'px'; el.style.height = m[2] + 'px'; el.style.maxHeight = 'none';
+})();
 let heroIdx = Math.max(0, Math.min(GENERALS.length - 1, SAVE.hero | 0));
 /* [v79] 기본 6장수(관우·장비·손책·태사자·장료·서황)는 세이브 상태와 무관하게 항상 해금.
    save_progression.js 의 _defaultGenerals 와 같은 목록이며, 구세이브·모듈 누락 시에도 6명이 열려 있게 보강한다. */

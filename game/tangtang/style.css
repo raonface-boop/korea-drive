@@ -273,7 +273,7 @@ button{font-family:inherit;color:inherit}
 .stageSub::before{left:calc(-12 * var(--k))}
 .stageSub::after{right:calc(-12 * var(--k))}
 .stageRibbon .stageTitle2{
-  position:absolute;left:50%;top:calc(108 * var(--k));transform:translateX(-50%);z-index:3;font-family:'Jua',sans-serif;
+  position:absolute;left:50%;top:calc(117 * var(--k));transform:translateX(-50%);z-index:3;font-family:'Jua',sans-serif;
   font-size:calc(19 * var(--k));font-weight:700;line-height:1;color:#4a2c10;white-space:nowrap;letter-spacing:calc(.5 * var(--k));
   text-shadow:0 0 calc(4 * var(--k)) rgba(255,236,190,.95),0 calc(1 * var(--k)) 0 rgba(255,240,200,.85);
 }
@@ -368,7 +368,7 @@ button{font-family:inherit;color:inherit}
 /* 도감 헤더 — 양피지 페이지(금테 모서리 장식) */
 .sheetCard.book .sheetHead{height:calc(120 * var(--k));background:transparent;border-bottom:calc(2.5 * var(--k)) solid #c9973f;box-shadow:none}
 .sheetCard.book .sheetHead::before,.sheetCard.book .sheetHead::after{content:'';position:absolute;top:calc(10 * var(--k));width:calc(40 * var(--k));height:calc(40 * var(--k));border:calc(4 * var(--k)) solid #c9973f;pointer-events:none}
-.sheetCard.book .sheetHead::before{left:calc(32 * var(--k));border-right:0;border-bottom:0;border-top-left-radius:calc(6 * var(--k))}
+.sheetCard.book .sheetHead::before{left:calc(132 * var(--k));border-right:0;border-bottom:0;border-top-left-radius:calc(6 * var(--k))}
 .sheetCard.book .sheetHead::after{right:calc(32 * var(--k));border-left:0;border-bottom:0;border-top-right-radius:calc(6 * var(--k))}
 
 /* 헤더 타이틀 명판 (리본 꼬리 포함 순수 CSS) */
