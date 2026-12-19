@@ -655,6 +655,7 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
         lock: { x: lockX, y: lockY },
         dir: rl.dir,
         lengthPx: rl.lengthPx,
+        wallLimited: rl.wall,
         wallStop: dd.wallStop !== false,
         iteration: 1,
         times: Math.max(1, Math.round(num(pat.times, 1))),
@@ -984,13 +985,14 @@ window.TANGTANG_DATA = window.TANGTANG_DATA || {};
           });
         }
       }
-      if (wall || dash.traveled >= dash.lengthPx - 1e-6 || moved < 1e-6) {
-        dash.reachedWall = wall;
+      var hitWallStop = wall || (dash.wallLimited && dash.traveled >= dash.lengthPx - 1e-6);
+      if (hitWallStop || dash.traveled >= dash.lengthPx - 1e-6 || moved < 1e-6) {
+        dash.reachedWall = hitWallStop;
         dash.stage = 'recover';
         dash.recoverT = dash.recoverSec;
         this._emit(ev, {
           type: 'dashEnd', boss: this.bossName, phase: this.phaseNumber, patternId: this.patternId,
-          index: dash.iteration, x: round1(this.pos.x), y: round1(this.pos.y), wall: wall
+          index: dash.iteration, x: round1(this.pos.x), y: round1(this.pos.y), wall: hitWallStop
         });
       }
       return;

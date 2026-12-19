@@ -1197,9 +1197,9 @@ button{font-family:inherit;color:inherit}
   background:repeating-conic-gradient(from 0deg,rgba(255,224,102,.55) 0deg 6deg,transparent 6deg 22.5deg);
   animation:supRay 5s linear infinite;opacity:.8}
 .wcell.winSub{opacity:1;border-color:#ffd95e;box-shadow:0 0 0 2px #ffd95e,0 0 10px 2px rgba(255,210,70,.6);z-index:6}
-.wNum{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-family:var(--font-display);font-weight:900;font-size:15px;line-height:1;color:#fff;background:radial-gradient(circle at 35% 30%,#ffd95e,#c98619 75%);
-  border:2px solid #3a2208;box-shadow:0 1px 0 rgba(0,0,0,.6);text-shadow:0 1px 1px rgba(0,0,0,.55);z-index:8;pointer-events:none}
+.wNum{position:absolute;left:3px;top:19px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:900;font-size:12.5px;line-height:1;color:#fff;background:radial-gradient(circle at 35% 30%,#ffd95e,#c98619 75%);
+  border:1.5px solid #3a2208;box-shadow:0 1px 0 rgba(0,0,0,.6);text-shadow:0 1px 1px rgba(0,0,0,.55);z-index:8;pointer-events:none}
 .wSpark{position:absolute;left:50%;top:44%;width:5px;height:5px;border-radius:50%;background:#ffe066;box-shadow:0 0 4px #ffd95e;pointer-events:none;z-index:7;
   animation:supSpark .62s ease-out both}
 @keyframes supWin{0%{transform:scale(.9)}60%{transform:scale(1.27)}100%{transform:scale(1.22)}}
@@ -1226,7 +1226,7 @@ button{font-family:inherit;color:inherit}
 .supResIcon img{width:86%;height:86%;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
 .supResBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .supResTop{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:nowrap}
-.supResName{font-family:var(--font-display);font-weight:900;font-size:20px;line-height:1.1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap;flex:none}
+.supResName{font-family:var(--font-display);font-weight:900;font-size:22px;line-height:1.1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap;flex:none}
 .supResUp{font-family:var(--font-body);font-weight:800;font-size:10px;line-height:1.45;color:#7be37f;background:rgba(47,174,88,.16);border:1px solid rgba(123,227,127,.55);border-radius:5px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .supResUp.max{color:#ffd27a;border-color:rgba(255,210,122,.55);background:rgba(242,154,31,.14)}
 .supResDesc{font-family:var(--font-body);font-weight:600;font-size:11px;line-height:1.35;color:#dbe4f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
