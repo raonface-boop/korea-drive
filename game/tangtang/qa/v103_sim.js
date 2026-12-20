@@ -158,30 +158,31 @@
   function botMove(dt) {
     const p = S.player;
     const minX = sideFrameMax() + PLAYER_SPRITE_PAD + 2, maxX = W - sideFrameMax() - PLAYER_SPRITE_PAD - 2;
-    const yLo = H * 0.44, yHi = H * 0.82;
+    const yLo = H * 0.42, yHi = H * 0.86;
     const bx = S.ebullets;
     let best = null, bestSc = 1e18;
-    for (let gy = 0; gy < 4; gy++) {
-      const cy = yLo + (yHi - yLo) * gy / 3;
-      for (let gx = 0; gx < 13; gx++) {
-        const cx = minX + (maxX - minX) * gx / 12;
+    /* [v103 QA] 회피 봇 강화 — 예측 지평 0.85→1.15초(궁수 200px/s 기준 230px)·여유 +18px·5×15 격자 */
+    for (let gy = 0; gy < 5; gy++) {
+      const cy = yLo + (yHi - yLo) * gy / 4;
+      for (let gx = 0; gx < 15; gx++) {
+        const cx = minX + (maxX - minX) * gx / 14;
         let sc = Math.hypot(cx - p.x, cy - p.y) * 0.55 + Math.abs(cx - W / 2) * 0.04;
         for (let i = 0; i < bx.length; i++) {
           const b = bx[i];
-          const d = segDist(cx, cy, b.x, b.y, b.x + b.vx * 0.85, b.y + b.vy * 0.85);
-          const need = p.r + (b.r || 10) + 14;
-          if (d < need) { const k = need - d; sc += k * k * 8; }
+          const d = segDist(cx, cy, b.x, b.y, b.x + b.vx * 1.15, b.y + b.vy * 1.15);
+          const need = p.r + (b.r || 10) + 18;
+          if (d < need) { const k = need - d; sc += k * k * 10; }
         }
         for (let i = 0; i < S.enemies.length; i++) {
           const e = S.enemies[i];
-          const ey = e.boss ? e.y : e.y + (e.vy || 0) * 0.35;
-          const rr = p.r + e.r + 20;
+          const ey = e.boss ? e.y : e.y + (e.vy || 0) * 0.6;
+          const rr = p.r + e.r + 26;
           const d = Math.hypot(cx - e.x, cy - ey);
-          if (d < rr) { const k = rr - d; sc += k * k * 6; }
+          if (d < rr) { const k = rr - d; sc += k * k * 7; }
           if (!e.boss && e.kind === 'spear' && (e.state === 'rail' || e.state === 'wind' || e.state === 'dash')) {
-            const len = e.state === 'dash' ? 140 : (e.railLen || 250);
+            const len = e.state === 'dash' ? 160 : (e.railLen || 250);
             const d2 = segDist(cx, cy, e.x, e.y, e.x + (e.dirX || 0) * len, e.y + (e.dirY || 0) * len);
-            const need2 = p.r + 30; if (d2 < need2) { const k = need2 - d2; sc += k * k * 7; }
+            const need2 = p.r + 34; if (d2 < need2) { const k = need2 - d2; sc += k * k * 8; }
           }
         }
         if (S.burnZones) for (const z of S.burnZones) { const d = Math.hypot(cx - z.x, cy - z.y); if (d < z.radius + p.r) sc += 3000; }
