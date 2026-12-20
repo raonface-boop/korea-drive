@@ -204,11 +204,17 @@
       const dt = boot(SEED);
       let pi = 0, steps = 0, curWave = S.wave, lastLog = -5, minHp = 1200, minHpAt = null, firstLv = null;
       const waveTimes = [], timeline = [], pickLog = [];
-      /* [v102 QA] 중급 플레이어 빌드 우선순위 — 1티어: 삼첨도·자웅 / 2티어: 방천·독안개·의천·청강 / 3티어: 팔진도·약초 생존 보조 */
-      const PRIORITY = { samcheom: 0, jaung: 0, bangcheon: 1, dokangae: 1, uicheon: 1, cheonggang: 1, paljin: 2, herb: 2, chilseong: 4, jangpal: 4, saddle: 4, book: 4, gourd: 4 };
+      /* [v103 QA] 중급 플레이어 빌드 우선순위 — 1티어: 삼첨도·방천·의천 / 2티어: 청강·독안개 / 3티어: 자웅·팔진도·약초.
+         v103 연사 감쇠(5연 0.180)로 방천 4중첩은 오히려 손해 → 2중첩 상한을 두고 다른 변형으로 분산하는 판단을 넣는다. */
+      const PRIORITY = { samcheom: 0, bangcheon: 0, uicheon: 0, cheonggang: 1, dokangae: 1, jaung: 1, paljin: 2, herb: 2, chilseong: 3, jangpal: 3, saddle: 4, book: 4, gourd: 4 };
+      const PICK_CAP = { samcheom: 2, bangcheon: 2, uicheon: 3, cheonggang: 2, dokangae: 2, jaung: 3 };
       function findPreferred() {
         let chosen = null, bestK = 1e9;
-        for (const c of LU.picks) { const id = c.def && c.def.id; const k = PRIORITY[id]; if (k !== undefined && k < bestK) { bestK = k; chosen = c; } }
+        for (const c of LU.picks) {
+          const id = c.def && c.def.id; const k = PRIORITY[id]; if (k === undefined) continue;
+          if (PICK_CAP[id] !== undefined && (S.variants[id] || 0) >= PICK_CAP[id]) continue;
+          if (k < bestK) { bestK = k; chosen = c; }
+        }
         return chosen ? { c: chosen, k: bestK } : null;
       }
       function nextPick() {

@@ -2491,7 +2491,9 @@ function acquireHomingTarget(x, y, heading, heroY, maxAngRad, minD, maxD, assign
        · 원거리 위험도(궁수·방패 정예)와 돌진 중 돌진병은 우선 처치 대상으로 앞당긴다 */
     /* [v103] 궁수는 정지선(280~317)에 도달한 뒤에만 우선 처치 — 진입선 바로 위에서 무더기로 죽지 않게 */
     const roleBonus = e.kind === 'archer' ? (e.y >= 260 ? -18 : 0) : e.kind === 'shield' ? -16 : e.kind === 'spear' ? -8 : 0;
-    const score = ang * 180 / Math.PI + dist * 0.20 + roleBonus + (assigned && assigned.has(e) ? 14 : 0);   // 각도+깊이+역할 우선, 중복 보조
+    /* [v103] 보스전: 보스를 우선 조준하고 소환수는 후순위 — 소환수에 탄을 빼앗겨 보스전이 80초 넘게 늘어지는 것 방지 */
+    const bossBonus = e.boss ? -45 : (e.summoned ? 25 : 0);
+    const score = ang * 180 / Math.PI + dist * 0.20 + roleBonus + bossBonus + (assigned && assigned.has(e) ? 14 : 0);   // 각도+깊이+역할+보스 우선, 중복 보조
     if (score < bestScore) { bestScore = score; best = e; }
   }
   return best;
