@@ -1986,14 +1986,14 @@ const ENEMY_ROLE_MUL = {
    · 궁수: aim 0.65 / cool 0.95 / 탄속 200(W13~ 225) · 아래쪽 부채 3갈래(W1~9) / 4갈래(W10~) + 플레이어 조준 단발 1발
    · 돌진병: rail 0.60 / wind 0.15 / dash 520 / pause 0.85 / 쿨 2.4 · 플레이어 방향 대각 조준(수직에서 ±55°)
    · 방패 정예: wind 0.45 / 투척 200px/s · 부채 3갈래 + 조준 단발 / 주기 3.8~4.4초 */
-const ARCHER_SETTLE = 0.10, ARCHER_AIM = 0.80, ARCHER_FIRE = 0.08, ARCHER_COOL = 2.00, ARCHER_MAX_AIM = 1;   // [v103] 궁수 3.75배 증원 대응 — 조준 0.80초·재장전 2.00초·동시 조준 1명(시뮬로 조정)
-const ARCHER_SPD = 185, ARCHER_SPD_FAST = 205, ARCHER_FAN_WAVE = 6, ARCHER_FAN4_WAVE = 10;   // [v103] W6+ 3갈래·W10+ 4갈래 부채꼴로 앞당김 · 탄속 200→185(보고 피하기 여유)
+const ARCHER_SETTLE = 0.10, ARCHER_AIM = 0.95, ARCHER_FIRE = 0.08, ARCHER_COOL = 2.00, ARCHER_MAX_AIM = 1;   // [v103] 궁수 3.75배 증원 대응 — 조준 0.95초·재장전 2.00초·동시 조준 1명(시뮬로 조정)
+const ARCHER_SPD = 170, ARCHER_SPD_FAST = 190, ARCHER_FAN_WAVE = 6, ARCHER_FAN4_WAVE = 10;   // [v103] W6+ 3갈래·W10+ 4갈래 부채꼴로 앞당김 · 탄속 200→170(보고 피하기 여유)
 const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 520, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 150, SPEAR_COOL = 2.4;   // [v102] 돌진 피해 280→150
 const SPEAR_AIM_MAX_OFF = 0.96;   // [v101] 수직 아래(π/2)에서 ±55°까지 조준
 const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 185, SHIELD_CD_MIN = 5.5, SHIELD_CD_MAX = 6.5;   // [v103] 방패 투척 주기 4.4~5.2→5.5~6.5초·속도 185 · 62마리 증원 대응
 const EBULLET_R = 10;             // [v101] 일반 적 원형 탄환 반지름(시인성 확보)
 /* [v103] 일반 적(궁수·방패) 탄환 동시 상한 — 증원된 원거리 적이 탄막으로 화면을 덮지 않게 한다(보스 탄 제외) */
-const NORMAL_EBULLET_CAP = 12;
+const NORMAL_EBULLET_CAP = 9;
 function countNormalEb() {
   let n = 0;
   for (let i = 0; i < S.ebullets.length; i++) if (!S.ebullets[i].boss) n++;
@@ -2182,7 +2182,7 @@ function fireArcher(e) {
   const offs = four ? [-0.30, -0.10, 0.10, 0.30] : [-0.20, 0, 0.20];
   for (let i = 0; i < offs.length; i++) {
     const a = Math.PI / 2 + offs[i];
-    S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * sp * 0.85, vy: Math.sin(a) * sp * 0.85, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], fan: true });
+    S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * sp * 0.72, vy: Math.sin(a) * sp * 0.72, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], fan: true });
   }
 }
 /* [v102] 방패 정예 — 정면 아래쪽 3갈래 투척만(느린 원형 탄환 200px/s). 조준 단발 제거로 탄막 밀도 완화 */
@@ -2476,8 +2476,9 @@ function acquireHomingTarget(x, y, heading, heroY, maxAngRad, minD, maxD, assign
     /* [v102] 보스는 상단 고정(y 140~240)이라 기본 거리 상한(380)보다 멀어도 추적한다 — 보스전에서 유도가 아예 안 걸리던 문제 방지 */
     if (dist < minD || dist > (e.boss ? 720 : maxD)) continue;   // 근접·원거리 제외
     const ang = Math.abs(wrapAngle(Math.atan2(dy, dx) - heading));
-    /* [v102] 근거리(160px 이내) 예외 — 바로 옆에 붙은 적은 콘 밖이라도 직접 조준 발사(측면 적을 영원히 못 맞히는 소프트락 방지) */
-    if (ang > maxAngRad && !(dist < 160)) continue;             // 전방 콘 제한
+    /* [v102] 근거리(160px 이내) 예외 — 바로 옆에 붙은 적은 콘 밖이라도 직접 조준 발사(측면 적을 영원히 못 맞히는 소프트락 방지)
+       [v103] 플레이어보다 위쪽(전방 반구)의 적은 각도와 무관하게 허용 — 정지선이 중앙으로 내려와 양쪽 끝에서 나란한 높이의 적을 못 맞히는 스톨 방지 */
+    if (ang > maxAngRad && !(dist < 160) && !(e.y < heroY - 10)) continue;             // 전방 콘 제한
     /* [v103] 거리 가중 0.04→0.16 — 화면 안쪽(플레이어에 가까운) 적을 먼저 잡아 진입선 바로 위에서 연쇄 소거되지 않게 한다(중앙 교전 ≥45%)
        · 원거리 위험도(궁수·방패 정예)와 돌진 중 돌진병은 우선 처치 대상으로 앞당긴다 */
     const roleBonus = e.kind === 'archer' ? -18 : e.kind === 'shield' ? -16 : e.kind === 'spear' ? -8 : 0;
