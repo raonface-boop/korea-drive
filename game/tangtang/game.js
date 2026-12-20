@@ -1978,7 +1978,7 @@ function laneX(lane) {
    화면 아래로 빠진 적은 재진입하지 않고 소멸한다(처치·보석 없음). */
 const ENEMY_ROLE_MUL = {
   grunt:  { hp: 0.85, spd: 1.30, r: 14, stop: null },
-  archer: { hp: 1.35, spd: 0.95, r: 14, stop: [0.30, 30, 250, 0.34] },   // [v103] 정지선 30~34%H(280~317) — 사거리 480~530px, 보고 피하는 거리
+  archer: { hp: 1.00, spd: 0.95, r: 14, stop: [0.30, 30, 250, 0.34] },   // [v103] hp 1.35→1.00(원거리 위협을 빨리 제거 → 궁수 탄막 지속시간 단축) · 정지선 30~34%H(280~317)
   spear:  { hp: 1.25, spd: 0.95, r: 16, stop: [0.36, 30, 280, 0.42] },   // [v103] 정지선 36~42%H(335~391)
   shield: { hp: 1.30, spd: 0.62, r: 18, stop: [0.40, 24, 300, 0.44] }    // [v103] 정지선 40~44%H(373~410)
 };
@@ -1986,8 +1986,8 @@ const ENEMY_ROLE_MUL = {
    · 궁수: aim 0.65 / cool 0.95 / 탄속 200(W13~ 225) · 아래쪽 부채 3갈래(W1~9) / 4갈래(W10~) + 플레이어 조준 단발 1발
    · 돌진병: rail 0.60 / wind 0.15 / dash 520 / pause 0.85 / 쿨 2.4 · 플레이어 방향 대각 조준(수직에서 ±55°)
    · 방패 정예: wind 0.45 / 투척 200px/s · 부채 3갈래 + 조준 단발 / 주기 3.8~4.4초 */
-const ARCHER_SETTLE = 0.10, ARCHER_AIM = 0.65, ARCHER_FIRE = 0.08, ARCHER_COOL = 1.80, ARCHER_MAX_AIM = 1;   // [v103] 궁수 3.75배 증원 대응 — 조준 0.50→0.65초(예고 여유), 재장전 1.80초, 동시 조준 1명
-const ARCHER_SPD = 200, ARCHER_SPD_FAST = 225, ARCHER_FAN_WAVE = 6, ARCHER_FAN4_WAVE = 10;   // [v103] W6+ 3갈래·W10+ 4갈래 부채꼴로 앞당김(원거리 위협이 초반부터 보임)
+const ARCHER_SETTLE = 0.10, ARCHER_AIM = 0.70, ARCHER_FIRE = 0.08, ARCHER_COOL = 2.00, ARCHER_MAX_AIM = 1;   // [v103] 궁수 3.75배 증원 대응 — 조준 0.70초·재장전 2.00초·동시 조준 1명(시뮬로 조정)
+const ARCHER_SPD = 185, ARCHER_SPD_FAST = 205, ARCHER_FAN_WAVE = 6, ARCHER_FAN4_WAVE = 10;   // [v103] W6+ 3갈래·W10+ 4갈래 부채꼴로 앞당김 · 탄속 200→185(보고 피하기 여유)
 const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 520, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 150, SPEAR_COOL = 2.4;   // [v102] 돌진 피해 280→150
 const SPEAR_AIM_MAX_OFF = 0.96;   // [v101] 수직 아래(π/2)에서 ±55°까지 조준
 const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 200, SHIELD_CD_MIN = 4.4, SHIELD_CD_MAX = 5.2;   // [v102] 방패 투척 주기 완화 3.8~4.4→4.4~5.2
@@ -2170,10 +2170,11 @@ function fireArcher(e) {
   /* 부채꼴 확산탄은 W9+ 에서만 추가(아래쪽 π/2 중심) — W2~8은 조준 단발만 */
   if (S.wave < ARCHER_FAN_WAVE) return;
   const four = S.wave >= ARCHER_FAN4_WAVE;
-  const offs = four ? [-0.48, -0.16, 0.16, 0.48] : [-0.30, 0, 0.30];
+  /* [v103] 부채꼴 폭을 좁혀(±0.30/±0.48 → ±0.20/±0.30) 레인 사이에 피할 틈을 남긴다 — 부채탄은 0.85배 속도 */
+  const offs = four ? [-0.30, -0.10, 0.10, 0.30] : [-0.20, 0, 0.20];
   for (let i = 0; i < offs.length; i++) {
     const a = Math.PI / 2 + offs[i];
-    S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * sp * 0.95, vy: Math.sin(a) * sp * 0.95, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], fan: true });
+    S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * sp * 0.85, vy: Math.sin(a) * sp * 0.85, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], fan: true });
   }
 }
 /* [v102] 방패 정예 — 정면 아래쪽 3갈래 투척만(느린 원형 탄환 200px/s). 조준 단발 제거로 탄막 밀도 완화 */
@@ -2470,7 +2471,7 @@ function acquireHomingTarget(x, y, heading, heroY, maxAngRad, minD, maxD, assign
     if (ang > maxAngRad && !(dist < 160)) continue;             // 전방 콘 제한
     /* [v103] 거리 가중 0.04→0.16 — 화면 안쪽(플레이어에 가까운) 적을 먼저 잡아 진입선 바로 위에서 연쇄 소거되지 않게 한다(중앙 교전 ≥45%)
        · 원거리 위험도(궁수·방패 정예)와 돌진 중 돌진병은 우선 처치 대상으로 앞당긴다 */
-    const roleBonus = (e.kind === 'archer' || e.kind === 'shield') ? -18 : (e.kind === 'spear' ? -8 : 0);
+    const roleBonus = e.kind === 'archer' ? -28 : e.kind === 'shield' ? -22 : e.kind === 'spear' ? -10 : 0;
     const score = ang * 180 / Math.PI + dist * 0.16 + roleBonus + (assigned && assigned.has(e) ? 14 : 0);   // 각도+깊이+역할 우선, 중복 보조
     if (score < bestScore) { bestScore = score; best = e; }
   }
