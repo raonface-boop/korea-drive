@@ -263,7 +263,7 @@ function applyStage(id) {
   const k = normStageId(id) || '1-1';
   ACTIVE_STAGE = k;
   STAGE_DATA = stageDefOf(k);
-  const fallback = { 5: { name: '정원지', hp: 15500 }, 10: { name: '배원소', hp: 22000 }, 15: { name: '장만성', hp: 40000 } };   // [v99] 보스 HP 상향(정원지 15,500 / 배원소 22,000 / 장만성 40,000) — 1분 50초대 클리어 페이스
+  const fallback = { 5: { name: '정원지', hp: 26000 }, 10: { name: '배원소', hp: 38000 }, 15: { name: '장만성', hp: 70000 } };   // [v101] 보스 HP 상향(정원지 26,000 / 배원소 38,000 / 장만성 70,000) — 상위 조합으로도 상단 고정 처치 방지
   if (!STAGE_DATA || !STAGE_DATA.bossWaves || k === '1-1') {
     BOSSES = fallback;
   } else {
@@ -314,7 +314,7 @@ const WAVE_GEM_EXP = [1.42, 2.00, 2.00, 2.50, 5.01, 7.62, 12.70, 15.22, 22.55, 4
 const WAVE_COUNT_FB    = [15, 16, 19, 20, 14, 16, 17, 22, 23, 17, 23, 23, 27, 27, 24];
 const WAVE_INTERVAL_FB = [0.30, 0.32, 0.30, 0.30, 0.34, 0.28, 0.27, 0.26, 0.25, 0.30, 0.24, 0.23, 0.22, 0.21, 0.28];
 // [v100] 1-1 일반몹 기본 HP (합 430,027) — W1~W4 600/850/1,200/1,550으로 올려 1방 컷 제거·초반 시간 확보(설계 §2.1)
-const ENEMY_HP_FB      = [600, 850, 1200, 1550, 1000, 1250, 1150, 1050, 1250, 1550, 1700, 2250, 2450, 2500, 2050];
+const ENEMY_HP_FB      = [600, 850, 1200, 1550, 1000, 1900, 2000, 2100, 2350, 2900, 3300, 4300, 4700, 4900, 4300];   // [v101] W6~W15 일반몹 HP 상향(~1.6배) — 상위 빌드로도 화면 상단에서 다 녹지 않고 중·하단까지 내려오게
 // [v100] 웨이브별 편성(졸병/궁수/돌진병/방패 정예) — 합은 WAVE_COUNT_FB와 같다 · W1에 궁수 2명 조기 배치
 const WAVE_COMP_FB = [[13,2,0,0],[14,2,0,0],[17,2,0,0],[16,2,2,0],[9,2,2,1],[11,2,2,1],[10,3,3,1],
                       [16,2,2,2],[16,3,3,1],[11,2,2,2],[16,3,3,1],[16,2,3,2],[19,3,3,2],[19,3,3,2],[16,3,3,2]];
@@ -359,18 +359,19 @@ const SPRITE_SRC = {
   taishici:     './assets/generals/taishici_neo_front.webp?v=85',
   zhangliao:    './assets/generals/zhangliao_neo_front.webp?v=85',
   xuhuang:      './assets/generals/xuhuang_neo_front.webp?v=85',
-  enemy:        './assets/enemies/hwanggeon_grunt/idle.webp',
-  enemyWalk1:   './assets/enemies/hwanggeon_grunt/walk1.webp',
-  enemyWalk2:   './assets/enemies/hwanggeon_grunt/walk2.webp',
-  enemySpear:   './assets/enemies/hwanggeon_spear/idle.webp',
-  enemySpearWalk1:'./assets/enemies/hwanggeon_spear/walk1.webp',
-  enemySpearWalk2:'./assets/enemies/hwanggeon_spear/walk2.webp',
-  enemyArcher:  './assets/enemies/hwanggeon_archer/idle.webp',
-  enemyArcherWalk1:'./assets/enemies/hwanggeon_archer/walk1.webp',
-  enemyArcherWalk2:'./assets/enemies/hwanggeon_archer/walk2.webp',
-  enemyElite:   './assets/enemies/hwanggeon_elite/idle.webp',
-  enemyEliteWalk1:'./assets/enemies/hwanggeon_elite/walk1.webp',
-  enemyEliteWalk2:'./assets/enemies/hwanggeon_elite/walk2.webp',
+  /* [v101] 적 4종 외형 완전 분리 — 졸병(황건·갈색 몽둥이·소형) / 궁수(청록·큰 활·슬림) / 돌진병(붉은 투구·긴 창·중형) / 방패병(보라 중갑·거대 철방패·대형) */
+  enemy:        './assets/enemies/v101/grunt/idle.webp?v=101',
+  enemyWalk1:   './assets/enemies/v101/grunt/idle.webp?v=101',
+  enemyWalk2:   './assets/enemies/v101/grunt/idle.webp?v=101',
+  enemySpear:   './assets/enemies/v101/spear/idle.webp?v=101',
+  enemySpearWalk1:'./assets/enemies/v101/spear/idle.webp?v=101',
+  enemySpearWalk2:'./assets/enemies/v101/spear/idle.webp?v=101',
+  enemyArcher:  './assets/enemies/v101/archer/idle.webp?v=101',
+  enemyArcherWalk1:'./assets/enemies/v101/archer/idle.webp?v=101',
+  enemyArcherWalk2:'./assets/enemies/v101/archer/idle.webp?v=101',
+  enemyElite:   './assets/enemies/v101/shield/idle.webp?v=101',
+  enemyEliteWalk1:'./assets/enemies/v101/shield/idle.webp?v=101',
+  enemyEliteWalk2:'./assets/enemies/v101/shield/idle.webp?v=101',
   /* [v73] 동탁군 일반몹·정예 4종 (?map=dongzhuo 동탁전편에서 사용) */
   dzGrunt:      './assets/enemies/dongtak_grunt/idle.webp',
   dzGruntWalk1: './assets/enemies/dongtak_grunt/walk1.webp',
@@ -490,11 +491,13 @@ HERO_IMG_IDS.forEach((id) => {
 });
 /* [v70] 적 종류별 3포즈(대기·걷기1·걷기2) · 보스별 4포즈(대기·걷기1·걷기2·공격) 매핑 */
 const ENEMY_ART = {
-  grunt:  { idle: 'enemy',       walk1: 'enemyWalk1',       walk2: 'enemyWalk2' },
-  spear:  { idle: 'enemySpear',  walk1: 'enemySpearWalk1',  walk2: 'enemySpearWalk2' },
-  archer: { idle: 'enemyArcher', walk1: 'enemyArcherWalk1', walk2: 'enemyArcherWalk2' },
-  shield: { idle: 'enemyElite',  walk1: 'enemyEliteWalk1',  walk2: 'enemyEliteWalk2' }
+  grunt:  { idle: 'enemy',       walk1: 'enemy',       walk2: 'enemy' },
+  spear:  { idle: 'enemySpear',  walk1: 'enemySpear',  walk2: 'enemySpear' },
+  archer: { idle: 'enemyArcher', walk1: 'enemyArcher', walk2: 'enemyArcher' },
+  shield: { idle: 'enemyElite',  walk1: 'enemyElite',  walk2: 'enemyElite' }
 };
+/* [v101] 적 4종 그리기 크기 — 방패병 대형(1.48배), 돌진병 중형, 궁수 슬림, 졸병 소형 */
+const ENEMY_DRAW_SIZE = { grunt: 52, archer: 54, spear: 60, shield: 80 };
 /* [v73] 동탁전편(?map=dongzhuo) 일반몹·정예 4종 — 황건적편과 같은 4종 구조 */
 const ENEMY_ART_DONGZHUO = {
   grunt:  { idle: 'dzGrunt',  walk1: 'dzGruntWalk1',  walk2: 'dzGruntWalk2' },
@@ -1834,7 +1837,11 @@ function onBossEvent(ev) {
     case 'fire': {
       const b = ev.bullet;
       if (!b) break;
-      S.ebullets.push({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, r: b.r, dmg: b.dmg, kind: b.kind, t: 0, trail: [] });
+      /* [v101] 보스 탄막도 보고 피할 수 있는 속도(최대 240px/s)로 제한 */
+      let bvx = b.vx, bvy = b.vy;
+      const bsp = Math.hypot(bvx, bvy);
+      if (bsp > 240) { const k = 240 / bsp; bvx *= k; bvy *= k; }
+      S.ebullets.push({ x: b.x, y: b.y, vx: bvx, vy: bvy, r: b.r, dmg: b.dmg, kind: b.kind, t: 0, trail: [] });
       if (boss) boss.fireKick = 1;
       break;
     }
@@ -1896,7 +1903,7 @@ function waveSpawnInterval(w) {
 /* [v87] 좌우 전경 테두리(최대 돌출 = 화면 폭의 약 9.4%) 안쪽 전투 레인 경계.
    적 스프라이트가 숲·목책·성벽 테두리 위로 걸치지 않도록 테두리 폭 + 스프라이트 반폭 여유를 더한다. */
 const SIDE_FRAME_FRAC = 0.094;      // v86 전경 테두리 기본 폭 9.4%(390px 기준 36.7px)
-const ENEMY_SPRITE_PAD = 30;        // 적 스프라이트 반폭 최대 ~28px(방패 정예 외곽 포함) + 걷기 기울기 여유
+const ENEMY_SPRITE_PAD = 42;        // [v101] 적 스프라이트 반폭 최대 40px(방패병 80px) + 걷기 기울기 여유
 const BOSS_SPRITE_PAD = 48;         // 보스 110px 스프라이트 반폭 ~39px + 좌우 기울기(±0.17rad) 여유
 const PLAYER_SPRITE_PAD = 26;       // 장수 74px 스프라이트 반폭 ~21px + 기울기 여유
 /* 테두리 안쪽 최대 돌출 — 기본 폭 + 구조물(황건: 깃발·목책 ~5px / 동탁: 화로 철망 ~8px + 외곽선) */
@@ -1920,17 +1927,19 @@ function laneX(lane) {
 const ENEMY_ROLE_MUL = {
   grunt:  { hp: 0.85, spd: 1.30, r: 14, stop: null },
   archer: { hp: 0.85, spd: 0.95, r: 14, stop: [0.24, 30, 180, 0.36] },   // [v100] hp 0.70→0.85 · 정지선 H*0.24 + rnd(0,30) → clamp 180 ~ H*0.36 (203~233px)
-  spear:  { hp: 1.15, spd: 0.95, r: 15, stop: [0.36, 40, 220, 0.46] },   // [v93] 창병 → 황건 돌진병 (hpMul 1.6→1.15, spdMul 0.72→0.95)
-  shield: { hp: 1.00, spd: 0.62, r: 16, stop: [0.26, 20, 170, 0.34] }    // [v93] hpMul 1.80→1.00 · 전면 경감 0.50
+  spear:  { hp: 1.15, spd: 0.95, r: 16, stop: [0.36, 40, 220, 0.46] },   // [v101] 대각/조준 돌진 복원 · r 15→16
+  shield: { hp: 1.00, spd: 0.62, r: 18, stop: [0.26, 20, 170, 0.34] }    // [v101] 대형 외형에 맞춰 r 16→18 · 전면 경감 0.50
 };
-/* [v99] 적 공격 수치 — 회피 가능한 직선 탄막 기준(설계 §5.4)
-   · 궁수: aim 0.65 / cool 0.95 / 탄속 300(W13~ 330) · 3줄 화살(W10~) 간격 ±레인 간격(390px 기준 61.65px)
-   · 돌진병: rail 0.60 / wind 0.15 / dash 500 / pause 0.85 / 쿨 2.4
-   · 방패 정예: wind 0.45 / 투척 230px/s / 주기 3.8~4.4초 */
+/* [v101] 적 공격 수치 — 보고 피할 수 있는 느린 원형 탄막(200~225px/s) + 궁수/방패 부채꼴 3~4갈래 확산탄과 플레이어 조준 단발 조합
+   · 궁수: aim 0.65 / cool 0.95 / 탄속 200(W13~ 225) · 아래쪽 부채 3갈래(W1~9) / 4갈래(W10~) + 플레이어 조준 단발 1발
+   · 돌진병: rail 0.60 / wind 0.15 / dash 520 / pause 0.85 / 쿨 2.4 · 플레이어 방향 대각 조준(수직에서 ±55°)
+   · 방패 정예: wind 0.45 / 투척 200px/s · 부채 3갈래 + 조준 단발 / 주기 3.8~4.4초 */
 const ARCHER_SETTLE = 0.15, ARCHER_AIM = 0.65, ARCHER_FIRE = 0.10, ARCHER_COOL = 0.95, ARCHER_MAX_AIM = 2;
-const ARCHER_SPD = 300, ARCHER_SPD_FAST = 330, ARCHER_FAN_WAVE = 10;
-const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 500, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 280, SPEAR_COOL = 2.4;
-const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 230, SHIELD_CD_MIN = 3.8, SHIELD_CD_MAX = 4.4;
+const ARCHER_SPD = 200, ARCHER_SPD_FAST = 225, ARCHER_FAN_WAVE = 1, ARCHER_FAN4_WAVE = 10;
+const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 520, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 280, SPEAR_COOL = 2.4;
+const SPEAR_AIM_MAX_OFF = 0.96;   // [v101] 수직 아래(π/2)에서 ±55°까지 조준
+const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 200, SHIELD_CD_MIN = 3.8, SHIELD_CD_MAX = 4.4;
+const EBULLET_R = 10;             // [v101] 일반 적 원형 탄환 반지름(시인성 확보)
 /* [v99] 보스 웨이브(W5·W10·W15) 클리어 후 웨이브 전환 브레이크 — 1.10초 유예(스폰·돌진 없음), W15는 유예 뒤 승리 */
 const BOSS_BREAK_WAVES = [5, 10, 15];
 const BOSS_BREAK_SEC = 1.10;
@@ -1998,33 +2007,34 @@ function buildWaveQueue(w) {
     q.push(item);
     return true;
   };
-  const block = (kind, lanes, tierGap, extraOf) => {
+  const block = (kind, lanes, tierGap, extraOf, form) => {
     let placed = 0, last = 0;
     for (let i = 0; i < lanes.length; i++) {
-      if (add(kind, lanes[i], t + i * tierGap, extraOf ? extraOf(i) : null)) { placed++; last = i * tierGap; }
+      const ex = Object.assign({ form: form || 'line' }, extraOf ? extraOf(i) : null);
+      if (add(kind, lanes[i], t + i * tierGap, ex)) { placed++; last = i * tierGap; }
     }
     if (!placed) return false;
     t += last + gapW;
     return true;
   };
-  const L = (lanes) => block('grunt', lanes, TG_L);                                       // 가로열
+  const L = (lanes) => block('grunt', lanes, TG_L, null, 'line');                              // 가로열
   const V = () => {                                                                        // V자 5: 2 → 1·3 → 0·4
     const tiers = [[2], [1, 3], [0, 4]];
     let placed = 0, last = 0;
-    for (let ti = 0; ti < tiers.length; ti++) for (const ln of tiers[ti]) if (add('grunt', ln, t + ti * TG_V)) { placed++; last = ti * TG_V; }
+    for (let ti = 0; ti < tiers.length; ti++) for (const ln of tiers[ti]) if (add('grunt', ln, t + ti * TG_V, { form: 'v' })) { placed++; last = ti * TG_V; }
     if (!placed) return false;
     t += last + gapW; return true;
   };
   const T = () => {                                                                        // 삼각 6: 2 → 1·3 → 0·2·4
     const tiers = [[2], [1, 3], [0, 2, 4]];
     let placed = 0, last = 0;
-    for (let ti = 0; ti < tiers.length; ti++) for (const ln of tiers[ti]) if (add('grunt', ln, t + ti * TG_T)) { placed++; last = ti * TG_T; }
+    for (let ti = 0; ti < tiers.length; ti++) for (const ln of tiers[ti]) if (add('grunt', ln, t + ti * TG_T, { form: 't' })) { placed++; last = ti * TG_T; }
     if (!placed) return false;
     t += last + gapW; return true;
   };
-  const E = (lanes) => block('archer', lanes, TG_E);                                       // 궁수
-  const S = (lanes) => block('spear', lanes, TG_S);                                        // 돌진병
-  const B = (lanes) => block('shield', lanes, TG_B, (i) => (i > 0 ? { stagger: i * 0.5 } : null));   // 방패 정예(2명이면 첫 투척 0.5초 엇갈림)
+  const E = (lanes) => block('archer', lanes, TG_E, null, 'archer');                       // 궁수
+  const S = (lanes) => block('spear', lanes, TG_S, null, 'spear');                        // 돌진병
+  const B = (lanes) => block('shield', lanes, TG_B, (i) => (i > 0 ? { stagger: i * 0.5 } : null), 'shield');   // 방패 정예(2명이면 첫 투척 0.5초 엇갈림)
   /* 레인 번호는 0-based(화면 왼쪽 0 ~ 오른쪽 4). 설계 §8 표의 1-based 레인(1~5)은 -1해서 적음 */
   switch (w) {
     case 1: L([0, 1, 2, 3, 4]); V(); E([0, 4]); L([1, 2, 3]); break;                                    // [v100] 가로열5→V5→궁수(1·5)→가로열3
@@ -2048,7 +2058,7 @@ function buildWaveQueue(w) {
   const order = ['grunt', 'archer', 'spear', 'shield'];
   const lanes = [2, 1, 3, 0, 4];
   let li = 0;
-  for (const k of order) while (rem[k] > 0) { add(k, lanes[li++ % lanes.length], t); t += gapW; }
+  for (const k of order) while (rem[k] > 0) { add(k, lanes[li++ % lanes.length], t, { form: 'line' }); t += gapW; }
   q.sort((a, b) => a.t - b.t);
   return q;
 }
@@ -2068,6 +2078,19 @@ function spawnFromQueue(item) {
   const rowSpeed = rnd(48, 66) + w * 2.2;   // [v99] 행 속도 rnd(48,66)+2.2w (W1 48~66 … W15 78~96 px/s)
   const speed = Math.max(24, rowSpeed * role.spd);
   const lane = item.lane;
+  /* [v101] 편대별 스웨이(S자 횡진동) · 대각 이동 성향 — V자/삼각은 통째로 같은 위상으로 흔들려 V자 모양을 유지한다 */
+  const form = item.form || 'line';
+  let swayAmp, swayFreq, swayPhase, diagVx = 0;
+  if (form === 'v' || form === 't') { swayAmp = 28; swayFreq = 1.65; swayPhase = 0.55; }
+  else if (form === 'archer') { swayAmp = 20; swayFreq = 1.45; swayPhase = lane * 1.1; }
+  else if (form === 'spear') { swayAmp = 24; swayFreq = 1.9; swayPhase = lane * 1.7; }
+  else if (form === 'shield') { swayAmp = 8; swayFreq = 1.0; swayPhase = lane; }
+  else {
+    swayAmp = rnd(16, 30); swayFreq = rnd(1.4, 2.3); swayPhase = rnd(0, 6.28);
+    if (lane === 0) diagVx = rnd(12, 20);
+    else if (lane === 4) diagVx = -rnd(12, 20);
+    else if (Math.random() < 0.22) diagVx = (Math.random() < 0.5 ? -1 : 1) * rnd(12, 20);
+  }
   const e = {
     x: laneX(lane), lane, y: SPAWN_Y, r: role.r,
     hp, maxhp: hp, speed, vy: speed, kind, role: kind, hitT: 0, hitFlash: 0, vx: 0,
@@ -2076,6 +2099,7 @@ function spawnFromQueue(item) {
     walkT: rnd(0, 2), fireKick: 0, dash: 0,
     state: 'march', stT: 0, stateDur: 0, stopY: enemyStopY(kind),
     lockX: null, lockY: null, dirX: 0, dirY: 1, railLen: 0, traveled: 0, dashHit: false,
+    swayAmp, swayFreq, swayPhase, diagVx, formDrift: 0, form,
     stagger: item.stagger || 0,
     cd: kind === 'archer' ? rnd(0.4, 0.8) : kind === 'shield' ? 1.2 + (item.stagger || 0) : kind === 'spear' ? rnd(0.6, 1.2) : 0
   };
@@ -2085,27 +2109,36 @@ function spawnFromQueue(item) {
   markCodexSeen(mobNameOf(kind));
   return e;
 }
-/* [v99] 궁수 발사 레인 — 자기 자리에서 화면 위→아래 수직 직선.
-   W10~ 3줄은 좌우 ±레인 간격(390px 기준 ±61.65px = 인접 레인 중심) 평행 수직 레인 → 3줄이 레인 3개를 덮어 안전 레인 2개가 남는다. */
-function archerShotLanes(e) {
-  const offs = S.wave >= ARCHER_FAN_WAVE ? archerFanOffsets() : [0];
-  const out = [];
-  for (let i = 0; i < offs.length; i++) out.push(Math.max(14, Math.min(W - 14, e.x + offs[i])));
-  return out;
-}
+/* [v101] 궁수 탄막 — 보고 피할 수 있는 느린 원형 탄환(200~225px/s)
+   · 아래쪽 부채꼴 확산탄 3갈래(W1~9) / 4갈래(W10~)  · 플레이어 방향 조준 단발 1발 */
 function fireArcher(e) {
+  const p = S.player;
   const sp = S.wave >= 13 ? ARCHER_SPD_FAST : ARCHER_SPD;
   const kind = S.wave >= 6 ? 'firearrow' : 'arrow';
   const by = e.y + e.r * 0.6;
-  for (const bx of archerShotLanes(e)) {
-    S.ebullets.push({ x: bx, y: by, vx: 0, vy: sp, r: 9, dmg: DMG_ARROW, kind, t: 0, trail: [] });
+  /* 조준 단발 — 플레이어 현재 위치 방향 */
+  const aa = Math.atan2(p.y - by, p.x - e.x);
+  S.ebullets.push({ x: e.x, y: by, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], aimed: true });
+  /* 부채꼴 확산탄 — 아래쪽(π/2) 중심 */
+  const four = S.wave >= ARCHER_FAN4_WAVE;
+  const offs = four ? [-0.48, -0.16, 0.16, 0.48] : [-0.34, 0, 0.34];
+  for (let i = 0; i < offs.length; i++) {
+    const a = Math.PI / 2 + offs[i];
+    S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * sp * 0.95, vy: Math.sin(a) * sp * 0.95, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], fan: true });
   }
 }
+/* [v101] 방패 정예 — 아래쪽 부채 3갈래 + 플레이어 조준 단발, 느린 원형 탄환(200px/s) */
 function throwShieldWeapon(e) {
-  S.ebullets.push({
-    x: e.x, y: e.y + e.r * 0.6, vx: 0, vy: SHIELD_THROW_SPD, r: 11, dmg: DMG_ELITE,
-    kind: S.wave >= 10 ? 'dagger' : 'axe', t: 0, trail: []
-  });
+  const p = S.player;
+  const by = e.y + e.r * 0.6;
+  const kind = S.wave >= 10 ? 'dagger' : 'axe';
+  const aa = Math.atan2(p.y - by, p.x - e.x);
+  S.ebullets.push({ x: e.x, y: by, vx: Math.cos(aa) * SHIELD_THROW_SPD, vy: Math.sin(aa) * SHIELD_THROW_SPD, r: EBULLET_R + 1, dmg: DMG_ELITE, kind, t: 0, trail: [], aimed: true });
+  const offs = [-0.38, 0, 0.38];
+  for (let i = 0; i < offs.length; i++) {
+    const a = Math.PI / 2 + offs[i];
+    S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * SHIELD_THROW_SPD * 0.92, vy: Math.sin(a) * SHIELD_THROW_SPD * 0.92, r: EBULLET_R + 1, dmg: DMG_ELITE, kind, t: 0, trail: [], fan: true });
+  }
 }
 /* [v93] 일반 몹 역할 상태머신 — 매 프레임 1회 호출 */
 function updateEnemyRole(e, edt) {
@@ -2120,10 +2153,19 @@ function updateEnemyRole(e, edt) {
       bonus = (e.dash || 0) * (e.kind === 'grunt' ? 0.55 : 0.42);
     } else e.dash = 0;
     e.vx = 0; e.vy = e.speed * (1 + bonus);
-    /* [v98] 수직 레인 유지 — 적끼리 밀어내기·넉백으로 옆으로 밀린 적이 제 레인으로 완만하게 돌아온다(포위 편대 drift·보스 소환수 제외) */
+    /* [v101] 수직 직선 해제 — 레인 중심에 S자 스웨이(sin 횡진동) + 대각 이동(diagVx)을 더해 살아 움직이는 편대를 만든다 */
     if (!e.summoned && e.driftFrom === undefined) {
-      const tx = laneX(e.lane);
-      e.x += (tx - e.x) * Math.min(1, edt * 2.2);
+      if (e.diagVx) {
+        const lim = Math.max(24, laneX(e.lane) * 0.55);
+        e.formDrift = Math.max(-lim, Math.min(lim, (e.formDrift || 0) + e.diagVx * edt));
+      }
+      const sw = Math.sin((e.t || 0) * (e.swayFreq || 1.6) + (e.swayPhase || 0)) * (e.swayAmp || 0);
+      const tx = enemyClampX(laneX(e.lane) + sw + (e.formDrift || 0));
+      e.x += (tx - e.x) * Math.min(1, edt * 3.0);
+      e.x = enemyClampX(e.x);
+    } else if (e.summoned) {
+      const sw = Math.sin((e.t || 0) * 1.8 + (e.seed || 0)) * 14;
+      e.x = enemyClampX(e.x + sw * edt);
     }
     e.y += e.vy * edt;
     e.walkT = (e.walkT || 0) + (Math.abs(e.vy) / (e.r * 2.2)) * edt;
@@ -2149,10 +2191,12 @@ function updateEnemyRole(e, edt) {
         if (e.y >= e.stopY && e.y < H * 0.58 && e.cd <= 0) {
           // 동시 레일 1명 제한 — 다른 돌진병이 예고·기력·돌진 중이면 정지선에서 대기
           if (countEnemyState(['rail', 'wind', 'dash']) > 0) { e.vy = 0; e.walkT = (e.walkT || 0) + edt * 2.4; return; }
-          /* [v98] 돌진 레인 직선화 — 플레이어 좌표 추적 대각선 돌진을 버리고 자기 레인에서 화면 위→아래 수직 돌진 */
-          e.lockX = e.x; e.lockY = Math.min(H - 70, e.y + 260);
-          e.dirX = 0; e.dirY = 1;
-          e.railLen = Math.max(180, Math.min(260, (H - 70) - e.y));
+          /* [v101] 돌진 방향 복원 — 플레이어를 향한 대각·조준 돌진(수직 아래에서 ±55° 이내), 레일 길이는 플레이어까지 거리 기반 */
+          let da = Math.atan2(p.y - e.y, p.x - e.x);
+          da = Math.max(Math.PI / 2 - SPEAR_AIM_MAX_OFF, Math.min(Math.PI / 2 + SPEAR_AIM_MAX_OFF, da));
+          e.dirX = Math.cos(da); e.dirY = Math.sin(da);
+          e.lockX = e.x; e.lockY = e.y;
+          e.railLen = Math.max(200, Math.min(360, Math.hypot(p.x - e.x, p.y - e.y) + 60));
           e.traveled = 0; e.dashHit = false; e.vy = 0; e.vx = 0;
           toState('rail', SPEAR_RAIL_WIND);
           return;
@@ -2181,9 +2225,9 @@ function updateEnemyRole(e, edt) {
       e.vy = 0;
       if (e.stT >= ARCHER_SETTLE) {
         if (canEnemyFire(e) && countEnemyState(['aim']) < ARCHER_MAX_AIM) {
-          /* [v98] 수직 직선 레인 — 플레이어를 조준하지 않고 아래(↓) 고정 방향 */
-          e.lockX = e.x; e.lockY = e.y + 1;
-          e.aimA = Math.PI / 2;
+          /* [v101] 조준 복원 — 플레이어 현재 위치를 향해 조준(조준 단발 + 아래쪽 부채꼴의 기준) */
+          e.lockX = p.x; e.lockY = p.y;
+          e.aimA = Math.atan2(p.y - e.y, p.x - e.x);
           toState('aim', ARCHER_AIM);
         } else if (!canEnemyFire(e)) toState('march', 0);
         else e.stT = ARCHER_SETTLE - 0.05;
@@ -2351,8 +2395,8 @@ function hurtMul(attr) {
 function vstack(id) { return (S && S.variants && S.variants[id]) || 0; }
 function attackInterval() {
   const ui = vstack('uicheon');
-  // [v90 안 C] 의천검 공속 완화: 중첩당 0.87배, 최소 0.20초 (연사 폭주 방지)
-  return Math.max(0.20, 0.46 * Math.pow(0.87, ui));
+  // [v101] 의천검 공속 완화: 중첩당 0.89배, 최소 0.22초 (연사 폭주 정리)
+  return Math.max(0.22, 0.46 * Math.pow(0.89, ui));
 }
 let _wallSide = 1;
 const DIAG_OFFS_1 = [-Math.PI / 6, Math.PI / 6];   // [v58] 삼첨도 1중첩 ±30° (상수 재사용)
@@ -2383,10 +2427,10 @@ function fireVolley() {
   const nLines = 1 + vstack('jaung');      // 자웅일대검: 전방 평행 발사 줄 수 1→2→3→4
   const sam = vstack('samcheom');          // 삼첨도: 자웅 줄 수와 무관하게 좌우 사선 ±30°(2중첩 ±60°) 1발씩 덧셈
   const bursts = 1 + vstack('bangcheon');  // 방천화극: 연속 발사 횟수
-  // 다중 발사·중첩 보정: 1발당 데미지 비율을 낮춰 전체 화력이 완만하게만 오르게 한다
-  const lineMul = 1 / Math.sqrt(nLines);
-  const diagMul = 0.50;   // [v90 안 C] 삼첨도 사선 0.62→0.50
-  const burstMul = 1 / (1 + 0.45 * (bursts - 1));   // [v90 안 C] 방천화극 0.35→0.45
+  // [v101] 다중 발사·중첩 보정 — 곱연산 폭주 정리: 줄 수·연사 횟수 편당 데미지 감쇠를 강화해 특정 조합만 3~5배로 치솟지 않는다
+  const lineMul = 1 / (1 + 0.45 * (nLines - 1));      // 2줄 0.690 · 3줄 0.526 · 4줄 0.426
+  const diagMul = 0.50;
+  const burstMul = 1 / (1 + 0.55 * (bursts - 1));     // 2연 0.645 · 3연 0.476 · 4연 0.377 · 5연 0.312
   /* [v90] 5대 속성 · 속성 유물(태평요술서·화공서·백우선): 속성 부여 + 해당 속성 피해 강화(중첩당 +15%) */
   const atkAttr = (S.forceAttr && ATTR_META[S.forceAttr]) ? S.forceAttr : base.attr;
   const dmg = (200 + totalStacks * 12) * hurtMul(atkAttr) * relicMul(atkAttr) * burstMul;   // [v90 안 C] 중첩당 20→12
@@ -2410,7 +2454,7 @@ function fireVolley() {
       attr: atkAttr, kind: base.kind, t: 0, rot: Math.random() * 6, dokangae: dk, poisonBounce, jangpal: jp,
       pierceLeft: cg, pierceMax: cg,
       bounce: baseBounce + jp, bounceMax: baseBounce + jp,
-      wallBounce: cs > 0 ? cs * 2 + ((baseBounce + jp) > 0 ? 1 : 0) : 0, wallMax: cs > 0 ? cs * 2 + ((baseBounce + jp) > 0 ? 1 : 0) : 0,   // [v88] 벽 반사+도탄 연동 시 벽 반사 1회 추가
+      wallBounce: cs > 0 ? cs + ((baseBounce + jp) > 0 ? 1 : 0) : 0, wallMax: cs > 0 ? cs + ((baseBounce + jp) > 0 ? 1 : 0) : 0,   // [v101] 칠성보도 반사 횟수를 중첩당 1회로 정리(기존 2회) · 도탄 연동 +1
       shock, uicheon: ui, jaung: nLines > 1 ? nLines : 0, samcheom: sam,
       path: [], pathT: 0, hitSet: null
     }, extra || {});
@@ -3123,6 +3167,7 @@ function update(dt) {
       else if (b.y < wallTopY) { b.y = wallTopY; b.vy = Math.abs(b.vy); hitWall = true; }
       if (hitWall) {
         b.wallBounce--;
+        b.dmg *= 0.66;   // [v101] 벽 반사 탄 데미지 감쇠 — 한 탄이 여러 번 튕기며 총피해를 폭주시키지 않도록
         /* [v88] 장팔사모 도탄 탄이 벽에 튕기면 도탄 1회를 더 얻는다 (벽 반사+도탄 연동) */
         if (b.bounceMax > 0 && b.bounce < b.bounceMax) b.bounce = Math.min(b.bounceMax, b.bounce + 1);
         b.path.push({ x: b.x, y: b.y });
@@ -3238,6 +3283,7 @@ function update(dt) {
           e.wind = 0; e.windMax = 0; e.pattern = null; e.aimA = Math.PI / 2;
           e.vx = 0; e.vy = e.speed; e.traveled = 0; e.dashHit = false;
           e.lockX = null; e.lockY = null; e.dirX = 0; e.dirY = 1; e.dash = 0;
+          e.formDrift = 0;
           e.hitFlash = 0; e.hitT = 0; e.fireKick = 0; e.stagger = 0;
           if (e.kind === 'shield') { e.guardArrived = false; e.cd = 1.2; }
           else if (e.kind === 'spear') e.cd = rnd(0.6, 1.2);
@@ -3367,8 +3413,8 @@ function update(dt) {
         b.life = Math.min(b.life || 9, b.t + 0.30);
         break;
       }
-      // [D51 청강검] 적을 뚫고 뒤 적까지 관통
-      if (b.pierceLeft > 0) { b.pierceLeft--; b.r = Math.max(5, b.r - 0.4); continue; }
+      // [D51 청강검] 적을 뚫고 뒤 적까지 관통 — [v101] 관통할 때마다 데미지 0.60배로 감쇠
+      if (b.pierceLeft > 0) { b.pierceLeft--; b.dmg *= 0.60; b.r = Math.max(5, b.r - 0.4); continue; }
       b.dead = true;
       break;
     }
@@ -4180,7 +4226,7 @@ function draw() {
   // 적 ([v70] 이동 속도 비례 walk1↔walk2 교차 + 좌우 갸우뚱·상하 바운스 + 발사 반동 + 돌격 가속 + 보스 전조 모션)
   for (const e of S.enemies) {
     const isBoss = !!e.boss;
-    const size = isBoss ? 110 : (e.kind === 'shield' || e.kind === 'spear' ? 58 : 54);   // 일반몹을 살짝 키워 타격감 강화
+    const size = isBoss ? 110 : (ENEMY_DRAW_SIZE[e.kind] || 54);   // [v101] 적 4종 크기 분리 — 졸병 52 · 궁수 54 · 돌진병 60 · 방패병 80
     const artTable = MAP_THEME === 'dongzhuo' ? ENEMY_ART_DONGZHUO : ENEMY_ART;   // [v73] 동탁전편은 동탁군 몹 4종
     const art = isBoss ? (BOSS_ART[e.name] || BOSS_ART['정원지']) : (artTable[e.kind] || artTable.grunt);
     const phase = e.walkT || 0;
@@ -4414,8 +4460,35 @@ function drawTelegraphs() {
   if (S.bossAI && S.boss) S.bossAI.drawTelegraphs(ctx);
   for (const e of S.enemies) {
     if (!e.boss) {
-      /* [v94a] 일반 몹 공격 예고 제거 — 궁수 빨간 점선 조준선·황건 돌진병 빨간 레일 박스 삭제(오소리 님 최종 기준)
-         방패 정예·돌진병의 발사 직전 작은 흰 섬광만 유지(빨간 박스 아님) */
+      /* [v101] 돌진병 대각/조준 레일 예고선 복원 — 발진 방향으로 0.60초 점점커지는 붉은 점선 레일 */
+      if (e.kind === 'spear' && e.state === 'rail') {
+        const k = Math.max(0, Math.min(1, (e.stT || 0) / SPEAR_RAIL_WIND));
+        const ex = e.x + (e.dirX || 0) * e.railLen, ey = e.y + (e.dirY || 0) * e.railLen;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = 0.20 + 0.35 * k;
+        ctx.strokeStyle = '#ff3b1f'; ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.globalAlpha = 0.55 + 0.40 * k;
+        ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2.4;
+        ctx.setLineDash([12, 9]); ctx.lineDashOffset = -S.t * 150;
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ff3b1f'; ctx.globalAlpha = 0.75 + 0.25 * k;
+        ctx.beginPath(); ctx.arc(ex, ey, 5 + 3 * k, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      /* [v101] 궁수 조준 — 플레이어를 향한 얇은 점선 1줄(0.65초 뒤 조준 단발 발사) */
+      if (e.kind === 'archer' && e.state === 'aim' && e.lockX != null) {
+        const k = Math.max(0, Math.min(1, (e.stT || 0) / ARCHER_AIM));
+        ctx.save();
+        ctx.globalAlpha = 0.18 + 0.32 * k;
+        ctx.strokeStyle = '#ffb23a'; ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]); ctx.lineDashOffset = -S.t * 110;
+        ctx.beginPath(); ctx.moveTo(e.x, e.y + e.r * 0.6); ctx.lineTo(e.lockX, e.lockY); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
       if (e.kind === 'shield' && e.state === 'wind') {
         const ks = Math.max(0, Math.min(1, (e.stT || 0) / SHIELD_WIND_SEC));
         drawFireGlint(e.x, e.y + e.r + 13, Math.PI / 2, ks, false);
@@ -4532,62 +4605,48 @@ const EBULLET_ART = {
   orb:       { key: 'pOrb',       size: 0,  spin: 0,  trail: '#ff7a30', glow: 1.25 },
   shock:     { key: 'pOrb',       size: 0,  spin: 0,  trail: '#ff7a30', glow: 1.25 }
 };
+/* [v101] 적 탄환 — 보고 피할 수 있는 시인성 높은 원형 탄환: 진한 외곽선 + 발광 링 + 밝은 코어 */
+const EBULLET_COLOR = {
+  arrow:     { core: '#fff3b0', ring: '#ffc400', halo: '#ffb000' },
+  firearrow: { core: '#fff0d0', ring: '#ff5a2a', halo: '#ff3b10' },
+  axe:       { core: '#fff3c4', ring: '#ff9a2e', halo: '#ff7a10' },
+  dagger:    { core: '#eaf8ff', ring: '#5fd0ff', halo: '#2aa8ff' },
+  rock:      { core: '#fff1c9', ring: '#c9a86a', halo: '#a8843c' },
+  orb:       { core: '#fff6c8', ring: '#ff6a2a', halo: '#ff3b10' },
+  shock:     { core: '#fff6c8', ring: '#ff6a2a', halo: '#ff3b10' }
+};
 function drawEnemyBullet(b) {
-  const ang = Math.atan2(b.vy, b.vx);
-  const r = b.r || 9;
-  const glow = enemyGlowSprite();
-  const art = EBULLET_ART[b.kind] || EBULLET_ART.orb;
-  const isOrb = b.kind === 'orb' || b.kind === 'shock';
+  const r = b.r || 10;
+  const col = EBULLET_COLOR[b.kind] || EBULLET_COLOR.orb;
+  const t = b.t || 0;
   ctx.save();
-  // 꼬리 잔상 (지나온 자리)
+  /* 꼬리 — 같은 원형을 줄여가며 잔상 */
   if (b.trail && b.trail.length > 1) {
-    ctx.save(); ctx.lineCap = 'round';
     const tr = b.trail, n = tr.length;
-    ctx.strokeStyle = art.trail;
     for (let i = 1; i < n; i++) {
-      const p0 = tr[i - 1], p1 = tr[i], f = i / n;
-      ctx.globalAlpha = 0.08 + 0.4 * f;
-      ctx.lineWidth = r * (0.35 + 0.85 * f);
-      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      const p1 = tr[i], f = i / n;
+      ctx.globalAlpha = 0.10 + 0.28 * f;
+      ctx.fillStyle = col.ring;
+      ctx.beginPath(); ctx.arc(p1.x, p1.y, r * (0.35 + 0.55 * f), 0, Math.PI * 2); ctx.fill();
     }
-    ctx.restore();
+    ctx.globalAlpha = 1;
   }
-  const img = IMG[art.key];
-  if (img && img.complete && img.naturalWidth) {
-    const t = b.t || 0;
-    if (isOrb) {
-      // 요술 충격구: 발광 + 맥동하며 천천히 도는 실물 WebP
-      const sz = r * 4.6 * (1 + 0.05 * Math.sin(S.t * 11 + t * 3));
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(glow, b.x - r * 3.1, b.y - r * 3.1, r * 6.2, r * 6.2);
-      ctx.restore();
-      ctx.translate(b.x, b.y); ctx.rotate(t * 1.8);
-      ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
-    } else {
-      // 화살·불화살: 날아가는 방향으로 정렬 / 도끼·단검·돌: 진행 방향 + 회전(스핀)
-      const sz = art.size * (r / 10);
-      ctx.translate(b.x, b.y);
-      ctx.rotate(ang + (art.spin ? t * art.spin : 0));
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, 0.75 * art.glow);
-      const gs = r * (b.kind === 'firearrow' ? 5.4 : 3.6);
-      ctx.drawImage(glow, -gs / 2, -gs / 2, gs, gs);
-      ctx.restore();
-      ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
-    }
-    ctx.restore();
-    return;
-  }
-  // 폴백(이미지 로드 전): 단순 도형
-  if (isOrb) {
-    const orb = enemyOrbSprite();
-    const sz = r * 3.4;
-    ctx.drawImage(orb, b.x - sz / 2, b.y - sz / 2, sz, sz);
-  } else {
-    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang + (art.spin ? (b.t || 0) * art.spin : 0));
-    ctx.fillStyle = b.kind === 'arrow' || b.kind === 'firearrow' ? '#ffffff' : '#c98a3a'; ctx.strokeStyle = '#1A1A1A'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -6); ctx.lineTo(-10, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore();
-  }
+  /* 바깥 발광 링 */
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.30 + 0.08 * Math.sin(S.t * 12 + t * 4);
+  ctx.fillStyle = col.halo;
+  ctx.beginPath(); ctx.arc(b.x, b.y, r * 1.75, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  /* 진한 외곽선 → 색 링 → 밝은 코어 → 흰 하이라이트 */
+  ctx.fillStyle = '#1b1008';
+  ctx.beginPath(); ctx.arc(b.x, b.y, r + 3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = col.ring;
+  ctx.beginPath(); ctx.arc(b.x, b.y, r + 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = col.core;
+  ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.55, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(b.x - r * 0.22, b.y - r * 0.24, r * 0.22, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 /* [v95] 주인공 머리 위 HP 바 — 《탕탕에이스》·《궁수의 전설》풍 미세 라운드 직사각형 게이지
