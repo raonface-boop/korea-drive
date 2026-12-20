@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=95">
+<link rel="stylesheet" href="style.css?v=96">
 </head>
 <body>
 <div id="frame">
@@ -128,7 +128,7 @@
         <div class="hudCenter">
           <div class="lvBox">
             <span class="lvTxt">Lv.<b id="hudLv">1</b></span>
-            <div class="expTrack"><div class="expFill" id="expFill"></div></div>
+            <div class="expTrack" id="expTrack"><div class="expFill" id="expFill"></div><span class="expMax" id="expMax">MAX</span></div>
           </div>
           <div class="statPill">
             <span>웨이브 <b id="hudWave">1</b><i>/15</i></span>
@@ -143,7 +143,7 @@
       </div>
       <div class="hpStrip"><div class="hpStripFill" id="hpFill"></div></div>
       <span class="srOnly" id="hpNum">1200/1200</span>
-      <span class="srOnly" id="expNum">0/7</span>
+      <span class="srOnly" id="expNum">0/16</span>
     </div>
     <div class="bossRow hidden" id="bossRow">
       <span class="bossSkull" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 6 c15 0 24 10 24 23 0 9 -5 13 -7 15 v10 h-34 v-10 c-2 -2 -7 -6 -7 -15 0 -13 9 -23 24 -23 Z" fill="#f5e9c8" stroke="#2a1708" stroke-width="5" stroke-linejoin="round"/><circle cx="22" cy="30" r="6" fill="#2a1708"/><circle cx="42" cy="30" r="6" fill="#2a1708"/><path d="M28 43 h8 l-4 6 z" fill="#2a1708"/><path d="M25 52 v6 M32 52 v6 M39 52 v6" stroke="#2a1708" stroke-width="3.4"/></svg></span>
@@ -331,17 +331,17 @@
 
   <div id="toast" class="toast hidden"></div>
 </div>
-<script src="data/story_dialogues.js?v=95"></script>
-<script src="data/boss_patterns.js?v=95"></script>
-<script src="data/equipment_data.js?v=95"></script>
-<script src="data/generals_data.js?v=95"></script>
-<script src="data/weapons_adjutants_data.js?v=95"></script>
-<script src="data/waves_data.js?v=95"></script>
-<script src="data/part2_guandu_data.js?v=95"></script>
-<script src="modules/boss_ai.js?v=95"></script>
-<script src="modules/save_progression.js?v=95"></script>
-<script src="modules/cutscene_ui.js?v=95"></script>
-<script src="sfx.js?v=95"></script>
-<script src="game.js?v=95"></script>
+<script src="data/story_dialogues.js?v=96"></script>
+<script src="data/boss_patterns.js?v=96"></script>
+<script src="data/equipment_data.js?v=96"></script>
+<script src="data/generals_data.js?v=96"></script>
+<script src="data/weapons_adjutants_data.js?v=96"></script>
+<script src="data/waves_data.js?v=96"></script>
+<script src="data/part2_guandu_data.js?v=96"></script>
+<script src="modules/boss_ai.js?v=96"></script>
+<script src="modules/save_progression.js?v=96"></script>
+<script src="modules/cutscene_ui.js?v=96"></script>
+<script src="sfx.js?v=96"></script>
+<script src="game.js?v=96"></script>
 <div id="fps" style="position:fixed;right:8px;bottom:8px;font-size:11px"></div></body>
 </html>

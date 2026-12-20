@@ -293,7 +293,9 @@ const EARLY_COUNT_SCALE = [0.65, 0.70, 0.68];
 const EARLY_INTERVAL_SCALE = [1.21, 1.16, 1.16];
 // [v94b] 성장 곡선 — 한 판(15웨이브) 레벨업 8~10회(최종 Lv.9~11) 페이스: 초반 1분 2~3회, 중반(W4~W10) +4~5회, 후반(W11~W15) +2~3회.
 // [v88] 커브(8·20·38·60…)는 W1~W3 54처치(108exp)에 이미 Lv.4 → 0:24 W4에서 Lv.5가 되는 과속이었다. 초반 요구량을 올리고 후반을 완만하게 폈다(보석 2exp·보스 60exp 유지).
-const EXP_NEED = [16, 32, 58, 66, 72, 76, 78, 80, 80, 90, 96, 100, 104, 108, 112, 116];
+// [v96] 최대 레벨 Lv.15 — 시작 스킬 선택 1회 + 레벨업 14회(Lv.2~15) = 총 선택 15회. EXP_NEED는 Lv.1→15 구간 14개 값.
+const MAX_LEVEL = 15;
+const EXP_NEED = [16, 32, 58, 66, 72, 76, 78, 80, 80, 90, 96, 100, 104, 108];   // 누적 1056(Lv.15) — 마지막 108은 Lv.14→15
 // 웨이브별 난이도 곡선(W1~W15): 스폰 수 · 스폰 간격(초) · 일반몹 기본 HP
 // [v93] 1-1 난이도 곡선 — W1~W3 1방 파워 판타지, W4부터 체력·컷 단계 상승 (《탕탕에이스》 벤치마크 §1)
 const WAVE_COUNT_FB    = [16, 18, 20, 24, 18, 28, 30, 32, 34, 22, 34, 35, 36, 36, 24];
@@ -1665,7 +1667,7 @@ function newGame() {
   startWave(1);
   // QA용: ?wave=5 처럼 웨이브를 지정해 보스 화면을 바로 확인할 수 있다
   const qa = parseInt(new URLSearchParams(location.search).get('wave') || '0', 10);
-  if (qa >= 1 && qa <= 15) { S.player.level = Math.min(16, qa + 2); startWave(qa); }
+  if (qa >= 1 && qa <= 15) { S.player.level = Math.min(MAX_LEVEL, qa + 2); startWave(qa); }
   renderSlots(); syncHUD();
   $('#lobby').classList.add('hidden');
   $('#battle').classList.remove('hidden');
@@ -2400,13 +2402,14 @@ function fireVolley() {
 function gainExp(n) {
   const mul = (S.supports.some((s) => s.id === 'book') ? 1.25 : 1) * (GENERALS[heroIdx].passive === 'exp' ? 1.15 : 1);
   S.player.exp += n * mul;
-  while (S.player.level < 16 && S.player.exp >= EXP_NEED[S.player.level - 1]) {
+  while (S.player.level < MAX_LEVEL && S.player.exp >= EXP_NEED[S.player.level - 1]) {
     S.player.exp -= EXP_NEED[S.player.level - 1];
     S.player.level++;
     S.pending++;
     const heal = S.player.maxhp * (GENERALS[heroIdx].passive === 'heal' ? .12 : .08);
     S.player.hp = Math.min(S.player.maxhp, S.player.hp + heal);
   }
+  if (S.player.level >= MAX_LEVEL) S.player.exp = 0;   // [v96] Lv.15 상한 — 더 이상 경험치를 쌓지 않는다(HUD는 MAX)
   syncHUD();
 }
 function currentWeak() {
@@ -2880,9 +2883,16 @@ function syncHUD() {
   $('#hpFill').style.width = (pct * 100).toFixed(1) + '%';
   $('#hpFill').style.background = pct > .5 ? 'linear-gradient(#b8ff8a,#46C94F 55%,#2f9a3a)' : pct > .25 ? 'linear-gradient(#fff0a0,#FFD93D 55%,#d99a22)' : 'linear-gradient(#ffb0a0,#FF6B6B 55%,#c8352a)';
   $('#hpNum').textContent = Math.max(0, Math.round(p.hp)) + '/' + Math.round(p.maxhp);
-  const need = p.level <= 16 ? EXP_NEED[p.level - 1] : 1;
-  $('#expFill').style.width = Math.min(100, (p.exp / need) * 100).toFixed(1) + '%';
-  $('#expNum').textContent = Math.floor(p.exp) + '/' + need;
+  const isMaxLv = p.level >= MAX_LEVEL;   // [v96] Lv.15 상한 — 게이지 100% + MAX 표시
+  const expTrack = $('#expTrack'); if (expTrack) expTrack.classList.toggle('max', isMaxLv);
+  if (isMaxLv) {
+    $('#expFill').style.width = '100%';
+    $('#expNum').textContent = 'MAX';
+  } else {
+    const need = EXP_NEED[p.level - 1];
+    $('#expFill').style.width = Math.min(100, (p.exp / need) * 100).toFixed(1) + '%';
+    $('#expNum').textContent = Math.floor(p.exp) + '/' + need;
+  }
   const br = $('#bossRow');
   if (S.boss) {
     br.classList.remove('hidden');
@@ -5085,7 +5095,7 @@ window.__ttState = function () {
     ai: ai ? { state: ai.state, patternId: ai.patternId, patternType: ai.patternType, telegraphKind: ai.telegraphKind, telegraphT: ai.telegraphT, telegraphDur: ai.telegraphDur, bulletCount: ai.bulletCount, cap: ai.cap, zones: ai.zoneCount, summons: ai.summonsAlive, stats: ai.stats } : null,
     ebullets: S.ebullets.length, enemies: S.enemies.length, burnZones: (S.burnZones || []).length,
     /* [v88] 검증용 읽기 전용 필드 — 시작 스킬 선택·레벨업 속도·보급·진동 확인 */
-    level: p.level, exp: Math.round(p.exp * 10) / 10, need: EXP_NEED[p.level - 1], hp: Math.round(p.hp), maxhp: Math.round(p.maxhp),
+    level: p.level, exp: Math.round(p.exp * 10) / 10, need: p.level < MAX_LEVEL ? EXP_NEED[p.level - 1] : 0, maxLevel: MAX_LEVEL, isMax: p.level >= MAX_LEVEL, hp: Math.round(p.hp), maxhp: Math.round(p.maxhp),
     firstLvAt: S.firstLvAt, pending: S.pending, kills: S.kills, gems: S.gems.length, bullets: S.bullets.length,
     variants: Object.assign({}, S.variants), box: S.box ? { x: Math.round(S.box.x), y: Math.round(S.box.y) } : null,
     supports: (S.supports || []).map((s) => s.id + ':' + (s.stage || 1)), poisonZones: (S.poisonZones || []).length, shocks: (S.shocks || []).length, relics: Object.assign({}, S.relics),
