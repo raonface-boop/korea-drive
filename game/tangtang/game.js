@@ -1716,7 +1716,7 @@ function triggerJuice(hitstopSec, shakePx, vibMs) {
 }
 function newGame() {
   S = {
-    t: 0, wave: 1, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0, hitTaken: 0, bossKills: [],
+    t: 0, wave: 1, state: 'play',  startAt: performance.now(), firstDragMs: null, guideGone: false, guideRefX: null, guideRefY: null, revived: false, kills: 0, gold: 0, hitTaken: 0, bossKills: [],
     hitstop: 0, shake: 0, firstLvAt: null, bossAI: null, burnZones: [], poisonZones: [], relics: {}, forceAttr: null,
     variants: {}, supports: [], enemies: [], bullets: [], ebullets: [], ebursts: [], gems: [], trails: [], volleys: [], shocks: [],
     floats: [], particles: [], rings: [], vfx: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0, spawnIdx: 0, rowSpeed: 0, rowPlan: null, atkCd: 0, waveT: 0, spawnQueue: [], waveBreak: 0, bossBreakArmed: false,
@@ -1760,7 +1760,7 @@ function newGame() {
   if (new URLSearchParams(location.search).get('box') === '1') S.box = { x: S.player.x, y: S.player.y - 30, r: 20 };
   /* [v99] 시작 연출 — 0~1.8초 미션 목표 배너 + 기본 무기 발사, 1.8초에 초기 무기 3택 팝업(update가 전환) */
   showMission();
-  if (qaWave) { S.introDone = true; S.introT = INTRO_SEC; hideMission(); S.startAt = performance.now(); }   // QA ?wave= 직행
+  if (qaWave) { S.introDone = true; S.introT = INTRO_SEC; hideMission(); S.startAt = performance.now(); S.guideRefX = S.player.x; S.guideRefY = S.player.y; if (qa > 1) S.guideGone = true; }   // QA ?wave= 직행 · [v103b] W2 이상 점프 시 드래그 가이드 미표시
 }
 /* [v99] 미션 목표 배너 — 시작 연출(0~1.8초) 동안 화면 중앙에 표시한다. 초기 무기 3택 팝업이 뜨면 사라진다 */
 function showMission() {
@@ -1777,6 +1777,7 @@ function showMission() {
 function hideMission() { const mb = $('#missionBanner'); if (mb) mb.classList.add('hidden'); }
 
 function startWave(n) {
+  if (n > 1) S.guideGone = true;   // [v103b] 드래그 가이드는 1웨이브에서만 — 2웨이브 이후 영구 소멸
   S.wave = n; S.spawnT = 0; S.enemies = S.enemies.filter((e) => e.boss); S.ebullets = []; S.ebursts = []; S.spawnIdx = 0; S.rowSpeed = 0; S.rowPlan = null; S.poisonZones = [];
   S.waveBreak = 0; S.bossBreakArmed = false;   // [v98] 웨이브 전환 브레이크 초기화
   S.waveHealGiven = false;                      // [v102] 웨이브 클리어 회복 1회 지급 플래그
@@ -3224,10 +3225,17 @@ function update(dt) {
     if (S.introT >= INTRO_SEC) {
       S.introDone = true;
       S.t = 0;
+      S.guideRefX = p.x; S.guideRefY = p.y;   // [v103b] 가이드 이동 판정 기준점(연출 전진 완료 위치)
       startWave(1);
       syncHUD();
       return;
     }
+  }
+  /* [v103b] 드래그 가이드 영구 소멸 조건 — 전투 누적 9초 경과 또는 플레이어가 어느 방식(드래그·봇 직접 좌표 이동)으로든 14px 이상 이동 */
+  if (!S.guideGone) {
+    if (S.t >= 9) S.guideGone = true;
+    else if (S.guideRefX === null || S.guideRefY === null) { S.guideRefX = p.x; S.guideRefY = p.y; }
+    else if (Math.hypot(p.x - S.guideRefX, p.y - S.guideRefY) > 14 || p.moveAmt > 0.12) dismissDragGuide(true);
   }
   /* [v102] 미션 띠는 4.5초만 표시하고 자동으로 사라진다(방해하지 않는 상단 얇은 띠) */
   if (!S.missionHidden && S.t >= 4.5) { S.missionHidden = true; hideMission(); }
@@ -4797,7 +4805,7 @@ function draw() {
   // [v52] 주인공 인게임 HP바 — 캐릭터 바로 위에 큼직하고 선명하게
   drawPlayerHpBar(p);
   /* [v102] 드래그 손가락 가이드 — 장수 좌우 흰 화살표 + 손가락 + 한 줄 문구. 첫 드래그 또는 9초 후 사라짐 */
-  if (S.firstDragMs === null && (!S.introDone || S.t < 9)) drawDragGuide(p);
+  if (!S.guideGone && S.wave === 1 && S.firstDragMs === null && (!S.introDone || S.t < 9)) drawDragGuide(p);
   // 데미지 숫자
   ctx.textAlign = 'center';
   for (const f of S.floats) {
@@ -5087,6 +5095,19 @@ function drawPlayerHpBar(p) {
   ctx.fillStyle = '#ffffff'; ctx.fillText(txt, bx + bw / 2, by - 8.5);
   ctx.textBaseline = 'alphabetic';
   ctx.restore();
+}
+/* [v103b] 드래그 가이드 영구 소멸 — 첫 터치·드래그(레벨업/루렛 팝업 중 포함)·플레이어 이동·전투 누적 9초·2웨이브 진입 어느 하나라도면 다시 그리지 않는다 */
+function dismissDragGuide(recordDrag) {
+  if (!S || S.guideGone) return;
+  S.guideGone = true;
+  if (recordDrag && S.firstDragMs === null) {
+    S.firstDragMs = Math.round(performance.now() - S.startAt);
+    try {
+      const arr = JSON.parse(localStorage.getItem('tangtang_first_drag_ms') || '[]');
+      arr.push(S.firstDragMs);
+      localStorage.setItem('tangtang_first_drag_ms', JSON.stringify(arr.slice(-50)));
+    } catch (err) {}
+  }
 }
 /* [v102] 드래그 손가락 가이드 — 장수 좌우 흰 화살표 + 손가락 + 한 줄 문구 */
 function drawDragGuide(p) {
@@ -5531,15 +5552,8 @@ battleEl.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button')) return;
   const p = pos(e);
   drag = p; dragId = e.pointerId; 
+  if (S) dismissDragGuide(S.state === 'play');   // [v103b] 첫 터치·드래그 즉시 가이드 영구 소멸(레벨업·루렛 팝업 중이어도)
   if (S && S.state === 'play') {
-    if (S.firstDragMs === null) {
-      S.firstDragMs = Math.round(performance.now() - S.startAt);
-      try {
-        const arr = JSON.parse(localStorage.getItem('tangtang_first_drag_ms') || '[]');
-        arr.push(S.firstDragMs);
-        localStorage.setItem('tangtang_first_drag_ms', JSON.stringify(arr.slice(-50)));
-      } catch (err) {}
-    }
     if (!S.introDone) { S.introMoved = true; }   // [v99] 시작 연출 중 수동 이동하면 자동 전진(0.66H→0.62H)을 멈춘다
     // 끌어서 이동: 누른 지점 기준
   }
@@ -5547,6 +5561,7 @@ battleEl.addEventListener('pointerdown', (e) => {
 });
 window.addEventListener('pointermove', (e) => {
   if (e.pointerId !== dragId) return;
+  if (drag && S) dismissDragGuide(S.state === 'play');   // [v103b]
   if (!drag || !S || S.state !== 'play') return;
   const p = pos(e);
   S.player.x += (p.x - drag.x) * 1.45;
