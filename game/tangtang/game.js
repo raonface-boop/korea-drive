@@ -2420,7 +2420,8 @@ function acquireHomingTarget(x, y, heading, heroY, maxAngRad, minD, maxD, assign
     if (!e.boss && e.y > heroY + 12) continue;             // 플레이어 뒤/아래 제외
     const dx = e.x - x, dy = e.y - y;
     const dist = Math.hypot(dx, dy);
-    if (dist < minD || dist > maxD) continue;               // 근접·원거리 제외
+    /* [v102] 보스는 상단 고정(y 140~240)이라 기본 거리 상한(380)보다 멀어도 추적한다 — 보스전에서 유도가 아예 안 걸리던 문제 방지 */
+    if (dist < minD || dist > (e.boss ? 640 : maxD)) continue;   // 근접·원거리 제외
     const ang = Math.abs(wrapAngle(Math.atan2(dy, dx) - heading));
     if (ang > maxAngRad) continue;                            // 전방 콘 제한
     const score = ang * 180 / Math.PI + dist * 0.04 + (assigned && assigned.has(e) ? 14 : 0);   // 각도 우선, 거리·중복 보조
