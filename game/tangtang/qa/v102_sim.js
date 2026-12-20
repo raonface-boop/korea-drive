@@ -180,7 +180,7 @@
       });
       return { seed: SEED, mode: 'dodge-p50', endState: S.state, win: H.endWin === true, endCalled: H.endCalled,
         t: +S.t.toFixed(2), waveReached: S.wave, kills: S.kills, level: S.player.level, firstLv,
-        hitsCount: H.hits.length, hitsByWave: H.hitsByWave, minHp: Math.round(minHp), minHpAt, bossDurations,
+        hitsCount: H.hits.length, hitsByWave: H.hitsByWave, hits: H.hits.slice(-25), minHp: Math.round(minHp), minHpAt, bossDurations,
         waveTimes, timeline, picks: pickLog, variants: Object.assign({}, S.variants), steps, hp: Math.round(S.player.hp),
         snapshot: stopOn ? { boss: S.boss ? { name: S.boss.name, hp: Math.round(S.boss.hp), maxhp: S.boss.maxhp, y: Math.round(S.boss.y) } : null, enemies: S.enemies.length, ebullets: S.ebullets.length, poisonZones: (S.poisonZones || []).length } : null };
     });

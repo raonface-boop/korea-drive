@@ -1952,7 +1952,7 @@ const ENEMY_ROLE_MUL = {
    · 돌진병: rail 0.60 / wind 0.15 / dash 520 / pause 0.85 / 쿨 2.4 · 플레이어 방향 대각 조준(수직에서 ±55°)
    · 방패 정예: wind 0.45 / 투척 200px/s · 부채 3갈래 + 조준 단발 / 주기 3.8~4.4초 */
 const ARCHER_SETTLE = 0.10, ARCHER_AIM = 0.50, ARCHER_FIRE = 0.08, ARCHER_COOL = 1.00, ARCHER_MAX_AIM = 2;   // [v102] 궁수 재장전 0.80→1.00초(다수 궁수 밀집 시 탄막 완화)
-const ARCHER_SPD = 200, ARCHER_SPD_FAST = 225, ARCHER_FAN_WAVE = 1, ARCHER_FAN4_WAVE = 10;
+const ARCHER_SPD = 200, ARCHER_SPD_FAST = 225, ARCHER_FAN_WAVE = 9, ARCHER_FAN4_WAVE = 12;   // [v102] 궁수는 W2~8 조준 단발만 → W9+ 3갈래, W12+ 4갈래 부채꼴(로드맵 몹 패턴 표)
 const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 520, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 150, SPEAR_COOL = 2.4;   // [v102] 돌진 피해 280→150
 const SPEAR_AIM_MAX_OFF = 0.96;   // [v101] 수직 아래(π/2)에서 ±55°까지 조준
 const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 200, SHIELD_CD_MIN = 4.4, SHIELD_CD_MAX = 5.2;   // [v102] 방패 투척 주기 완화 3.8~4.4→4.4~5.2
@@ -2125,12 +2125,14 @@ function fireArcher(e) {
   const sp = S.wave >= 13 ? ARCHER_SPD_FAST : ARCHER_SPD;
   const kind = S.wave >= 6 ? 'firearrow' : 'arrow';
   const by = e.y + e.r * 0.6;
-  /* 조준 단발 — 플레이어 현재 위치 방향 */
-  const aa = Math.atan2(p.y - by, p.x - e.x);
+  /* [v102] 조준 단발 — 예고선이 잠긴 위치(lockX·lockY)로 발사(조준 중 이동하면 전고를 보고 피할 수 있다) */
+  const tx = e.lockX != null ? e.lockX : p.x, ty = e.lockY != null ? e.lockY : p.y;
+  const aa = Math.atan2(ty - by, tx - e.x);
   S.ebullets.push({ x: e.x, y: by, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], aimed: true });
-  /* 부채꼴 확산탄 — 아래쪽(π/2) 중심 */
+  /* 부채꼴 확산탄은 W9+ 에서만 추가(아래쪽 π/2 중심) — W2~8은 조준 단발만 */
+  if (S.wave < ARCHER_FAN_WAVE) return;
   const four = S.wave >= ARCHER_FAN4_WAVE;
-  const offs = four ? [-0.48, -0.16, 0.16, 0.48] : [-0.34, 0, 0.34];
+  const offs = four ? [-0.48, -0.16, 0.16, 0.48] : [-0.30, 0, 0.30];
   for (let i = 0; i < offs.length; i++) {
     const a = Math.PI / 2 + offs[i];
     S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * sp * 0.95, vy: Math.sin(a) * sp * 0.95, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], fan: true });
