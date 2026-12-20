@@ -3373,7 +3373,9 @@ function update(dt) {
     } else {
       /* [v93] 일반 몹 4종 역할 상태머신 (졸병 march · 궁수 settle/aim/fire/cool · 돌진병 rail/wind/dash/pause · 방패 guard/wind) */
       updateEnemyRole(e, edt);
-      if (e.y > H + 40) {
+      /* [v102] 플레이어를 지나친 적은 화면 끝까지 내려가길 기다리지 않고 약간 아래(p.y+110)에서 상단으로 재등장시킨다 —
+         유도 콘(±55°) 제한으로 플레이어 뒤 적을 못 맞히는 동안 웨이브가 멈춰 보이던 공백 제거 */
+      if (e.y > (e.summoned ? H + 40 : Math.min(H + 40, p.y + 110))) {
         if (e.summoned) { e.hp = 0; e.expired = true; }   // [v75] 소환수는 화면 아래로 나가면 사라진다
         else {
           /* [v99] 웨이브 전멸제 — 화면 아래로 빠진 일반 적은 소멸(gone)하지 않고 남은 HP 그대로 상단 SPAWN_Y에서 재등장한다.

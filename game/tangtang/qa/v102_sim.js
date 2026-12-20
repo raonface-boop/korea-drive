@@ -91,7 +91,7 @@
         firstHit, minHp: Math.round(minHp), waveTimes, timeline, hits: H.hits.slice(-20), steps };
     });
   };
-  const PICKS = ['samcheom', 'jaung', 'dokangae', 'bangcheon', 'uicheon', 'jaung', 'bangcheon', 'uicheon', 'bangcheon', 'cheonggang', 'uicheon', 'cheonggang', 'uicheon', 'jaung'];
+  const PICKS = ['samcheom', 'jaung', 'bangcheon', 'dokangae', 'uicheon', 'samcheom', 'jaung', 'bangcheon', 'dokangae', 'uicheon', 'cheonggang', 'uicheon', 'cheonggang', 'uicheon'];
   function segDist(px, py, x1, y1, x2, y2) {
     const dx = x2 - x1, dy = y2 - y1; const l2 = dx * dx + dy * dy;
     let t = l2 === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / l2; t = Math.max(0, Math.min(1, t));
@@ -144,9 +144,10 @@
       const stopOn = P.stopOn || null;
       function nextPick() {
         if (!LU.picks || !LU.picks.length) { S.state = 'play'; return; }
-        let chosen = null;
-        for (let k = pi; k < PICKS.length; k++) { const c = LU.picks.find((x) => x.def && x.def.id === PICKS[k]); if (c) { chosen = c; pi = k + 1; break; } }
-        if (!chosen) chosen = LU.picks[0];
+        let chosen = null, bestK = 1e9;
+        for (const c of LU.picks) { const id = c.def && c.def.id; for (let k = pi; k < PICKS.length; k++) if (PICKS[k] === id && k < bestK) { bestK = k; chosen = c; break; } }
+        if (chosen) pi = bestK + 1;
+        else chosen = LU.picks.find((c) => (c.type === 'variant' || c.type === 'variantUp')) || LU.picks[0];
         applyCard(chosen); pickLog.push(chosen.def ? chosen.def.id : '?');
         if (S.pending > 0) S.pending--; else S.state = 'play';
       }
