@@ -136,7 +136,7 @@ const SUPPORTS = [
 const SUPPORT_MAP = Object.fromEntries(SUPPORTS.map((s) => [s.id, s]));
 /* 장수 고유 기본 공격(D39). D51 변형 8종은 이 기본 공격 자체에 누적 중첩된다. */
 const GENERALS = [
-  { name: '관우', img: 'guanyu', base: { name: '청룡언월도', attack: '유도 참격', kind: 'homing', attr: '낙뢰', desc: '청룡이 적을 쫓아가는 유도 참격' }, passiveName: '청룡의 가호 · 무력97 통솔93', passiveEff: '약점 피해 +20% · 부장 관평(업적 해금)', passive: 'atk' },
+  { name: '관우', img: 'guanyu', base: { name: '청룡언월도', attack: '청룡 구슬', kind: 'homing', attr: '낙뢰', desc: '청록빛 구형 에너지볼이 적을 추적한다' }, passiveName: '청룡의 가호 · 무력97 통솔93', passiveEff: '약점 피해 +20% · 부장 관평(업적 해금)', passive: 'atk' },
   { name: '장비', img: 'zhangfei', base: { name: '장팔사모', attack: '도탄 창', kind: 'bounce', attr: '독성', desc: '적을 맞추면 튕겨 다른 적에게 가는 도탄 창' }, passiveName: '호통 · 무력98 통솔80', passiveEff: '적을 밀쳐낸다 · 부장 장포(업적 해금)', passive: 'knock' },
   { name: '손책', img: 'sunce', base: { name: '고정도', attack: '확률 폭발', kind: 'trail', attr: '불', desc: '지나간 자리에 불꽃이 남는다' }, passiveName: '소패왕 · 무력92 통솔91', passiveEff: '불 피해 +20% · 부장 주유(업적 해금)', passive: 'fire' },
   { name: '태사자', img: 'taishici', base: { name: '활', attack: '멀티샷', kind: 'fan', attr: '바람', desc: '7갈래 부채꼴 멀티샷' }, passiveName: '신궁 · 무력93 통솔76', passiveEff: '이동 속도 +12% · 부장 슬롯(업적 해금)', passive: 'spd' },
@@ -146,11 +146,11 @@ const GENERALS = [
   { name: '조운', img: 'zhaoyun', base: { name: '용담창', attack: '관통 창', kind: 'laser', attr: '물', desc: '곧게 뻗는 창으로 앞줄을 꿰뚫는다' }, passiveName: '백룡의 기세 · 무력96 통솔91', passiveEff: '이동 속도 +12%', passive: 'spd' },
   { name: '황충', img: 'huangzhong', base: { name: '천석궁', attack: '노 연사', kind: 'fan', attr: '바람', desc: '한 번에 여러 발의 화살을 부채꼴로 발사한다' }, passiveName: '노장의 명중 · 무력93 통솔82', passiveEff: '약점 피해 +20%', passive: 'atk' },
   { name: '마초', img: 'machao', base: { name: '호담창', attack: '도탄 장창', kind: 'bounce', attr: '낙뢰', desc: '적을 맞히면 튕겨 다른 적에게 가는 장창' }, passiveName: '서량의 철기 · 무력97 통솔88', passiveEff: '적을 밀쳐낸다', passive: 'knock' },
-  { name: '위연', img: 'weiyan', base: { name: '파군도', attack: '추격 칼날', kind: 'homing', attr: '낙뢰', desc: '번개처럼 적을 쫓아가는 칼날' }, passiveName: '반골의 칼날 · 무력92 통솔80', passiveEff: '약점 피해 +20%', passive: 'atk' },
+  { name: '위연', img: 'weiyan', base: { name: '파군도', attack: '뇌전 구슬', kind: 'homing', attr: '낙뢰', desc: '보랏빛 번개 구슬이 적을 추적한다' }, passiveName: '반골의 칼날 · 무력92 통솔80', passiveEff: '약점 피해 +20%', passive: 'atk' },
   { name: '주유', img: 'zhouyu', base: { name: '화운선', attack: '화공 불길', kind: 'trail', attr: '불', desc: '지나간 자리에 불길이 남는다' }, passiveName: '적벽의 화공 · 무력70 통솔97', passiveEff: '불 피해 +20%', passive: 'fire' },
   { name: '육손', img: 'luxun', base: { name: '화공검', attack: '불길 연쇄', kind: 'trail', attr: '불', desc: '지나간 자리에 불길이 남는다' }, passiveName: '이릉의 불길 · 무력68 통솔95', passiveEff: '불 피해 +20%', passive: 'fire' },
   { name: '여몽', img: 'lumeng', base: { name: '설랑도', attack: '회전 도', kind: 'boomerang', attr: '물', desc: '돌아오는 큰 칼' }, passiveName: '손권의 권학 · 무력84 통솔92', passiveEff: '경험치 +15%', passive: 'exp' },
-  { name: '감녕', img: 'ganning', base: { name: '금범도', attack: '추격 곡도', kind: 'homing', attr: '물', desc: '적을 쫓아가는 곡도' }, passiveName: '백기겁조 · 무력94 통솔86', passiveEff: '이동 속도 +12%', passive: 'spd' },
+  { name: '감녕', img: 'ganning', base: { name: '금범도', attack: '벽해 구슬', kind: 'homing', attr: '물', desc: '물빛 구슬이 적을 추적한다' }, passiveName: '백기겁조 · 무력94 통솔86', passiveEff: '이동 속도 +12%', passive: 'spd' },
   { name: '하후돈', img: 'xiahoudun', base: { name: '노호도', attack: '회전 대도', kind: 'boomerang', attr: '불', desc: '돌아오는 큰 칼' }, passiveName: '독안의 투지 · 무력90 통솔89', passiveEff: '레벨업 시 체력 회복', passive: 'heal' },
   { name: '하후연', img: 'xiahouyuan', base: { name: '천리궁', attack: '원거리 연사', kind: 'fan', attr: '바람', desc: '한 번에 여러 발의 화살을 부채꼴로 발사한다' }, passiveName: '정서의 대응 · 무력88 통솔86', passiveEff: '레벨업 시 체력 회복', passive: 'heal' },
   { name: '장합', img: 'zhanghe', base: { name: '철기창', attack: '직선 돌파', kind: 'laser', attr: '물', desc: '곧게 뻗는 창으로 앞줄을 꿰뚫는다' }, passiveName: '준예의 판단 · 무력91 통솔89', passiveEff: '경험치 +15%', passive: 'exp' },
