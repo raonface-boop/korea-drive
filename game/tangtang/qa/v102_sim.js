@@ -100,33 +100,44 @@
   function botMove(dt) {
     const p = S.player;
     const minX = sideFrameMax() + PLAYER_SPRITE_PAD + 2, maxX = W - sideFrameMax() - PLAYER_SPRITE_PAD - 2;
-    const yLo = H * 0.44, yHi = H * 0.82;
+    const yLo = H * 0.44, yHi = H * 0.84;
     const bx = S.ebullets;
+    /* [v102 QA] 경로 인식 회피 봇 — 목표 칸까지 가는 도중(0.33·0.66 지점)에서의 탄·적 위치도 함께 평가한다 */
+    const cellCost = (cx, cy, tArr) => {
+      let sc = 0;
+      for (let i = 0; i < bx.length; i++) {
+        const b = bx[i];
+        const d = Math.hypot(cx - (b.x + b.vx * tArr), cy - (b.y + b.vy * tArr));
+        const dSeg = segDist(cx, cy, b.x, b.y, b.x + b.vx * tArr, b.y + b.vy * tArr);
+        const need = p.r + (b.r || 10) + 16;
+        const dd = Math.min(d, dSeg);
+        if (dd < need) { const k = need - dd; sc += k * k * 10; }
+      }
+      for (let i = 0; i < S.enemies.length; i++) {
+        const e = S.enemies[i];
+        const ey = e.boss ? e.y : e.y + (e.vy || 0) * Math.min(tArr, 0.5);
+        const rr = p.r + e.r + 22;
+        const d = Math.hypot(cx - e.x, cy - ey);
+        if (d < rr) { const k = rr - d; sc += k * k * 7; }
+        if (!e.boss && e.kind === 'spear' && (e.state === 'rail' || e.state === 'wind' || e.state === 'dash')) {
+          const len = e.state === 'dash' ? 140 : (e.railLen || 250);
+          const d2 = segDist(cx, cy, e.x, e.y, e.x + (e.dirX || 0) * len, e.y + (e.dirY || 0) * len);
+          const need2 = p.r + 32; if (d2 < need2) { const k = need2 - d2; sc += k * k * 8; }
+        }
+      }
+      if (S.burnZones) for (const z of S.burnZones) { const d = Math.hypot(cx - z.x, cy - z.y); if (d < z.radius + p.r) sc += 4000; }
+      return sc;
+    };
     let best = null, bestSc = 1e18;
-    for (let gy = 0; gy < 4; gy++) {
-      const cy = yLo + (yHi - yLo) * gy / 3;
-      for (let gx = 0; gx < 13; gx++) {
-        const cx = minX + (maxX - minX) * gx / 12;
-        let sc = Math.hypot(cx - p.x, cy - p.y) * 0.55 + Math.abs(cx - W / 2) * 0.04;
-        for (let i = 0; i < bx.length; i++) {
-          const b = bx[i];
-          const d = segDist(cx, cy, b.x, b.y, b.x + b.vx * 0.85, b.y + b.vy * 0.85);
-          const need = p.r + (b.r || 10) + 14;
-          if (d < need) { const k = need - d; sc += k * k * 8; }
-        }
-        for (let i = 0; i < S.enemies.length; i++) {
-          const e = S.enemies[i];
-          const ey = e.boss ? e.y : e.y + (e.vy || 0) * 0.35;
-          const rr = p.r + e.r + 20;
-          const d = Math.hypot(cx - e.x, cy - ey);
-          if (d < rr) { const k = rr - d; sc += k * k * 6; }
-          if (!e.boss && e.kind === 'spear' && (e.state === 'rail' || e.state === 'wind' || e.state === 'dash')) {
-            const len = e.state === 'dash' ? 140 : (e.railLen || 250);
-            const d2 = segDist(cx, cy, e.x, e.y, e.x + (e.dirX || 0) * len, e.y + (e.dirY || 0) * len);
-            const need2 = p.r + 30; if (d2 < need2) { const k = need2 - d2; sc += k * k * 7; }
-          }
-        }
-        if (S.burnZones) for (const z of S.burnZones) { const d = Math.hypot(cx - z.x, cy - z.y); if (d < z.radius + p.r) sc += 3000; }
+    for (let gy = 0; gy < 5; gy++) {
+      const cy = yLo + (yHi - yLo) * gy / 4;
+      for (let gx = 0; gx < 15; gx++) {
+        const cx = minX + (maxX - minX) * gx / 14;
+        const dist = Math.hypot(cx - p.x, cy - p.y);
+        const tau = Math.min(0.9, dist / 250);
+        let sc = dist * 0.55 + Math.abs(cx - W / 2) * 0.04;
+        sc += cellCost(cx, cy, tau);
+        sc += cellCost(p.x + (cx - p.x) * 0.45, p.y + (cy - p.y) * 0.45, tau * 0.45) * 0.8;
         if (sc < bestSc) { bestSc = sc; best = { x: cx, y: cy }; }
       }
     }
@@ -142,11 +153,21 @@
       let pi = 0, steps = 0, curWave = S.wave, lastLog = -5, minHp = 1200, minHpAt = null, firstLv = null;
       const waveTimes = [], timeline = [], pickLog = [], lvlLog = [];
       const stopOn = P.stopOn || null;
-      function nextPick() {
-        if (!LU.picks || !LU.picks.length) { S.state = 'play'; return; }
+      function findPreferred() {
         let chosen = null, bestK = 1e9;
         for (const c of LU.picks) { const id = c.def && c.def.id; for (let k = pi; k < PICKS.length; k++) if (PICKS[k] === id && k < bestK) { bestK = k; chosen = c; break; } }
-        if (chosen) pi = bestK + 1;
+        return chosen ? { c: chosen, k: bestK } : null;
+      }
+      function nextPick() {
+        if (!LU.picks || !LU.picks.length) { S.state = 'play'; return; }
+        let hit = findPreferred();
+        /* 우선 카드가 없으면 남은 새로고침 1회 사용(실제 플레이처럼) */
+        if (!hit && LU.rerolls > 0 && typeof rerollLevelup === 'function') {
+          rerollLevelup();
+          hit = findPreferred();
+        }
+        let chosen;
+        if (hit) { chosen = hit.c; pi = hit.k + 1; }
         else chosen = LU.picks.find((c) => (c.type === 'variant' || c.type === 'variantUp')) || LU.picks[0];
         applyCard(chosen); pickLog.push(chosen.def ? chosen.def.id : '?');
         if (S.pending > 0) S.pending--; else S.state = 'play';
