@@ -2421,7 +2421,7 @@ function acquireHomingTarget(x, y, heading, heroY, maxAngRad, minD, maxD, assign
     const dx = e.x - x, dy = e.y - y;
     const dist = Math.hypot(dx, dy);
     /* [v102] 보스는 상단 고정(y 140~240)이라 기본 거리 상한(380)보다 멀어도 추적한다 — 보스전에서 유도가 아예 안 걸리던 문제 방지 */
-    if (dist < minD || dist > (e.boss ? 640 : maxD)) continue;   // 근접·원거리 제외
+    if (dist < minD || dist > (e.boss ? 720 : maxD)) continue;   // 근접·원거리 제외
     const ang = Math.abs(wrapAngle(Math.atan2(dy, dx) - heading));
     if (ang > maxAngRad) continue;                            // 전방 콘 제한
     const score = ang * 180 / Math.PI + dist * 0.04 + (assigned && assigned.has(e) ? 14 : 0);   // 각도 우선, 거리·중복 보조
@@ -2431,7 +2431,8 @@ function acquireHomingTarget(x, y, heading, heroY, maxAngRad, minD, maxD, assign
 }
 const HOMING_CONE = 55 * Math.PI / 180, HOMING_RETARGET_CONE = 35 * Math.PI / 180;
 const HOMING_TURN = 1.8, HOMING_BUDGET = 70 * Math.PI / 180, HOMING_BUDGET_DIAG = 25 * Math.PI / 180;
-const HOMING_MIN_D = 60, HOMING_MAX_D = 380;
+/* [v102] 세로 932px 화면에서 적이 상단(130~230px)에 머무는 구조라 380px로는 하단 회피 중 닿지 않는다 → 620px까지 확장 */
+const HOMING_MIN_D = 60, HOMING_MAX_D = 620;
 
 function fireBasic() {
   const p = S.player;
@@ -3480,8 +3481,8 @@ function update(dt) {
       const fxDup = homingHit && (S.t - (e.lastOrbFxT === undefined ? -9 : e.lastOrbFxT)) < 0.08;
       if (homingHit && !fxDup) e.lastOrbFxT = S.t;
       e.lastHitHoming = homingHit;
-      // 타격감: 짧은 뒤로 밀림(넉백 y -= 10~14) + 흰 번쩍임 + 타격 파편
-      if (!e.boss) {
+      // 타격감: 짧은 뒤로 밀림(넉백 y -= 10~14) + 흰 번쩍임 + 타격 파편 · [v102] 방패 정예 버팀(guard) 중에는 밀리지 않아 상단으로 떠내려가지 않는다
+      if (!e.boss && !(e.kind === 'shield' && e.state === 'guard')) {
         e.y = Math.max(ENTER_Y + e.r, e.y - rnd(10, 14));
         e.x = enemyClampX(e.x);   // [v87]
       }
@@ -3691,7 +3692,7 @@ function spawnShockwave(x, y, stack, dmg, attr) {
     if (Math.hypot(e.x - x, e.y - y) > r + e.r) continue;
     const dd = dmg * (0.22 + 0.08 * stack);   // [v90 안 C] 청룡 파동 0.30+0.12s → 0.22+0.08s
     e.hp -= dd; e.hitT = Math.max(e.hitT || 0, 0.6); e.hitFlash = 1;
-    if (!e.boss) e.y = Math.max(ENTER_Y + e.r, e.y - rnd(4, 8));
+    if (!e.boss && !(e.kind === 'shield' && e.state === 'guard')) e.y = Math.max(ENTER_Y + e.r, e.y - rnd(4, 8));
     addFloat(e.x, e.y - e.r - 14, '-' + Math.round(dd), '#ffe066');
   }
   if (!dup) spawnHitFx(x, y, 20, '낙뢰', 0, true, false);
