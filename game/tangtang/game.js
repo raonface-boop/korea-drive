@@ -319,7 +319,7 @@ const WAVE_INTERVAL_FB = [0.50, 0.50, 0.45, 0.40, 0.34, 0.30, 0.28, 0.26, 0.24, 
 const ENEMY_HP_FB      = [320, 400, 500, 620, 800, 860, 920, 980, 1050, 1150, 1350, 1450, 1550, 1750, 1900];
 // [v102] 웨이브별 편성 [졸병, 궁수, 돌진병, 방패 정예] — 합은 WAVE_COUNT_FB와 일치
 const WAVE_COMP_FB = [[22,0,0,0],[20,2,0,0],[26,2,0,0],[26,2,3,0],[25,2,3,1],[31,2,3,2],[33,2,3,2],
-                      [38,2,4,2],[39,3,4,2],[35,2,4,2],[41,3,4,2],[45,3,5,3],[49,4,5,3],[51,4,5,3],[42,3,5,3]];
+                      [38,2,4,2],[39,3,4,2],[35,2,4,2],[41,3,4,2],[45,3,5,3],[50,3,5,3],[52,3,5,3],[42,3,5,3]];
 applyStage(ACTIVE_STAGE);
 const ENTER_Y = 38;         // [v88] 124 → 38 (요청 68→38 수준) — 적 상단(e.y-e.r)이 화면 상단에 진입하자마자 피격·자동 타겟팅
 const SPAWN_Y = -20;        // [v52] 적 스폰은 화면 밖 바로 위(y=-20) 기준 — 화면에 보이자마자 진입선(ENTER_Y=38)으로 들어온다
@@ -1952,7 +1952,7 @@ const ENEMY_ROLE_MUL = {
    · 돌진병: rail 0.60 / wind 0.15 / dash 520 / pause 0.85 / 쿨 2.4 · 플레이어 방향 대각 조준(수직에서 ±55°)
    · 방패 정예: wind 0.45 / 투척 200px/s · 부채 3갈래 + 조준 단발 / 주기 3.8~4.4초 */
 const ARCHER_SETTLE = 0.10, ARCHER_AIM = 0.50, ARCHER_FIRE = 0.08, ARCHER_COOL = 1.30, ARCHER_MAX_AIM = 2;   // [v102] 궁수 재장전 0.80→1.30초(다수 궁수 밀집 시 탄막 완화)
-const ARCHER_SPD = 200, ARCHER_SPD_FAST = 225, ARCHER_FAN_WAVE = 9, ARCHER_FAN4_WAVE = 12;   // [v102] 궁수는 W2~8 조준 단발만 → W9+ 3갈래, W12+ 4갈래 부채꼴(로드맵 몹 패턴 표)
+const ARCHER_SPD = 200, ARCHER_SPD_FAST = 225, ARCHER_FAN_WAVE = 11, ARCHER_FAN4_WAVE = 13;   // [v102] 궁수는 W2~10 조준 단발만 → W11+ 3갈래, W13+ 4갈래 부채꼴
 const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 520, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 150, SPEAR_COOL = 2.4;   // [v102] 돌진 피해 280→150
 const SPEAR_AIM_MAX_OFF = 0.96;   // [v101] 수직 아래(π/2)에서 ±55°까지 조준
 const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 200, SHIELD_CD_MIN = 4.4, SHIELD_CD_MAX = 5.2;   // [v102] 방패 투척 주기 완화 3.8~4.4→4.4~5.2
@@ -2138,13 +2138,10 @@ function fireArcher(e) {
     S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * sp * 0.95, vy: Math.sin(a) * sp * 0.95, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], fan: true });
   }
 }
-/* [v101] 방패 정예 — 아래쪽 부채 3갈래 + 플레이어 조준 단발, 느린 원형 탄환(200px/s) */
+/* [v102] 방패 정예 — 정면 아래쪽 3갈래 투척만(느린 원형 탄환 200px/s). 조준 단발 제거로 탄막 밀도 완화 */
 function throwShieldWeapon(e) {
-  const p = S.player;
   const by = e.y + e.r * 0.6;
   const kind = S.wave >= 10 ? 'dagger' : 'axe';
-  const aa = Math.atan2(p.y - by, p.x - e.x);
-  S.ebullets.push({ x: e.x, y: by, vx: Math.cos(aa) * SHIELD_THROW_SPD, vy: Math.sin(aa) * SHIELD_THROW_SPD, r: EBULLET_R + 1, dmg: DMG_ELITE, kind, t: 0, trail: [], aimed: true });
   const offs = [-0.38, 0, 0.38];
   for (let i = 0; i < offs.length; i++) {
     const a = Math.PI / 2 + offs[i];

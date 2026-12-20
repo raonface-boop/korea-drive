@@ -110,16 +110,16 @@
         let sc = Math.hypot(cx - p.x, cy - p.y) * 0.55 + Math.abs(cx - W / 2) * 0.04;
         for (let i = 0; i < bx.length; i++) {
           const b = bx[i];
-          const d = segDist(cx, cy, b.x, b.y, b.x + b.vx * 0.95, b.y + b.vy * 0.95);
-          const need = p.r + (b.r || 10) + 16;
-          if (d < need) { const k = need - d; sc += k * k * 10; }
+          const d = segDist(cx, cy, b.x, b.y, b.x + b.vx * 0.85, b.y + b.vy * 0.85);
+          const need = p.r + (b.r || 10) + 14;
+          if (d < need) { const k = need - d; sc += k * k * 8; }
         }
         for (let i = 0; i < S.enemies.length; i++) {
           const e = S.enemies[i];
           const ey = e.boss ? e.y : e.y + (e.vy || 0) * 0.35;
-          const rr = p.r + e.r + 22;
+          const rr = p.r + e.r + 20;
           const d = Math.hypot(cx - e.x, cy - ey);
-          if (d < rr) { const k = rr - d; sc += k * k * 7; }
+          if (d < rr) { const k = rr - d; sc += k * k * 6; }
           if (!e.boss && e.kind === 'spear' && (e.state === 'rail' || e.state === 'wind' || e.state === 'dash')) {
             const len = e.state === 'dash' ? 140 : (e.railLen || 250);
             const d2 = segDist(cx, cy, e.x, e.y, e.x + (e.dirX || 0) * len, e.y + (e.dirY || 0) * len);
@@ -142,10 +142,11 @@
       let pi = 0, steps = 0, curWave = S.wave, lastLog = -5, minHp = 1200, minHpAt = null, firstLv = null;
       const waveTimes = [], timeline = [], pickLog = [], lvlLog = [];
       const stopOn = P.stopOn || null;
+      /* [v102 QA] 중급 플레이어 빌드 우선순위 — 1티어: 삼첨도·자웅 / 2티어: 방천·독안개·의천·청강 / 3티어: 팔진도·약초 생존 보조 */
+      const PRIORITY = { samcheom: 0, jaung: 0, bangcheon: 1, dokangae: 1, uicheon: 1, cheonggang: 1, paljin: 2, herb: 2, chilseong: 4, jangpal: 4, saddle: 4, book: 4, gourd: 4 };
       function findPreferred() {
-        /* [v102 QA] 우선순위 목록(PICKS) 기준으로 현재 후보 카드 중 가장 앞선 것을 고른다(이미 중첩한 변형의 업그레이드도 포함) */
         let chosen = null, bestK = 1e9;
-        for (const c of LU.picks) { const id = c.def && c.def.id; const k = PICKS.indexOf(id); if (k >= 0 && k < bestK) { bestK = k; chosen = c; } }
+        for (const c of LU.picks) { const id = c.def && c.def.id; const k = PRIORITY[id]; if (k !== undefined && k < bestK) { bestK = k; chosen = c; } }
         return chosen ? { c: chosen, k: bestK } : null;
       }
       function nextPick() {
