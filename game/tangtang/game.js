@@ -1926,15 +1926,15 @@ function laneX(lane) {
    화면 아래로 빠진 적은 재진입하지 않고 소멸한다(처치·보석 없음). */
 const ENEMY_ROLE_MUL = {
   grunt:  { hp: 0.85, spd: 1.30, r: 14, stop: null },
-  archer: { hp: 0.85, spd: 0.95, r: 14, stop: [0.24, 30, 180, 0.36] },   // [v100] hp 0.70→0.85 · 정지선 H*0.24 + rnd(0,30) → clamp 180 ~ H*0.36 (203~233px)
-  spear:  { hp: 1.15, spd: 0.95, r: 16, stop: [0.36, 40, 220, 0.46] },   // [v101] 대각/조준 돌진 복원 · r 15→16
-  shield: { hp: 1.00, spd: 0.62, r: 18, stop: [0.26, 20, 170, 0.34] }    // [v101] 대형 외형에 맞춰 r 16→18 · 전면 경감 0.50
+  archer: { hp: 1.35, spd: 0.95, r: 14, stop: [0.14, 20, 120, 0.20] },   // [v101b] 상위 빌드에도 정지선(≈130~150px)에 도달해 탄막을 쏘도록 HP 0.85→1.35 · 정지선 앞당김
+  spear:  { hp: 1.25, spd: 0.95, r: 16, stop: [0.28, 30, 180, 0.36] },   // [v101b] 대각/조준 돌진 복원 · hp 1.15→1.25 · r 16
+  shield: { hp: 1.30, spd: 0.62, r: 18, stop: [0.22, 20, 150, 0.30] }    // [v101b] 대형 외형 r 18 · hp 1.00→1.30 · 전면 경감 0.50
 };
 /* [v101] 적 공격 수치 — 보고 피할 수 있는 느린 원형 탄막(200~225px/s) + 궁수/방패 부채꼴 3~4갈래 확산탄과 플레이어 조준 단발 조합
    · 궁수: aim 0.65 / cool 0.95 / 탄속 200(W13~ 225) · 아래쪽 부채 3갈래(W1~9) / 4갈래(W10~) + 플레이어 조준 단발 1발
    · 돌진병: rail 0.60 / wind 0.15 / dash 520 / pause 0.85 / 쿨 2.4 · 플레이어 방향 대각 조준(수직에서 ±55°)
    · 방패 정예: wind 0.45 / 투척 200px/s · 부채 3갈래 + 조준 단발 / 주기 3.8~4.4초 */
-const ARCHER_SETTLE = 0.15, ARCHER_AIM = 0.65, ARCHER_FIRE = 0.10, ARCHER_COOL = 0.95, ARCHER_MAX_AIM = 2;
+const ARCHER_SETTLE = 0.10, ARCHER_AIM = 0.50, ARCHER_FIRE = 0.08, ARCHER_COOL = 0.80, ARCHER_MAX_AIM = 2;
 const ARCHER_SPD = 200, ARCHER_SPD_FAST = 225, ARCHER_FAN_WAVE = 1, ARCHER_FAN4_WAVE = 10;
 const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 520, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 280, SPEAR_COOL = 2.4;
 const SPEAR_AIM_MAX_OFF = 0.96;   // [v101] 수직 아래(π/2)에서 ±55°까지 조준
@@ -2427,10 +2427,11 @@ function fireVolley() {
   const nLines = 1 + vstack('jaung');      // 자웅일대검: 전방 평행 발사 줄 수 1→2→3→4
   const sam = vstack('samcheom');          // 삼첨도: 자웅 줄 수와 무관하게 좌우 사선 ±30°(2중첩 ±60°) 1발씩 덧셈
   const bursts = 1 + vstack('bangcheon');  // 방천화극: 연속 발사 횟수
-  // [v101] 다중 발사·중첩 보정 — 곱연산 폭주 정리: 줄 수·연사 횟수 편당 데미지 감쇠를 강화해 특정 조합만 3~5배로 치솟지 않는다
-  const lineMul = 1 / (1 + 0.45 * (nLines - 1));      // 2줄 0.690 · 3줄 0.526 · 4줄 0.426
+  // [v101b] 다중 발사·중첩 보정 — 점진 감쇠(이차항)로 상위 조합의 곱연산 폭주를 정리:
+  //   줄 수: 4줄 0.357(기존 0.426) · 3줄 0.500  /  연사: 5연 0.208(기존 0.312) · 4연 0.308 · 3연 0.435
+  const lineMul = 1 / (1 + 0.30 * (nLines - 1) + 0.10 * (nLines - 1) * (nLines - 1));
   const diagMul = 0.50;
-  const burstMul = 1 / (1 + 0.55 * (bursts - 1));     // 2연 0.645 · 3연 0.476 · 4연 0.377 · 5연 0.312
+  const burstMul = 1 / (1 + 0.30 * (bursts - 1) + 0.15 * (bursts - 1) * (bursts - 1));
   /* [v90] 5대 속성 · 속성 유물(태평요술서·화공서·백우선): 속성 부여 + 해당 속성 피해 강화(중첩당 +15%) */
   const atkAttr = (S.forceAttr && ATTR_META[S.forceAttr]) ? S.forceAttr : base.attr;
   const dmg = (200 + totalStacks * 12) * hurtMul(atkAttr) * relicMul(atkAttr) * burstMul;   // [v90 안 C] 중첩당 20→12
@@ -3167,7 +3168,7 @@ function update(dt) {
       else if (b.y < wallTopY) { b.y = wallTopY; b.vy = Math.abs(b.vy); hitWall = true; }
       if (hitWall) {
         b.wallBounce--;
-        b.dmg *= 0.66;   // [v101] 벽 반사 탄 데미지 감쇠 — 한 탄이 여러 번 튕기며 총피해를 폭주시키지 않도록
+        b.dmg *= 0.25;   // [v101b] 벽 반사 탄 데미지 대폭 감쇠 — 반사 연쇄로 총피해가 3~5배로 폭주하지 않도록
         /* [v88] 장팔사모 도탄 탄이 벽에 튕기면 도탄 1회를 더 얻는다 (벽 반사+도탄 연동) */
         if (b.bounceMax > 0 && b.bounce < b.bounceMax) b.bounce = Math.min(b.bounceMax, b.bounce + 1);
         b.path.push({ x: b.x, y: b.y });
@@ -3409,12 +3410,15 @@ function update(dt) {
           e.hp -= extra; addFloat(e.x, e.y - e.r - 24, '-' + Math.round(extra), '#ffd93d');
         }
         // [v88] 탐색 반경 내 다음 적이 없으면 튕기듯 직진하다가 사거리 종료로 소멸
-        if (b.pierceLeft > 0) { b.pierceLeft--; b.r = Math.max(5, b.r - 0.4); continue; }
+        if (b.pierceLeft > 0) { const used = (b.pierceMax || 0) - b.pierceLeft; b.pierceLeft--; b.dmg *= (used === 0 ? 0.55 : 0.35); b.r = Math.max(5, b.r - 0.4); continue; }
         b.life = Math.min(b.life || 9, b.t + 0.30);
         break;
       }
-      // [D51 청강검] 적을 뚫고 뒤 적까지 관통 — [v101] 관통할 때마다 데미지 0.60배로 감쇠
-      if (b.pierceLeft > 0) { b.pierceLeft--; b.dmg *= 0.60; b.r = Math.max(5, b.r - 0.4); continue; }
+      // [D51 청강검] 적을 뚫고 뒤 적까지 관통 — [v101b] 첫 관통 0.55배, 그 이후 관통은 0.35배로 감쇠
+      if (b.pierceLeft > 0) {
+        const used = (b.pierceMax || 0) - b.pierceLeft;
+        b.pierceLeft--; b.dmg *= (used === 0 ? 0.55 : 0.35); b.r = Math.max(5, b.r - 0.4); continue;
+      }
       b.dead = true;
       break;
     }
