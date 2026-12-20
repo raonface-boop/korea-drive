@@ -91,7 +91,7 @@
         firstHit, minHp: Math.round(minHp), waveTimes, timeline, hits: H.hits.slice(-20), steps };
     });
   };
-  const PICKS = ['samcheom', 'jaung', 'bangcheon', 'dokangae', 'uicheon', 'samcheom', 'jaung', 'bangcheon', 'dokangae', 'uicheon', 'cheonggang', 'uicheon', 'cheonggang', 'uicheon'];
+  const PICKS = ['samcheom', 'jaung', 'bangcheon', 'dokangae', 'uicheon', 'samcheom', 'jaung', 'bangcheon', 'dokangae', 'uicheon', 'cheonggang', 'uicheon', 'cheonggang', 'uicheon', 'jangpal'];
   function segDist(px, py, x1, y1, x2, y2) {
     const dx = x2 - x1, dy = y2 - y1; const l2 = dx * dx + dy * dy;
     let t = l2 === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / l2; t = Math.max(0, Math.min(1, t));
@@ -110,16 +110,16 @@
         let sc = Math.hypot(cx - p.x, cy - p.y) * 0.55 + Math.abs(cx - W / 2) * 0.04;
         for (let i = 0; i < bx.length; i++) {
           const b = bx[i];
-          const d = segDist(cx, cy, b.x, b.y, b.x + b.vx * 0.85, b.y + b.vy * 0.85);
-          const need = p.r + (b.r || 10) + 14;
-          if (d < need) { const k = need - d; sc += k * k * 8; }
+          const d = segDist(cx, cy, b.x, b.y, b.x + b.vx * 0.95, b.y + b.vy * 0.95);
+          const need = p.r + (b.r || 10) + 16;
+          if (d < need) { const k = need - d; sc += k * k * 10; }
         }
         for (let i = 0; i < S.enemies.length; i++) {
           const e = S.enemies[i];
           const ey = e.boss ? e.y : e.y + (e.vy || 0) * 0.35;
-          const rr = p.r + e.r + 20;
+          const rr = p.r + e.r + 22;
           const d = Math.hypot(cx - e.x, cy - ey);
-          if (d < rr) { const k = rr - d; sc += k * k * 6; }
+          if (d < rr) { const k = rr - d; sc += k * k * 7; }
           if (!e.boss && e.kind === 'spear' && (e.state === 'rail' || e.state === 'wind' || e.state === 'dash')) {
             const len = e.state === 'dash' ? 140 : (e.railLen || 250);
             const d2 = segDist(cx, cy, e.x, e.y, e.x + (e.dirX || 0) * len, e.y + (e.dirY || 0) * len);
@@ -143,8 +143,9 @@
       const waveTimes = [], timeline = [], pickLog = [], lvlLog = [];
       const stopOn = P.stopOn || null;
       function findPreferred() {
+        /* [v102 QA] 우선순위 목록(PICKS) 기준으로 현재 후보 카드 중 가장 앞선 것을 고른다(이미 중첩한 변형의 업그레이드도 포함) */
         let chosen = null, bestK = 1e9;
-        for (const c of LU.picks) { const id = c.def && c.def.id; for (let k = pi; k < PICKS.length; k++) if (PICKS[k] === id && k < bestK) { bestK = k; chosen = c; break; } }
+        for (const c of LU.picks) { const id = c.def && c.def.id; const k = PICKS.indexOf(id); if (k >= 0 && k < bestK) { bestK = k; chosen = c; } }
         return chosen ? { c: chosen, k: bestK } : null;
       }
       function nextPick() {
