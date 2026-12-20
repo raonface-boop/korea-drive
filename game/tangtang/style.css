@@ -895,12 +895,13 @@ button{font-family:inherit;color:inherit}
 }
 .lvTxt b{font-weight:800}
 /* [v94a] 상단 경험치 게이지 두께·시인성 대폭 강화 (15k→26k) */
-.expTrack{position:relative;flex:1;min-width:0;height:calc(26 * var(--k));background:rgba(10,7,3,.86);border:calc(3 * var(--k)) solid var(--line);border-radius:999px;overflow:hidden;box-shadow:inset 0 calc(2 * var(--k)) 0 rgba(0,0,0,.85),0 calc(2.5 * var(--k)) 0 rgba(0,0,0,.42)}
+.expTrack{position:relative;flex:1;min-width:0;height:calc(28 * var(--k));background:rgba(8,10,22,.92);border:calc(3 * var(--k)) solid var(--line);border-radius:999px;overflow:hidden;box-shadow:inset 0 0 0 calc(1.6 * var(--k)) #ffffff,inset 0 calc(2 * var(--k)) 0 rgba(0,0,0,.65),0 calc(2.5 * var(--k)) 0 rgba(0,0,0,.42)}
 /* [v96] 최대 레벨 Lv.15 MAX 표시 — 게이지 금색 + 중앙 MAX */
 .expMax{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:calc(17 * var(--k));line-height:1;letter-spacing:calc(1 * var(--k));color:#fffdf0;text-shadow:0 calc(1.6 * var(--k)) 0 #4a2200,0 0 calc(3 * var(--k)) rgba(0,0,0,.75);pointer-events:none}
 .expTrack.max .expMax{display:flex}
 .expTrack.max .expFill{background:linear-gradient(#fff6b0 0%,#ffd24a 48%,#e09a1e 100%)}
-.expFill{height:100%;width:0;background:linear-gradient(#f0ff9a 0%,#7be34a 48%,#35a53a 100%);border-radius:999px;transition:width .16s ease;box-shadow:inset 0 calc(3.5 * var(--k)) 0 rgba(255,255,255,.6),inset 0 calc(-2.5 * var(--k)) 0 rgba(0,70,12,.28)}
+.expFill{height:100%;width:0;background:linear-gradient(#d8fffc 0%,#63F3E6 44%,#1fb9b0 100%);border-radius:999px;transition:width .16s ease;box-shadow:inset 0 calc(3.5 * var(--k)) 0 rgba(255,255,255,.7),inset 0 calc(-2.5 * var(--k)) 0 rgba(0,72,80,.32)}
+.expTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-body);font-weight:900;font-size:calc(13 * var(--k));line-height:1;color:#ffffff;text-shadow:0 calc(1.2 * var(--k)) 0 #0b2a30,0 0 calc(2.5 * var(--k)) rgba(0,0,0,.85);pointer-events:none;letter-spacing:calc(.2 * var(--k))}
 .statPill{
   display:flex;align-items:center;gap:calc(5 * var(--k));background:none;border:0;padding:0;height:auto;box-shadow:none;
   font-family:var(--font-body);font-weight:800;font-size:calc(19 * var(--k));line-height:1.1;color:#f6f1e4;white-space:nowrap;overflow:hidden;
@@ -927,8 +928,8 @@ button{font-family:inherit;color:inherit}
 .kSkull svg{width:100%;height:100%;display:block}
 .killBadge b{font-family:var(--font-display);font-weight:700;font-size:calc(25 * var(--k));line-height:1;color:#ffffff;text-shadow:0 calc(1.5 * var(--k)) 0 #10121c;-webkit-text-stroke:0}
 /* [v94a] 주인공 HP 바 두께·시인성 대폭 강화 (18k→34k) */
-.hpStrip{height:calc(34 * var(--k));margin:calc(9 * var(--k)) 0 0;background:rgba(10,7,3,.82);border:calc(3.5 * var(--k)) solid var(--line);border-radius:999px;overflow:hidden;padding:calc(3 * var(--k));box-shadow:inset 0 calc(2 * var(--k)) 0 rgba(0,0,0,.6),0 calc(3 * var(--k)) 0 rgba(10,7,3,.45)}
-.hpStripFill{height:100%;width:100%;border-radius:999px;transition:width .16s ease;min-width:calc(4 * var(--k));box-shadow:inset 0 calc(3.5 * var(--k)) 0 rgba(255,255,255,.55),inset 0 calc(-2.5 * var(--k)) 0 rgba(0,0,0,.18)}
+.hpStrip{height:calc(36 * var(--k));margin:calc(9 * var(--k)) 0 0;background:rgba(8,10,22,.9);border:calc(3.5 * var(--k)) solid var(--line);border-radius:999px;overflow:hidden;padding:calc(3 * var(--k));box-shadow:inset 0 0 0 calc(1.6 * var(--k)) #ffffff,inset 0 calc(2 * var(--k)) 0 rgba(0,0,0,.6),0 calc(3 * var(--k)) 0 rgba(10,7,3,.45)}
+.hpStripFill{height:100%;width:100%;border-radius:999px;transition:width .16s ease;min-width:calc(4 * var(--k));background:linear-gradient(#d6ffb0 0%,#59E35C 45%,#2fa644 100%);box-shadow:inset 0 calc(3.5 * var(--k)) 0 rgba(255,255,255,.62),inset 0 calc(-2.5 * var(--k)) 0 rgba(0,0,0,.2)}
 
 .bossRow{
   position:relative;z-index:5;margin:calc(8 * var(--k)) calc(14 * var(--k)) 0;display:flex;align-items:center;gap:calc(6 * var(--k));padding:calc(4 * var(--k)) calc(10 * var(--k)) calc(4 * var(--k)) calc(6 * var(--k));
@@ -945,11 +946,11 @@ button{font-family:inherit;color:inherit}
 
 /* 변형 슬롯 (고유 1 + 변형 5칸 · 이름 라벨) */
 .slotPanel{position:relative;z-index:5;margin:calc(7 * var(--k)) calc(10 * var(--k)) 0;pointer-events:none}
-.slotRow{display:flex;align-items:flex-start;justify-content:center;gap:calc(4 * var(--k))}
-/* [v94a] 슬롯 행을 화면 폭에 고르게 펼쳐 긴 무기 이름이 잘리거나 밖으로 삐지지 않게 */
+.slotRow{display:flex;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:calc(3 * var(--k));width:100%}
+/* [v102] 슬롯 행 1줄 고정 — --cols(1+보유 수)로 칸 폭을 균등 분배해 6번째에서 줄바꿈되지 않는다 */
 .slotItem{flex:1 1 0;min-width:0;max-width:calc(108 * var(--k));display:flex;flex-direction:column;align-items:center;gap:calc(1 * var(--k))}
 .slot{
-  position:relative;width:calc(50 * var(--k));height:calc(50 * var(--k));border-radius:calc(11 * var(--k));border:calc(2.5 * var(--k)) solid var(--line);background:linear-gradient(#f6e9c8,#dcc79a);
+  position:relative;width:100%;max-width:calc(50 * var(--k));aspect-ratio:1/1;height:auto;border-radius:calc(11 * var(--k));border:calc(2.5 * var(--k)) solid var(--line);background:linear-gradient(#f6e9c8,#dcc79a);
   box-shadow:inset 0 0 0 calc(1.5 * var(--k)) #b38432,calc(2 * var(--k)) calc(2 * var(--k)) 0 rgba(20,10,3,.65);display:flex;align-items:center;justify-content:center;overflow:hidden;
 }
 .slot img{width:88%;height:88%;object-fit:contain;display:block}
@@ -974,7 +975,7 @@ button{font-family:inherit;color:inherit}
 .waveBar .mark b{font-family:var(--font);font-weight:800;font-size:calc(14 * var(--k));color:#fff;background:linear-gradient(#e25b4d,#a3261d);border:calc(2 * var(--k)) solid var(--line);border-radius:calc(6 * var(--k));padding:calc(1 * var(--k)) calc(5 * var(--k));line-height:1.2;box-shadow:0 calc(1.5 * var(--k)) 0 rgba(20,10,4,.5);text-shadow:0 1px 0 rgba(0,0,0,.6)}
 .waveBar .now{position:absolute;bottom:calc(-15 * var(--k));left:50%;transform:translateX(-50%);min-width:calc(34 * var(--k));text-align:center;background:linear-gradient(#fff0a0,#ffd34d 45%,#e8a41e);border:calc(2.5 * var(--k)) solid var(--line);border-radius:calc(8 * var(--k));font-family:var(--font-display);font-weight:800;color:#2a1708;font-size:calc(17 * var(--k));line-height:1.15;padding:calc(1 * var(--k)) calc(6 * var(--k));box-shadow:calc(2 * var(--k)) calc(2 * var(--k)) 0 var(--line);text-shadow:none;-webkit-text-stroke:0}
 .slowTag{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(20 * var(--k));z-index:4;font-family:var(--font-body);font-size:calc(16 * var(--k));color:var(--ink);text-shadow:none;-webkit-text-stroke:0;background:linear-gradient(#fff0a0,#ffd34d 55%,#e8a41e);border:calc(2.5 * var(--k)) solid var(--line);border-radius:calc(10 * var(--k));padding:calc(3 * var(--k)) calc(14 * var(--k));box-shadow:calc(2 * var(--k)) calc(2 * var(--k)) 0 var(--line)}
-.dragHint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(60 * var(--k));z-index:4;pointer-events:none;color:var(--ink);font-family:var(--font-body);font-size:calc(16 * var(--k));text-shadow:none;-webkit-text-stroke:0;background:linear-gradient(#fff0a0,#ffd34d 55%,#e8a41e);border:calc(2.5 * var(--k)) solid var(--line);border-radius:calc(10 * var(--k));padding:calc(4 * var(--k)) calc(14 * var(--k));box-shadow:calc(2 * var(--k)) calc(2 * var(--k)) 0 var(--line);transition:opacity .5s ease}
+.dragHint{display:none!important}   /* [v102] 하단 알약 문구 폐기 — 장수 주변 드래그 손가락 가이드로 대체 */
 
 /* [v86] 가벼운 띠 배너 — 미션 목표(파란 태그) / 보스 출현(빨간 태그) · 《탕탕에이스》 미션 목표 띠 톤 */
 .fxBanner{
@@ -983,7 +984,7 @@ button{font-family:inherit;color:inherit}
   animation:bannerIn .28s cubic-bezier(.2,1.2,.4,1);filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));
 }
 .banner{top:24%}
-.missionBanner{top:37%;padding:calc(8 * var(--k)) 0;background:linear-gradient(180deg,rgba(8,10,22,.86) 0%,rgba(8,10,22,.72) 100%);border-top:calc(2 * var(--k)) solid rgba(120,170,255,.4);border-bottom:calc(2 * var(--k)) solid rgba(120,170,255,.4);box-shadow:0 calc(4 * var(--k)) 8px rgba(0,0,0,.4)}
+.missionBanner{top:24%;padding:calc(8 * var(--k)) 0;background:linear-gradient(180deg,rgba(8,10,22,.86) 0%,rgba(8,10,22,.72) 100%);border-top:calc(2 * var(--k)) solid rgba(120,170,255,.4);border-bottom:calc(2 * var(--k)) solid rgba(120,170,255,.4);box-shadow:0 calc(4 * var(--k)) 8px rgba(0,0,0,.4)}
 .missionBanner .bnTag.blue{border-radius:0;border-left:0;padding-right:calc(34 * var(--k));clip-path:polygon(0 0,100% 0,calc(100% - 24px) 50%,100% 100%,0 100%);background:linear-gradient(#7cc0ff 0%,#2f7df6 52%,#1a55c6 100%);box-shadow:none}
 .missionBanner .bnBody{align-items:center;justify-content:center;padding-left:calc(4 * var(--k))}
 .missionBanner .bnText{font-size:calc(25 * var(--k));letter-spacing:calc(0.4 * var(--k));text-align:center}
@@ -1120,48 +1121,51 @@ button{font-family:inherit;color:inherit}
 /* =========================================================
    12. 레벨업 3택 · 전투 보급 룰렛
    ========================================================= */
-#levelup{background:rgba(10,8,18,.82);justify-content:flex-start;gap:0;padding:52px 8px 10px}
-.luTitleWrap{width:100%;display:flex;justify-content:center;flex:none;margin-top:6px}
-.luBanner{position:relative;min-width:60%;max-width:88%;padding:9px 26px 11px;background:#0b0a12;border:3px solid #f5f2ff;box-shadow:0 0 0 2px #0b0a12, 5px 4px 0 1px #37e6ff, -5px -4px 0 1px #ff4fa8, 4px -5px 0 1px #79ff6b, -4px 5px 0 1px #ffe14d;text-align:center}
+/* [v102] 선택창 개편 — 배경을 거의 불투명하게(제목·배경 겹침 제거), 카드 3장 단일 행·글자 확대 */
+#levelup{background:rgba(8,10,20,.95);justify-content:flex-start;gap:0;padding:60px 6px 10px}
+.luTitleWrap{width:100%;display:flex;justify-content:center;flex:none;margin-top:0;position:relative;z-index:3}
+.luBanner{position:relative;min-width:56%;max-width:88%;padding:8px 24px 10px;background:#0b0a12;border:3px solid #f5f2ff;box-shadow:0 0 0 2px #0b0a12, 4px 3px 0 1px #37e6ff, -4px -3px 0 1px #ff4fa8, 3px -4px 0 1px #79ff6b, -3px 4px 0 1px #ffe14d;text-align:center}
 .luBanner::before,.luBanner::after{content:'';position:absolute;left:-9px;right:-9px;height:5px;background:repeating-linear-gradient(90deg,#37e6ff 0 14px,#ff4fa8 14px 26px,#79ff6b 26px 40px,#fff 40px 46px);opacity:.95}
 .luBanner::before{top:-8px}
 .luBanner::after{bottom:-8px;background:repeating-linear-gradient(90deg,#79ff6b 0 12px,#fff 12px 20px,#ff4fa8 20px 34px,#37e6ff 34px 44px)}
-.luBannerTxt{font-family:var(--font-display);font-weight:900;font-size:31px;letter-spacing:3px;line-height:1.05;color:#fff;text-shadow:0 2px 0 #000}
-.luSlots{width:100%;max-width:374px;display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-top:16px;flex:none}
-.luSlot{position:relative;aspect-ratio:1;border-radius:6px;border:2px solid #0b0a12;background:#2b2838;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12)}
+.luBannerTxt{font-family:var(--font-display);font-weight:900;font-size:29px;letter-spacing:3px;line-height:1.05;color:#fff;text-shadow:0 2px 0 #000}
+/* [v102] 보유 슬롯만 1줄 — 잠금·빈 칸 없음, 넘치면 가로 스크롤 */
+.luSlots{width:100%;max-width:378px;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;margin-top:14px;flex:none;overflow-x:auto;overflow-y:hidden;padding:2px;scrollbar-width:none}
+.luSlots::-webkit-scrollbar{display:none}
+.luSlots>*:first-child{margin-left:auto}
+.luSlots>*:last-child{margin-right:auto}
+.luSlot{position:relative;flex:none;width:38px;height:38px;border-radius:7px;border:2px solid #0b0a12;background:#2b2838;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12)}
 .luSlot img{width:88%;height:88%;object-fit:contain;display:block}
 .luSlot.unique{background:linear-gradient(#ffe27a,#e09a1e)}
 .luSlot.owned{background:linear-gradient(#8fe0ff,#2f8fe0)}
-.luSlot.lock{color:#8d8aa0}
-.luSlot.lock svg{width:46%;height:46%;opacity:.55}
-.luSlot .cnt{position:absolute;left:2px;top:0;font-family:var(--font-display);font-size:9px;font-weight:800;color:#fff;text-shadow:0 1px 0 #000;line-height:1.25}
-.luSlot .lv{position:absolute;left:0;right:0;bottom:1px;font-family:var(--font-display);font-size:7.5px;text-align:center;color:#b8b4cc;letter-spacing:-.2px}
-.luCardsWrap{width:100%;max-width:374px;margin-top:14px;flex:none}
+.luSlot .cnt{position:absolute;left:2px;top:0;font-family:var(--font-display);font-size:9.5px;font-weight:800;color:#fff;text-shadow:0 1px 0 #000;line-height:1.25}
+.luSlotsNone{font-family:var(--font-body);font-weight:700;font-size:12px;color:#c9c4dc;padding:6px 10px}
+.luCardsWrap{width:100%;max-width:382px;margin-top:12px;flex:none}
 .cards{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0;align-items:stretch}
-.card{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0 0 6px;border-radius:8px;border:2.5px solid #08060e;cursor:pointer;background:#0f0d16;box-shadow:0 3px 0 #000,inset 0 0 0 1.5px #3a3550;overflow:visible;animation:cardIn .22s cubic-bezier(.2,1.3,.5,1) both;min-height:304px}
+.card{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0 0 6px;border-radius:10px;border:2.5px solid #08060e;cursor:pointer;background:#0f0d16;box-shadow:0 3px 0 #000,inset 0 0 0 1.5px #3a3550;overflow:visible;animation:cardIn .22s cubic-bezier(.2,1.3,.5,1) both;min-height:318px}
 @keyframes cardIn{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 .newBadge{position:absolute;top:-10px;right:-4px;z-index:4;background:linear-gradient(#ff6a55,#d2261c);color:#fff;font-family:var(--font-display);font-weight:800;font-size:12px;padding:1px 7px 2px;border:2px solid #08060e;border-radius:5px;box-shadow:1px 2px 0 #000;transform:rotate(3deg);text-shadow:0 1px 0 rgba(0,0,0,.5);line-height:1.3}
-.cardHead{position:relative;padding:8px 5px 7px;background:linear-gradient(#3a3348,#181420);border-bottom:2px solid #08060e;border-radius:5px 5px 0 0;text-align:center;overflow:hidden;flex:none}
+.cardHead{position:relative;padding:9px 4px 8px;background:linear-gradient(#3a3348,#181420);border-bottom:2px solid #08060e;border-radius:6px 6px 0 0;text-align:center;overflow:hidden;flex:none}
 .cardHead::before,.cardHead::after{content:'';position:absolute;top:0;width:12px;height:8px;background:#0c0a12;clip-path:polygon(0 0,100% 0,82% 100%,18% 100%)}
 .cardHead::before{left:0}
 .cardHead::after{right:0}
-.cardHead b{display:block;font-family:var(--font-display);font-weight:800;font-size:14px;letter-spacing:-.3px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1.5px 0 #000}
-.cardArt{position:relative;height:112px;flex:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#fff6cf 0%,#ffe39a 60%,#f2c96e 100%);border-bottom:2px solid #08060e;overflow:hidden}
+.cardHead b{display:block;font-family:var(--font-display);font-weight:800;font-size:16px;letter-spacing:-.4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1.5px 0 #000}
+.cardArt{position:relative;height:118px;flex:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#fff6cf 0%,#ffe39a 60%,#f2c96e 100%);border-bottom:2px solid #08060e;overflow:hidden}
 .cardArt::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(60deg,rgba(190,130,40,.2) 0 1.5px,transparent 1.5px 24px),repeating-linear-gradient(-60deg,rgba(190,130,40,.2) 0 1.5px,transparent 1.5px 24px);opacity:.8}
-.cardArt .hex{position:relative;width:84px;height:94px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(#e2a233,#c98619);display:flex;align-items:center;justify-content:center}
+.cardArt .hex{position:relative;width:90px;height:100px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(#e2a233,#c98619);display:flex;align-items:center;justify-content:center}
 .cardArt .hex::before{content:'';position:absolute;inset:3px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(#fffce8,#ffd77e)}
-.cardArt .hex img{position:relative;z-index:1;width:74px;height:74px;object-fit:contain;display:block;filter:drop-shadow(0 2px 0 rgba(80,40,0,.28))}
-.weakTag{position:absolute;left:3px;top:4px;font-size:9px;font-weight:800;background:#7be37f;color:#143a16;border:1.5px solid #08060e;border-radius:4px;padding:0 3px;line-height:1.4}
-.pipRow{display:flex;justify-content:center;align-items:center;gap:7px;height:19px;background:#17141f;border-bottom:2px solid #08060e;flex:none}
+.cardArt .hex img{position:relative;z-index:1;width:78px;height:78px;object-fit:contain;display:block;filter:drop-shadow(0 2px 0 rgba(80,40,0,.28))}
+.weakTag{position:absolute;left:3px;top:4px;font-size:10.5px;font-weight:800;background:#7be37f;color:#143a16;border:1.5px solid #08060e;border-radius:4px;padding:0 3px;line-height:1.4}
+.pipRow{display:flex;justify-content:center;align-items:center;gap:7px;height:20px;background:#17141f;border-bottom:2px solid #08060e;flex:none}
 .pip{width:9px;height:9px;transform:rotate(45deg);background:#4a4658;border:1.5px solid #08060e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .pip.on{background:linear-gradient(135deg,#fff,#cfd6e6 55%,#8f9bb5)}
-.cardBody{flex:1;padding:8px 7px 4px;background:#0d0c12;display:flex;flex-direction:column;gap:3px}
-.cardTag{font-family:var(--font-display);font-weight:800;font-size:10.5px;color:#ffd94a;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cardDesc{font-family:var(--font-body);font-weight:600;font-size:10.5px;line-height:1.38;color:#f2f0f7;word-break:keep-all;text-shadow:none;-webkit-text-stroke:0}
+.cardBody{flex:1;padding:8px 7px 5px;background:#0d0c12;display:flex;flex-direction:column;gap:4px}
+.cardTag{font-family:var(--font-display);font-weight:800;font-size:12px;color:#ffd94a;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardDesc{font-family:var(--font-body);font-weight:600;font-size:12.5px;line-height:1.42;color:#f2f0f7;word-break:keep-all;text-shadow:none;-webkit-text-stroke:0}
 .cardDesc .num{color:#5cf07a;font-weight:800}
 .cardDesc .kw{color:#ffd94a}
 .cardFoot{padding:2px 7px 0;background:#0d0c12;flex:none}
-.attrBadge{display:inline-flex;align-items:center;gap:3px;font-family:var(--font-display);font-weight:800;font-size:10px;padding:1px 8px 2px;border-radius:999px;border:1.5px solid #08060e;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.55);line-height:1.3}
+.attrBadge{display:inline-flex;align-items:center;gap:3px;font-family:var(--font-display);font-weight:800;font-size:11.5px;padding:1px 8px 2px;border-radius:999px;border:1.5px solid #08060e;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.55);line-height:1.3}
 .attrBadge::before{content:'';width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.5)}
 .attrBadge.phys{background:linear-gradient(#ffb24d,#d8661a)}
 .attrBadge.fire{background:linear-gradient(#ff7358,#c8221a)}
@@ -1176,10 +1180,13 @@ button{font-family:inherit;color:inherit}
 .attrBadge.magnet{background:linear-gradient(#7fb7ff,#2c5fd0)}
 .attrBadge.sup{background:linear-gradient(#c7a6ff,#7545d1)}
 .card:active{transform:translateY(2px)}
-.luReroll{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:18px;flex:none}
+/* [v102] 카드 선택 피드백 — 위로 1.12배 상승 + 120ms 노란 플래시 */
+.card.picked{animation:pickedFlash .12s ease-out both;transform:translateY(-14px) scale(1.12);box-shadow:0 0 0 3px #FFD34E,0 8px 0 #000,inset 0 0 0 1.5px #3a3550;z-index:4}
+@keyframes pickedFlash{0%{filter:brightness(2.1) saturate(1.3)}100%{filter:brightness(1.15)}}
+.luReroll{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:16px;flex:none}
 .luRerollTxt{font-family:var(--font-body);font-weight:700;font-size:13px;color:#fff;text-shadow:0 1.5px 0 #000}
 .luRerollTxt b{font-family:var(--font-display);font-weight:800;color:#ffe15a}
-.luRerollBtn{min-width:176px;padding:10px 26px 11px;cursor:pointer;font-family:var(--font-body);font-weight:900;font-size:22px;letter-spacing:2px;color:#fff;text-shadow:var(--cb-ts);border:2.5px solid var(--cb-line);border-radius:16px;background:#3b82e6;box-shadow:inset 0 4px 0 #7db8ff,0 4px 0 0 #173e91;transition:transform .06s ease,box-shadow .06s ease,filter .06s ease}
+.luRerollBtn{min-width:150px;padding:8px 22px 9px;cursor:pointer;font-family:var(--font-body);font-weight:900;font-size:18px;letter-spacing:2px;color:#fff;text-shadow:var(--cb-ts);border:2.5px solid var(--cb-line);border-radius:14px;background:#3b82e6;box-shadow:inset 0 4px 0 #7db8ff,0 4px 0 0 #173e91;transition:transform .06s ease,box-shadow .06s ease,filter .06s ease}
 .luRerollBtn:active{transform:translateY(3px);box-shadow:inset 0 4px 0 #7db8ff,0 1px 0 0 #173e91;filter:brightness(.97)}
 .luRerollBtn:disabled{filter:grayscale(.6) brightness(.85);cursor:default}
 
