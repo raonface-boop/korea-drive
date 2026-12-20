@@ -100,44 +100,33 @@
   function botMove(dt) {
     const p = S.player;
     const minX = sideFrameMax() + PLAYER_SPRITE_PAD + 2, maxX = W - sideFrameMax() - PLAYER_SPRITE_PAD - 2;
-    const yLo = H * 0.44, yHi = H * 0.84;
+    const yLo = H * 0.44, yHi = H * 0.82;
     const bx = S.ebullets;
-    /* [v102 QA] 경로 인식 회피 봇 — 목표 칸까지 가는 도중(0.33·0.66 지점)에서의 탄·적 위치도 함께 평가한다 */
-    const cellCost = (cx, cy, tArr) => {
-      let sc = 0;
-      for (let i = 0; i < bx.length; i++) {
-        const b = bx[i];
-        const d = Math.hypot(cx - (b.x + b.vx * tArr), cy - (b.y + b.vy * tArr));
-        const dSeg = segDist(cx, cy, b.x, b.y, b.x + b.vx * tArr, b.y + b.vy * tArr);
-        const need = p.r + (b.r || 10) + 16;
-        const dd = Math.min(d, dSeg);
-        if (dd < need) { const k = need - dd; sc += k * k * 10; }
-      }
-      for (let i = 0; i < S.enemies.length; i++) {
-        const e = S.enemies[i];
-        const ey = e.boss ? e.y : e.y + (e.vy || 0) * Math.min(tArr, 0.5);
-        const rr = p.r + e.r + 22;
-        const d = Math.hypot(cx - e.x, cy - ey);
-        if (d < rr) { const k = rr - d; sc += k * k * 7; }
-        if (!e.boss && e.kind === 'spear' && (e.state === 'rail' || e.state === 'wind' || e.state === 'dash')) {
-          const len = e.state === 'dash' ? 140 : (e.railLen || 250);
-          const d2 = segDist(cx, cy, e.x, e.y, e.x + (e.dirX || 0) * len, e.y + (e.dirY || 0) * len);
-          const need2 = p.r + 32; if (d2 < need2) { const k = need2 - d2; sc += k * k * 8; }
-        }
-      }
-      if (S.burnZones) for (const z of S.burnZones) { const d = Math.hypot(cx - z.x, cy - z.y); if (d < z.radius + p.r) sc += 4000; }
-      return sc;
-    };
     let best = null, bestSc = 1e18;
-    for (let gy = 0; gy < 5; gy++) {
-      const cy = yLo + (yHi - yLo) * gy / 4;
-      for (let gx = 0; gx < 15; gx++) {
-        const cx = minX + (maxX - minX) * gx / 14;
-        const dist = Math.hypot(cx - p.x, cy - p.y);
-        const tau = Math.min(0.9, dist / 250);
-        let sc = dist * 0.55 + Math.abs(cx - W / 2) * 0.04;
-        sc += cellCost(cx, cy, tau);
-        sc += cellCost(p.x + (cx - p.x) * 0.45, p.y + (cy - p.y) * 0.45, tau * 0.45) * 0.8;
+    for (let gy = 0; gy < 4; gy++) {
+      const cy = yLo + (yHi - yLo) * gy / 3;
+      for (let gx = 0; gx < 13; gx++) {
+        const cx = minX + (maxX - minX) * gx / 12;
+        let sc = Math.hypot(cx - p.x, cy - p.y) * 0.55 + Math.abs(cx - W / 2) * 0.04;
+        for (let i = 0; i < bx.length; i++) {
+          const b = bx[i];
+          const d = segDist(cx, cy, b.x, b.y, b.x + b.vx * 0.85, b.y + b.vy * 0.85);
+          const need = p.r + (b.r || 10) + 14;
+          if (d < need) { const k = need - d; sc += k * k * 8; }
+        }
+        for (let i = 0; i < S.enemies.length; i++) {
+          const e = S.enemies[i];
+          const ey = e.boss ? e.y : e.y + (e.vy || 0) * 0.35;
+          const rr = p.r + e.r + 20;
+          const d = Math.hypot(cx - e.x, cy - ey);
+          if (d < rr) { const k = rr - d; sc += k * k * 6; }
+          if (!e.boss && e.kind === 'spear' && (e.state === 'rail' || e.state === 'wind' || e.state === 'dash')) {
+            const len = e.state === 'dash' ? 140 : (e.railLen || 250);
+            const d2 = segDist(cx, cy, e.x, e.y, e.x + (e.dirX || 0) * len, e.y + (e.dirY || 0) * len);
+            const need2 = p.r + 30; if (d2 < need2) { const k = need2 - d2; sc += k * k * 7; }
+          }
+        }
+        if (S.burnZones) for (const z of S.burnZones) { const d = Math.hypot(cx - z.x, cy - z.y); if (d < z.radius + p.r) sc += 3000; }
         if (sc < bestSc) { bestSc = sc; best = { x: cx, y: cy }; }
       }
     }
@@ -192,16 +181,15 @@
           if (S.boss && S.wave === (P.stopAtWave || 10) && S.ebullets.length >= 4 && S.t >= (S.bossSpawnT || 0)) { S.state = 'snap'; break; }
         }
       }
-      // 보스 처치 시간: 보스 웨이브 진입~다음 웨이브 진입(클리어 시 마지막)
-      const bossDurations = {};
-      [5, 10, 15].forEach((w) => {
-        const s0 = waveTimes.find((x) => x.w === w);
-        const s1 = waveTimes.find((x) => x.w === w + 1);
-        if (s0) bossDurations[w] = +(((s1 ? s1.t : S.t) - s0.t)).toFixed(1);
-      });
+      // 웨이브별 소요 시간(waveTimes는 각 웨이브 종료 시각) — 보스 웨이브 5·10·15 포함
+      const waveDur = {};
+      let prevT = 0;
+      for (const wt of waveTimes) { waveDur[wt.w] = +(wt.t - prevT).toFixed(1); prevT = wt.t; }
+      if (S.wave >= 15 && (H.endCalled || S.state === 'end')) waveDur[15] = +(S.t - prevT).toFixed(1);
+      const bossDurations = { 5: waveDur[5], 10: waveDur[10], 15: waveDur[15] };
       return { seed: SEED, mode: 'dodge-p50', endState: S.state, win: H.endWin === true, endCalled: H.endCalled,
         t: +S.t.toFixed(2), waveReached: S.wave, kills: S.kills, level: S.player.level, firstLv,
-        hitsCount: H.hits.length, hitsByWave: H.hitsByWave, hits: H.hits.slice(-25), minHp: Math.round(minHp), minHpAt, bossDurations,
+        hitsCount: H.hits.length, hitsByWave: H.hitsByWave, hits: H.hits.slice(-25), minHp: Math.round(minHp), minHpAt, bossDurations, waveDur,
         waveTimes, timeline, picks: pickLog, variants: Object.assign({}, S.variants), steps, hp: Math.round(S.player.hp),
         snapshot: stopOn ? { boss: S.boss ? { name: S.boss.name, hp: Math.round(S.boss.hp), maxhp: S.boss.maxhp, y: Math.round(S.boss.y) } : null, enemies: S.enemies.length, ebullets: S.ebullets.length, poisonZones: (S.poisonZones || []).length } : null };
     });

@@ -263,7 +263,7 @@ function applyStage(id) {
   const k = normStageId(id) || '1-1';
   ACTIVE_STAGE = k;
   STAGE_DATA = stageDefOf(k);
-  const fallback = { 5: { name: '정원지', hp: 10000 }, 10: { name: '배원소', hp: 18000 }, 15: { name: '장만성', hp: 32000 } };   // [v102] 보스 HP 재설계(정원지 10,000 / 배원소 18,000 / 장만성 32,000) — 보스전 20/35/55초 목표
+  const fallback = { 5: { name: '정원지', hp: 12000 }, 10: { name: '배원소', hp: 24000 }, 15: { name: '장만성', hp: 45000 } };   // [v102] 보스 HP 재설계(정원지 12,000 / 배원소 24,000 / 장만성 45,000) — 실측 후 조정(1차 10k/18k/32k → 보스전이 너무 짧았음)
   if (!STAGE_DATA || !STAGE_DATA.bossWaves || k === '1-1') {
     BOSSES = fallback;
   } else {
