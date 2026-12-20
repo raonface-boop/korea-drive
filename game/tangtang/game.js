@@ -2468,8 +2468,10 @@ function acquireHomingTarget(x, y, heading, heroY, maxAngRad, minD, maxD, assign
     const ang = Math.abs(wrapAngle(Math.atan2(dy, dx) - heading));
     /* [v102] 근거리(160px 이내) 예외 — 바로 옆에 붙은 적은 콘 밖이라도 직접 조준 발사(측면 적을 영원히 못 맞히는 소프트락 방지) */
     if (ang > maxAngRad && !(dist < 160)) continue;             // 전방 콘 제한
-    /* [v103] 거리 가중 0.04→0.16 — 화면 안쪽(플레이어에 가까운) 적을 먼저 잡아 진입선 바로 위에서 연쇄 소거되지 않게 한다(중앙 교전 ≥45%) */
-    const score = ang * 180 / Math.PI + dist * 0.16 + (assigned && assigned.has(e) ? 14 : 0);   // 각도+깊이 우선, 중복 보조
+    /* [v103] 거리 가중 0.04→0.16 — 화면 안쪽(플레이어에 가까운) 적을 먼저 잡아 진입선 바로 위에서 연쇄 소거되지 않게 한다(중앙 교전 ≥45%)
+       · 원거리 위험도(궁수·방패 정예)와 돌진 중 돌진병은 우선 처치 대상으로 앞당긴다 */
+    const roleBonus = (e.kind === 'archer' || e.kind === 'shield') ? -18 : (e.kind === 'spear' ? -8 : 0);
+    const score = ang * 180 / Math.PI + dist * 0.16 + roleBonus + (assigned && assigned.has(e) ? 14 : 0);   // 각도+깊이+역할 우선, 중복 보조
     if (score < bestScore) { bestScore = score; best = e; }
   }
   return best;
