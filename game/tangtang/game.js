@@ -4855,6 +4855,32 @@ function drawTelegraphs() {
         const kw = Math.max(0, Math.min(1, (e.stT || 0) / SPEAR_WIND_SEC));
         drawFireGlint(e.x + (e.dirX || 0) * (e.r + 13), e.y + (e.dirY || 0) * (e.r + 13), Math.atan2(e.dirY || 0, e.dirX || 1), kw, false);
       }
+      /* [v103 결정 2] 일반몹 예고 — 큰 빨간 박스 대신 아처로식 얇은 발밑 붉은 원호 + 머리 위 작은 주황 마름모만 */
+      {
+        const pl = S.player;
+        const winding = (e.kind === 'archer' && e.state === 'aim') || (e.kind === 'shield' && e.state === 'wind') || (e.kind === 'spear' && (e.state === 'rail' || e.state === 'wind'));
+        if (winding) {
+          const pulse = 0.72 + 0.28 * Math.sin(S.t * 16 + (e.seed || 0));
+          const mx = e.x, my = e.y - e.r - 15, ms = 6.2;
+          ctx.save();
+          ctx.globalAlpha = 0.92 * pulse;
+          ctx.fillStyle = '#ff9a2e'; ctx.strokeStyle = '#7a3200'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(mx, my - ms); ctx.lineTo(mx + ms * 0.78, my); ctx.lineTo(mx, my + ms); ctx.lineTo(mx - ms * 0.78, my); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        /* 졸병 근접 위험 — 플레이어 앞에 닿기 직전 발밑에 36px 붉은 원호(가까울수록 진해짐) */
+        if (e.kind === 'grunt') {
+          const gapPx = Math.hypot(e.x - pl.x, e.y - pl.y) - (e.r + pl.r);
+          if (gapPx < 28) {
+            const kg = Math.max(0, Math.min(1, 1 - gapPx / 28));
+            ctx.save();
+            ctx.globalAlpha = 0.28 + 0.5 * kg;
+            ctx.strokeStyle = '#ff3b1f'; ctx.lineWidth = 2.3; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(e.x, e.y + e.r * 0.85, 36, Math.PI * 0.16, Math.PI * 0.84); ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
       continue;
     }
     if (!e.wind || e.wind <= 0 || !e.pattern) continue;
