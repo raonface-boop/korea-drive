@@ -1893,7 +1893,7 @@ function onBossEvent(ev) {
       let bvx = b.vx, bvy = b.vy;
       const bsp = Math.hypot(bvx, bvy);
       if (bsp > 240) { const k = 240 / bsp; bvx *= k; bvy *= k; }
-      S.ebullets.push({ x: b.x, y: b.y, vx: bvx, vy: bvy, r: b.r, dmg: b.dmg, kind: b.kind, t: 0, trail: [] });
+      S.ebullets.push({ x: b.x, y: b.y, vx: bvx, vy: bvy, r: b.r, dmg: b.dmg, kind: b.kind, t: 0, trail: [], boss: true });
       if (boss) boss.fireKick = 1;
       break;
     }
@@ -1986,12 +1986,19 @@ const ENEMY_ROLE_MUL = {
    · 궁수: aim 0.65 / cool 0.95 / 탄속 200(W13~ 225) · 아래쪽 부채 3갈래(W1~9) / 4갈래(W10~) + 플레이어 조준 단발 1발
    · 돌진병: rail 0.60 / wind 0.15 / dash 520 / pause 0.85 / 쿨 2.4 · 플레이어 방향 대각 조준(수직에서 ±55°)
    · 방패 정예: wind 0.45 / 투척 200px/s · 부채 3갈래 + 조준 단발 / 주기 3.8~4.4초 */
-const ARCHER_SETTLE = 0.10, ARCHER_AIM = 0.70, ARCHER_FIRE = 0.08, ARCHER_COOL = 2.00, ARCHER_MAX_AIM = 1;   // [v103] 궁수 3.75배 증원 대응 — 조준 0.70초·재장전 2.00초·동시 조준 1명(시뮬로 조정)
+const ARCHER_SETTLE = 0.10, ARCHER_AIM = 0.80, ARCHER_FIRE = 0.08, ARCHER_COOL = 2.00, ARCHER_MAX_AIM = 1;   // [v103] 궁수 3.75배 증원 대응 — 조준 0.80초·재장전 2.00초·동시 조준 1명(시뮬로 조정)
 const ARCHER_SPD = 185, ARCHER_SPD_FAST = 205, ARCHER_FAN_WAVE = 6, ARCHER_FAN4_WAVE = 10;   // [v103] W6+ 3갈래·W10+ 4갈래 부채꼴로 앞당김 · 탄속 200→185(보고 피하기 여유)
 const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 520, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 150, SPEAR_COOL = 2.4;   // [v102] 돌진 피해 280→150
 const SPEAR_AIM_MAX_OFF = 0.96;   // [v101] 수직 아래(π/2)에서 ±55°까지 조준
-const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 200, SHIELD_CD_MIN = 4.4, SHIELD_CD_MAX = 5.2;   // [v102] 방패 투척 주기 완화 3.8~4.4→4.4~5.2
+const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 185, SHIELD_CD_MIN = 5.5, SHIELD_CD_MAX = 6.5;   // [v103] 방패 투척 주기 4.4~5.2→5.5~6.5초·속도 185 · 62마리 증원 대응
 const EBULLET_R = 10;             // [v101] 일반 적 원형 탄환 반지름(시인성 확보)
+/* [v103] 일반 적(궁수·방패) 탄환 동시 상한 — 증원된 원거리 적이 탄막으로 화면을 덮지 않게 한다(보스 탄 제외) */
+const NORMAL_EBULLET_CAP = 12;
+function countNormalEb() {
+  let n = 0;
+  for (let i = 0; i < S.ebullets.length; i++) if (!S.ebullets[i].boss) n++;
+  return n;
+}
 /* [v99] 보스 웨이브(W5·W10·W15) 클리어 후 웨이브 전환 브레이크 — 1.10초 유예(스폰·돌진 없음), W15는 유예 뒤 승리 */
 const BOSS_BREAK_WAVES = [5, 10, 15];
 const BOSS_BREAK_SEC = 1.10;
@@ -2160,6 +2167,7 @@ function spawnFromQueue(item) {
    · 아래쪽 부채꼴 확산탄 3갈래(W1~9) / 4갈래(W10~)  · 플레이어 방향 조준 단발 1발 */
 function fireArcher(e) {
   const p = S.player;
+  if (countNormalEb() >= NORMAL_EBULLET_CAP) return;   // [v103] 일반 탄환 상한 — 넘치면 이번 발사는 건너뛴다
   const sp = S.wave >= 13 ? ARCHER_SPD_FAST : ARCHER_SPD;
   const kind = S.wave >= 6 ? 'firearrow' : 'arrow';
   const by = e.y + e.r * 0.6;
@@ -2179,6 +2187,7 @@ function fireArcher(e) {
 }
 /* [v102] 방패 정예 — 정면 아래쪽 3갈래 투척만(느린 원형 탄환 200px/s). 조준 단발 제거로 탄막 밀도 완화 */
 function throwShieldWeapon(e) {
+  if (countNormalEb() >= NORMAL_EBULLET_CAP) return;   // [v103] 일반 탄환 상한
   const by = e.y + e.r * 0.6;
   const kind = S.wave >= 10 ? 'dagger' : 'axe';
   const offs = [-0.38, 0, 0.38];
@@ -2404,7 +2413,7 @@ function bossNextPattern(e) {
 }
 function fireEnemyPattern(e) {
   const sm = e.phaseSpeedMul || 1;   // [v73] boss_patterns 페이즈 speedMul
-  const shot = (ang, sp, r, dmg, kind) => S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * sp * sm, vy: Math.sin(ang) * sp * sm, r, dmg, kind, t: 0, trail: [] });
+  const shot = (ang, sp, r, dmg, kind) => S.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * sp * sm, vy: Math.sin(ang) * sp * sm, r, dmg, kind, t: 0, trail: [], boss: true });
   const pat = e.pattern;
   const D = Math.PI / 2;   // 고정 하향(↓)
   if (pat === 'arrow') shot(e.aimA, 320, 9, DMG_ARROW, S.wave >= 6 ? 'firearrow' : 'arrow');   // 궁수: 화살(W6~ 불화살) — 실물 WebP
@@ -3250,7 +3259,7 @@ function update(dt) {
       if (q.t <= 0) {
         q.done = true;
         if (!q.src || q.src.hp > 0) {
-          S.ebullets.push({ x: q.x, y: q.y, vx: Math.cos(q.ang) * q.sp, vy: Math.sin(q.ang) * q.sp, r: q.r, dmg: q.dmg, kind: q.kind, t: 0, trail: [] });
+          S.ebullets.push({ x: q.x, y: q.y, vx: Math.cos(q.ang) * q.sp, vy: Math.sin(q.ang) * q.sp, r: q.r, dmg: q.dmg, kind: q.kind, t: 0, trail: [], boss: true });
         }
       }
     }
