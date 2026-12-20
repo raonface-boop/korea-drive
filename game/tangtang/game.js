@@ -306,16 +306,17 @@ const MAX_LEVEL = 15;
 const EXP_NEED = [16, 24, 28, 38, 84, 105, 162, 251, 389, 603, 935, 1449, 2246, 3482];   // 누적 9812(Lv.15) — 마지막 3482는 Lv.14→15
 // [v97] 웨이브별 일반몹 보석 경험치(1-1 기준 15웨이브). 보스 보석은 60 고정.
 //   W1~W4=2 → W5 3.64 → … → W14 143.33 (×1.55/웨이브). W15는 상한 Lv.15 도달 후라 값 무관(연속값 유지).
-const WAVE_GEM_EXP = [2.3, 2.5, 2.5, 3.2, 4.3, 9.4, 13.62, 16.30, 24.40, 47.60, 58.70, 91.00, 120.00, 186.00, 186.00];   // [v99] W1~W15 일반몹 보석 경험치(누적 18,672.6) · 보스 보석 60 고정
+// [v100] 웨이브 재설계 — EXP_NEED(합 9,812) 유지, 100% 자동 흡수 기준 W5=Lv.5 · W10=Lv.10 · W15=Lv.15 앵커 100% 일치(85% 회수까지 동일)
+const WAVE_GEM_EXP = [1.42, 2.00, 2.00, 2.50, 5.01, 7.62, 12.70, 15.22, 22.55, 40.00, 56.98, 84.00, 110.91, 171.95, 171.95];   // [v100] W1~W15 일반몹 보석 경험치(누적 17,269.3) · 보스 보석 60 고정
 // 웨이브별 난이도 곡선(W1~W15): 스폰 수 · 스폰 간격(초) · 일반몹 기본 HP
 // [v93] 1-1 난이도 곡선 — W1~W3 1방 파워 판타지, W4부터 체력·컷 단계 상승 (《탕탕에이스》 벤치마크 §1)
-// [v99] 1-1 편성 — 일반 적 290마리(졸병 208 · 궁수 34 · 돌진병 31 · 방패 정예 17) + 보스 3
-const WAVE_COUNT_FB    = [10, 14, 16, 17, 14, 16, 17, 22, 23, 17, 23, 23, 27, 27, 24];
+// [v100] 1-1 편성 — 일반 적 303마리(졸병 219 · 궁수 36 · 돌진병 31 · 방패 정예 17) + 보스 3 · W1~W4 15/16/19/20(70)로 초반 시간 확보(설계 §2.1)
+const WAVE_COUNT_FB    = [15, 16, 19, 20, 14, 16, 17, 22, 23, 17, 23, 23, 27, 27, 24];
 const WAVE_INTERVAL_FB = [0.30, 0.32, 0.30, 0.30, 0.34, 0.28, 0.27, 0.26, 0.25, 0.30, 0.24, 0.23, 0.22, 0.21, 0.28];
-// [v99] 1-1 일반몹 기본 HP (합 400,345) — v98 220…6450에서 400…2560으로 재조정
-const ENEMY_HP_FB      = [400, 450, 530, 650, 760, 960, 1160, 1360, 1560, 1760, 1960, 2160, 2360, 2560, 2380];
-// [v99] 웨이브별 편성(졸병/궁수/돌진병/방패 정예) — 합은 WAVE_COUNT_FB와 같다
-const WAVE_COMP_FB = [[10,0,0,0],[12,2,0,0],[14,2,0,0],[13,2,2,0],[9,2,2,1],[11,2,2,1],[10,3,3,1],
+// [v100] 1-1 일반몹 기본 HP (합 430,027) — W1~W4 600/850/1,200/1,550으로 올려 1방 컷 제거·초반 시간 확보(설계 §2.1)
+const ENEMY_HP_FB      = [600, 850, 1200, 1550, 1000, 1250, 1150, 1050, 1250, 1550, 1700, 2250, 2450, 2500, 2050];
+// [v100] 웨이브별 편성(졸병/궁수/돌진병/방패 정예) — 합은 WAVE_COUNT_FB와 같다 · W1에 궁수 2명 조기 배치
+const WAVE_COMP_FB = [[13,2,0,0],[14,2,0,0],[17,2,0,0],[16,2,2,0],[9,2,2,1],[11,2,2,1],[10,3,3,1],
                       [16,2,2,2],[16,3,3,1],[11,2,2,2],[16,3,3,1],[16,2,3,2],[19,3,3,2],[19,3,3,2],[16,3,3,2]];
 applyStage(ACTIVE_STAGE);
 const ENTER_Y = 38;         // [v88] 124 → 38 (요청 68→38 수준) — 적 상단(e.y-e.r)이 화면 상단에 진입하자마자 피격·자동 타겟팅
@@ -1918,7 +1919,7 @@ function laneX(lane) {
    화면 아래로 빠진 적은 재진입하지 않고 소멸한다(처치·보석 없음). */
 const ENEMY_ROLE_MUL = {
   grunt:  { hp: 0.85, spd: 1.30, r: 14, stop: null },
-  archer: { hp: 0.70, spd: 0.95, r: 14, stop: [0.30, 40, 190, 0.42] },   // H*0.30 + rnd(0,40) → clamp 190 ~ H*0.42
+  archer: { hp: 0.85, spd: 0.95, r: 14, stop: [0.24, 30, 180, 0.36] },   // [v100] hp 0.70→0.85 · 정지선 H*0.24 + rnd(0,30) → clamp 180 ~ H*0.36 (203~233px)
   spear:  { hp: 1.15, spd: 0.95, r: 15, stop: [0.36, 40, 220, 0.46] },   // [v93] 창병 → 황건 돌진병 (hpMul 1.6→1.15, spdMul 0.72→0.95)
   shield: { hp: 1.00, spd: 0.62, r: 16, stop: [0.26, 20, 170, 0.34] }    // [v93] hpMul 1.80→1.00 · 전면 경감 0.50
 };
@@ -1970,15 +1971,26 @@ function waveComposition(w) {
 }
 /* [v99] 편대 편성 큐 — 웨이브 시작 때 1회 생성. 항목 { t(초), kind, lane } 시각순 정렬
    편대 블록(설계 §5.2): 가로열 L5/L4/L3 · V자 V5 · 삼각 T6 · 궁수 E2/E3 · 돌진병 S2/S3 · 방패 B1/B2
-   티어 간격: 가로열 0.06 / V 0.22 / 삼각 0.14 / 궁수 0.20 / 돌진병 0.32 / 방패 0.30초 · 블록 사이 0.22초
-   포위(pincer) 편대는 폐지 — 모든 적이 자기 레인을 유지한 채 수직 하강한다. 첫 블록은 0.15초 뒤 출현. */
+   기본 티어 간격: 가로열 0.06 / V 0.22 / 삼각 0.14 / 궁수 0.20 / 돌진병 0.32 / 방패 0.30초 · 블록 사이 0.22초
+   포위(pincer) 편대는 폐지 — 모든 적이 자기 레인을 유지한 채 수직 하강한다. 첫 블록은 0.15초 뒤 출현.
+   [v100] 웨이브별 블록 간격·티어 간격(설계 §2.2): W1 0.70(W1~W4는 티어 간격도 확대) · W2 0.60 · W3 0.70 · W4 0.65 · W5 0.32 · W10 0.26 · 나머지 0.22 */
 const FORM_GAP = 0.22;
 const FORM_T0 = 0.15;
+const FORM_GAP_W = [0.70, 0.60, 0.70, 0.65, 0.32, 0.22, 0.22, 0.22, 0.22, 0.26, 0.22, 0.22, 0.22, 0.22, 0.22];   // [v100] 웨이브별 블록 간격
+const FORM_TIER_W = {                         // [v100] W1~W4 초반 티어 간격 확대(나머지 웨이브는 기본값)
+  1: { L: 0.12, V: 0.26, E: 0.25 },
+  2: { L: 0.10, V: 0.24, E: 0.22 },
+  3: { L: 0.10, T: 0.16, E: 0.22 },
+  4: { L: 0.10, V: 0.24, E: 0.22, S: 0.35 }
+};
 function buildWaveQueue(w) {
   const comp = waveComposition(w);
   const rem = { grunt: comp.grunt, archer: comp.archer, spear: comp.spear, shield: comp.shield };
   const q = [];
   let t = FORM_T0;
+  const gapW = FORM_GAP_W[Math.max(0, Math.min(14, w - 1))] || FORM_GAP;
+  const tgW = FORM_TIER_W[w] || {};
+  const TG_L = tgW.L || 0.06, TG_V = tgW.V || 0.22, TG_T = tgW.T || 0.14, TG_E = tgW.E || 0.20, TG_S = tgW.S || 0.32, TG_B = tgW.B || 0.30;
   const add = (kind, lane, at, extra) => {
     if (rem[kind] <= 0) return false;
     rem[kind]--;
@@ -1992,33 +2004,33 @@ function buildWaveQueue(w) {
       if (add(kind, lanes[i], t + i * tierGap, extraOf ? extraOf(i) : null)) { placed++; last = i * tierGap; }
     }
     if (!placed) return false;
-    t += last + FORM_GAP;
+    t += last + gapW;
     return true;
   };
-  const L = (lanes) => block('grunt', lanes, 0.06);                                       // 가로열
+  const L = (lanes) => block('grunt', lanes, TG_L);                                       // 가로열
   const V = () => {                                                                        // V자 5: 2 → 1·3 → 0·4
     const tiers = [[2], [1, 3], [0, 4]];
     let placed = 0, last = 0;
-    for (let ti = 0; ti < tiers.length; ti++) for (const ln of tiers[ti]) if (add('grunt', ln, t + ti * 0.22)) { placed++; last = ti * 0.22; }
+    for (let ti = 0; ti < tiers.length; ti++) for (const ln of tiers[ti]) if (add('grunt', ln, t + ti * TG_V)) { placed++; last = ti * TG_V; }
     if (!placed) return false;
-    t += last + FORM_GAP; return true;
+    t += last + gapW; return true;
   };
   const T = () => {                                                                        // 삼각 6: 2 → 1·3 → 0·2·4
     const tiers = [[2], [1, 3], [0, 2, 4]];
     let placed = 0, last = 0;
-    for (let ti = 0; ti < tiers.length; ti++) for (const ln of tiers[ti]) if (add('grunt', ln, t + ti * 0.14)) { placed++; last = ti * 0.14; }
+    for (let ti = 0; ti < tiers.length; ti++) for (const ln of tiers[ti]) if (add('grunt', ln, t + ti * TG_T)) { placed++; last = ti * TG_T; }
     if (!placed) return false;
-    t += last + FORM_GAP; return true;
+    t += last + gapW; return true;
   };
-  const E = (lanes) => block('archer', lanes, 0.20);                                       // 궁수
-  const S = (lanes) => block('spear', lanes, 0.32);                                        // 돌진병
-  const B = (lanes) => block('shield', lanes, 0.30, (i) => (i > 0 ? { stagger: i * 0.5 } : null));   // 방패 정예(2명이면 첫 투척 0.5초 엇갈림)
+  const E = (lanes) => block('archer', lanes, TG_E);                                       // 궁수
+  const S = (lanes) => block('spear', lanes, TG_S);                                        // 돌진병
+  const B = (lanes) => block('shield', lanes, TG_B, (i) => (i > 0 ? { stagger: i * 0.5 } : null));   // 방패 정예(2명이면 첫 투척 0.5초 엇갈림)
   /* 레인 번호는 0-based(화면 왼쪽 0 ~ 오른쪽 4). 설계 §8 표의 1-based 레인(1~5)은 -1해서 적음 */
   switch (w) {
-    case 1: L([0, 1, 2, 3, 4]); V(); break;
-    case 2: L([1, 2, 3, 4]); V(); E([0, 4]); L([1, 2, 3]); break;
-    case 3: L([0, 1, 2, 3, 4]); T(); E([1, 3]); L([0, 1, 2]); break;
-    case 4: L([0, 1, 2, 3, 4]); V(); S([0, 4]); L([1, 2, 3]); E([1, 3]); break;
+    case 1: L([0, 1, 2, 3, 4]); V(); E([0, 4]); L([1, 2, 3]); break;                                    // [v100] 가로열5→V5→궁수(1·5)→가로열3
+    case 2: L([1, 2, 3, 4]); E([0, 4]); V(); L([1, 2, 3]); L([0, 4]); break;                            // [v100] 가로열4(2~5)→궁수(1·5)→V5→가로열3→가로열2
+    case 3: L([0, 1, 2, 3, 4]); T(); E([1, 3]); L([0, 1, 2]); L([1, 3, 4]); break;                      // [v100] 가로열5→삼각6→궁수(2·4)→가로열3→가로열3
+    case 4: L([0, 1, 2, 3, 4]); V(); E([1, 3]); S([0, 4]); L([1, 2, 3]); L([0, 2, 4]); break;           // [v100] 가로열5→V5→궁수(2·4)→돌진병(1·5)→가로열3→가로열3
     case 5: L([1, 2, 3, 4]); V(); E([1, 3]); S([0, 4]); B([2]); break;
     case 6: L([0, 1, 2, 3, 4]); T(); S([0, 4]); E([1, 3]); B([2]); break;
     case 7: V(); L([0, 1, 2, 3, 4]); S([0, 2, 4]); E([0, 2, 4]); B([2]); break;
@@ -2036,7 +2048,7 @@ function buildWaveQueue(w) {
   const order = ['grunt', 'archer', 'spear', 'shield'];
   const lanes = [2, 1, 3, 0, 4];
   let li = 0;
-  for (const k of order) while (rem[k] > 0) { add(k, lanes[li++ % lanes.length], t); t += FORM_GAP; }
+  for (const k of order) while (rem[k] > 0) { add(k, lanes[li++ % lanes.length], t); t += gapW; }
   q.sort((a, b) => a.t - b.t);
   return q;
 }
