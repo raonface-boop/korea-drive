@@ -2474,7 +2474,8 @@ function acquireHomingTarget(x, y, heading, heroY, maxAngRad, minD, maxD, assign
   }
   return best;
 }
-const HOMING_CONE = 55 * Math.PI / 180, HOMING_RETARGET_CONE = 35 * Math.PI / 180;
+/* [v103] 정지선이 화면 중앙(30~44%H)으로 내려와 플레이어와 나란한 높이의 원거리 적이 생김 → 전방 콘을 넓혀(±80°/재탐색 ±60°) 사각의 적을 영원히 못 맞히는 스톨 방지 */
+const HOMING_CONE = 80 * Math.PI / 180, HOMING_RETARGET_CONE = 60 * Math.PI / 180;
 const HOMING_TURN = 1.8, HOMING_BUDGET = 70 * Math.PI / 180, HOMING_BUDGET_DIAG = 25 * Math.PI / 180;
 /* [v102] 세로 932px 화면에서 적이 상단(130~230px)에 머무는 구조라 380px로는 하단 회피 중 닿지 않는다 → 620px까지 확장 */
 const HOMING_MIN_D = 60, HOMING_MAX_D = 620;

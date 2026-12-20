@@ -84,7 +84,7 @@
     S.player.px = S.player.x; S.player.py = S.player.y;
     return dt;
   }
-  function txSummary(tx, H) {
+  function txSummary(tx) {
     const total = tx.deaths.length || 1;
     const top = tx.deaths.filter((d) => d.y < ENGAGE_Y + 70).length;
     const mid = tx.deaths.filter((d) => d.y >= H * 0.35 && d.y <= H * 0.65).length;
@@ -146,7 +146,7 @@
       }
       return { seed: SEED, mode: 'static-top', variants: top, endState: S.state, win: H.endWin === true, endCalled: H.endCalled,
         t: +S.t.toFixed(2), waveReached: S.wave, kills: S.kills, level: S.player.level, hitsCount: H.hits.length, hitsByWave: H.hitsByWave,
-        firstHit, minHp: Math.round(minHp), waveTimes, timeline, steps, tx: txSummary(H.tx, H) };
+        firstHit, minHp: Math.round(minHp), waveTimes, timeline, steps, tx: txSummary(H.tx) };
     });
   };
   const PICKS = ['samcheom', 'jaung', 'bangcheon', 'dokangae', 'uicheon', 'samcheom', 'jaung', 'bangcheon', 'dokangae', 'uicheon', 'cheonggang', 'uicheon', 'cheonggang', 'uicheon', 'jangpal'];
@@ -241,7 +241,7 @@
         t: +S.t.toFixed(2), waveReached: S.wave, kills: S.kills, level: S.player.level, firstLv,
         hitsCount: H.hits.length, hitsByWave: H.hitsByWave, hits: H.hits.slice(-25), minHp: Math.round(minHp), minHpAt, bossDurations, waveDur,
         waveTimes, timeline, picks: pickLog, variants: Object.assign({}, S.variants), steps, hp: Math.round(S.player.hp),
-        tx: txSummary(H.tx, H) };
+        tx: txSummary(H.tx) };
     });
   };
   window.__runV103Build = function (P) {
@@ -264,7 +264,7 @@
         if (S.bullets.length > peak) { peak = S.bullets.length; peakAt = +S.t.toFixed(2); }
       }
       return { seed: SEED, mode: 'build-diversity', variants: vs, t: +S.t.toFixed(2), wave: S.wave, kills: S.kills, hp: Math.round(S.player.hp),
-        peakBullets: peak, peakAt, tx: txSummary(H.tx, H) };
+        peakBullets: peak, peakAt, tx: txSummary(H.tx) };
     });
   };
 })();
