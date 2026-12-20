@@ -3233,7 +3233,7 @@ function update(dt) {
     }
   }
   /* [v103b] 드래그 가이드 영구 소멸 조건 — 전투 누적 9초 경과 또는 플레이어가 어느 방식(드래그·봇 직접 좌표 이동)으로든 14px 이상 이동 */
-  if (!S.guideGone) {
+  if (!S.guideGone && S.introDone) {
     if (S.t >= 9) S.guideGone = true;
     else if (S.guideRefX === null || S.guideRefY === null) { S.guideRefX = p.x; S.guideRefY = p.y; }
     else if (Math.hypot(p.x - S.guideRefX, p.y - S.guideRefY) > 14) dismissDragGuide(true);
