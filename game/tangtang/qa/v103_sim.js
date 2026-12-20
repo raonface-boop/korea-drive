@@ -88,13 +88,15 @@
     const total = tx.deaths.length || 1;
     const top = tx.deaths.filter((d) => d.y < ENGAGE_Y + 70).length;
     const mid = tx.deaths.filter((d) => d.y >= H * 0.35 && d.y <= H * 0.65).length;
+    const hist = new Array(20).fill(0);
+    for (const d of tx.deaths) hist[Math.max(0, Math.min(19, Math.floor(d.y / (H / 20))))]++;
     return {
       dmgBelowEngage: tx.dmgBelow, belowSamples: tx.below.slice(0, 6), dmgCrossEdge: tx.dmgCross || 0,
       deathsTotal: tx.deaths.length, topBand: top, topBandPct: +(top * 100 / total).toFixed(1),
       center: mid, centerPct: +(mid * 100 / total).toFixed(1),
       gruntMaxY: Math.round(tx.gruntMaxY), gruntMaxYPct: +(tx.gruntMaxY * 100 / H).toFixed(1),
       maxBullets: tx.maxBullets, forms: Object.assign({}, tx.forms), formCount: Object.keys(tx.forms).length,
-      maxOrbR: tx.maxOrbDrawR
+      maxOrbR: tx.maxOrbDrawR, deathHist20: hist
     };
   }
   window.__runV103Idle = function (P) {
