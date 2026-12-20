@@ -157,7 +157,7 @@
   }
   function botMove(dt) {
     const BC = window.__BOT || {};
-    const hz = BC.hz || 1.15, margin = BC.margin || 18, hyst = BC.hyst || 0.55, yLoF = BC.yLo || 0.42, yHiF = BC.yHi || 0.86, ew = BC.ew || 0.6;
+    const hz = BC.hz || 1.15, margin = BC.margin || 18, hyst = BC.hyst || 0.55, yLoF = BC.yLo || 0.42, yHiF = BC.yHi || 0.86, ew = BC.ew || 0.6, er = BC.er || 26, ewx = BC.ewx || 7;
     const p = S.player;
     const minX = sideFrameMax() + PLAYER_SPRITE_PAD + 2, maxX = W - sideFrameMax() - PLAYER_SPRITE_PAD - 2;
     const yLo = H * yLoF, yHi = H * yHiF;
@@ -178,9 +178,9 @@
         for (let i = 0; i < S.enemies.length; i++) {
           const e = S.enemies[i];
           const ey = e.boss ? e.y : e.y + (e.vy || 0) * ew;
-          const rr = p.r + e.r + 26;
+          const rr = p.r + e.r + er;
           const d = Math.hypot(cx - e.x, cy - ey);
-          if (d < rr) { const k = rr - d; sc += k * k * 7; }
+          if (d < rr) { const k = rr - d; sc += k * k * ewx; }
           if (!e.boss && e.kind === 'spear' && (e.state === 'rail' || e.state === 'wind' || e.state === 'dash')) {
             const len = e.state === 'dash' ? 160 : (e.railLen || 250);
             const d2 = segDist(cx, cy, e.x, e.y, e.x + (e.dirX || 0) * len, e.y + (e.dirY || 0) * len);

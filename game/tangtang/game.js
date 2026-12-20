@@ -2480,8 +2480,8 @@ function acquireHomingTarget(x, y, heading, heroY, maxAngRad, minD, maxD, assign
     if (ang > maxAngRad && !(dist < 160)) continue;             // 전방 콘 제한
     /* [v103] 거리 가중 0.04→0.16 — 화면 안쪽(플레이어에 가까운) 적을 먼저 잡아 진입선 바로 위에서 연쇄 소거되지 않게 한다(중앙 교전 ≥45%)
        · 원거리 위험도(궁수·방패 정예)와 돌진 중 돌진병은 우선 처치 대상으로 앞당긴다 */
-    const roleBonus = e.kind === 'archer' ? -28 : e.kind === 'shield' ? -22 : e.kind === 'spear' ? -10 : 0;
-    const score = ang * 180 / Math.PI + dist * 0.16 + roleBonus + (assigned && assigned.has(e) ? 14 : 0);   // 각도+깊이+역할 우선, 중복 보조
+    const roleBonus = e.kind === 'archer' ? -18 : e.kind === 'shield' ? -16 : e.kind === 'spear' ? -8 : 0;
+    const score = ang * 180 / Math.PI + dist * 0.20 + roleBonus + (assigned && assigned.has(e) ? 14 : 0);   // 각도+깊이+역할 우선, 중복 보조
     if (score < bestScore) { bestScore = score; best = e; }
   }
   return best;
