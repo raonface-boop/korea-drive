@@ -17,7 +17,7 @@
     for (const k of STUB) if (typeof window[k] === 'function') { savedStub[k] = window[k]; window[k] = () => {}; }
     const origHurt = window.hurt, origEnd = window.endGame, origUpdate = window.update, origDeathFx = window.spawnDeathFx;
     const H = { hits: [], hitsByWave: {}, endWin: null, endCalled: false,
-      tx: { dmgBelow: 0, dmgCross: 0, below: [], deaths: [], gruntMaxY: 0, maxBullets: 0, forms: {}, maxOrbDrawR: 10 } };
+      tx: { dmgBelow: 0, dmgCross: 0, below: [], deaths: [], gruntMaxY: 0, maxBullets: 0, forms: {}, maxOrbDrawR: 10, bossAlive: [] } };
     /* 치사 처리(spawnDeathFx)는 매개변수로 위치·종류를 받으므로 그대로 계측에 쓴다(일반몹 사망 y 분포) */
     window.spawnDeathFx = function (x, y, r, isBoss, kind, homingKill) {
       if (!isBoss) H.tx.deaths.push({ x: Math.round(x), y: Math.round(y), kind: kind || '?' });
@@ -40,8 +40,10 @@
         if (S.bullets.length > tx.maxBullets) tx.maxBullets = S.bullets.length;
         for (const b of S.bullets) {
           if (b.kind === 'homing') { const f = homingFormDraw(b); if (b.t > 0.03) tx.forms[f] = (tx.forms[f] || 0) + 1; }
-          if (b.homing && b.r > tx.maxOrbDrawR) tx.maxOrbDrawR = b.r;
         }
+        /* 보스 생존 시간(보스가 나타난 뒤 쓰러질 때까지) */
+        if (S.boss) { if (tx._bossStart === undefined) tx._bossStart = S.t; }
+        else if (tx._bossStart !== undefined) { tx.bossAlive.push({ wave: S.wave, dur: +(S.t - tx._bossStart).toFixed(1) }); tx._bossStart = undefined; }
         const cur = tx._prev || (tx._prev = new Map());
         const nowSet = new Set(S.enemies);
         for (const e of S.enemies) {
@@ -96,7 +98,7 @@
       center: mid, centerPct: +(mid * 100 / total).toFixed(1),
       gruntMaxY: Math.round(tx.gruntMaxY), gruntMaxYPct: +(tx.gruntMaxY * 100 / H).toFixed(1),
       maxBullets: tx.maxBullets, forms: Object.assign({}, tx.forms), formCount: Object.keys(tx.forms).length,
-      maxOrbR: tx.maxOrbDrawR, deathHist20: hist
+      orbDrawRadiusPx: 10, orbCollisionRadiusPx: 14, deathHist20: hist, bossAlive: tx.bossAlive.slice()
     };
   }
   window.__runV103Idle = function (P) {

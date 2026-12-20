@@ -324,8 +324,8 @@ const WAVE_GEM_EXP = [1.091, 1.273, 0.857, 0.968, 1.097, 2.105, 3.000, 4.348, 10
 // [v102] 600킬대 페이스 — 일반 적 646마리(졸병 477 · 궁수 78 · 돌진병 74 · 방패 정예 34) + 보스 3. W1은 졸병만, 궁수 W2~, 돌진병 W4~, 방패 W5~
 const WAVE_COUNT_FB    = [22, 22, 28, 31, 31, 38, 40, 46, 48, 43, 50, 56, 61, 63, 53];
 const WAVE_INTERVAL_FB = [0.50, 0.50, 0.45, 0.40, 0.34, 0.30, 0.28, 0.26, 0.24, 0.28, 0.22, 0.20, 0.20, 0.20, 0.24];
-// [v103] 일반몹 HP 재설계 — W1~W3 1~2방 컷(300/300/320: 약점 1방·일반 2방 → 첫 레벨업 14~20초 페이스 유지), W7~ 후반 v102 대비 +10~15%
-const ENEMY_HP_FB      = [300, 300, 320, 380, 480, 600, 700, 820, 960, 1120, 1300, 1500, 1700, 1900, 2100];
+// [v103] 일반몹 HP 재설계 — W1~W3 1~2방 컷(300/300/320: 약점 1방·일반 2방 → 첫 레벨업 14~20초 페이스 유지), 후반은 클리어 5:00~6:20에 맞춰 조정
+const ENEMY_HP_FB      = [300, 300, 320, 380, 480, 600, 700, 780, 860, 980, 1120, 1280, 1420, 1560, 1700];
 // [v103] 웨이브별 편성 [졸병, 궁수, 돌진병, 방패 정예] — 합계 632 유지, 졸병 82.8%→47.8% (설계서 §3.4)
 const WAVE_COMP_FB = [[22,0,0,0],[18,4,0,0],[16,8,4,0],[15,8,6,2],[15,7,7,2],[18,8,8,4],[19,9,8,4],
                       [20,10,10,6],[21,11,10,6],[19,9,9,6],[22,11,11,6],[24,12,12,8],[26,13,13,9],[27,14,13,9],[22,11,11,9]];
@@ -2354,6 +2354,8 @@ function updateEnemyRole(e, edt) {
     }
     case 'guard': {      // 방패 정예: 정지선 버팀 + 주기 3.4~4.2초 투척
       e.vy = 0;
+      /* [v103] 진입선 위로 넉백되어 버린 방패 정예는 버팀을 풀고 내려온다 — 진입선 위 무적(피격 불가) 버팀 고착 방지 */
+      if (e.y - e.r < ENGAGE_Y + 2) { toState('march', 0); return; }
       if (p.y < e.y - 10) { toState('march', 0); return; }
       e.cd -= edt;
       if (e.cd <= 0) toState('wind', SHIELD_WIND_SEC);
@@ -3562,7 +3564,7 @@ function update(dt) {
       e.lastHitHoming = homingHit;
       // 타격감: 짧은 뒤로 밀림(넉백 y -= 10~14) + 흰 번쩍임 + 타격 파편 · [v102] 방패 정예 버팀(guard) 중에는 밀리지 않아 상단으로 떠내려가지 않는다
       if (!e.boss && !(e.kind === 'shield' && e.state === 'guard')) {
-        e.y = Math.max(ENTER_Y + e.r, e.y - rnd(10, 14));
+        e.y = Math.max(ENGAGE_Y + e.r, e.y - rnd(10, 14));   // [v103] 넉백 하한을 진입선 아래로 — 맞을 수 있는 적을 진입선 위 무적으로 밀어 올리지 않는다
         e.x = enemyClampX(e.x);   // [v87]
       }
       const isHeavy = !!e.boss || e.kind === 'shield';
@@ -3779,7 +3781,7 @@ function spawnShockwave(x, y, stack, dmg, attr) {
     const dd = dmg * (0.22 + 0.08 * stack);   // [v90 안 C] 청룡 파동 0.30+0.12s → 0.22+0.08s
     e.hp -= dd; e.hitT = Math.max(e.hitT || 0, 0.6);
     igniteHitFlash(e);
-    if (!e.boss && !(e.kind === 'shield' && e.state === 'guard')) e.y = Math.max(ENTER_Y + e.r, e.y - rnd(4, 8));
+    if (!e.boss && !(e.kind === 'shield' && e.state === 'guard')) e.y = Math.max(ENGAGE_Y + e.r, e.y - rnd(4, 8));
     addFloat(e.x, e.y - e.r - 14, '-' + Math.round(dd), '#ffe066');
   }
   if (!dup) spawnHitFx(x, y, 20, '낙뢰', 0, true, false);
