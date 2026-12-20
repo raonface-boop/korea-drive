@@ -325,7 +325,7 @@ const WAVE_GEM_EXP = [1.091, 1.273, 0.857, 0.968, 1.097, 2.105, 3.000, 4.348, 10
 const WAVE_COUNT_FB    = [22, 22, 28, 31, 31, 38, 40, 46, 48, 43, 50, 56, 61, 63, 53];
 const WAVE_INTERVAL_FB = [0.50, 0.50, 0.45, 0.40, 0.34, 0.30, 0.28, 0.26, 0.24, 0.28, 0.22, 0.20, 0.20, 0.20, 0.24];
 // [v103] 일반몹 HP — W1~W3 1~2방 컷(300/300/320: 약점 1방·일반 2방 → 첫 레벨업 14~20초), W4~W15 설계서 시작값 그대로(클리어 5:00~6:20·보스전 길이 실측으로 확정)
-const ENEMY_HP_FB      = [300, 300, 320, 380, 480, 600, 700, 820, 960, 1120, 1200, 1370, 1550, 1730, 1900];
+const ENEMY_HP_FB      = [300, 300, 320, 380, 480, 600, 700, 820, 960, 1120, 1000, 1150, 1300, 1450, 1600];
 // [v103] 웨이브별 편성 [졸병, 궁수, 돌진병, 방패 정예] — 합계 632 유지, 졸병 82.8%→47.8% (설계서 §3.4)
 const WAVE_COMP_FB = [[22,0,0,0],[18,4,0,0],[16,8,4,0],[15,8,6,2],[15,7,7,2],[18,8,8,4],[19,9,8,4],
                       [20,10,10,6],[21,11,10,6],[19,9,9,6],[22,11,11,6],[24,12,12,8],[26,13,13,9],[27,14,13,9],[22,11,11,9]];
@@ -351,7 +351,7 @@ const DMG_CONTACT = 120;                    // [v102] 적 접촉 피해(최대 H
 const DMG_ARROW = 150;                      // [v102] 궁수 화살 피해 — 280→150
 const DMG_ELITE = 150;                      // [v102] 정예(방패병) 전방 1발 피해 — 280→150
 const DMG_BOSS = 170;                       // [v102] 보스 탄막 피해 — 300→170
-const HURT_IFRAME = 0.90;                   // [v103] 궁수·돌진병 대량 증원에 따른 피격 연쇄 완화 0.65→0.90초
+const HURT_IFRAME = 0.95;                   // [v103] 궁수·돌진병 대량 증원에 따른 피격 연쇄 완화 0.65→0.95초
 const SAFE_SEC = 10;                        // [v102] 첫 10초 안전 구간 — 초반 피해 50% 감소 + 보호막 링
 const LEVELUP_HEAL = 0.12;                  // [v102] 레벨업 회복 8% → 12%
 const WAVE_CLEAR_HEAL = 0.06;               // [v102] 웨이브 클리어 회복 6% (보스 웨이브 10%)
@@ -1988,7 +1988,7 @@ const ENEMY_ROLE_MUL = {
    · 방패 정예: wind 0.45 / 투척 200px/s · 부채 3갈래 + 조준 단발 / 주기 3.8~4.4초 */
 const ARCHER_SETTLE = 0.10, ARCHER_AIM = 1.15, ARCHER_FIRE = 0.08, ARCHER_COOL = 2.00, ARCHER_MAX_AIM = 1;   // [v103] 궁수 3.75배 증원 대응 — 조준 1.15초·재장전 2.00초·동시 조준 1명(시뮬로 조정)
 const ARCHER_SPD = 155, ARCHER_SPD_FAST = 175, ARCHER_FAN_WAVE = 6, ARCHER_FAN4_WAVE = 10;   // [v103] W6+ 3갈래·W10+ 4갈래 부채꼴로 앞당김 · 탄속 200→155(보고 피하기 여유)
-const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 520, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 150, SPEAR_COOL = 2.4;   // [v102] 돌진 피해 280→150
+const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 500, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 150, SPEAR_COOL = 2.9;   // [v102] 돌진 피해 280→150
 const SPEAR_AIM_MAX_OFF = 0.96;   // [v101] 수직 아래(π/2)에서 ±55°까지 조준
 const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 165, SHIELD_CD_MIN = 6.3, SHIELD_CD_MAX = 7.3;   // [v103] 방패 투척 주기 4.4~5.2→6.3~7.3초·속도 165 · 62마리 증원 대응
 const EBULLET_R = 10;             // [v101] 일반 적 원형 탄환 반지름(시인성 확보)
