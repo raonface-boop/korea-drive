@@ -897,7 +897,7 @@ button{font-family:inherit;color:inherit}
 /* [v94a] 상단 경험치 게이지 두께·시인성 대폭 강화 (15k→26k) */
 .expTrack{position:relative;flex:1;min-width:0;height:calc(26 * var(--k));background:rgba(10,7,3,.86);border:calc(3 * var(--k)) solid var(--line);border-radius:999px;overflow:hidden;box-shadow:inset 0 calc(2 * var(--k)) 0 rgba(0,0,0,.85),0 calc(2.5 * var(--k)) 0 rgba(0,0,0,.42)}
 /* [v96] 최대 레벨 Lv.15 MAX 표시 — 게이지 금색 + 중앙 MAX */
-.expMax{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:calc(15 * var(--k));line-height:1;letter-spacing:calc(1.2 * var(--k));color:#fff8d0;text-shadow:0 calc(1.5 * var(--k)) 0 #5a2c00,0 0 calc(4 * var(--k)) rgba(0,0,0,.6);pointer-events:none}
+.expMax{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:calc(17 * var(--k));line-height:1;letter-spacing:calc(1 * var(--k));color:#fffdf0;text-shadow:0 calc(1.6 * var(--k)) 0 #4a2200,0 0 calc(3 * var(--k)) rgba(0,0,0,.75);pointer-events:none}
 .expTrack.max .expMax{display:flex}
 .expTrack.max .expFill{background:linear-gradient(#fff6b0 0%,#ffd24a 48%,#e09a1e 100%)}
 .expFill{height:100%;width:0;background:linear-gradient(#f0ff9a 0%,#7be34a 48%,#35a53a 100%);border-radius:999px;transition:width .16s ease;box-shadow:inset 0 calc(3.5 * var(--k)) 0 rgba(255,255,255,.6),inset 0 calc(-2.5 * var(--k)) 0 rgba(0,70,12,.28)}
