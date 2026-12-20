@@ -263,7 +263,7 @@ function applyStage(id) {
   const k = normStageId(id) || '1-1';
   ACTIVE_STAGE = k;
   STAGE_DATA = stageDefOf(k);
-  const fallback = { 5: { name: '정원지', hp: 21000 }, 10: { name: '배원소', hp: 12500 }, 15: { name: '장만성', hp: 13000 } };   // [v94b] 보스 HP — 헤드리스 실측 TTK 15~25초(정원지 ~23.5·배원소 ~22·장만성 ~22.5초)에 맞춘 값
+  const fallback = { 5: { name: '정원지', hp: 15500 }, 10: { name: '배원소', hp: 22000 }, 15: { name: '장만성', hp: 40000 } };   // [v99] 보스 HP 상향(정원지 15,500 / 배원소 22,000 / 장만성 40,000) — 1분 50초대 클리어 페이스
   if (!STAGE_DATA || !STAGE_DATA.bossWaves || k === '1-1') {
     BOSSES = fallback;
   } else {
@@ -301,23 +301,31 @@ const EARLY_INTERVAL_SCALE = [1.21, 1.16, 1.16];
 //     r·A_k ∈ [C_k, C_{k+1}) 이므로 각 웨이브 진입 시 정확히 Lv.k가 된다(100% 전량 회수도 Lv.k 유지, 65% 정지 플레이어도 Lv.k).
 //   · 초반 W1~W4는 A 성장률이 1.55배보다 낮아(W4→W5 ×1.44) 문턱을 직접 잡았다: C2=24, C3=48, C4=86, C5=118 (1-1 실측 회수 94%~82% 구간에서 W2 Lv.2 … W5 Lv.5).
 const MAX_LEVEL = 15;
-const EXP_NEED = [24, 24, 38, 32, 65, 101, 156, 242, 375, 581, 901, 1396, 2164, 3354];   // 누적 9453(Lv.15) — 마지막 3354는 Lv.14→15
+// [v99] v99 확정 설계 — EXP_NEED 누적 문턱 C2~C15 = 16·40·68·106·190·295·457·708·1097·1700·2635·4084·6330·9812
+//   100% 자동 흡수 기준: W5 진입 Lv.5 · W10 진입 Lv.10 · W15 진입 Lv.15 (70·85·100% 모두 동일)
+const EXP_NEED = [16, 24, 28, 38, 84, 105, 162, 251, 389, 603, 935, 1449, 2246, 3482];   // 누적 9812(Lv.15) — 마지막 3482는 Lv.14→15
 // [v97] 웨이브별 일반몹 보석 경험치(1-1 기준 15웨이브). 보스 보석은 60 고정.
 //   W1~W4=2 → W5 3.64 → … → W14 143.33 (×1.55/웨이브). W15는 상한 Lv.15 도달 후라 값 무관(연속값 유지).
-const WAVE_GEM_EXP = [2, 2, 2, 2, 3.64, 5.55, 8, 11.63, 16.97, 37.9, 40.77, 61.36, 92.48, 143.33, 143.33];
+const WAVE_GEM_EXP = [2.3, 2.5, 2.5, 3.2, 4.3, 9.4, 13.62, 16.30, 24.40, 47.60, 58.70, 91.00, 120.00, 186.00, 186.00];   // [v99] W1~W15 일반몹 보석 경험치(누적 18,672.6) · 보스 보석 60 고정
 // 웨이브별 난이도 곡선(W1~W15): 스폰 수 · 스폰 간격(초) · 일반몹 기본 HP
 // [v93] 1-1 난이도 곡선 — W1~W3 1방 파워 판타지, W4부터 체력·컷 단계 상승 (《탕탕에이스》 벤치마크 §1)
-const WAVE_COUNT_FB    = [16, 18, 20, 24, 18, 28, 30, 32, 34, 22, 34, 35, 36, 36, 24];
+// [v99] 1-1 편성 — 일반 적 290마리(졸병 208 · 궁수 34 · 돌진병 31 · 방패 정예 17) + 보스 3
+const WAVE_COUNT_FB    = [10, 14, 16, 17, 14, 16, 17, 22, 23, 17, 23, 23, 27, 27, 24];
 const WAVE_INTERVAL_FB = [0.30, 0.32, 0.30, 0.30, 0.34, 0.28, 0.27, 0.26, 0.25, 0.30, 0.24, 0.23, 0.22, 0.21, 0.28];
-// [v94b] W1~W3은 그대로 1방(220/440/470) 파워 판타지, W4~W14 일반 몹 HP는 레벨업이 8~10회로 줄어든 화력 곡선에 맞춰 상향(실측 15웨이브 6.5~6.8분·졸병 3→4→5방), W15는 최종 보스 집중을 위해 기본 유지
-const ENEMY_HP_FB      = [220, 440, 470, 1550, 2050, 2500, 2950, 3450, 3850, 4050, 4400, 4900, 5450, 6450, 4300];
-// [v93] 웨이브별 편성(졸병/궁수/돌진병/방패 정예) — 합은 WAVE_COUNT_FB와 같다
-const WAVE_COMP_FB = [[16,0,0,0],[15,3,0,0],[16,4,0,0],[15,4,5,0],[10,4,2,2],[16,5,6,1],[15,5,7,3],
-                      [15,6,8,3],[16,6,8,4],[11,4,4,3],[15,7,9,3],[15,7,9,4],[15,8,8,5],[14,8,9,5],[10,5,5,4]];
+// [v99] 1-1 일반몹 기본 HP (합 400,345) — v98 220…6450에서 400…2560으로 재조정
+const ENEMY_HP_FB      = [400, 450, 530, 650, 760, 960, 1160, 1360, 1560, 1760, 1960, 2160, 2360, 2560, 2380];
+// [v99] 웨이브별 편성(졸병/궁수/돌진병/방패 정예) — 합은 WAVE_COUNT_FB와 같다
+const WAVE_COMP_FB = [[10,0,0,0],[12,2,0,0],[14,2,0,0],[13,2,2,0],[9,2,2,1],[11,2,2,1],[10,3,3,1],
+                      [16,2,2,2],[16,3,3,1],[11,2,2,2],[16,3,3,1],[16,2,3,2],[19,3,3,2],[19,3,3,2],[16,3,3,2]];
 applyStage(ACTIVE_STAGE);
 const ENTER_Y = 38;         // [v88] 124 → 38 (요청 68→38 수준) — 적 상단(e.y-e.r)이 화면 상단에 진입하자마자 피격·자동 타겟팅
 const SPAWN_Y = -20;        // [v52] 적 스폰은 화면 밖 바로 위(y=-20) 기준 — 화면에 보이자마자 진입선(ENTER_Y=38)으로 들어온다
 const GEM_VY = 65;          // 경험치 보석 하강 속도 (배경 bg_mid 92px/s의 약 70%)
+/* [v99] 경험치 구슬 100% 자동 흡수(자석 호밍) — 드롭 후 0.28초 낙하 연출 뒤 빠르게 플레이어에게 빨려 들어온다 */
+const GEM_HOME_DELAY = 0.28;
+const GEM_HOME_SPD0 = 620;  // 호밍 시작 속도(px/s)
+const GEM_HOME_ACC = 2600;  // 호밍 가속
+const GEM_HOME_MAX = 1400;  // 호밍 최고 속도
 const LANE_COUNT = 5;       // 일반몹 고정 레인 수 (탕탕에이스식 수직 종스크롤 대열)
 const SHOT_OFFSET_Y = 42;   // 관우 발사 시작점 앞쪽 오프셋 (캐릭터와 발사체 겹침 방지)
 const ATTRS = ['물', '불', '독성', '바람', '낙뢰'];   // [v90] 5대 속성 랜덤
@@ -1654,11 +1662,13 @@ function triggerJuice(hitstopSec, shakePx, vibMs) {
 }
 function newGame() {
   S = {
-    t: 0, wave: 0, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0, hitTaken: 0, bossKills: [],
+    t: 0, wave: 1, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0, hitTaken: 0, bossKills: [],
     hitstop: 0, shake: 0, firstLvAt: null, bossAI: null, burnZones: [], poisonZones: [], relics: {}, forceAttr: null,
     variants: {}, supports: [], enemies: [], bullets: [], ebullets: [], ebursts: [], gems: [], trails: [], volleys: [], shocks: [],
     floats: [], particles: [], rings: [], vfx: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0, spawnIdx: 0, rowSpeed: 0, rowPlan: null, atkCd: 0, waveT: 0, spawnQueue: [], waveBreak: 0, bossBreakArmed: false,
-    player: { x: W / 2, y: H * .62, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .62, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0, atkPose: 0, walkT: 0, recoil: 0 }
+    /* [v99] 시작 연출 0~INTRO_SEC — 미션 목표 배너 + 기본 고유 주무기 자동 발사·전진(y 0.66H→0.62H) 후 초기 무기 3택 */
+    introT: 0, introDone: false, introMoved: false, waveEscapes: 0,
+    player: { x: W / 2, y: H * .66, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .66, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0, atkPose: 0, walkT: 0, recoil: 0 }
   };
   /* [v75] 장비 스탯(장착 4부위 합산)을 전투 시작 체력·공격력에 반영한다 */
   if (PROG && PROG.getTotalStats) {
@@ -1673,10 +1683,11 @@ function newGame() {
   /* [v88] QA 전용 — ?variants=... 로 시작 변형 중첩을 메모리에만 부여 */
   Object.keys(QA_VARIANTS).forEach((id) => { S.variants[id] = QA_VARIANTS[id]; });
   if (GENERALS[heroIdx].passive === 'spd') S.player.speed *= 1.12;
-  startWave(1);
   // QA용: ?wave=5 처럼 웨이브를 지정해 보스 화면을 바로 확인할 수 있다
   const qa = parseInt(new URLSearchParams(location.search).get('wave') || '0', 10);
-  if (qa >= 1 && qa <= 15) { S.player.level = Math.min(MAX_LEVEL, qa + 2); startWave(qa); }
+  const qaWave = (qa >= 1 && qa <= 15);
+  if (!qaWave) { S.wave = 1; }   // [v99] 인트로 동안엔 아직 웨이브 1 편성이 시작되지 않는다(1.8초 후 startWave(1))
+  else { S.player.level = Math.min(MAX_LEVEL, qa + 2); startWave(qa); }
   renderSlots(); syncHUD();
   $('#lobby').classList.add('hidden');
   $('#battle').classList.remove('hidden');
@@ -1692,18 +1703,23 @@ function newGame() {
   if (entryLine) toast(entryLine, 2600);
   /* [v88] QA: ?box=1 — 보급 상자 검증용으로 플레이어 바로 앞에 보급 상자를 놓는다(메모리에서만) */
   if (new URLSearchParams(location.search).get('box') === '1') S.box = { x: S.player.x, y: S.player.y - 30, r: 20 };
-  showMission();   // [v86] 가벼운 미션 배너(탕탕에이스식 얇은 띠) — 3.6초 뒤 자동으로 사라진다
-  showStartSelect();   // [v88] 전투 진입 0초 — 시작 스킬 1개 선택 팝업(고르기 전까지 일시정지)
+  /* [v99] 시작 연출 — 0~1.8초 미션 목표 배너 + 기본 무기 발사, 1.8초에 초기 무기 3택 팝업(update가 전환) */
+  showMission();
+  if (qaWave) { S.introDone = true; S.introT = INTRO_SEC; hideMission(); showStartSelect(); }   // QA ?wave= 직행
 }
-/* [v86] 미션 목표 배너 — 전투 시작 시 잠깐 뜨는 얇은 띠(《탕탕에이스》 미션 목표 배너 톤) */
+/* [v99] 미션 목표 배너 — 시작 연출(0~1.8초) 동안 화면 중앙에 표시한다. 초기 무기 3택 팝업이 뜨면 사라진다 */
 function showMission() {
   const mb = $('#missionBanner'); if (!mb) return;
   const txt = $('#missionText');
-  if (txt) txt.innerHTML = MAP_THEME === 'dongzhuo' ? '<span class="hl">동탁군</span>을 모두 물리치고 성문을 여세요!' : '<span class="hl">황건적</span>을 모두 물리치고 보스를 격파하세요!';
+  if (txt) {
+    if (ACTIVE_STAGE === '1-1' || !STAGE_DATA) txt.innerHTML = '<span class="hl">여러 차례</span> 몰려오는 적을 처치하세요!';
+    else if (STAGE_DATA.entryLine) txt.textContent = STAGE_DATA.entryLine;
+    else txt.innerHTML = MAP_THEME === 'dongzhuo' ? '<span class="hl">동탁군</span>을 모두 물리치고 성문을 여세요!' : '<span class="hl">황건적</span>을 모두 물리치고 보스를 격파하세요!';
+  }
   mb.classList.remove('hidden');
   mb.style.animation = 'none'; void mb.offsetWidth; mb.style.animation = '';
-  clearTimeout(showMission._t); showMission._t = setTimeout(() => mb.classList.add('hidden'), 3600);
 }
+function hideMission() { const mb = $('#missionBanner'); if (mb) mb.classList.add('hidden'); }
 
 function startWave(n) {
   S.wave = n; S.spawnT = 0; S.enemies = S.enemies.filter((e) => e.boss); S.ebullets = []; S.ebursts = []; S.spawnIdx = 0; S.rowSpeed = 0; S.rowPlan = null; S.poisonZones = [];
@@ -1906,14 +1922,24 @@ const ENEMY_ROLE_MUL = {
   spear:  { hp: 1.15, spd: 0.95, r: 15, stop: [0.36, 40, 220, 0.46] },   // [v93] 창병 → 황건 돌진병 (hpMul 1.6→1.15, spdMul 0.72→0.95)
   shield: { hp: 1.00, spd: 0.62, r: 16, stop: [0.26, 20, 170, 0.34] }    // [v93] hpMul 1.80→1.00 · 전면 경감 0.50
 };
-const ARCHER_SETTLE = 0.15, ARCHER_AIM = 0.60, ARCHER_FIRE = 0.10, ARCHER_COOL = 0.90, ARCHER_MAX_AIM = 2;
-const SPEAR_RAIL_WIND = 0.55, SPEAR_WIND_SEC = 0.12, SPEAR_DASH_SPD = 560, SPEAR_PAUSE = 0.80, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 280, SPEAR_COOL = 2.2;
-const SHIELD_WIND_SEC = 0.40;
-/* [v98] 보스 웨이브(W5·W10) 클리어 후 웨이브 전환 브레이크 — 1.0~1.2초 유예(스폰·돌진 없음)로 숨 고르고 위치를 잡을 틈 */
-const BOSS_BREAK_WAVES = [5, 10];
-const BOSS_BREAK_SEC = 1.1;
-/* [v98] 궁수 3줄 발사(W9~) — 좌우 ±46px 평행 수직 레인 3줄 */
-const ARCHER_FAN_OFFS = [-46, 0, 46];
+/* [v99] 적 공격 수치 — 회피 가능한 직선 탄막 기준(설계 §5.4)
+   · 궁수: aim 0.65 / cool 0.95 / 탄속 300(W13~ 330) · 3줄 화살(W10~) 간격 ±레인 간격(390px 기준 61.65px)
+   · 돌진병: rail 0.60 / wind 0.15 / dash 500 / pause 0.85 / 쿨 2.4
+   · 방패 정예: wind 0.45 / 투척 230px/s / 주기 3.8~4.4초 */
+const ARCHER_SETTLE = 0.15, ARCHER_AIM = 0.65, ARCHER_FIRE = 0.10, ARCHER_COOL = 0.95, ARCHER_MAX_AIM = 2;
+const ARCHER_SPD = 300, ARCHER_SPD_FAST = 330, ARCHER_FAN_WAVE = 10;
+const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 500, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 280, SPEAR_COOL = 2.4;
+const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 230, SHIELD_CD_MIN = 3.8, SHIELD_CD_MAX = 4.4;
+/* [v99] 보스 웨이브(W5·W10·W15) 클리어 후 웨이브 전환 브레이크 — 1.10초 유예(스폰·돌진 없음), W15는 유예 뒤 승리 */
+const BOSS_BREAK_WAVES = [5, 10, 15];
+const BOSS_BREAK_SEC = 1.10;
+/* [v99] 시작 연출 0~1.8초 — 미션 목표 배너 + 기본 고유 주무기 자동 발사·전진(y 0.66H→0.62H) 후 초기 무기 3택 */
+const INTRO_SEC = 1.8;
+/* [v99] 궁수 3줄 발사 간격 — 레인 간격과 같다(390px 기준 61.65px). 3줄이 레인 3개를 덮어 안전 레인 2개가 남는다 */
+function archerFanOffsets() {
+  const st = LANE_COUNT <= 1 ? 61.65 : (W - enemyLaneInset() * 2) / (LANE_COUNT - 1);
+  return [-st, 0, st];
+}
 function enemyStopY(kind) {
   const s = ENEMY_ROLE_MUL[kind] && ENEMY_ROLE_MUL[kind].stop;
   if (!s) return H + 80;
@@ -1942,15 +1968,17 @@ function waveComposition(w) {
   const c = WAVE_COMP_FB[i] || WAVE_COMP_FB[WAVE_COMP_FB.length - 1];
   return { grunt: c[0], archer: c[1], spear: c[2], shield: c[3] };
 }
-/* [v93] 편대 편성 큐 — 웨이브 시작 때 1회 생성. 항목 { t(초), kind, lane, driftFrom?, driftTo? } 시각순 정렬
-   편대: 횡렬(line) · V자(vee) · 포위(pincer, 좌우 바깥 레인→안쪽 수렴) · 사격 엄호(archers: 정지선 조준 중 졸병 통과) */
+/* [v99] 편대 편성 큐 — 웨이브 시작 때 1회 생성. 항목 { t(초), kind, lane } 시각순 정렬
+   편대 블록(설계 §5.2): 가로열 L5/L4/L3 · V자 V5 · 삼각 T6 · 궁수 E2/E3 · 돌진병 S2/S3 · 방패 B1/B2
+   티어 간격: 가로열 0.06 / V 0.22 / 삼각 0.14 / 궁수 0.20 / 돌진병 0.32 / 방패 0.30초 · 블록 사이 0.22초
+   포위(pincer) 편대는 폐지 — 모든 적이 자기 레인을 유지한 채 수직 하강한다. 첫 블록은 0.15초 뒤 출현. */
+const FORM_GAP = 0.22;
+const FORM_T0 = 0.15;
 function buildWaveQueue(w) {
   const comp = waveComposition(w);
-  const iv = waveSpawnInterval(w);
   const rem = { grunt: comp.grunt, archer: comp.archer, spear: comp.spear, shield: comp.shield };
   const q = [];
-  let t = 0.2;
-  const gap = Math.max(0.06, Math.min(0.18, iv * 0.5));
+  let t = FORM_T0;
   const add = (kind, lane, at, extra) => {
     if (rem[kind] <= 0) return false;
     rem[kind]--;
@@ -1958,58 +1986,57 @@ function buildWaveQueue(w) {
     q.push(item);
     return true;
   };
-  const line = (lanes) => {           // 횡렬 — 같은 시각 0.05초 간격
-    for (let i = 0; i < lanes.length; i++) add('grunt', lanes[i], t + i * 0.05);
-    t += gap + (lanes.length - 1) * 0.05 + gap;
-  };
-  const vee = () => {                 // V자 — 중앙 리더 → 좌우 쌍 0.30초 → 바깥 쌍 0.60초
-    add('grunt', 2, t); add('grunt', 1, t + 0.30); add('grunt', 3, t + 0.30); add('grunt', 0, t + 0.60); add('grunt', 4, t + 0.60);
-    t += gap + 0.60 + gap;
-  };
-  const pincer = (n) => {             // 포위 — 좌우 바깥 레인(0·4)에서 출발해 안쪽(1·3)으로 수렴, 5명째는 중앙
-    const base = [[0, 1], [4, 3], [0, 1], [4, 3], [2, 2]];
-    for (let k = 0; k < n; k++) {
-      const pair = base[k % base.length];
-      add('grunt', pair[0], t + k * 0.12, pair[0] !== pair[1] ? { driftFrom: laneX(pair[0]), driftTo: laneX(pair[1]) } : null);
+  const block = (kind, lanes, tierGap, extraOf) => {
+    let placed = 0, last = 0;
+    for (let i = 0; i < lanes.length; i++) {
+      if (add(kind, lanes[i], t + i * tierGap, extraOf ? extraOf(i) : null)) { placed++; last = i * tierGap; }
     }
-    t += gap + Math.max(0, n - 1) * 0.12 + gap;
+    if (!placed) return false;
+    t += last + FORM_GAP;
+    return true;
   };
-  const archers = (lanes) => {
-    for (let i = 0; i < lanes.length; i++) add('archer', lanes[i], t + i * 0.18);
-    t += gap + Math.max(0, lanes.length - 1) * 0.18 + gap;
+  const L = (lanes) => block('grunt', lanes, 0.06);                                       // 가로열
+  const V = () => {                                                                        // V자 5: 2 → 1·3 → 0·4
+    const tiers = [[2], [1, 3], [0, 4]];
+    let placed = 0, last = 0;
+    for (let ti = 0; ti < tiers.length; ti++) for (const ln of tiers[ti]) if (add('grunt', ln, t + ti * 0.22)) { placed++; last = ti * 0.22; }
+    if (!placed) return false;
+    t += last + FORM_GAP; return true;
   };
-  const spears = (lanes) => {
-    for (let i = 0; i < lanes.length; i++) add('spear', lanes[i], t + i * 0.30);
-    t += gap + Math.max(0, lanes.length - 1) * 0.30 + gap;
+  const T = () => {                                                                        // 삼각 6: 2 → 1·3 → 0·2·4
+    const tiers = [[2], [1, 3], [0, 2, 4]];
+    let placed = 0, last = 0;
+    for (let ti = 0; ti < tiers.length; ti++) for (const ln of tiers[ti]) if (add('grunt', ln, t + ti * 0.14)) { placed++; last = ti * 0.14; }
+    if (!placed) return false;
+    t += last + FORM_GAP; return true;
   };
-  const shields = (lanes) => {
-    for (let i = 0; i < lanes.length; i++) add('shield', lanes[i], t + i * 0.25);
-    t += gap + Math.max(0, lanes.length - 1) * 0.25 + gap;
-  };
-  const single = (kind, lane) => { add(kind, lane, t); t += gap; };
+  const E = (lanes) => block('archer', lanes, 0.20);                                       // 궁수
+  const S = (lanes) => block('spear', lanes, 0.32);                                        // 돌진병
+  const B = (lanes) => block('shield', lanes, 0.30, (i) => (i > 0 ? { stagger: i * 0.5 } : null));   // 방패 정예(2명이면 첫 투척 0.5초 엇갈림)
+  /* 레인 번호는 0-based(화면 왼쪽 0 ~ 오른쪽 4). 설계 §8 표의 1-based 레인(1~5)은 -1해서 적음 */
   switch (w) {
-    case 1: line([1, 2, 3, 4]); line([0, 1, 3]); vee(); line([1, 2]); single('grunt', 0); single('grunt', 4); break;
-    case 2: line([1, 2, 3, 4]); vee(); archers([1, 3]); line([0, 1, 2, 3]); archers([2]); single('grunt', 0); single('grunt', 4); break;
-    case 3: line([0, 1, 2, 3, 4]); pincer(4); vee(); archers([1, 3]); line([2, 3]); archers([0, 4]); break;
-    case 4: line([1, 2, 3, 4]); spears([1, 3]); vee(); archers([1, 3]); spears([0, 4]); line([0, 1, 2]); archers([2, 4]); spears([2]); line([0, 1, 3]); break;
-    case 5: line([1, 2, 3, 4]); vee(); archers([1, 3]); spears([2]); shields([1]); archers([0, 4]); shields([3]); spears([1]); single('grunt', 0); break;
-    case 6: line([0, 1, 2, 3, 4]); spears([1, 3]); vee(); archers([0, 2, 4]); shields([2]); spears([0, 4]); pincer(4); archers([1, 3]); spears([2, 3]); line([1, 2]); break;
-    case 7: vee(); spears([0, 4]); archers([1, 3]); shields([1, 3]); line([0, 1, 2, 3]); spears([1, 2, 3]); pincer(4); archers([0, 2, 4]); shields([2]); spears([0, 4]); line([1, 2]); break;
-    case 8: line([1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); vee(); shields([0, 4]); pincer(4); archers([0, 4]); spears([1, 2, 3]); shields([2]); archers([1, 3]); spears([0, 2, 4]); line([2, 3]); break;
-    case 9: line([0, 1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); vee(); shields([1, 3]); pincer(4); archers([0, 4]); spears([1, 2, 3]); shields([2]); archers([1, 4]); spears([0, 2, 4]); shields([0]); line([1, 3]); break;
-    case 10: line([1, 2, 3, 4]); spears([0, 4]); archers([1, 3]); vee(); shields([1, 3]); pincer(2); spears([1, 2]); archers([0, 4]); shields([2]); break;
-    case 11: line([0, 1, 2, 3, 4]); spears([0, 4]); archers([0, 2, 4]); vee(); shields([1, 3]); spears([1, 2, 3]); pincer(5); archers([1, 3]); shields([2]); spears([0, 4]); archers([0, 4]); spears([1, 3]); break;
-    case 12: line([0, 1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); pincer(4); shields([1, 3]); vee(); single('grunt', 2); archers([0, 2, 4]); spears([1, 2, 3]); shields([0, 4]); archers([1, 3]); spears([0, 4]); spears([2, 3]); break;
-    case 13: line([0, 1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); pincer(5); shields([1, 3]); archers([0, 4]); vee(); spears([1, 2, 3]); shields([0, 4]); archers([2]); spears([0, 4]); shields([2]); archers([1, 3]); spears([2]); break;
-    case 14: line([1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); pincer(5); shields([1, 3]); vee(); archers([0, 2, 4]); spears([1, 2, 3]); shields([0, 4]); archers([1, 3]); spears([0, 4]); spears([2, 3]); shields([2]); break;
-    case 15: line([1, 2, 3, 4]); archers([1, 3]); spears([0, 4]); vee(); shields([1, 3]); archers([0, 4]); spears([1, 2]); shields([0, 4]); single('grunt', 2); archers([2]); spears([3]); break;
+    case 1: L([0, 1, 2, 3, 4]); V(); break;
+    case 2: L([1, 2, 3, 4]); V(); E([0, 4]); L([1, 2, 3]); break;
+    case 3: L([0, 1, 2, 3, 4]); T(); E([1, 3]); L([0, 1, 2]); break;
+    case 4: L([0, 1, 2, 3, 4]); V(); S([0, 4]); L([1, 2, 3]); E([1, 3]); break;
+    case 5: L([1, 2, 3, 4]); V(); E([1, 3]); S([0, 4]); B([2]); break;
+    case 6: L([0, 1, 2, 3, 4]); T(); S([0, 4]); E([1, 3]); B([2]); break;
+    case 7: V(); L([0, 1, 2, 3, 4]); S([0, 2, 4]); E([0, 2, 4]); B([2]); break;
+    case 8: T(); V(); L([0, 1, 2, 3, 4]); E([1, 3]); S([0, 4]); B([1, 3]); break;
+    case 9: L([0, 1, 2, 3, 4]); T(); V(); E([0, 2, 4]); S([0, 2, 4]); B([2]); break;
+    case 10: L([0, 1, 2, 3, 4]); T(); E([1, 3]); S([0, 4]); B([1, 3]); break;
+    case 11: L([0, 1, 2, 3, 4]); T(); V(); E([0, 2, 4]); S([0, 2, 4]); B([2]); break;
+    case 12: T(); L([0, 1, 2, 3, 4]); V(); E([1, 3]); S([0, 1, 4]); B([1, 3]); break;
+    case 13: L([0, 1, 2, 3, 4]); T(); V(); E([0, 2, 4]); S([0, 2, 4]); B([1, 3]); L([1, 2, 3]); break;
+    case 14: T(); L([0, 1, 2, 3, 4]); V(); L([0, 1, 4]); E([0, 2, 4]); S([0, 2, 4]); B([1, 3]); break;
+    case 15: L([0, 1, 2, 3, 4]); T(); V(); E([0, 2, 4]); S([0, 2, 4]); B([1, 3]); break;
     default: break;
   }
   // 표에 남은 잔여 수량(데이터 모듈 스테이지·부록 누락분)은 개별 출현으로 채운다 — 합은 항상 웨이브 편성과 일치
   const order = ['grunt', 'archer', 'spear', 'shield'];
   const lanes = [2, 1, 3, 0, 4];
   let li = 0;
-  for (const k of order) while (rem[k] > 0) { add(k, lanes[li++ % lanes.length], t); t += gap; }
+  for (const k of order) while (rem[k] > 0) { add(k, lanes[li++ % lanes.length], t); t += FORM_GAP; }
   q.sort((a, b) => a.t - b.t);
   return q;
 }
@@ -2026,7 +2053,7 @@ function spawnFromQueue(item) {
   const role = ENEMY_ROLE_MUL[kind] || ENEMY_ROLE_MUL.grunt;
   const baseHp = ENEMY_HP[Math.max(0, Math.min(ENEMY_HP.length - 1, w - 1))];
   const hp = Math.round(baseHp * role.hp);
-  const rowSpeed = rnd(56, 80) + w * 3.0;
+  const rowSpeed = rnd(48, 66) + w * 2.2;   // [v99] 행 속도 rnd(48,66)+2.2w (W1 48~66 … W15 78~96 px/s)
   const speed = Math.max(24, rowSpeed * role.spd);
   const lane = item.lane;
   const e = {
@@ -2037,7 +2064,8 @@ function spawnFromQueue(item) {
     walkT: rnd(0, 2), fireKick: 0, dash: 0,
     state: 'march', stT: 0, stateDur: 0, stopY: enemyStopY(kind),
     lockX: null, lockY: null, dirX: 0, dirY: 1, railLen: 0, traveled: 0, dashHit: false,
-    cd: kind === 'archer' ? rnd(0.4, 0.8) : kind === 'shield' ? 1.2 : kind === 'spear' ? rnd(0.6, 1.2) : 0
+    stagger: item.stagger || 0,
+    cd: kind === 'archer' ? rnd(0.4, 0.8) : kind === 'shield' ? 1.2 + (item.stagger || 0) : kind === 'spear' ? rnd(0.6, 1.2) : 0
   };
   if (item.driftFrom !== undefined) { e.driftFrom = item.driftFrom; e.driftTo = item.driftTo; }
   S.enemies.push(e);
@@ -2045,16 +2073,16 @@ function spawnFromQueue(item) {
   markCodexSeen(mobNameOf(kind));
   return e;
 }
-/* [v98] 궁수 발사 레인 — 플레이어 좌표 추적(대각선 atan2)을 버리고 자기 자리에서 화면 위→아래 수직 직선으로 쏜다.
-   W9~ 3줄 부채는 좌우 ±46px 평행 수직 레인 3줄 → 플레이어가 좌우 무빙으로 열을 피해 간다. */
+/* [v99] 궁수 발사 레인 — 자기 자리에서 화면 위→아래 수직 직선.
+   W10~ 3줄은 좌우 ±레인 간격(390px 기준 ±61.65px = 인접 레인 중심) 평행 수직 레인 → 3줄이 레인 3개를 덮어 안전 레인 2개가 남는다. */
 function archerShotLanes(e) {
-  const offs = S.wave >= 9 ? ARCHER_FAN_OFFS : [0];
+  const offs = S.wave >= ARCHER_FAN_WAVE ? archerFanOffsets() : [0];
   const out = [];
   for (let i = 0; i < offs.length; i++) out.push(Math.max(14, Math.min(W - 14, e.x + offs[i])));
   return out;
 }
 function fireArcher(e) {
-  const sp = S.wave >= 12 ? 360 : 320;
+  const sp = S.wave >= 13 ? ARCHER_SPD_FAST : ARCHER_SPD;
   const kind = S.wave >= 6 ? 'firearrow' : 'arrow';
   const by = e.y + e.r * 0.6;
   for (const bx of archerShotLanes(e)) {
@@ -2063,7 +2091,7 @@ function fireArcher(e) {
 }
 function throwShieldWeapon(e) {
   S.ebullets.push({
-    x: e.x, y: e.y + e.r * 0.6, vx: 0, vy: 250, r: 11, dmg: DMG_ELITE,
+    x: e.x, y: e.y + e.r * 0.6, vx: 0, vy: SHIELD_THROW_SPD, r: 11, dmg: DMG_ELITE,
     kind: S.wave >= 10 ? 'dagger' : 'axe', t: 0, trail: []
   });
 }
@@ -2125,7 +2153,7 @@ function updateEnemyRole(e, edt) {
         if (e.y >= e.stopY && p.y >= e.y - 10) {
           e.vy = 0; e.vx = 0;
           toState('guard', 0);
-          if (!e.guardArrived) { e.guardArrived = true; e.cd = 1.2; }   // 도착 후 첫 투척까지 1.2초
+          if (!e.guardArrived) { e.guardArrived = true; e.cd = 1.2 + (e.stagger || 0); }   // 도착 후 첫 투척까지 1.2초(2명이면 0.5초 엇갈림)
           return;
         }
         if (e.y >= e.stopY) e.stopY = Math.max(e.stopY, e.y);   // 플레이어가 위로 올라갔으면 버팀 해제하고 천천히 통과
@@ -2179,7 +2207,7 @@ function updateEnemyRole(e, edt) {
     case 'wind': {       // 기 모으기 — 돌진병 0.12초 / 방패 정예 0.40초
       e.vy = 0; e.vx = 0;
       if (e.kind === 'shield') {
-        if (e.stT >= SHIELD_WIND_SEC) { throwShieldWeapon(e); e.fireKick = 1; toState('guard', 0); e.cd = rnd(3.4, 4.2); }
+        if (e.stT >= SHIELD_WIND_SEC) { throwShieldWeapon(e); e.fireKick = 1; toState('guard', 0); e.cd = rnd(SHIELD_CD_MIN, SHIELD_CD_MAX); }
         return;
       }
       if (e.stT >= SPEAR_WIND_SEC) { e.traveled = 0; e.dashHit = false; toState('dash', 0); }
@@ -2893,7 +2921,7 @@ function syncHUD() {
   $('#hudLv').textContent = p.level;
   $('#hudWave').textContent = S.wave;
   $('#hudKills').textContent = S.kills;
-  const sec = Math.floor(S.t);
+  const sec = Math.floor(S.introDone ? S.t : 0);   // [v99] 시작 연출 중에는 0:00, 초기 무기 선택 완료 시점부터 시계 시작
   $('#hudTime').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   const pct = Math.max(0, p.hp / p.maxhp);
   $('#hpFill').style.width = (pct * 100).toFixed(1) + '%';
@@ -2977,6 +3005,21 @@ function update(dt) {
   const edt = dt * scale;
   S.t += edt;
   if (S.waveBreak > 0) S.waveBreak = Math.max(0, S.waveBreak - dt);   // [v98] 보스 웨이브 클리어 브레이크 타이머(일시정지·팝업 중에는 흐르지 않는다)
+  /* [v99] 시작 연출 0~INTRO_SEC — 장수가 기본 고유 주무기만으로 자동 발사하며 y 0.66H→0.62H 전진,
+     1.8초 시점에 Lv.1 초기 무기 3택 팝업을 띄우고 HUD 시계를 0:00으로 리셋한다. */
+  if (!S.introDone) {
+    S.introT = (S.introT || 0) + edt;
+    const ik = Math.min(1, S.introT / INTRO_SEC);
+    if (!S.introMoved) p.y = H * (0.66 - 0.04 * ik);
+    if (S.introT >= INTRO_SEC) {
+      S.introDone = true;
+      S.t = 0;
+      startWave(1);
+      showStartSelect();
+      syncHUD();
+      return;
+    }
+  }
   if (dt > 0) {
     const ivx = (p.x - p.px) / dt, ivy = (p.y - p.py) / dt;
     p.vx += (ivx - p.vx) * Math.min(1, dt * 10);
@@ -3173,7 +3216,21 @@ function update(dt) {
       updateEnemyRole(e, edt);
       if (e.y > H + 40) {
         if (e.summoned) { e.hp = 0; e.expired = true; }   // [v75] 소환수는 화면 아래로 나가면 사라진다
-        else { e.hp = 0; e.gone = true; }   // [v93] 화면 아래로 빠지면 재진입 없이 소멸(처치·보석 없음)
+        else {
+          /* [v99] 웨이브 전멸제 — 화면 아래로 빠진 일반 적은 소멸(gone)하지 않고 남은 HP 그대로 상단 SPAWN_Y에서 재등장한다.
+             처치·보석 없음, stopY 유지, 방패 첫 투척 1.2초·돌진병 쿨 0.6~1.2초 재설정 */
+          S.waveEscapes = (S.waveEscapes || 0) + 1;
+          e.y = SPAWN_Y; e.x = laneX(e.lane);
+          e.state = 'march'; e.stT = 0; e.stateDur = 0;
+          e.push = 0; e.poisonT = 0; e.poisonTickDmg = 0; e.poisonTickT = 0;
+          e.wind = 0; e.windMax = 0; e.pattern = null; e.aimA = Math.PI / 2;
+          e.vx = 0; e.vy = e.speed; e.traveled = 0; e.dashHit = false;
+          e.lockX = null; e.lockY = null; e.dirX = 0; e.dirY = 1; e.dash = 0;
+          e.hitFlash = 0; e.hitT = 0; e.fireKick = 0; e.stagger = 0;
+          if (e.kind === 'shield') { e.guardArrived = false; e.cd = 1.2; }
+          else if (e.kind === 'spear') e.cd = rnd(0.6, 1.2);
+          else if (e.kind === 'archer') e.cd = rnd(0.4, 0.8);
+        }
       }
     }
     /* [v75] 소환수 수명 — 다하면 소리 없이 사라진다 */
@@ -3209,9 +3266,11 @@ function update(dt) {
   for (let i = 0; i < S.enemies.length; i++) {
     const a = S.enemies[i];
     if (a.boss || noPush(a)) continue;
+    const aIn = a.y >= ENTER_Y + a.r - 0.5;   // [v99] 상단에서 재등장해 내려오는 중(진입선 위)인 적은 진입선 아래로 끌어내리지 않는다
     for (let j = i + 1; j < S.enemies.length; j++) {
       const b = S.enemies[j];
       if (b.boss || noPush(b)) continue;
+      const bIn = b.y >= ENTER_Y + b.r - 0.5;
       const dx = b.x - a.x, dy = b.y - a.y;
       const min = (a.r + b.r) * 1.25;
       const d2 = dx * dx + dy * dy;
@@ -3221,12 +3280,12 @@ function update(dt) {
         a.x -= ux * push; a.y -= uy * push;
         b.x += ux * push; b.y += uy * push;
         /* [v94b] 적끼리 밀어내기가 적을 진입선 위로 밀어 올려 타겟 불가(웨이브 영구 정지)가 되지 않도록 y 하한 고정 */
-        a.y = Math.max(ENTER_Y + a.r, a.y);
-        b.y = Math.max(ENTER_Y + b.r, b.y);
+        if (aIn) a.y = Math.max(ENTER_Y + a.r, a.y);
+        if (bIn) b.y = Math.max(ENTER_Y + b.r, b.y);
       }
     }
     a.x = enemyClampX(a.x);   // [v87] 적끼리 밀어내기에도 테두리 안쪽 클램프
-    a.y = Math.max(ENTER_Y + a.r, a.y);   // [v94b] 진입선 아래 고정
+    if (aIn) a.y = Math.max(ENTER_Y + a.r, a.y);   // [v94b] 진입선 아래 고정
   }
   // 적 탄 (꼬리 잔상 기록 + 피격 판정)
   for (const b of S.ebullets) {
@@ -3313,7 +3372,7 @@ function update(dt) {
     if (e.expired) { spawnDeathFx(e.x, e.y, e.r, false, e.kind); continue; }   // [v75] 소환수 수명 만료 — 처치 수·보석 없음
     S.kills++;
     if (e.boss) sfx('boss_kill'); else sfx('kill', 40);
-    S.gems.push({ x: e.x, y: Math.max(ENTER_Y, e.y), vy: GEM_VY, v: e.boss ? 60 : WAVE_GEM_EXP[Math.max(0, Math.min(WAVE_GEM_EXP.length - 1, S.wave - 1))], t: 0 });   // [v97] 웨이브별 보석 경험치(WAVE_GEM_EXP) · 보스 60 고정
+    S.gems.push({ x: e.x, y: Math.max(ENTER_Y, e.y), vy: GEM_VY, v: e.boss ? 60 : WAVE_GEM_EXP[Math.max(0, Math.min(WAVE_GEM_EXP.length - 1, S.wave - 1))], t: 0, homing: false, hspd: 0 });   // [v97] 웨이브별 보석 경험치(WAVE_GEM_EXP) · 보스 60 고정 · [v99] 100% 호밍 회수
     spawnDeathFx(e.x, e.y, e.r, !!e.boss, e.kind);   // 묵직한 폭발(Leira) + 충격파 링 + 파편
     // [v59] 적이 처치되거나 화면 밖으로 나가도 이미 발사된 적 탄막(S.ebullets)은 건드리지 않는다 — 독립 유지(끝까지 날아간다)
     if (e.boss) {
@@ -3331,27 +3390,32 @@ function update(dt) {
       const bdef = ((STORY && STORY.boss) ? STORY.boss(e.name) : null) || ((P2 && P2.boss) ? P2.boss(e.name) : null);
       if (bdef && bdef.defeat) toast(bdef.defeat + killNote, 2400);   // [v73] 격파 대사 1줄 · [v75] 2부·3부 대사
       else if (killNote) toast(killNote.slice(3), 2000);
-      if (S.wave === 15) { endGame(true); return; }
-      if (window.BGM) window.BGM.setScene('battle');   // [v73] 보스 처치 → 일반 전투 BGM 복귀
+      /* [v99] W15 보스 격파 — 즉시 승리 대신 BOSS_BREAK_SEC(1.10초) 유예 뒤 승리 화면(웨이브 진행 블록에서 처리) */
+      if (S.wave !== 15 && window.BGM) window.BGM.setScene('battle');   // [v73] 보스 처치 → 일반 전투 BGM 복귀
     }
   }
   S.enemies.length = aliveN;
 
-  // 경험치 보석: 위→아래로 천천히 하강(GEM_VY=65px/s), 자석 범위 진입 시 흡수, 좌우 이동으로 직접 줍기, 화면 아래로 벗어나면 정리
+  /* [v99] 경험치 구슬 100% 자동 흡수(자석 호밍) — 드롭 후 GEM_HOME_DELAY 동안 낙하 연출, 이후 100% 플레이어에게 빨려 들어온다.
+     화면 아래로 흘러 소멸하지 않는다(보스 보석 포함). */
   const magnet = S.supports.some((s) => s.id === 'gourd') ? 260 : 185;
   let gemN = 0;   // [v58] in-place 정리
   for (let i = 0; i < S.gems.length; i++) {
     const g = S.gems[i];
     g.t = (g.t || 0) + dt;
-    const d = Math.hypot(p.x - g.x, p.y - g.y);
-    if (d < magnet) {
-      const k = Math.min(1, dt * 8);
-      g.x += (p.x - g.x) * k; g.y += (p.y - g.y) * k;
+    let d = Math.hypot(p.x - g.x, p.y - g.y);
+    if (!g.homing && (d < magnet || g.t >= GEM_HOME_DELAY)) g.homing = true;
+    if (g.homing) {
+      g.hspd = Math.min(GEM_HOME_MAX, (g.hspd || GEM_HOME_SPD0) + GEM_HOME_ACC * dt);
+      const step = g.hspd * dt;
+      if (step >= d || d < 26) { sfx('gem', 55); gainExp(g.v); continue; }   // 흡수(제거) · 보석 획득음
+      const a = Math.atan2(p.y - g.y, p.x - g.x);
+      g.x += Math.cos(a) * step; g.y += Math.sin(a) * step;
     } else {
       g.y += GEM_VY * dt;
     }
-    if (d < 26) { sfx('gem', 55); gainExp(g.v); continue; }   // 흡수(제거) · 보석 획득음
-    if (g.y < H + 20) S.gems[gemN++] = g;
+    if (Math.hypot(p.x - g.x, p.y - g.y) < 26) { sfx('gem', 55); gainExp(g.v); continue; }
+    S.gems[gemN++] = g;   // [v99] 화면 밖 이탈 소멸 없음 — 남은 구슬은 전부 회수된다
   }
   S.gems.length = gemN;
 
@@ -3376,16 +3440,18 @@ function update(dt) {
   }
   // 레벨업
   if (S.pending > 0 && S.state === 'play') { S.pending--; showLevelUp(); return; }
-  // 웨이브 진행
-  if ((!S.spawnQueue || S.spawnQueue.length === 0) && S.enemies.length === 0) {
-    if (S.wave >= 15) endGame(true);
-    /* [v98] 보스 웨이브(W5·W10) 클리어 직후 1.1초 브레이크 — 다음 웨이브가 바로 쏟아지지 않아 숨 고르고 위치를 잡을 틈을 준다.
+  // 웨이브 진행 — [v99] 전멸제: 스폰 큐 소진 + 화면의 적 0(보스·소환수 포함)일 때만 다음 웨이브. 보스 돌진 중에는 판정 보류
+  const bossDashing = !!(S.boss && S.bossAI && S.bossAI.isDashing());
+  if (S.introDone && !bossDashing && (!S.spawnQueue || S.spawnQueue.length === 0) && S.enemies.length === 0) {
+    /* [v99] 보스 웨이브(W5·W10·W15) 클리어 직후 1.10초 브레이크 — 다음 웨이브/승리 화면 전에 숨 고르는 유예.
+       유예 중에는 보스가 이미 없으므로 S.bossAI.update·예고·돌진·새 탄 생성이 없다(남은 적탄은 그대로 비행·소멸).
        일시정지·보급 룰렛·레벨업 팝업 중에는 update()가 멈추므로 타이머도 함께 멈추고, 팝업을 닫으면 남은 시간부터 이어진다. */
-    else if (BOSS_BREAK_WAVES.indexOf(S.wave) >= 0 && !S.bossBreakArmed) {
+    if (BOSS_BREAK_WAVES.indexOf(S.wave) >= 0 && !S.bossBreakArmed) {
       S.bossBreakArmed = true; S.waveBreak = BOSS_BREAK_SEC;
     } else if (S.waveBreak > 0) {
       /* 유예 시간 대기 — 스폰·돌진 없음 */
-    } else startWave(S.wave + 1);
+    } else if (S.wave >= 15) endGame(true);
+    else startWave(S.wave + 1);
   }
   // HUD
   syncHUD();
@@ -4856,6 +4922,7 @@ battleEl.addEventListener('pointerdown', (e) => {
         localStorage.setItem('tangtang_first_drag_ms', JSON.stringify(arr.slice(-50)));
       } catch (err) {}
     }
+    if (!S.introDone) { S.introMoved = true; }   // [v99] 시작 연출 중 수동 이동하면 자동 전진(0.66H→0.62H)을 멈춘다
     // 끌어서 이동: 누른 지점 기준
   }
   if (!hintShown) { hintShown = true; const h = $('#dragHint'); if (h) h.style.opacity = '0'; }
@@ -4866,6 +4933,7 @@ window.addEventListener('pointermove', (e) => {
   const p = pos(e);
   S.player.x += (p.x - drag.x) * 1.45;
   S.player.y += (p.y - drag.y) * 1.45;
+  if (!S.introDone) S.introMoved = true;   // [v99]
   drag = p; dragId = e.pointerId; clampPlayer();
 }, { passive: true });
 window.addEventListener('pointerup', () => {
@@ -5131,6 +5199,9 @@ window.__ttState = function () {
     waveT: Math.round((S.waveT || 0) * 100) / 100,
     /* [v98] 보스 웨이브 전환 브레이크 검증용 */
     waveBreak: Math.round((S.waveBreak || 0) * 100) / 100, bossBreakArmed: !!S.bossBreakArmed,
+    /* [v99] 시작 연출·전멸제·구슬 호밍 검증용 */
+    introT: Math.round((S.introT || 0) * 100) / 100, introDone: !!S.introDone, waveEscapes: S.waveEscapes || 0,
+    gemsHoming: S.gems.filter((g) => g.homing).length,
     ebDirs: (function () { const o = { v: 0, d: 0 }; for (const b of S.ebullets) { if (Math.abs(b.vx) < 0.001) o.v++; else o.d++; } return o; })()
   };
 };

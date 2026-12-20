@@ -983,7 +983,7 @@ button{font-family:inherit;color:inherit}
   animation:bannerIn .28s cubic-bezier(.2,1.2,.4,1);filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));
 }
 .banner{top:24%}
-.missionBanner{top:30%;padding:calc(8 * var(--k)) 0;background:linear-gradient(180deg,rgba(8,10,22,.86) 0%,rgba(8,10,22,.72) 100%);border-top:calc(2 * var(--k)) solid rgba(120,170,255,.4);border-bottom:calc(2 * var(--k)) solid rgba(120,170,255,.4);box-shadow:0 calc(4 * var(--k)) 8px rgba(0,0,0,.4)}
+.missionBanner{top:37%;padding:calc(8 * var(--k)) 0;background:linear-gradient(180deg,rgba(8,10,22,.86) 0%,rgba(8,10,22,.72) 100%);border-top:calc(2 * var(--k)) solid rgba(120,170,255,.4);border-bottom:calc(2 * var(--k)) solid rgba(120,170,255,.4);box-shadow:0 calc(4 * var(--k)) 8px rgba(0,0,0,.4)}
 .missionBanner .bnTag.blue{border-radius:0;border-left:0;padding-right:calc(34 * var(--k));clip-path:polygon(0 0,100% 0,calc(100% - 24px) 50%,100% 100%,0 100%);background:linear-gradient(#7cc0ff 0%,#2f7df6 52%,#1a55c6 100%);box-shadow:none}
 .missionBanner .bnBody{align-items:center;justify-content:center;padding-left:calc(4 * var(--k))}
 .missionBanner .bnText{font-size:calc(25 * var(--k));letter-spacing:calc(0.4 * var(--k));text-align:center}
