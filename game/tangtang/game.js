@@ -2356,6 +2356,8 @@ function updateEnemyRole(e, edt) {
       e.vy = 0;
       /* [v103] 진입선 위로 넉백되어 버린 방패 정예는 버팀을 풀고 내려온다 — 진입선 위 무적(피격 불가) 버팀 고착 방지 */
       if (e.y - e.r < ENGAGE_Y + 2) { toState('march', 0); return; }
+      /* [v103] 플레이어를 지나쳐 아래로 내려간 방패는 버팀을 풀고 통과→재등장(뒤쪽 무적 고충 방지) */
+      if (e.y > p.y + 20) { e.stopY = H + 80; toState('march', 0); return; }
       if (p.y < e.y - 10) { toState('march', 0); return; }
       e.cd -= edt;
       if (e.cd <= 0) toState('wind', SHIELD_WIND_SEC);
@@ -3483,6 +3485,7 @@ function update(dt) {
           e.lockX = null; e.lockY = null; e.dirX = 0; e.dirY = 1; e.dash = 0;
           e.formDrift = 0;
           e.hitFlash = 0; e.hitT = 0; e.fireKick = 0; e.stagger = 0;
+          e.stopY = enemyStopY(e.kind);   // [v103] 통과 후 재등장 시엔 원래 정지선으로 복귀(방패 정지선이 플레이어 아래로 굳는 것 방지)
           if (e.kind === 'shield') { e.guardArrived = false; e.cd = 1.2; }
           else if (e.kind === 'spear') e.cd = rnd(0.6, 1.2);
           else if (e.kind === 'archer') e.cd = rnd(0.4, 0.8);
