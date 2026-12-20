@@ -223,7 +223,8 @@
         if (hit) { chosen = hit.c; pi = hit.k + 1; }
         else chosen = LU.picks.find((c) => (c.type === 'variant' || c.type === 'variantUp')) || LU.picks[0];
         applyCard(chosen); pickLog.push(chosen.def ? chosen.def.id : '?');
-        if (S.pending > 0) S.pending--; else S.state = 'play';
+        /* [v103 QA 수정] 연속 레벨업(pending) 시 실제 게임처럼 다음 3택을 새로 뽑는다(이전엔 같은 카드를 재적용해 빌드가 고정되곤 했다) */
+        if (S.pending > 0) { S.pending--; LU.locking = false; if (typeof showLevelUp === 'function') showLevelUp(); else S.state = 'play'; } else S.state = 'play';
       }
       const MAXSTEPS = 60 * 900;
       while (S.state !== 'end' && steps++ < MAXSTEPS) {
