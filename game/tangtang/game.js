@@ -1657,7 +1657,7 @@ function newGame() {
     t: 0, wave: 0, state: 'play',  startAt: performance.now(), firstDragMs: null, revived: false, kills: 0, gold: 0, hitTaken: 0, bossKills: [],
     hitstop: 0, shake: 0, firstLvAt: null, bossAI: null, burnZones: [], poisonZones: [], relics: {}, forceAttr: null,
     variants: {}, supports: [], enemies: [], bullets: [], ebullets: [], ebursts: [], gems: [], trails: [], volleys: [], shocks: [],
-    floats: [], particles: [], rings: [], vfx: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0, spawnIdx: 0, rowSpeed: 0, rowPlan: null, atkCd: 0, waveT: 0, spawnQueue: [],
+    floats: [], particles: [], rings: [], vfx: [], box: null, boss: null, pending: 0, rouletteCount: 0, spawnLeft: 0, spawnT: 0, hurtCd: 0, spawnIdx: 0, rowSpeed: 0, rowPlan: null, atkCd: 0, waveT: 0, spawnQueue: [], waveBreak: 0, bossBreakArmed: false,
     player: { x: W / 2, y: H * .62, r: 15, hp: 1200, maxhp: 1200, speed: 250, level: 1, exp: 0, px: W / 2, py: H * .62, vx: 0, vy: 0, moveAmt: 0, hitT: 0, atkT: 0, atkPose: 0, walkT: 0, recoil: 0 }
   };
   /* [v75] 장비 스탯(장착 4부위 합산)을 전투 시작 체력·공격력에 반영한다 */
@@ -1707,6 +1707,7 @@ function showMission() {
 
 function startWave(n) {
   S.wave = n; S.spawnT = 0; S.enemies = S.enemies.filter((e) => e.boss); S.ebullets = []; S.ebursts = []; S.spawnIdx = 0; S.rowSpeed = 0; S.rowPlan = null; S.poisonZones = [];
+  S.waveBreak = 0; S.bossBreakArmed = false;   // [v98] 웨이브 전환 브레이크 초기화
   /* [v93] 웨이브 시작 시 편대 편성 큐를 1회 생성한다(틱마다 확률 추첨 폐기) */
   S.waveT = 0; S.spawnQueue = buildWaveQueue(n); S.spawnLeft = S.spawnQueue.length;
   const boss = BOSSES[n];
@@ -1908,6 +1909,11 @@ const ENEMY_ROLE_MUL = {
 const ARCHER_SETTLE = 0.15, ARCHER_AIM = 0.60, ARCHER_FIRE = 0.10, ARCHER_COOL = 0.90, ARCHER_MAX_AIM = 2;
 const SPEAR_RAIL_WIND = 0.55, SPEAR_WIND_SEC = 0.12, SPEAR_DASH_SPD = 560, SPEAR_PAUSE = 0.80, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 280, SPEAR_COOL = 2.2;
 const SHIELD_WIND_SEC = 0.40;
+/* [v98] 보스 웨이브(W5·W10) 클리어 후 웨이브 전환 브레이크 — 1.0~1.2초 유예(스폰·돌진 없음)로 숨 고르고 위치를 잡을 틈 */
+const BOSS_BREAK_WAVES = [5, 10];
+const BOSS_BREAK_SEC = 1.1;
+/* [v98] 궁수 3줄 발사(W9~) — 좌우 ±46px 평행 수직 레인 3줄 */
+const ARCHER_FAN_OFFS = [-46, 0, 46];
 function enemyStopY(kind) {
   const s = ENEMY_ROLE_MUL[kind] && ENEMY_ROLE_MUL[kind].stop;
   if (!s) return H + 80;
@@ -2039,20 +2045,20 @@ function spawnFromQueue(item) {
   markCodexSeen(mobNameOf(kind));
   return e;
 }
-/* 궁수 조준 잠금점 목록 — W9~ 3줄 부채(잠금 x ±46) */
-function archerAimTargets(e) {
-  if (S.wave >= 9) return [{ x: e.lockX - 46, y: e.lockY }, { x: e.lockX, y: e.lockY }, { x: e.lockX + 46, y: e.lockY }];
-  return [{ x: e.lockX, y: e.lockY }];
+/* [v98] 궁수 발사 레인 — 플레이어 좌표 추적(대각선 atan2)을 버리고 자기 자리에서 화면 위→아래 수직 직선으로 쏜다.
+   W9~ 3줄 부채는 좌우 ±46px 평행 수직 레인 3줄 → 플레이어가 좌우 무빙으로 열을 피해 간다. */
+function archerShotLanes(e) {
+  const offs = S.wave >= 9 ? ARCHER_FAN_OFFS : [0];
+  const out = [];
+  for (let i = 0; i < offs.length; i++) out.push(Math.max(14, Math.min(W - 14, e.x + offs[i])));
+  return out;
 }
 function fireArcher(e) {
   const sp = S.wave >= 12 ? 360 : 320;
   const kind = S.wave >= 6 ? 'firearrow' : 'arrow';
-  const bx = e.x, by = e.y + e.r * 0.6;
-  for (const tg of archerAimTargets(e)) {
-    let dx = tg.x - bx, dy = tg.y - by;
-    if (dy < 1) dy = 1;
-    const a = Math.atan2(dy, dx);
-    S.ebullets.push({ x: bx, y: by, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 9, dmg: DMG_ARROW, kind, t: 0, trail: [] });
+  const by = e.y + e.r * 0.6;
+  for (const bx of archerShotLanes(e)) {
+    S.ebullets.push({ x: bx, y: by, vx: 0, vy: sp, r: 9, dmg: DMG_ARROW, kind, t: 0, trail: [] });
   }
 }
 function throwShieldWeapon(e) {
@@ -2074,6 +2080,11 @@ function updateEnemyRole(e, edt) {
       bonus = (e.dash || 0) * (e.kind === 'grunt' ? 0.55 : 0.42);
     } else e.dash = 0;
     e.vx = 0; e.vy = e.speed * (1 + bonus);
+    /* [v98] 수직 레인 유지 — 적끼리 밀어내기·넉백으로 옆으로 밀린 적이 제 레인으로 완만하게 돌아온다(포위 편대 drift·보스 소환수 제외) */
+    if (!e.summoned && e.driftFrom === undefined) {
+      const tx = laneX(e.lane);
+      e.x += (tx - e.x) * Math.min(1, edt * 2.2);
+    }
     e.y += e.vy * edt;
     e.walkT = (e.walkT || 0) + (Math.abs(e.vy) / (e.r * 2.2)) * edt;
   };
@@ -2098,11 +2109,10 @@ function updateEnemyRole(e, edt) {
         if (e.y >= e.stopY && e.y < H * 0.58 && e.cd <= 0) {
           // 동시 레일 1명 제한 — 다른 돌진병이 예고·기력·돌진 중이면 정지선에서 대기
           if (countEnemyState(['rail', 'wind', 'dash']) > 0) { e.vy = 0; e.walkT = (e.walkT || 0) + edt * 2.4; return; }
-          e.lockX = p.x; e.lockY = p.y;
-          let dx = e.lockX - e.x, dy = e.lockY - e.y;
-          const dl = Math.hypot(dx, dy) || 1;
-          e.dirX = dx / dl; e.dirY = dy / dl;
-          e.railLen = Math.max(180, Math.min(260, dl + 40));
+          /* [v98] 돌진 레인 직선화 — 플레이어 좌표 추적 대각선 돌진을 버리고 자기 레인에서 화면 위→아래 수직 돌진 */
+          e.lockX = e.x; e.lockY = Math.min(H - 70, e.y + 260);
+          e.dirX = 0; e.dirY = 1;
+          e.railLen = Math.max(180, Math.min(260, (H - 70) - e.y));
           e.traveled = 0; e.dashHit = false; e.vy = 0; e.vx = 0;
           toState('rail', SPEAR_RAIL_WIND);
           return;
@@ -2131,12 +2141,9 @@ function updateEnemyRole(e, edt) {
       e.vy = 0;
       if (e.stT >= ARCHER_SETTLE) {
         if (canEnemyFire(e) && countEnemyState(['aim']) < ARCHER_MAX_AIM) {
-          e.lockX = Math.max(enemyLaneInset() + 10, Math.min(W - enemyLaneInset() - 10, p.x));
-          e.lockY = p.y;
-          const bx = e.x, by = e.y + e.r * 0.6;
-          let dx = e.lockX - bx, dy = e.lockY - by;
-          if (dy < 1) dy = 1;
-          e.aimA = Math.atan2(dy, dx);
+          /* [v98] 수직 직선 레인 — 플레이어를 조준하지 않고 아래(↓) 고정 방향 */
+          e.lockX = e.x; e.lockY = e.y + 1;
+          e.aimA = Math.PI / 2;
           toState('aim', ARCHER_AIM);
         } else if (!canEnemyFire(e)) toState('march', 0);
         else e.stT = ARCHER_SETTLE - 0.05;
@@ -2969,6 +2976,7 @@ function update(dt) {
   const scale = 1;
   const edt = dt * scale;
   S.t += edt;
+  if (S.waveBreak > 0) S.waveBreak = Math.max(0, S.waveBreak - dt);   // [v98] 보스 웨이브 클리어 브레이크 타이머(일시정지·팝업 중에는 흐르지 않는다)
   if (dt > 0) {
     const ivx = (p.x - p.px) / dt, ivy = (p.y - p.py) / dt;
     p.vx += (ivx - p.vx) * Math.min(1, dt * 10);
@@ -3371,7 +3379,13 @@ function update(dt) {
   // 웨이브 진행
   if ((!S.spawnQueue || S.spawnQueue.length === 0) && S.enemies.length === 0) {
     if (S.wave >= 15) endGame(true);
-    else startWave(S.wave + 1);
+    /* [v98] 보스 웨이브(W5·W10) 클리어 직후 1.1초 브레이크 — 다음 웨이브가 바로 쏟아지지 않아 숨 고르고 위치를 잡을 틈을 준다.
+       일시정지·보급 룰렛·레벨업 팝업 중에는 update()가 멈추므로 타이머도 함께 멈추고, 팝업을 닫으면 남은 시간부터 이어진다. */
+    else if (BOSS_BREAK_WAVES.indexOf(S.wave) >= 0 && !S.bossBreakArmed) {
+      S.bossBreakArmed = true; S.waveBreak = BOSS_BREAK_SEC;
+    } else if (S.waveBreak > 0) {
+      /* 유예 시간 대기 — 스폰·돌진 없음 */
+    } else startWave(S.wave + 1);
   }
   // HUD
   syncHUD();
@@ -5114,7 +5128,10 @@ window.__ttState = function () {
     spawnQueue: S.spawnQueue ? S.spawnQueue.length : 0,
     enemyStates: (function () { const o = {}; for (const e of S.enemies) { if (e.boss) continue; const k = e.kind + ':' + e.state; o[k] = (o[k] || 0) + 1; } return o; })(),
     bossDash: (S.bossAI && S.bossAI.dash) ? { stage: S.bossAI.dash.stage, iteration: S.bossAI.dash.iteration, times: S.bossAI.dash.times, traveled: Math.round(S.bossAI.dash.traveled || 0), lengthPx: Math.round(S.bossAI.dash.lengthPx || 0), dirX: S.bossAI.dash.dir.x, dirY: S.bossAI.dash.dir.y, lockX: Math.round(S.bossAI.dash.lock.x), lockY: Math.round(S.bossAI.dash.lock.y) } : null,
-    waveT: Math.round((S.waveT || 0) * 100) / 100
+    waveT: Math.round((S.waveT || 0) * 100) / 100,
+    /* [v98] 보스 웨이브 전환 브레이크 검증용 */
+    waveBreak: Math.round((S.waveBreak || 0) * 100) / 100, bossBreakArmed: !!S.bossBreakArmed,
+    ebDirs: (function () { const o = { v: 0, d: 0 }; for (const b of S.ebullets) { if (Math.abs(b.vx) < 0.001) o.v++; else o.d++; } return o; })()
   };
 };
 
