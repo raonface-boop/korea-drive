@@ -7,7 +7,7 @@
 //         · 최대 동시 탄 ≤72 · 서로 다른 외형 ≥3종 · 보스전 30~50초 · 회피 4/4 클리어 5:00~6:20
 (function () {
   function mulberry(seed) { let a = seed >>> 0; return function () { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; }
-  const STUB = ['syncHUD','renderSlots','sfx','triggerJuice','spawnMuzzleFx','spawnHitFx','spawnHitParticles','spawnDeathFx','addFloat','spawnGroundBurstFx','spawnWallFx','addVfx','toast','showBanner','showMission','markCodexSeen','saveNow','markCutSeen','showSkillToast'];
+  const STUB = ['syncHUD','renderSlots','sfx','triggerJuice','spawnMuzzleFx','spawnHitFx','spawnHitParticles','addFloat','spawnGroundBurstFx','spawnWallFx','addVfx','toast','showBanner','showMission','markCodexSeen','saveNow','markCutSeen','showSkillToast'];
   function homingFormDraw(b) {
     return b.slotForm || (b.pierceMax > 0 ? 'cheonggang' : b.wallMax > 0 ? 'chilseong' : b.jangpal > 0 ? 'jangpal' : b.shock > 0 ? 'cheongryong'
       : b.dokangae > 0 ? 'dokangae' : b.uicheon > 0 ? 'uicheon' : b.jaung > 0 ? 'jaung' : 'orb');
@@ -15,9 +15,14 @@
   function withHooks(fn) {
     const savedStub = {};
     for (const k of STUB) if (typeof window[k] === 'function') { savedStub[k] = window[k]; window[k] = () => {}; }
-    const origHurt = window.hurt, origEnd = window.endGame, origUpdate = window.update;
+    const origHurt = window.hurt, origEnd = window.endGame, origUpdate = window.update, origDeathFx = window.spawnDeathFx;
     const H = { hits: [], hitsByWave: {}, endWin: null, endCalled: false,
-      tx: { dmgBelow: 0, below: [], deaths: [], gruntMaxY: 0, maxBullets: 0, forms: {}, maxOrbDrawR: 10 } };
+      tx: { dmgBelow: 0, dmgCross: 0, below: [], deaths: [], gruntMaxY: 0, maxBullets: 0, forms: {}, maxOrbDrawR: 10 } };
+    /* 치사 처리(spawnDeathFx)는 매개변수로 위치·종류를 받으므로 그대로 계측에 쓴다(일반몹 사망 y 분포) */
+    window.spawnDeathFx = function (x, y, r, isBoss, kind, homingKill) {
+      if (!isBoss) H.tx.deaths.push({ x: Math.round(x), y: Math.round(y), kind: kind || '?' });
+      return origDeathFx ? origDeathFx.apply(this, arguments) : undefined;
+    };
     window.hurt = function (n) {
       const before = S.player.hp, w = S.wave, t = S.t;
       const r = origHurt.apply(this, arguments);
@@ -42,21 +47,20 @@
         for (const e of S.enemies) {
           let p = cur.get(e);
           if (!p) { cur.set(e, { hp: e.hp, y: e.y, r: e.r, kind: e.kind, boss: !!e.boss, maxY: e.y }); continue; }
-          if (e.hp < p.hp && !e.boss && (p.y - e.r) < ENGAGE_Y - 0.5) {
-            tx.dmgBelow++;
-            if (tx.below.length < 12) tx.below.push({ kind: e.kind, y: Math.round(p.y), r: e.r });
+          if (e.hp < p.hp && !e.boss) {
+            /* 이전 프레임 y + 최대 진입 이동(≈6px), 이번 프레임 y + 최대 넉백(15px) 모두 진입선 위면 위반 */
+            const limit = ENGAGE_Y - 0.5;
+            if (Math.max(p.y + 6, e.y + 15) - e.r < limit) {
+              tx.dmgBelow++;
+              if (tx.below.length < 12) tx.below.push({ kind: e.kind, y: Math.round(p.y), y2: Math.round(e.y), r: e.r });
+            } else if (p.y - e.r < limit) tx.dmgCross = (tx.dmgCross || 0) + 1;
           }
           p.hp = e.hp; p.y = e.y;
           if (e.y > p.maxY) p.maxY = e.y;
         }
         for (const [e, p] of cur) {
-          if (!nowSet.has(e)) {
-            if (!p.boss && p.hp <= 0) {
-              tx.deaths.push({ y: Math.round(p.y), kind: p.kind });
-              if (p.kind === 'grunt' && p.maxY > tx.gruntMaxY) tx.gruntMaxY = p.maxY;
-            }
-            cur.delete(e);
-          }
+          if (p.kind === 'grunt' && p.maxY > tx.gruntMaxY) tx.gruntMaxY = p.maxY;
+          if (!nowSet.has(e)) cur.delete(e);
         }
       }
       return r;
@@ -64,7 +68,7 @@
     try { return fn(H); }
     finally {
       for (const k in savedStub) window[k] = savedStub[k];
-      window.hurt = origHurt; window.endGame = origEnd; window.update = origUpdate;
+      window.hurt = origHurt; window.endGame = origEnd; window.update = origUpdate; window.spawnDeathFx = origDeathFx;
     }
   }
   function boot(seed) {
@@ -85,7 +89,7 @@
     const top = tx.deaths.filter((d) => d.y < ENGAGE_Y + 70).length;
     const mid = tx.deaths.filter((d) => d.y >= H * 0.35 && d.y <= H * 0.65).length;
     return {
-      dmgBelowEngage: tx.dmgBelow, belowSamples: tx.below.slice(0, 6),
+      dmgBelowEngage: tx.dmgBelow, belowSamples: tx.below.slice(0, 6), dmgCrossEdge: tx.dmgCross || 0,
       deathsTotal: tx.deaths.length, topBand: top, topBandPct: +(top * 100 / total).toFixed(1),
       center: mid, centerPct: +(mid * 100 / total).toFixed(1),
       gruntMaxY: Math.round(tx.gruntMaxY), gruntMaxYPct: +(tx.gruntMaxY * 100 / H).toFixed(1),
