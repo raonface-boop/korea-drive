@@ -2384,6 +2384,12 @@ function igniteHitFlash(e) {
   if (!e.boss) { if ((e.hitFlash || 0) < 0.35) e.hitFlash = 1; return; }
   if (S.t - (e._bossFlashT === undefined ? -9 : e._bossFlashT) >= 0.16) { e._bossFlashT = S.t; e.hitFlash = 0.85; }
 }
+/* [v103] 피격 넉백 — 상단 밴드(ENGAGE_Y~+70) 안으로는 밀려 올라가지 않게 하한을 두어 진입선 바로 위에 쌓여 죽지 않게 한다 */
+function knockUp(e, amt) {
+  const floor = ENGAGE_Y + 70 + e.r;
+  const ny = e.y - amt;
+  e.y = (e.y >= floor && ny < floor) ? floor : ny;
+}
 // [v59] 이미 플레이어를 지나친 적(적 y > 플레이어 y - 40)은 발사하지 않는다. 보스는 상단 고정이라 예외.
 function canEnemyFire(e) {
   if (e.boss) return true;
@@ -2483,7 +2489,8 @@ function acquireHomingTarget(x, y, heading, heroY, maxAngRad, minD, maxD, assign
     if (ang > maxAngRad && e.y > heroY && !(dist < 160)) continue;             // 전방 콘 제한(플레이어 뒤쪽만)
     /* [v103] 거리 가중 0.04→0.16 — 화면 안쪽(플레이어에 가까운) 적을 먼저 잡아 진입선 바로 위에서 연쇄 소거되지 않게 한다(중앙 교전 ≥45%)
        · 원거리 위험도(궁수·방패 정예)와 돌진 중 돌진병은 우선 처치 대상으로 앞당긴다 */
-    const roleBonus = e.kind === 'archer' ? -18 : e.kind === 'shield' ? -16 : e.kind === 'spear' ? -8 : 0;
+    /* [v103] 궁수는 정지선(280~317)에 도달한 뒤에만 우선 처치 — 진입선 바로 위에서 무더기로 죽지 않게 */
+    const roleBonus = e.kind === 'archer' ? (e.y >= 260 ? -18 : 0) : e.kind === 'shield' ? -16 : e.kind === 'spear' ? -8 : 0;
     const score = ang * 180 / Math.PI + dist * 0.20 + roleBonus + (assigned && assigned.has(e) ? 14 : 0);   // 각도+깊이+역할 우선, 중복 보조
     if (score < bestScore) { bestScore = score; best = e; }
   }
@@ -3564,7 +3571,7 @@ function update(dt) {
       e.lastHitHoming = homingHit;
       // 타격감: 짧은 뒤로 밀림(넉백 y -= 10~14) + 흰 번쩍임 + 타격 파편 · [v102] 방패 정예 버팀(guard) 중에는 밀리지 않아 상단으로 떠내려가지 않는다
       if (!e.boss && !(e.kind === 'shield' && e.state === 'guard')) {
-        e.y = Math.max(ENGAGE_Y + e.r, e.y - rnd(10, 14));   // [v103] 넉백 하한을 진입선 아래로 — 맞을 수 있는 적을 진입선 위 무적으로 밀어 올리지 않는다
+        knockUp(e, rnd(10, 14));   // [v103] 넉백 하한 — 상단 밴드로 밀려 올라가지 않는다
         e.x = enemyClampX(e.x);   // [v87]
       }
       const isHeavy = !!e.boss || e.kind === 'shield';
@@ -3781,7 +3788,7 @@ function spawnShockwave(x, y, stack, dmg, attr) {
     const dd = dmg * (0.22 + 0.08 * stack);   // [v90 안 C] 청룡 파동 0.30+0.12s → 0.22+0.08s
     e.hp -= dd; e.hitT = Math.max(e.hitT || 0, 0.6);
     igniteHitFlash(e);
-    if (!e.boss && !(e.kind === 'shield' && e.state === 'guard')) e.y = Math.max(ENGAGE_Y + e.r, e.y - rnd(4, 8));
+    if (!e.boss && !(e.kind === 'shield' && e.state === 'guard')) knockUp(e, rnd(4, 8));
     addFloat(e.x, e.y - e.r - 14, '-' + Math.round(dd), '#ffe066');
   }
   if (!dup) spawnHitFx(x, y, 20, '낙뢰', 0, true, false);
