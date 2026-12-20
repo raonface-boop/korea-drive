@@ -3385,7 +3385,7 @@ function update(dt) {
       if (e.poisonTickT <= 0) {
         e.poisonTickT += 0.5;
         const pd = e.poisonTickDmg || 0;
-        if (pd > 0) { e.hp -= pd; igniteHitFlash(e); addFloat(e.x + rnd(-8, 8), e.y - e.r - 8, '-' + Math.round(pd), '#b98cff'); }
+        if (pd > 0 && targetable(e)) { e.hp -= pd; igniteHitFlash(e); addFloat(e.x + rnd(-8, 8), e.y - e.r - 8, '-' + Math.round(pd), '#b98cff'); }   // [v103] 진입선 위 적은 독 틱도 받지 않는다
       }
       if (e.poisonT <= 0) { e.poisonT = 0; e.poisonTickDmg = 0; }
     }
@@ -3511,11 +3511,11 @@ function update(dt) {
   for (let i = 0; i < S.enemies.length; i++) {
     const a = S.enemies[i];
     if (a.boss || noPush(a)) continue;
-    const aIn = a.y >= ENTER_Y + a.r - 0.5;   // [v99] 상단에서 재등장해 내려오는 중(진입선 위)인 적은 진입선 아래로 끌어내리지 않는다
+    const aIn = a.y >= ENGAGE_Y + a.r - 0.5;   // [v103] 진입선 아래로 내려온 적은 적끼리 밀어내기로 진입선 위로 끌려 올라가지 않게 한다
     for (let j = i + 1; j < S.enemies.length; j++) {
       const b = S.enemies[j];
       if (b.boss || noPush(b)) continue;
-      const bIn = b.y >= ENTER_Y + b.r - 0.5;
+      const bIn = b.y >= ENGAGE_Y + b.r - 0.5;
       const dx = b.x - a.x, dy = b.y - a.y;
       const min = (a.r + b.r) * 1.25;
       const d2 = dx * dx + dy * dy;
@@ -3525,12 +3525,12 @@ function update(dt) {
         a.x -= ux * push; a.y -= uy * push;
         b.x += ux * push; b.y += uy * push;
         /* [v94b] 적끼리 밀어내기가 적을 진입선 위로 밀어 올려 타겟 불가(웨이브 영구 정지)가 되지 않도록 y 하한 고정 */
-        if (aIn) a.y = Math.max(ENTER_Y + a.r, a.y);
-        if (bIn) b.y = Math.max(ENTER_Y + b.r, b.y);
+        if (aIn) a.y = Math.max(ENGAGE_Y + a.r, a.y);
+        if (bIn) b.y = Math.max(ENGAGE_Y + b.r, b.y);
       }
     }
     a.x = enemyClampX(a.x);   // [v87] 적끼리 밀어내기에도 테두리 안쪽 클램프
-    if (aIn) a.y = Math.max(ENTER_Y + a.r, a.y);   // [v94b] 진입선 아래 고정
+    if (aIn) a.y = Math.max(ENGAGE_Y + a.r, a.y);   // [v94b] 진입선 아래 고정
   }
   // 적 탄 (꼬리 잔상 기록 + 피격 판정)
   for (const b of S.ebullets) {
