@@ -351,7 +351,7 @@ const DMG_CONTACT = 120;                    // [v102] 적 접촉 피해(최대 H
 const DMG_ARROW = 150;                      // [v102] 궁수 화살 피해 — 280→150
 const DMG_ELITE = 150;                      // [v102] 정예(방패병) 전방 1발 피해 — 280→150
 const DMG_BOSS = 170;                       // [v102] 보스 탄막 피해 — 300→170
-const HURT_IFRAME = 0.65;                   // [v102] 피격 무적 0.45~0.60 → 0.65초 통일
+const HURT_IFRAME = 0.90;                   // [v103] 궁수·돌진병 대량 증원에 따른 피격 연쇄 완화 0.65→0.90초
 const SAFE_SEC = 10;                        // [v102] 첫 10초 안전 구간 — 초반 피해 50% 감소 + 보호막 링
 const LEVELUP_HEAL = 0.12;                  // [v102] 레벨업 회복 8% → 12%
 const WAVE_CLEAR_HEAL = 0.06;               // [v102] 웨이브 클리어 회복 6% (보스 웨이브 10%)
@@ -1986,14 +1986,14 @@ const ENEMY_ROLE_MUL = {
    · 궁수: aim 0.65 / cool 0.95 / 탄속 200(W13~ 225) · 아래쪽 부채 3갈래(W1~9) / 4갈래(W10~) + 플레이어 조준 단발 1발
    · 돌진병: rail 0.60 / wind 0.15 / dash 520 / pause 0.85 / 쿨 2.4 · 플레이어 방향 대각 조준(수직에서 ±55°)
    · 방패 정예: wind 0.45 / 투척 200px/s · 부채 3갈래 + 조준 단발 / 주기 3.8~4.4초 */
-const ARCHER_SETTLE = 0.10, ARCHER_AIM = 0.95, ARCHER_FIRE = 0.08, ARCHER_COOL = 2.00, ARCHER_MAX_AIM = 1;   // [v103] 궁수 3.75배 증원 대응 — 조준 0.95초·재장전 2.00초·동시 조준 1명(시뮬로 조정)
-const ARCHER_SPD = 170, ARCHER_SPD_FAST = 190, ARCHER_FAN_WAVE = 6, ARCHER_FAN4_WAVE = 10;   // [v103] W6+ 3갈래·W10+ 4갈래 부채꼴로 앞당김 · 탄속 200→170(보고 피하기 여유)
+const ARCHER_SETTLE = 0.10, ARCHER_AIM = 1.15, ARCHER_FIRE = 0.08, ARCHER_COOL = 2.00, ARCHER_MAX_AIM = 1;   // [v103] 궁수 3.75배 증원 대응 — 조준 1.15초·재장전 2.00초·동시 조준 1명(시뮬로 조정)
+const ARCHER_SPD = 155, ARCHER_SPD_FAST = 175, ARCHER_FAN_WAVE = 6, ARCHER_FAN4_WAVE = 10;   // [v103] W6+ 3갈래·W10+ 4갈래 부채꼴로 앞당김 · 탄속 200→155(보고 피하기 여유)
 const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 520, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 150, SPEAR_COOL = 2.4;   // [v102] 돌진 피해 280→150
 const SPEAR_AIM_MAX_OFF = 0.96;   // [v101] 수직 아래(π/2)에서 ±55°까지 조준
-const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 185, SHIELD_CD_MIN = 5.5, SHIELD_CD_MAX = 6.5;   // [v103] 방패 투척 주기 4.4~5.2→5.5~6.5초·속도 185 · 62마리 증원 대응
+const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 165, SHIELD_CD_MIN = 6.3, SHIELD_CD_MAX = 7.3;   // [v103] 방패 투척 주기 4.4~5.2→6.3~7.3초·속도 165 · 62마리 증원 대응
 const EBULLET_R = 10;             // [v101] 일반 적 원형 탄환 반지름(시인성 확보)
 /* [v103] 일반 적(궁수·방패) 탄환 동시 상한 — 증원된 원거리 적이 탄막으로 화면을 덮지 않게 한다(보스 탄 제외) */
-const NORMAL_EBULLET_CAP = 9;
+const NORMAL_EBULLET_CAP = 6;
 function countNormalEb() {
   let n = 0;
   for (let i = 0; i < S.ebullets.length; i++) if (!S.ebullets[i].boss) n++;
@@ -2182,7 +2182,7 @@ function fireArcher(e) {
   const offs = four ? [-0.30, -0.10, 0.10, 0.30] : [-0.20, 0, 0.20];
   for (let i = 0; i < offs.length; i++) {
     const a = Math.PI / 2 + offs[i];
-    S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * sp * 0.72, vy: Math.sin(a) * sp * 0.72, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], fan: true });
+    S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * sp * 0.66, vy: Math.sin(a) * sp * 0.66, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], fan: true });
   }
 }
 /* [v102] 방패 정예 — 정면 아래쪽 3갈래 투척만(느린 원형 탄환 200px/s). 조준 단발 제거로 탄막 밀도 완화 */
