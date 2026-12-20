@@ -4374,7 +4374,7 @@ function drawLightShafts() {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(-Math.PI / 6);
-    ctx.globalAlpha = 0.11 + 0.03 * Math.sin(S.t * 0.7 + i * 1.7);
+    ctx.globalAlpha = 0.08 + 0.03 * Math.sin(S.t * 0.7 + i * 1.7);
     ctx.drawImage(sh, -w / 2, 0, w, H * 1.5);
     ctx.restore();
   }
