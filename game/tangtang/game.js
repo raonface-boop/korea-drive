@@ -3226,6 +3226,7 @@ function update(dt) {
       S.introDone = true;
       S.t = 0;
       S.guideRefX = p.x; S.guideRefY = p.y;   // [v103b] 가이드 이동 판정 기준점(연출 전진 완료 위치)
+      p.moveAmt = 0; p.vx = 0; p.vy = 0; p.px = p.x; p.py = p.y;   // [v103b] 연출 자동 전진의 이동량이 가이드 이동 판정에 새지 않게
       startWave(1);
       syncHUD();
       return;
@@ -3235,7 +3236,7 @@ function update(dt) {
   if (!S.guideGone) {
     if (S.t >= 9) S.guideGone = true;
     else if (S.guideRefX === null || S.guideRefY === null) { S.guideRefX = p.x; S.guideRefY = p.y; }
-    else if (Math.hypot(p.x - S.guideRefX, p.y - S.guideRefY) > 14 || p.moveAmt > 0.12) dismissDragGuide(true);
+    else if (Math.hypot(p.x - S.guideRefX, p.y - S.guideRefY) > 14) dismissDragGuide(true);
   }
   /* [v102] 미션 띠는 4.5초만 표시하고 자동으로 사라진다(방해하지 않는 상단 얇은 띠) */
   if (!S.missionHidden && S.t >= 4.5) { S.missionHidden = true; hideMission(); }
