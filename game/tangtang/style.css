@@ -1121,8 +1121,8 @@ button{font-family:inherit;color:inherit}
 /* =========================================================
    12. 레벨업 3택 · 전투 보급 룰렛
    ========================================================= */
-/* [v102] 선택창 개편 — 배경을 거의 불투명하게(제목·배경 겹침 제거), 카드 3장 단일 행·글자 확대 */
-#levelup{background:rgba(8,10,20,.95);justify-content:flex-start;gap:0;padding:60px 6px 10px}
+/* [v103] 선택창 개편 — 배경 .78 반투명(필드가 어렴풋이 비침), 카드 3장은 첫 프레임부터 완전 불투명·즉시 표시 */
+#levelup{background:rgba(10,12,22,.78);justify-content:flex-start;gap:0;padding:60px 6px 10px}
 .luTitleWrap{width:100%;display:flex;justify-content:center;flex:none;margin-top:0;position:relative;z-index:3}
 .luBanner{position:relative;min-width:56%;max-width:88%;padding:8px 24px 10px;background:#0b0a12;border:3px solid #f5f2ff;box-shadow:0 0 0 2px #0b0a12, 4px 3px 0 1px #37e6ff, -4px -3px 0 1px #ff4fa8, 3px -4px 0 1px #79ff6b, -3px 4px 0 1px #ffe14d;text-align:center}
 .luBanner::before,.luBanner::after{content:'';position:absolute;left:-9px;right:-9px;height:5px;background:repeating-linear-gradient(90deg,#37e6ff 0 14px,#ff4fa8 14px 26px,#79ff6b 26px 40px,#fff 40px 46px);opacity:.95}
@@ -1142,14 +1142,23 @@ button{font-family:inherit;color:inherit}
 .luSlotsNone{font-family:var(--font-body);font-weight:700;font-size:12px;color:#c9c4dc;padding:6px 10px}
 .luCardsWrap{width:100%;max-width:382px;margin-top:12px;flex:none}
 .cards{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0;align-items:stretch}
-.card{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0 0 6px;border-radius:10px;border:2.5px solid #08060e;cursor:pointer;background:#0f0d16;box-shadow:0 3px 0 #000,inset 0 0 0 1.5px #3a3550;overflow:visible;animation:cardIn .22s cubic-bezier(.2,1.3,.5,1) both;min-height:318px}
-@keyframes cardIn{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.card{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0 0 6px;border-radius:10px;border:2.5px solid #08060e;cursor:pointer;background:#0f0d16;box-shadow:0 3px 0 #000,inset 0 0 0 1.5px #3a3550;overflow:visible;animation:cardPop .08s ease-out;min-height:318px}
+/* [v103] cardIn(opacity 0→1 .22s) 제거 — 80ms 이동만, 카드가 빈 화면으로 늦게 뜨는 문제 완벽 수정 */
+@keyframes cardPop{from{transform:translateY(4px)}to{transform:none}}
 .newBadge{position:absolute;top:-10px;right:-4px;z-index:4;background:linear-gradient(#ff6a55,#d2261c);color:#fff;font-family:var(--font-display);font-weight:800;font-size:12px;padding:1px 7px 2px;border:2px solid #08060e;border-radius:5px;box-shadow:1px 2px 0 #000;transform:rotate(3deg);text-shadow:0 1px 0 rgba(0,0,0,.5);line-height:1.3}
 .cardHead{position:relative;padding:9px 4px 8px;background:linear-gradient(#3a3348,#181420);border-bottom:2px solid #08060e;border-radius:6px 6px 0 0;text-align:center;overflow:hidden;flex:none}
 .cardHead::before,.cardHead::after{content:'';position:absolute;top:0;width:12px;height:8px;background:#0c0a12;clip-path:polygon(0 0,100% 0,82% 100%,18% 100%)}
 .cardHead::before{left:0}
 .cardHead::after{right:0}
 .cardHead b{display:block;font-family:var(--font-display);font-weight:800;font-size:16px;letter-spacing:-.4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1.5px 0 #000}
+.card.r-purple .hex{background:linear-gradient(#a26ee2,#6b3fa8)}
+.card.r-purple .hex::before{background:linear-gradient(#fbf4ff,#dcc3ff)}
+.card.r-green .hex{background:linear-gradient(#5fbf6e,#2f8a44)}
+.card.r-green .hex::before{background:linear-gradient(#f4fff4,#c9f2cc)}
+/* [v103] 스킬 획득 토스트 — 상단 중앙, 이름 20px 굵게 + 설명 1줄, 1.4초 */
+.skillToast{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:33;max-width:92%;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 20px 9px;border-radius:12px;background:rgba(10,12,22,.88);border:2px solid #FFD34E;box-shadow:0 3px 0 rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(255,255,255,.12);pointer-events:none;text-align:center}
+.skillToast b{font-family:var(--font-display);font-weight:900;font-size:20px;letter-spacing:.4px;line-height:1.15;color:#fff;text-shadow:0 1.5px 0 #000}
+.skillToast span{font-family:var(--font-body);font-weight:700;font-size:12.5px;line-height:1.3;color:#FFE58A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:84vw}
 .cardArt{position:relative;height:118px;flex:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#fff6cf 0%,#ffe39a 60%,#f2c96e 100%);border-bottom:2px solid #08060e;overflow:hidden}
 .cardArt::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(60deg,rgba(190,130,40,.2) 0 1.5px,transparent 1.5px 24px),repeating-linear-gradient(-60deg,rgba(190,130,40,.2) 0 1.5px,transparent 1.5px 24px);opacity:.8}
 .cardArt .hex{position:relative;width:90px;height:100px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(#e2a233,#c98619);display:flex;align-items:center;justify-content:center}
