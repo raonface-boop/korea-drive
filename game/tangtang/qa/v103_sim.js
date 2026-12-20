@@ -156,26 +156,28 @@
     const cx = x1 + dx * t, cy = y1 + dy * t; return Math.hypot(px - cx, py - cy);
   }
   function botMove(dt) {
+    const BC = window.__BOT || {};
+    const hz = BC.hz || 1.15, margin = BC.margin || 18, hyst = BC.hyst || 0.55, yLoF = BC.yLo || 0.42, yHiF = BC.yHi || 0.86, ew = BC.ew || 0.6;
     const p = S.player;
     const minX = sideFrameMax() + PLAYER_SPRITE_PAD + 2, maxX = W - sideFrameMax() - PLAYER_SPRITE_PAD - 2;
-    const yLo = H * 0.42, yHi = H * 0.86;
+    const yLo = H * yLoF, yHi = H * yHiF;
     const bx = S.ebullets;
     let best = null, bestSc = 1e18;
-    /* [v103 QA] 회피 봇 강화 — 예측 지평 0.85→1.15초(궁수 200px/s 기준 230px)·여유 +18px·5×15 격자 */
+    /* [v103 QA] 회피 봇 — 예측 지평 hz(초)·여유 margin·5×15 격자 */
     for (let gy = 0; gy < 5; gy++) {
       const cy = yLo + (yHi - yLo) * gy / 4;
       for (let gx = 0; gx < 15; gx++) {
         const cx = minX + (maxX - minX) * gx / 14;
-        let sc = Math.hypot(cx - p.x, cy - p.y) * 0.55 + Math.abs(cx - W / 2) * 0.04;
+        let sc = Math.hypot(cx - p.x, cy - p.y) * hyst + Math.abs(cx - W / 2) * 0.04;
         for (let i = 0; i < bx.length; i++) {
           const b = bx[i];
-          const d = segDist(cx, cy, b.x, b.y, b.x + b.vx * 1.15, b.y + b.vy * 1.15);
-          const need = p.r + (b.r || 10) + 18;
+          const d = segDist(cx, cy, b.x, b.y, b.x + b.vx * hz, b.y + b.vy * hz);
+          const need = p.r + (b.r || 10) + margin;
           if (d < need) { const k = need - d; sc += k * k * 10; }
         }
         for (let i = 0; i < S.enemies.length; i++) {
           const e = S.enemies[i];
-          const ey = e.boss ? e.y : e.y + (e.vy || 0) * 0.6;
+          const ey = e.boss ? e.y : e.y + (e.vy || 0) * ew;
           const rr = p.r + e.r + 26;
           const d = Math.hypot(cx - e.x, cy - ey);
           if (d < rr) { const k = rr - d; sc += k * k * 7; }
