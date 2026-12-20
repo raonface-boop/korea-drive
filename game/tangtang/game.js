@@ -2547,6 +2547,8 @@ function fireVolley(burstIdx) {
   let homingAssigned = null;   // [v102] 유도탄 줄·사선이 같은 적에게 몰리지 않게 발사 시점에 한 번만 분산 락온
   const pushShot = (ang, x, y, extra, mul) => {
     if (made >= maxVolleyBullets) return;
+    /* [v103] 동시 탄 상한 72 — 상한에 닿으면 오래된 탄(적 바로 앞의 탄)을 지우는 대신 새 탄 생성을 막는다(소거 버그 수정) */
+    if (S.bullets.length >= 72) return;
     const spd0 = (extra && extra.sp) || sp;
     const b = Object.assign({
       x, y, vx: Math.cos(ang) * spd0, vy: Math.sin(ang) * spd0, r: 6, dmg: dmg * (mul === undefined ? 1 : mul),
@@ -2617,7 +2619,6 @@ function fireVolley(burstIdx) {
   spawnMuzzleFx(ox, oy, aim, atkAttr);
   if (base.kind === 'trail') S.trails.push({ x: ox, y: oy, r: 28, t: 1.4, dmg: dmg * 0.55, attr: base.attr });
   if (ui >= 2) spawnMuzzleFx(ox + rnd(-5, 5), oy + rnd(-5, 5), aim, '불');   // 의천검 중첩: 연속 사출 잔불
-  if (S.bullets.length > 72) S.bullets.splice(0, S.bullets.length - 72);   // [v103] 동시 탄 상한 96→72
 }
 
 /* ---------- 경험치/카드 ---------- */
