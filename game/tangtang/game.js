@@ -321,13 +321,14 @@ const WAVE_GEM_EXP = [1.091, 1.273, 0.857, 0.968, 1.097, 2.105, 3.000, 4.348, 10
 // 웨이브별 난이도 곡선(W1~W15): 스폰 수 · 스폰 간격(초) · 일반몹 기본 HP
 // [v93] 1-1 난이도 곡선 — W1~W3 1방 파워 판타지, W4부터 체력·컷 단계 상승 (《탕탕에이스》 벤치마크 §1)
 // [v100] 1-1 편성 — 일반 적 303마리(졸병 219 · 궁수 36 · 돌진병 31 · 방패 정예 17) + 보스 3 · W1~W4 15/16/19/20(70)로 초반 시간 확보(설계 §2.1)
-// [v102] 600킬대 페이스 — 일반 적 646마리(졸병 477 · 궁수 78 · 돌진병 74 · 방패 정예 34) + 보스 3. W1은 졸병만, 궁수 W2~, 돌진병 W4~, 방패 W5~
-const WAVE_COUNT_FB    = [22, 22, 28, 31, 31, 38, 40, 46, 48, 43, 50, 56, 61, 63, 53];
+// [v102] 600킬대 페이스 — 일반 적 646마리(졸병 477 · 궁수 78 · 돌진병 74 · 방패 정예 34) + 보스 3.
+// [v104] 《탕탕에이스》 기준 초반 편성 개편 — W1부터 졸병 편대 + 궁수 사격형을 섞고, W2에 돌진병을 조기 투입, W3는 궁수·돌진병 비중을 늘려 매 웨이브 조합이 다르게 체감되게 한다(방패 정예는 W4~)
+const WAVE_COUNT_FB    = [17, 22, 28, 31, 31, 38, 40, 46, 48, 43, 50, 56, 61, 63, 53];
 const WAVE_INTERVAL_FB = [0.50, 0.50, 0.45, 0.40, 0.34, 0.30, 0.28, 0.26, 0.24, 0.28, 0.22, 0.20, 0.20, 0.20, 0.24];
 // [v103] 일반몹 HP — W1~W3 1~2방 컷(300/300/320: 약점 1방·일반 2방 → 첫 레벨업 14~20초), W4~W15 설계서 시작값 그대로(클리어 5:00~6:20·보스전 길이 실측으로 확정)
 const ENEMY_HP_FB      = [300, 300, 320, 380, 480, 600, 700, 820, 960, 1120, 1000, 1150, 1300, 1450, 1600];
-// [v103] 웨이브별 편성 [졸병, 궁수, 돌진병, 방패 정예] — 합계 632 유지, 졸병 82.8%→47.8% (설계서 §3.4)
-const WAVE_COMP_FB = [[22,0,0,0],[18,4,0,0],[16,8,4,0],[15,8,6,2],[15,7,7,2],[18,8,8,4],[19,9,8,4],
+// [v104] 웨이브별 편성 [졸병, 궁수, 돌진병, 방패 정예] — W1 [13,4,0,0](17) · W2 [14,5,3,0](22) · W3 [15,7,6,0](28). W4~W15는 v103 편성 유지
+const WAVE_COMP_FB = [[13,4,0,0],[14,5,3,0],[15,7,6,0],[15,8,6,2],[15,7,7,2],[18,8,8,4],[19,9,8,4],
                       [20,10,10,6],[21,11,10,6],[19,9,9,6],[22,11,11,6],[24,12,12,8],[26,13,13,9],[27,14,13,9],[22,11,11,9]];
 applyStage(ACTIVE_STAGE);
 const ENTER_Y = 38;         // [v88] 124 → 38 — 적 푸시 클램프·겹침 분리·표식에 사용
@@ -515,10 +516,12 @@ const ENEMY_ART = {
   archer: { idle: 'enemyArcher', walk1: 'enemyArcher', walk2: 'enemyArcher' },
   shield: { idle: 'enemyElite',  walk1: 'enemyElite',  walk2: 'enemyElite' }
 };
-/* [v101] 적 4종 그리기 크기 — 방패병 대형(1.48배), 돌진병 중형, 궁수 슬림, 졸병 소형 */
-const ENEMY_DRAW_SIZE = { grunt: 52, archer: 54, spear: 60, shield: 80 };
+/* [v104] 적 4종 그리기 크기 — 화면에서 큼직한 존재감을 주도록 15~20% 확대(졸병 52→62 · 궁수 54→66 · 돌진병 60→72 · 방패병 80→92) */
+const ENEMY_DRAW_SIZE = { grunt: 62, archer: 66, spear: 72, shield: 92 };
 /* [v102] 적 역할별 후광 색 — 졸병 초록 · 궁수 청록 · 돌진병 주황 · 방패 보라 */
 const ENEMY_ROLE_GLOW = { grunt: '#8BE05A', archer: '#58D4FF', spear: '#FF7A4D', shield: '#B07CFF' };
+/* [v104] 역할별 발밑 바닥 대비 링 색 — 밝은 황톳길 위에서도 적 실루엣이 배경에 묻히지 않게 하는 진한 색(졸병 짙은 풀빛 · 궁수 진청 · 돌진병 붉은 기운 · 방패 철색) */
+const ENEMY_ROLE_GROUND = { grunt: '#2F5A1E', archer: '#1B4A8C', spear: '#B32018', shield: '#46525E' };
 /* [v102] 관우 구형 에너지볼 색 — 청록 몸통 + 흰 코어 + 금 장식 (위연·감녕은 세력색 변형) */
 const ORB_STYLE = {
   guanyu: { body: '#4DFF9A', mid: '#16B56B', edge: '#0D5B37', core: '#F7FFF2', gold: '#FFD34E', arc: '#EAFFF1' },
@@ -1956,7 +1959,7 @@ function waveSpawnInterval(w) {
 /* [v87] 좌우 전경 테두리(최대 돌출 = 화면 폭의 약 9.4%) 안쪽 전투 레인 경계.
    적 스프라이트가 숲·목책·성벽 테두리 위로 걸치지 않도록 테두리 폭 + 스프라이트 반폭 여유를 더한다. */
 const SIDE_FRAME_FRAC = 0.094;      // v86 전경 테두리 기본 폭 9.4%(390px 기준 36.7px)
-const ENEMY_SPRITE_PAD = 42;        // [v101] 적 스프라이트 반폭 최대 40px(방패병 80px) + 걷기 기울기 여유
+const ENEMY_SPRITE_PAD = 46;        // [v104] 방패병 92px 확대에 맞춰 적 스프라이트 반폭 최대 46px + 걷기 기울기 여유
 const BOSS_SPRITE_PAD = 48;         // 보스 110px 스프라이트 반폭 ~39px + 좌우 기울기(±0.17rad) 여유
 const PLAYER_SPRITE_PAD = 26;       // 장수 74px 스프라이트 반폭 ~21px + 기울기 여유
 /* 테두리 안쪽 최대 돌출 — 기본 폭 + 구조물(황건: 깃발·목책 ~5px / 동탁: 화로 철망 ~8px + 외곽선) */
@@ -1978,23 +1981,24 @@ function laneX(lane) {
    · shield (방패 정예)  : 정지선 버팀(guard) + 0.40s wind → ↓ 직선 투척, 주기 3.4~4.2s
    화면 아래로 빠진 적은 재진입하지 않고 소멸한다(처치·보석 없음). */
 const ENEMY_ROLE_MUL = {
-  grunt:  { hp: 0.85, spd: 1.30, r: 14, stop: null },
-  archer: { hp: 1.00, spd: 0.95, r: 14, stop: [0.35, 30, 250, 0.39] },   // [v103] hp 1.00 · 정지선 35~39%H(326~363) — 화면 중앙 교전 밴드(0.35H~0.65H) 안에서 궁수를 상대
-  spear:  { hp: 1.25, spd: 0.95, r: 16, stop: [0.36, 30, 280, 0.42] },   // [v103] 정지선 36~42%H(335~391)
-  shield: { hp: 1.30, spd: 0.62, r: 18, stop: [0.40, 24, 300, 0.44] }    // [v103] 정지선 40~44%H(373~410)
+  grunt:  { hp: 0.85, spd: 1.30, r: 15, stop: null },
+  archer: { hp: 1.00, spd: 0.95, r: 15, stop: [0.35, 30, 250, 0.39] },   // [v103] hp 1.00 · 정지선 35~39%H(326~363) — 화면 중앙 교전 밴드(0.35H~0.65H) 안에서 궁수를 상대
+  spear:  { hp: 1.25, spd: 0.95, r: 17, stop: [0.36, 30, 280, 0.42] },   // [v103] 정지선 36~42%H(335~391)
+  shield: { hp: 1.30, spd: 0.62, r: 19, stop: [0.40, 24, 300, 0.44] }    // [v103] 정지선 40~44%H(373~410)
+  /* [v104] 스프라이트 15~20% 확대에 맞춰 피격 판정 r도 14/14/16/18 → 15/15/17/19로 소폭 조율(체감 크기 대비 과대 판정 없게) */
 };
-/* [v101] 적 공격 수치 — 보고 피할 수 있는 느린 원형 탄막(200~225px/s) + 궁수/방패 부채꼴 3~4갈래 확산탄과 플레이어 조준 단발 조합
-   · 궁수: aim 0.65 / cool 0.95 / 탄속 200(W13~ 225) · 아래쪽 부채 3갈래(W1~9) / 4갈래(W10~) + 플레이어 조준 단발 1발
-   · 돌진병: rail 0.60 / wind 0.15 / dash 520 / pause 0.85 / 쿨 2.4 · 플레이어 방향 대각 조준(수직에서 ±55°)
-   · 방패 정예: wind 0.45 / 투척 200px/s · 부채 3갈래 + 조준 단발 / 주기 3.8~4.4초 */
-const ARCHER_SETTLE = 0.10, ARCHER_AIM = 1.15, ARCHER_FIRE = 0.08, ARCHER_COOL = 2.00, ARCHER_MAX_AIM = 1;   // [v103] 궁수 3.75배 증원 대응 — 조준 1.15초·재장전 2.00초·동시 조준 1명(시뮬로 조정)
-const ARCHER_SPD = 155, ARCHER_SPD_FAST = 175, ARCHER_FAN_WAVE = 6, ARCHER_FAN4_WAVE = 10;   // [v103] W6+ 3갈래·W10+ 4갈래 부채꼴로 앞당김 · 탄속 200→155(보고 피하기 여유)
+/* [v104] 적 공격 수치 — 《탕탕에이스》 기준 탄막 밀도·부채꼴·가시성 개편(탄속 170~210px/s)
+   · 궁수: aim 1.15 / cool 2.00 / 탄속 190(W13~ 210) · 조준 단발 + 아래쪽 부채 3갈래(W2~7) / 4갈래(W8~) · 동시 조준 2명
+   · 돌진병: rail 0.60 / wind 0.15 / dash 500 / pause 0.85 / 쿨 2.9 · 플레이어 방향 대각 조준(수직에서 ±55°)
+   · 방패 정예: wind 0.45 / 투척 175px/s · 부채 3갈래 / 주기 6.3~7.3초 */
+const ARCHER_SETTLE = 0.10, ARCHER_AIM = 1.15, ARCHER_FIRE = 0.08, ARCHER_COOL = 2.00, ARCHER_MAX_AIM = 2;   // [v104] 동시 조준 1→2명 — 여러 갈래 탄막이 날아다니되 조준 1.15초 예고를 보고 피할 틈을 남긴다
+const ARCHER_SPD = 190, ARCHER_SPD_FAST = 210, ARCHER_FAN_WAVE = 2, ARCHER_FAN4_WAVE = 8, ARCHER_FAN_SPD_MUL = 0.90;   // [v104] W2~W7 3갈래 · W8+ 4갈래 부채꼴(앞당김) · 탄속 190~210px/s(부채탄 0.90배 = 171~189px/s)
 const SPEAR_RAIL_WIND = 0.60, SPEAR_WIND_SEC = 0.15, SPEAR_DASH_SPD = 500, SPEAR_PAUSE = 0.85, SPEAR_RAIL_W = 44, SPEAR_DASH_DMG = 150, SPEAR_COOL = 2.9;   // [v102] 돌진 피해 280→150
 const SPEAR_AIM_MAX_OFF = 0.96;   // [v101] 수직 아래(π/2)에서 ±55°까지 조준
-const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 165, SHIELD_CD_MIN = 6.3, SHIELD_CD_MAX = 7.3;   // [v103] 방패 투척 주기 4.4~5.2→6.3~7.3초·속도 165 · 62마리 증원 대응
+const SHIELD_WIND_SEC = 0.45, SHIELD_THROW_SPD = 190, SHIELD_CD_MIN = 6.3, SHIELD_CD_MAX = 7.3;   // [v104] 투척 속도 165→190(×0.92 = 175px/s) · 주기 6.3~7.3초 유지
 const EBULLET_R = 10;             // [v101] 일반 적 원형 탄환 반지름(시인성 확보)
-/* [v103] 일반 적(궁수·방패) 탄환 동시 상한 — 증원된 원거리 적이 탄막으로 화면을 덮지 않게 한다(보스 탄 제외) */
-const NORMAL_EBULLET_CAP = 6;
+/* [v104] 일반 적(궁수·방패) 탄환 동시 상한 — 6→22로 올려 붉은 탄막이 여러 갈래 날아다니게 한다(보스 탄 제외, 화면을 덮지 않는 선) */
+const NORMAL_EBULLET_CAP = 22;
 function countNormalEb() {
   let n = 0;
   for (let i = 0; i < S.ebullets.length; i++) if (!S.ebullets[i].boss) n++;
@@ -2101,7 +2105,7 @@ function buildWaveQueue(w) {
   while (rem.grunt > 0 || rem.archer > 0 || rem.spear > 0 || rem.shield > 0) {
     let did = 0;
     if (rem.grunt > 0) did += gruntShapes[gi++ % 3]();
-    if (rem.archer > 0 && (step % 2 === 1 || rem.grunt === 0)) did += block('archer', archerSets[ai++ % archerSets.length], TG_E, null, 'archer');
+    if (rem.archer > 0 && (step % 2 === 1 || w === 1 || rem.grunt === 0)) did += block('archer', archerSets[ai++ % archerSets.length], TG_E, null, 'archer');   // [v104] W1은 첫 블록부터 궁수 사격형을 섞어 첫 웨이브부터 붉은 탄막을 본다
     if (rem.spear > 0 && (step % 3 === 2 || rem.grunt === 0)) did += block('spear', spearSets[si++ % spearSets.length], TG_S, null, 'spear');
     if (rem.shield > 0 && (step % 4 === 3 || rem.grunt === 0)) did += block('shield', shieldSets[bi++ % shieldSets.length], TG_B, (i) => (i > 0 ? { stagger: i * 0.5 } : null), 'shield');
     step++;
@@ -2164,11 +2168,11 @@ function spawnFromQueue(item) {
   markCodexSeen(mobNameOf(kind));
   return e;
 }
-/* [v101] 궁수 탄막 — 보고 피할 수 있는 느린 원형 탄환(200~225px/s)
-   · 아래쪽 부채꼴 확산탄 3갈래(W1~9) / 4갈래(W10~)  · 플레이어 방향 조준 단발 1발 */
+/* [v104] 궁수 탄막 — 보고 피할 수 있는 붉은 원형 탄환(190~210px/s)
+   · 플레이어 방향 조준 단발 1발 + 아래쪽 부채꼴 확산탄: W2~7 3갈래(±0.20) / W8+ 4갈래(±0.30·±0.10) · 부채탄은 0.90배 속도 */
 function fireArcher(e) {
   const p = S.player;
-  if (countNormalEb() >= NORMAL_EBULLET_CAP) return;   // [v103] 일반 탄환 상한 — 넘치면 이번 발사는 건너뛴다
+  if (countNormalEb() >= NORMAL_EBULLET_CAP) return;   // [v104] 일반 탄환 상한 22 — 넘치면 이번 발사는 건너뛴다
   const sp = S.wave >= 13 ? ARCHER_SPD_FAST : ARCHER_SPD;
   const kind = S.wave >= 6 ? 'firearrow' : 'arrow';
   const by = e.y + e.r * 0.6;
@@ -2176,14 +2180,14 @@ function fireArcher(e) {
   const tx = e.lockX != null ? e.lockX : p.x, ty = e.lockY != null ? e.lockY : p.y;
   const aa = Math.atan2(ty - by, tx - e.x);
   S.ebullets.push({ x: e.x, y: by, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], aimed: true });
-  /* 부채꼴 확산탄은 W9+ 에서만 추가(아래쪽 π/2 중심) — W2~8은 조준 단발만 */
+  /* [v104] 부채꼴 확산탄(W2~) — 조준 단발과 함께 갈래가 갈라져 날아간다 */
   if (S.wave < ARCHER_FAN_WAVE) return;
   const four = S.wave >= ARCHER_FAN4_WAVE;
-  /* [v103] 부채꼴 폭을 좁혀(±0.30/±0.48 → ±0.20/±0.30) 레인 사이에 피할 틈을 남긴다 — 부채탄은 0.85배 속도 */
+  /* [v103] 부채꼴 폭을 좁혀(±0.30/±0.48 → ±0.20/±0.30) 레인 사이에 피할 틈을 남긴다 */
   const offs = four ? [-0.30, -0.10, 0.10, 0.30] : [-0.20, 0, 0.20];
   for (let i = 0; i < offs.length; i++) {
     const a = Math.PI / 2 + offs[i];
-    S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * sp * 0.66, vy: Math.sin(a) * sp * 0.66, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], fan: true });
+    S.ebullets.push({ x: e.x, y: by, vx: Math.cos(a) * sp * ARCHER_FAN_SPD_MUL, vy: Math.sin(a) * sp * ARCHER_FAN_SPD_MUL, r: EBULLET_R, dmg: DMG_ARROW, kind, t: 0, trail: [], fan: true });
   }
 }
 /* [v102] 방패 정예 — 정면 아래쪽 3갈래 투척만(느린 원형 탄환 200px/s). 조준 단발 제거로 탄막 밀도 완화 */
@@ -3996,6 +4000,21 @@ function sprWhite(key, img) {
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
   _sprWhiteByKey[key] = c; return c;
 }
+/* [v104] 색 실루엣 캐시 — 적 스프라이트 알파 모양 그대로 한 가지 색으로 채운 1회 생성 캔버스.
+   밝은 황톳길에서도 적이 묻히지 않는 짙은 외곽 대비(테두리)와 돌진병 잔상에 쓴다. */
+const _sprSilByKey = {};
+function sprSil(key, img, color) {
+  const ck = key + '|' + color;
+  let c = _sprSilByKey[ck];
+  if (c) return c;
+  const w = img.naturalWidth || 256, h = img.naturalHeight || 256;
+  c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0, w, h);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = color; g.fillRect(0, 0, w, h);
+  _sprSilByKey[ck] = c; return c;
+}
 /* [v72] 색상별 둥근 링 스프라이트 — 거친 stroke 대신 부드러운 띠(radial gradient) 1회 캐시 */
 function sprRing(color) {
   let s = _sprRingByColor[color];
@@ -4547,7 +4566,7 @@ function draw() {
   // 적 ([v70] 이동 속도 비례 walk1↔walk2 교차 + 좌우 갸우뚱·상하 바운스 + 발사 반동 + 돌격 가속 + 보스 전조 모션)
   for (const e of S.enemies) {
     const isBoss = !!e.boss;
-    const size = isBoss ? 110 : (ENEMY_DRAW_SIZE[e.kind] || 54);   // [v101] 적 4종 크기 분리 — 졸병 52 · 궁수 54 · 돌진병 60 · 방패병 80
+    const size = isBoss ? 110 : (ENEMY_DRAW_SIZE[e.kind] || 62);   // [v104] 적 4종 크기 — 졸병 62 · 궁수 66 · 돌진병 72 · 방패병 92
     const artTable = MAP_THEME === 'dongzhuo' ? ENEMY_ART_DONGZHUO : ENEMY_ART;   // [v73] 동탁전편은 동탁군 몹 4종
     const art = isBoss ? (BOSS_ART[e.name] || BOSS_ART['정원지']) : (artTable[e.kind] || artTable.grunt);
     const phase = e.walkT || 0;
@@ -4572,9 +4591,15 @@ function draw() {
     tilt += dash * 0.10;                                                         // 돌진 시 앞쪽으로 쏠림
     // 예고: 웅크리며 떨림 / 발사 순간: 발사 방향 반대로 젖히며 몸 압축(반동)
     let ox = 0, oy = 0, sx = 1, sy = 1;
+    /* [v104] 걷기 바운스 + 스쿼시·스트레치 호흡 — 바운스 정점에서 길쭉, 착지에서 납작, 대기 중엔 숨쉬는 미세한 팽창·수축 */
+    const bounceK = Math.abs(step) * (winding ? 0.3 : 1) * (1 + dash * 0.35);
+    const breath = Math.sin(S.t * 3.1 + (e.seed || 0));
+    sx *= 1 - 0.045 * bounceK + 0.030 * (1 - bounceK) + 0.022 * breath;
+    sy *= 1 + 0.055 * bounceK - 0.030 * (1 - bounceK) - 0.022 * breath;
     if (winding) {
       const tremble = Math.sin(S.t * 46 + (e.seed || 0)) * wk;
-      sx = 1 - 0.05 * wk; sy = 1 + (isBoss ? 0.10 : 0.06) * wk;
+      const chi = 1 + 0.055 * wk * Math.sin(S.t * 24 + (e.seed || 0));   // [v104] 발사 직전 기 모으기 호흡
+      sx = (1 - 0.05 * wk) * chi; sy = (1 + (isBoss ? 0.10 : 0.06) * wk) * chi;
       ox += tremble * (isBoss ? 3.2 : 1.6);
       oy -= wk * (isBoss ? 7 : 3.2);
       tilt += tremble * (isBoss ? 0.035 : 0.025);
@@ -4614,16 +4639,38 @@ function draw() {
     }
     if (kick > 0) {
       const k = Math.sin(Math.min(1, kick) * Math.PI);
-      const back = isBoss ? 8 : 5;
+      const back = isBoss ? 8 : 7;
       ox -= Math.cos(e.aimA || Math.PI / 2) * back * k;
       oy -= Math.sin(e.aimA || Math.PI / 2) * back * k;
-      sx *= 1 + 0.11 * k; sy *= 1 - 0.13 * k;
-      tilt += (isBoss ? -0.05 : -0.09) * k;
+      sx *= 1 + 0.14 * k; sy *= 1 - 0.16 * k;
+      tilt += (isBoss ? -0.05 : -0.11) * k;
+      /* [v104] 발사 순간 붉은 총구 잔광 — 반동과 함께 짧게 번지는 적응 색 */
+      if (!isBoss) {
+        const fg = size * 0.95;
+        ctx.save();
+        ctx.globalAlpha = 0.60 * k;
+        ctx.drawImage(sprGlow('#FF4A32'), e.x + ox + Math.cos(e.aimA || Math.PI / 2) * e.r * 0.6 - fg / 2, e.y + bob + oy + Math.sin(e.aimA || Math.PI / 2) * e.r * 0.6 - fg / 2, fg, fg);
+        ctx.restore();
+      }
     }
     const hit = e.hitT || 0;
     const elastic = 1 + Math.sin(hit * Math.PI) * .2;
-    // [v72] 부드러운 발밑 타원 그림자(radial gradient) — 졸병·궁수·창병·정예·보스 공통
-    drawSoftShadow(e.x, e.y + e.r * 1.0, e.r * 1.62, e.r * .62, isBoss ? 0.62 : 0.58);
+    // [v72] 부드러운 발밑 타원 그림자(radial gradient) — [v104] 적 확대에 맞춰 크기·진하기 보강
+    drawSoftShadow(e.x, e.y + e.r * 1.05, e.r * 1.85, e.r * .70, isBoss ? 0.62 : 0.74);
+    /* [v104] 역할별 바닥 대비 링 — 짙은 외곽 + 역할 색(졸병 풀빛 · 궁수 진청 · 돌진병 붉은 · 방패 철색)으로 밝은 황톳길 위에서도 적이 묻히지 않는다 */
+    if (!isBoss) {
+      const gcol = ENEMY_ROLE_GROUND[e.kind];
+      const gy = e.y + e.r * 1.05;
+      const rx = e.r * 1.78, ry = e.r * 0.64;
+      ctx.save();
+      ctx.globalAlpha = 0.16; ctx.fillStyle = gcol;
+      ctx.beginPath(); ctx.ellipse(e.x, gy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.55; ctx.strokeStyle = '#1b1108'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(e.x, gy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.92; ctx.strokeStyle = gcol; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.ellipse(e.x, gy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     // [v70] 돌격 속도선 — 졸병·창병이 가속 구간에 있을 때 몸 뒤쪽(위)으로 짧은 잔선
     if (!isBoss && dash > 0.45 && !winding) {
       ctx.save();
@@ -4644,18 +4691,50 @@ function draw() {
       ctx.restore();
     }
     if (img.complete && img.naturalWidth) {
-      /* [v102] 역할별 색 후광 — [v103] 밝은 바탕에선 0.28~0.35로 낮춤 */
+      /* [v102] 역할별 색 후광 — [v104] 밝은 바탕에서 존재감 보강(0.30~0.40) */
       if (!isBoss) {
         const rg = sprGlow(ENEMY_ROLE_GLOW[e.kind] || '#8BE05A');
-        const gr = size * 0.78;
-        ctx.save(); ctx.globalAlpha = 0.28 + 0.07 * Math.sin(S.t * 6 + (e.seed || 0));
+        const gr = size * 0.80;
+        ctx.save(); ctx.globalAlpha = 0.30 + 0.08 * Math.sin(S.t * 6 + (e.seed || 0));
         ctx.drawImage(rg, e.x + ox - gr, e.y + bob + oy - gr, gr * 2, gr * 2); ctx.restore();
+      }
+      /* [v104] 발사 직전 붉은 기 모으기 펄스 — 궁수 aim · 방패 wind · 돌진병 rail/wind 동안 바깥→안으로 수축하며 차오른다 */
+      if (winding && !isBoss) {
+        const gs = size * (1.55 - 0.55 * wk);
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.95, 0.26 + 0.55 * wk) * (0.82 + 0.18 * Math.sin(S.t * 22 + (e.seed || 0)));
+        ctx.drawImage(sprGlow('#FF3B30'), e.x + ox - gs / 2, e.y + bob + oy - gs / 2, gs, gs);
+        ctx.restore();
+        ctx.save();
+        for (let mi = 0; mi < 3; mi++) {
+          const ma = S.t * 7.5 + mi * 2.094 + (e.seed || 0);
+          const md = size * (0.30 + 0.42 * (1 - wk));
+          ctx.globalAlpha = 0.55 + 0.4 * wk;
+          ctx.fillStyle = '#FF5A3A'; ctx.strokeStyle = '#3a0a05'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(e.x + ox + Math.cos(ma) * md, e.y + bob + oy - size * 0.08 + Math.sin(ma) * md, 2.2 + 2.4 * wk, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      /* [v104] 돌진병 돌진 잔상 — 진행 반대 방향으로 붉은 실루엣 2장 */
+      if (!isBoss && e.kind === 'spear' && e.state === 'dash') {
+        const ghost = sprSil(key, img, '#FF4A32');
+        for (let gi = 2; gi >= 1; gi--) {
+          const gd = gi * 19;
+          ctx.save();
+          ctx.globalAlpha = gi === 2 ? 0.18 : 0.34;
+          ctx.translate(e.x - (e.dirX || 0) * gd, e.y - (e.dirY || 0) * gd);
+          ctx.rotate(tilt);
+          ctx.drawImage(ghost, -size / 2, -size / 2, size, size);
+          ctx.restore();
+        }
       }
       ctx.save();
       if (e.entering) ctx.globalAlpha = 0.82;   // [v103] 진입선 위 무적 상태 표시
       ctx.translate(e.x + ox, e.y + bob + oy);
       ctx.rotate(tilt);
       ctx.scale(elastic * sx, (1 / Math.sqrt(elastic)) * sy);
+      /* [v104] 짙은 실루엣 외곽 대비(1.07배) — 밝은 황톳길에서도 적 윤곽이 선명하다 */
+      if (!isBoss) ctx.drawImage(sprSil(key, img, '#1F1409'), -size * 0.535, -size * 0.535, size * 1.07, size * 1.07);
       ctx.drawImage(img, -size / 2, -size / 2, size, size);
       if ((e.hitFlash || 0) > 0.02) {
         // [v102/v103] 순백 히트 플래시 — 일반 0.06초 · 보스 0.05초 alpha 0.85
@@ -5008,50 +5087,70 @@ const EBULLET_COLOR = {
   orb:       { core: '#FFF6E0', ring: '#FF4D3A', halo: '#FF3B30' },
   shock:     { core: '#FFF6E0', ring: '#FF4D3A', halo: '#FF3B30' }
 };
+/* [v104] 적 탄환 발광 후광 캐시 — 붉은 외곽 글로우를 2겹으로 키워 밝은 황톳길·석판 위에서도 한눈에 띈다 */
+let _ebHaloCv = null;
+function ebHaloSprite() {
+  if (_ebHaloCv) return _ebHaloCv;
+  const c = document.createElement('canvas'); c.width = c.height = 96;
+  const g = c.getContext('2d');
+  const rad = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+  rad.addColorStop(0, 'rgba(255,120,96,0.95)');
+  rad.addColorStop(0.26, 'rgba(255,52,34,0.78)');
+  rad.addColorStop(0.58, 'rgba(255,30,18,0.34)');
+  rad.addColorStop(1, 'rgba(255,20,10,0)');
+  g.fillStyle = rad; g.fillRect(0, 0, 96, 96);
+  _ebHaloCv = c; return c;
+}
+/* [v104] 적 탄환 — 붉은 외곽 글로우 + 진한 빨강 테두리(#2A0606) + 밝은 흰/분홍 코어로 선명도 강화. 궁수 화살은 쐐기, 나머지는 원형 */
 function drawEnemyBullet(b) {
   const r = b.r || 10;
   const col = EBULLET_COLOR[b.kind] || EBULLET_COLOR.orb;
   const t = b.t || 0;
   const isArrow = b.kind === 'arrow' || b.kind === 'firearrow';
   ctx.save();
-  /* 꼬리 — 붉은 잔상 */
+  /* 꼬리 — 붉은 잔상(점점 커지고 진해지는 원) */
   if (b.trail && b.trail.length > 1) {
     const tr = b.trail, n = tr.length;
     for (let i = 1; i < n; i++) {
       const p1 = tr[i], f = i / n;
-      ctx.globalAlpha = 0.10 + 0.26 * f;
+      ctx.globalAlpha = 0.12 + 0.34 * f;
       ctx.fillStyle = col.ring;
-      ctx.beginPath(); ctx.arc(p1.x, p1.y, r * (0.35 + 0.55 * f), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(p1.x, p1.y, r * (0.40 + 0.62 * f), 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
-  /* 바깥 붉은 발광 후광 (r×1.6, 알파 0.25) */
+  /* [v104] 바깥 붉은 글로우 — 캐시 스프라이트로 큰 후광(r×2.3)이 숨쉬듯 떨린다 */
   ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = 0.25 + 0.07 * Math.sin(S.t * 12 + t * 4);
-  ctx.fillStyle = col.halo;
-  ctx.beginPath(); ctx.arc(b.x, b.y, r * 1.6, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 0.60 + 0.12 * Math.sin(S.t * 12 + t * 4);
+  const hs = r * 4.6;
+  ctx.drawImage(ebHaloSprite(), b.x - hs / 2, b.y - hs / 2, hs, hs);
   ctx.restore();
   if (isArrow) {
-    /* 궁수 화살 — 속도 방향으로 뻗는 붉은 쐐기 + 흰 코어 */
+    /* 궁수 화살 — 속도 방향으로 뻗는 붉은 쐐기: 짙은 테두리 + 선명한 빨강 + 분홍 링 + 흰 코어 */
+    ctx.save();
     ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx));
-    ctx.lineJoin = 'miter';
-    ctx.fillStyle = '#260707'; ctx.strokeStyle = '#260707'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(r * 2.0, 0); ctx.lineTo(-r * 1.15, -r * 0.95); ctx.lineTo(-r * 0.5, 0); ctx.lineTo(-r * 1.15, r * 0.95); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = '#2A0606'; ctx.strokeStyle = '#2A0606'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(r * 2.15, 0); ctx.lineTo(-r * 1.3, -r * 1.12); ctx.lineTo(-r * 0.55, 0); ctx.lineTo(-r * 1.3, r * 1.12); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = col.ring;
-    ctx.beginPath(); ctx.moveTo(r * 1.55, 0); ctx.lineTo(-r * 0.8, -r * 0.6); ctx.lineTo(-r * 0.3, 0); ctx.lineTo(-r * 0.8, r * 0.6); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(r * 1.75, 0); ctx.lineTo(-r * 0.95, -r * 0.78); ctx.lineTo(-r * 0.35, 0); ctx.lineTo(-r * 0.95, r * 0.78); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFA79A';
+    ctx.beginPath(); ctx.moveTo(r * 1.3, 0); ctx.lineTo(-r * 0.58, -r * 0.40); ctx.lineTo(-r * 0.16, 0); ctx.lineTo(-r * 0.58, r * 0.40); ctx.closePath(); ctx.fill();
     ctx.fillStyle = col.core;
-    ctx.beginPath(); ctx.moveTo(r * 1.05, 0); ctx.lineTo(-r * 0.45, -r * 0.34); ctx.lineTo(-r * 0.1, 0); ctx.lineTo(-r * 0.45, r * 0.34); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(r * 0.95, 0); ctx.lineTo(-r * 0.34, -r * 0.24); ctx.lineTo(-r * 0.02, 0); ctx.lineTo(-r * 0.34, r * 0.24); ctx.closePath(); ctx.fill();
+    ctx.restore();
   } else {
-    /* #260707 외곽선 → 붉은 링 → 흰 코어 → 하이라이트 */
-    ctx.fillStyle = '#260707';
-    ctx.beginPath(); ctx.arc(b.x, b.y, r + 3, 0, Math.PI * 2); ctx.fill();
+    /* 진한 빨강 테두리 → 선명한 빨강 → 밝은 분홍 링 → 흰/분홍 코어 → 하이라이트 */
+    ctx.fillStyle = '#2A0606';
+    ctx.beginPath(); ctx.arc(b.x, b.y, r + 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = col.ring;
-    ctx.beginPath(); ctx.arc(b.x, b.y, r + 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(b.x, b.y, r + 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FF9A8C';
+    ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.86, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = col.core;
-    ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.55, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(b.x - r * 0.22, b.y - r * 0.24, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.60, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.95; ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(b.x - r * 0.24, b.y - r * 0.26, r * 0.26, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 }
