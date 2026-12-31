@@ -61,24 +61,28 @@ try {
 }
 
 # 글자가 용지 폭을 넘으면 조금씩 줄여서 맞추는 도우미
+# (줄바꿈 없는 왼쪽 정렬 기준으로 실제 글자 폭을 재서 판단)
 function Get-FitFont {
     param(
         [System.Drawing.Graphics]$g,
         [string]$text,
         [System.Drawing.Font]$baseFont,
         [float]$maxWidth,
-        [System.Drawing.StringFormat]$fmt,
         [single]$minSize = 8
     )
+    $mfmt = New-Object System.Drawing.StringFormat
+    $mfmt.Alignment = [System.Drawing.StringAlignment]::Near
+    $mfmt.FormatFlags = [System.Drawing.StringFormatFlags]::NoWrap
     $f = $baseFont
     while ($f.Size -gt $minSize) {
-        $sz = $g.MeasureString($text, $f, 10000, $fmt)
+        $sz = $g.MeasureString($text, $f, 10000, $mfmt)
         if ($sz.Width -le $maxWidth) { break }
         $next = [single]([Math]::Max($minSize, [Math]::Round($f.Size - 0.5, 1)))
         $nf = New-Object System.Drawing.Font($baseFont.FontFamily, $next, $baseFont.Style)
         if ($f -ne $baseFont) { $f.Dispose() }
         $f = $nf
     }
+    $mfmt.Dispose()
     return $f
 }
 
@@ -190,7 +194,7 @@ function Print-MusicQrReceipt {
 
         # 2) 가게 제목 (굵게)
         $t = "서부시장 노가리집"
-        $ft = Get-FitFont -g $g -text $t -baseFont $fontTitle -maxWidth $w -fmt $fmt -minSize 11
+        $ft = Get-FitFont -g $g -text $t -baseFont $fontTitle -maxWidth $w -minSize 11
         $tsz = $g.MeasureString($t, $ft, [int]$w, $fmt)
         $trect = [System.Drawing.RectangleF]::new($x, $y, $w, [float]($tsz.Height + 4))
         $g.DrawString($t, $ft, $brush, $trect, $fmt)
@@ -199,7 +203,7 @@ function Print-MusicQrReceipt {
 
         # 3) 안내 문구
         $t = "♪ 오늘 밤, 듣고 싶은 노래를 신청하세요!"
-        $fs = Get-FitFont -g $g -text $t -baseFont $fontSub -maxWidth $w -fmt $fmt -minSize 9
+        $fs = Get-FitFont -g $g -text $t -baseFont $fontSub -maxWidth $w -minSize 9
         $ssz = $g.MeasureString($t, $fs, [int]$w, $fmt)
         $srect = [System.Drawing.RectangleF]::new($x, $y, $w, [float]($ssz.Height + 4))
         $g.DrawString($t, $fs, $brush, $srect, $fmt)
@@ -230,7 +234,7 @@ function Print-MusicQrReceipt {
 
         # 5) 안내 2줄
         $t = "카메라로 QR을 찍고"
-        $f1 = Get-FitFont -g $g -text $t -baseFont $fontLine1 -maxWidth $w -fmt $fmt -minSize 8.5
+        $f1 = Get-FitFont -g $g -text $t -baseFont $fontLine1 -maxWidth $w -minSize 8.5
         $s1 = $g.MeasureString($t, $f1, [int]$w, $fmt)
         $r1 = [System.Drawing.RectangleF]::new($x, $y, $w, [float]($s1.Height + 4))
         $g.DrawString($t, $f1, $brush, $r1, $fmt)
@@ -238,7 +242,7 @@ function Print-MusicQrReceipt {
         if ($f1 -ne $fontLine1) { $f1.Dispose() }
 
         $t = "유튜브 링크만 넣으면 순서대로 나와요"
-        $f2 = Get-FitFont -g $g -text $t -baseFont $fontLine2 -maxWidth $w -fmt $fmt -minSize 8
+        $f2 = Get-FitFont -g $g -text $t -baseFont $fontLine2 -maxWidth $w -minSize 8
         $s2 = $g.MeasureString($t, $f2, [int]$w, $fmt)
         $r2 = [System.Drawing.RectangleF]::new($x, $y, $w, [float]($s2.Height + 4))
         $g.DrawString($t, $f2, $brush, $r2, $fmt)
@@ -252,7 +256,7 @@ function Print-MusicQrReceipt {
 
         # 6) 하단
         $t = "서부시장 노가리집 · 매일 17:00 - 02:00"
-        $ff = Get-FitFont -g $g -text $t -baseFont $fontFoot -maxWidth $w -fmt $fmt -minSize 7.5
+        $ff = Get-FitFont -g $g -text $t -baseFont $fontFoot -maxWidth $w -minSize 7.5
         $sf = $g.MeasureString($t, $ff, [int]$w, $fmt)
         $rf = [System.Drawing.RectangleF]::new($x, $y, $w, [float]($sf.Height + 4))
         $g.DrawString($t, $ff, $brush, $rf, $fmt)
