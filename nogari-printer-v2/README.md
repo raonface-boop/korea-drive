@@ -44,6 +44,8 @@ curl.exe -fsSL -o "$env:TEMP\nogari-update.ps1" "https://raw.githubusercontent.c
 > 실행 후 새로 뜬 PowerShell 창에 `서부시장 노가리집 영수증 프린터 서버 v2 (노래신청 QR)`와
 > `로고: OK / 노래신청 QR: OK`가 보이면 성공입니다. 창에 뜨는 주소(예: `http://192.168.45.6:8080/`)를
 > 폰 브라우저에서 열어 `🎵 노래신청 QR 영수증 출력` 버튼으로 테스트하세요.
+> (업데이트 전에 떠 있던 예전 프린터 창은 "계속하려면 아무 키나 누르세요"에서 멈춰 있을 수 있습니다. X로 닫아도 됩니다.
+> 파일은 GitHub `raonface-boop/korea-drive` 저장소의 `nogari-printer-v2/` 폴더에도 올라가 있습니다.)
 
 ### 방법 B — 파일을 이미 포스 PC에 받아 둔 경우
 
