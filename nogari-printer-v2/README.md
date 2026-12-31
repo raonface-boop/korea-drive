@@ -28,8 +28,11 @@
 포스 PC에서 **관리자 권한 PowerShell**을 열고 아래 한 줄을 그대로 복사·붙여넣고 엔터:
 
 ```powershell
-$u='https://raw.githubusercontent.com/raonface-boop/korea-drive/main/nogari-printer-v2/install-update.ps1'; $t="$env:TEMP\nogari-install-update.ps1"; iwr -UseBasicParsing $u -OutFile $t; & $t
+curl.exe -fsSL -o "$env:TEMP\nogari-update.ps1" "https://raw.githubusercontent.com/raonface-boop/korea-drive/main/nogari-printer-v2/install-update.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\nogari-update.ps1"
 ```
+
+> (`curl.exe`는 윈도우 10 1803 이상에 기본 내장. 실행 정책(ExecutionPolicy) 때문에 막히지 않도록 `-ExecutionPolicy Bypass`로 실행합니다.
+> 혹시 `curl.exe`가 없다면: `$t="$env:TEMP\nogari-update.ps1"; iwr -UseBasicParsing "https://raw.githubusercontent.com/raonface-boop/korea-drive/main/nogari-printer-v2/install-update.ps1" -OutFile $t; powershell -NoProfile -ExecutionPolicy Bypass -File $t`)
 
 이 한 줄이 하는 일:
 1. `install-update.ps1`을 임시 폴더에 받아 실행
