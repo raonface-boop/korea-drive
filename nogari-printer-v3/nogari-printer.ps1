@@ -317,7 +317,6 @@ function Print-PhotoReceipt {
             $phH = [float]($phH * $w / $phW)
             $phW = $w
         }
-        if (($y + $phH) -gt $e.MarginBounds.Bottom) { $e.HasMorePages = $true; return }
         $phX = [float]($x + ($w - $phW) / 2)
         $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
         $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
