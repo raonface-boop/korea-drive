@@ -1,4 +1,4 @@
-# 🖨️ 서부시장 노가리집 영수증 프린터 v3 (Doodle QR · 포토 영수증 v6.2 — 실제 로고 60% · `언제나 행복하세요`)
+# 🖨️ 서부시장 노가리집 영수증 프린터 v3 (Doodle QR · 포토 영수증 v6.3 — 실제 로고 154px · `언제나 행복하세요`)
 
 포스 PC(`C:\nogari-printer\`)에서 도는 80mm 감열지 프린터 서버(`SEWOO SLK-TS100`)에
 **Doodle QR 노래신청 영수증(80% 크기 · 새 문구)** 과 **손님 사진을 찍어 주는 포토 영수증 자동 인쇄**를 더한 v3입니다.
@@ -8,6 +8,11 @@
 - QR은 **오프라인 내장**(PNG Base64)이라 외부 API/인터넷이 막혀도 인쇄됩니다.
 - 포토 영수증은 Firebase Realtime Database `…/jukebox/photoQueue` 를 포스 PC가 4초마다 확인해 자동으로 찍습니다.
 
+
+### 🆕 v6.3 (2027-01-02) — 포토 영수증 상단 로고 20% 추가 축소
+- **상단 로고 20% 추가 축소**: v6.2 192×113(94/100in) → **154×91(75.86/100in, 792B)**. `$PHOTO_LOGO_BASE64`를 원본 `assets/logo-full.png`에서 빈 여백만 정리한 320×189 배치를 거쳐 회색조 LANCZOS + 1비트 임계값 190으로 리샘플링해 교체. 203dpi 점 대 점(1:1)·가운데 정렬.
+- 손님 화면(`guest.html`) 미리보기 로고 폭도 50.4% → **40.3%** (50.4 × 0.8). 사진·여백 20/100in·`언제나 행복하세요` 10.5pt Regular 등 나머지는 v6.2 그대로. 파일 구성(6종) 그대로이며 `nogari-printer.ps1` · `README.md`만 바뀝니다.
+- 154px에서는 물고기 외곽선과 `노가리집` 글씨는 또렷하지만, 맨 아래 초소형 `서부시장 한식포차` 글씨는 픽셀 높이 8px로 일부 획이 뭉개져 보일 수 있습니다.
 
 ### 🆕 v6.2 (2027-01-02) — 포토 영수증 미세 조정 4종
 - **상단 로고 60% 축소**: v6.1 320×189(157/100in) → **192×113(94/100in)**. `$PHOTO_LOGO_BASE64`를 회색조 LANCZOS → 1비트 임계처리로 고품질 리샘플링해 내장(그림·글씨는 그대로, 크기만 60%). 203dpi 점 대 점(1:1)·가운데 정렬.
@@ -28,7 +33,7 @@
 | 파일 | 역할 |
 |---|---|
 | `nogari-card.html` | 폰/PC 브라우저에서 여는 인쇄 페이지 (v3: Doodle QR 미리보기) |
-| `nogari-printer.ps1` | 프린터 서버 (포트 8080). `mode:"music_qr"` (v3 문구 + Doodle QR 80%), `includeQr:true`, **`mode:"photo"` (포토 영수증 — v6.2 상단 실제 노가리집 로고 1비트 PNG 60% 크기 Base64 내장 · 10.5pt Regular `언제나 행복하세요`)** 처리. Doodle QR Base64 내장 |
+| `nogari-printer.ps1` | 프린터 서버 (포트 8080). `mode:"music_qr"` (v3 문구 + Doodle QR 80%), `includeQr:true`, **`mode:"photo"` (포토 영수증 — v6.3 상단 실제 노가리집 로고 1비트 PNG 154×91 Base64 내장 · 10.5pt Regular `언제나 행복하세요`)** 처리. Doodle QR Base64 내장 |
 | `nogari-photo-printer.ps1` | **포토 영수증 자동 인쇄기** — `jukebox/photoQueue` 를 4초마다 확인 → `pending` 사진을 8080 서버로 인쇄 요청 → 인쇄 후 **사진 데이터 즉시 삭제** + 상태 정리 |
 | `run-nogari-printer.bat` | 프린터 서버 실행 (더블클릭). `install-update.ps1`이 `run.bat`이라는 이름으로도 하나 더 복사해 둠 |
 | `run-nogari-photo-printer.bat` | 포토 인쇄기 실행 (더블클릭) |
@@ -143,11 +148,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\nogari-printer-v3\instal
    3) photoQueue/<항목> 삭제
 ```
 
-### 포토 영수증 레이아웃 (v6.2 — 군더더기 0%)
+### 포토 영수증 레이아웃 (v6.3 — 군더더기 0%)
 
 ```
-        [ 실제 노가리집 로고 ]          ← 1비트 흑백 PNG 192×113 = v6.1(320×189)의 60% (물고기 + 노가리집 + 서부시장 한식포차)
-        ┌──────────────────────┐        203dpi에서 192px = 94/100in, 점 대 점(1:1)·가운데 정렬
+        [ 실제 노가리집 로고 ]          ← 1비트 흑백 PNG 154×91 = v6.2(192×113)의 80% (물고기 + 노가리집 + 서부시장 한식포차)
+        ┌──────────────────────┐        203dpi에서 154px = 75.86/100in, 점 대 점(1:1)·가운데 정렬
         │                      │
         │   3:4 흑백 디더링 사진    │       ← 384×512 1비트, 203dpi에서 점 대 점(1:1) ≈ 48×64mm
         │                      │
@@ -159,6 +164,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\nogari-printer-v3\instal
 - 날짜·시간·번호·URL·안내 문구·계정명(`@west__nohgali`) **없음**. **실제 로고 + 사진 + `언제나 행복하세요`** 세 요소만 찍습니다.
 - **v6.1 변경**: 상단 `노가리집` 글자(26pt)를 **실제 노가리집 로고 이미지**로 교체했습니다. `nogari-printer.ps1` 안에 `$PHOTO_LOGO_BASE64`(1비트 흑백 PNG, 320×189, 1,838B)로 내장되어 외부 파일·인터넷 없이 인쇄됩니다. (원본 `assets/logo-full.png`에서 물고기·글자 사이 빈 여백만 줄이고 고대비 1비트로 변환한 것 — 그림·글꼴은 그대로)
 - **v6.2 변경**: 그 로고를 **60%(192×113, 969B)**로 고품질 리샘플링(회색조 LANCZOS → 1비트)해 `$PHOTO_LOGO_BASE64`에 다시 내장했습니다. 로고 출력 폭은 `$phLogo.Width / 203 × 100` = **94.58/100in**(203dpi 192px)로 v6.1(157.64/100in)의 정확히 60%이고, 그리기 폭이 용지 폭을 넘을 때만 줄이는 안전 코드는 그대로입니다. 로고 그림·글씨는 손대지 않았습니다.
+- **v6.3 변경**: 그 로고를 **v6.2의 80%(154×91, 792B)**로 한 번 더 축소해 `$PHOTO_LOGO_BASE64`에 다시 내장했습니다. 로고 출력 폭은 `$phLogo.Width / 203 × 100` = **75.86/100in**(203dpi 154px)로 v6.2(94.58/100in)의 80%이고, 출력 좌표 계산식·여백(20/100in)·하단 문구(10.5pt Regular)는 그대로입니다. 원본은 `assets/logo-full.png`(384×315)이며 빈 여백만 정리한 320×189 배치를 회색조로 거쳐 LANCZOS → 임계값 190으로 1비트 변환했습니다. 154px에서는 맨 아래 초소형 `서부시장 한식포차` 글씨 일부 획이 뭉개져 보일 수 있습니다(154px의 한계).
 - 로고 이미지를 못 읽은 경우에만 예전처럼 `노가리집` 글자로 대체 출력합니다(안전장치).
 - 사진은 `NearestNeighbor` 보간으로 점 대 점 출력해 디더 무늬가 뭉개지지 않습니다.
 - 시작 창에 `로고: OK / Doodle QR: OK / 포토 로고: OK`가 떠야 정상입니다.
@@ -203,7 +209,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\nogari-printer-v3\instal
 | 노래신청 QR | `{"mode":"music_qr","title":"서부시장 노가리집"}` | v3 Doodle QR 영수증 (위 문구) |
 | 마커 텍스트 | 본문에 `__MUSIC_QR__` 포함 | 노래신청 QR 영수증 |
 | 카드 + QR | `{"mode":"receipt","includeQr":true,"text":"서부시장 노가리집\n..."}` | 영수증 카드 하단에 Doodle QR(80%) 추가 |
-| **포토 영수증** | `{"mode":"photo","imageBase64":"<PNG base64>"}` | 노가리집 로고(60%) + 3:4 사진 + `언제나 행복하세요`(10.5pt Regular) |
+| **포토 영수증** | `{"mode":"photo","imageBase64":"<PNG base64>"}` | 노가리집 로고(154px, v6.3) + 3:4 사진 + `언제나 행복하세요`(10.5pt Regular) |
 | 빈 본문/잘못된 JSON/사진 없음 | — | HTTP 400 + `ERROR: ...` |
 
 - `GET /` → `nogari-card.html` 서빙 (기존과 동일).
@@ -223,7 +229,7 @@ QR 원본(정사각 표준 QR)이 필요하면 v2 README의 `cv2.QRCodeEncoder` 
 - `doodle-qr-80.png` 디코딩: 위 「Doodle QR」 항목 참고 — 정밀 59/59 통과, 스트레스 zxing 858/858·cv2는 실제 인쇄 폭 구간 100%. 상세: `doodle-qr-verify-log.txt`
 - 감열 출력 시뮬레이션: 203dpi(8dots/mm)·인쇄 폭 48.8mm(≈390px) 환산에서 원본 URL 그대로 디코딩.
 - 렌더 샘플: `receipt-photo-sample.png`(포토), `receipt-qr-sample.png`(QR) — QR 영수증 샘플에서도 실제 디코딩 확인.
-- `nogari-printer.ps1` · `nogari-photo-printer.ps1` · `install-update.ps1`: UTF-8 BOM + CRLF, 괄호/따옴표/히어스트링 균형 검사 통과(v6.1·v6.2 재검사 0 errors).
+- `nogari-printer.ps1` · `nogari-photo-printer.ps1` · `install-update.ps1`: UTF-8 BOM + CRLF, 괄호/따옴표/히어스트링 균형 검사 통과(v6.1·v6.3 재검사 0 errors).
   ⚠️ 이번 작업 환경에는 PowerShell/실제 감열 프린터가 없어 **실제 윈도우에서의 실행·출력 테스트는 못 했습니다.** 포스 PC에서 첫 테스트(아래)를 꼭 해 주세요.
 - 손님 화면 흐름(Playwright·모바일 390×844): 제목 칸 숨김/링크 시 표시/자동 채움, 관리자 OFF·매장 한도·기기 한도 잠금 문구, 출력 요청·10초 쿨다운·중복 방지·1비트 PNG(384×512, 25,156B) 생성 — 24/24 통과.
 - 매장 화면: 사진 출력 ON/OFF·오늘 출력 수·하한 변경이 상태에 저장되고 사진 대기열이 보존됨 — 확인.
@@ -232,7 +238,7 @@ QR 원본(정사각 표준 QR)이 필요하면 v2 README의 `cv2.QRCodeEncoder` 
 
 1. 업데이트 후 창 2개(프린터 서버 v3 / 포토 인쇄기 v3)가 떴는지 확인.
 2. 폰에서 `http://<포스 PC IP>:8080/` 열고 **🎵 노래신청 QR 영수증 출력** → 새 문구 + Doodle QR이 찍히는지, 실제 폰 카메라로 스캔되는지 확인.
-3. 손님 페이지 `https://raonface-boop.github.io/nogari-jukebox/guest.html` 아래쪽 **📸 영수증 사진 출력**에서 사진 선택 → 3:4 프레임에서 끌어 이동·확대 → 미리보기 → **[영수증으로 출력하기]** → 포스 프린터에서 `노가리집 로고(60%) / 사진 / (넓은 여백) / 언제나 행복하세요(10.5pt Regular)` 영수증이 나오는지 확인.
+3. 손님 페이지 `https://raonface-boop.github.io/nogari-jukebox/guest.html` 아래쪽 **📸 영수증 사진 출력**에서 사진 선택 → 3:4 프레임에서 끌어 이동·확대 → 미리보기 → **[영수증으로 출력하기]** → 포스 프린터에서 `노가리집 로고(154px) / 사진 / (넓은 여백) / 언제나 행복하세요(10.5pt Regular)` 영수증이 나오는지 확인.
 4. Firebase 콘솔에서 `jukebox/photoQueue` 가 비었는지(사진 데이터가 남지 않았는지) 확인.
 5. 포스 프린터가 꺼져 있을 때 요청한 사진은 지워지지 않고, 프린터를 켜면 다음 확인(4초) 때 인쇄됩니다.
 
