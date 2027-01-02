@@ -1,37 +1,57 @@
-v3.1 Doodle QR(qr.arman.wtf) 디코딩 검증 — 2027-01-02
-========================================================================
+v3.3 기본 각진 고인식 QR 복귀 — 디코딩 검증 (2027-01-02)
+============================================================================
 QR 내용(기대값): https://raonface-boop.github.io/nogari-jukebox/guest.html
-생성: https://qr.arman.wtf/ · style=doodle · ink=Black(#000000) · says=♥ (비워두면 사이트가 기본 문구를 QR 안에 씀 → 심장 1자로 최소화) · PNG 2000×2000
-사이트 자체 표시: 'It scans' / 'Opens https://raonface-boop.github.io/nogari-jukebox/guest.html'
+원본: downloads/nogari-printer-v2/nogari-jukebox-qr.png (v2에서 실물 영수증 스캔 성공했던 기본 QR)
 
-[1] 원본 소스: /workspace/work/nogari-v3-1-qa/doodle-qr-arman-source-2000.png  (2000, 2000) RGBA
-    zxingcpp: OK  -> HTTPS://RAONFACE-BOOP.GITHUB.IO/nogari-jukebox/guest.html
+[1] 원본 v2 QR (848×848)
+    파일: /workspace/downloads/nogari-printer-v2/nogari-jukebox-qr.png
+    크기 (848, 848) · 모드 L · 2817B · sha256 6c74cd9c9dc01df8819430c8889a948259888c6a510cb2af2e18117c8c538bbe
+    구조: 잉크 영역 96..751 (656px) ÷ 모듈 16px = 41 모듈 → QR version 6 · quiet zone 6 모듈
+    zxingcpp: OK · format QR Code · ECC level H -> https://raonface-boop.github.io/nogari-jukebox/guest.html
+    OpenCV QRCodeDetector: OK · 검출 True -> https://raonface-boop.github.io/nogari-jukebox/guest.html
 
-[2] 인쇄용 1비트 QR 자산: /workspace/downloads/nogari-printer-v3/doodle-qr-80.png  (390, 390) 1  6179B (base64 8240자)
-    nogari-printer.ps1 내장 $QR_BASE64 == doodle-qr-80.png : True
-    zxingcpp: OK  -> HTTPS://RAONFACE-BOOP.GITHUB.IO/nogari-jukebox/guest.html
-    검은 잉크 비율: 23.65%
+[2] 내장 자산 일치 (v2 원본 바이트 그대로)
+    doodle-qr-80.png  == v2 원본 : True  (2817B, sha256 6c74cd9c9dc01df8…)
+    ps1 $QR_BASE64    == v2 원본 : True  (base64 3756자)
+    card QR_IMG_URL   == v2 원본 : True  (data:image URIs 2개 · 로고 52816자 > QR 3756자 → 로고 판별 유지)
+    QR 파일 자체 디코딩: zxingcpp OK · OpenCV OK
 
-[3] 감열 인쇄 해상도 변환별 zxingcpp (원본 2000px → LANCZOS → 1비트 임계 128)
-    W= 390px : gray=OK / 1bit=OK
-    W= 368px : gray=OK / 1bit=OK
-    W= 325px : gray=OK / 1bit=OK
-    W= 300px : gray=OK / 1bit=OK
-    W= 440px : gray=OK / 1bit=OK
-    W= 480px : gray=OK / 1bit=OK
+[3] 인쇄 크기별 변환 — 848×848 원본에서 203dpi 인쇄 픽셀로
+    기준: 192/100in @203dpi = 389.76px (v2 240/100in=487.2px 의 80%) · 모듈 폭 7.35px
+    192/100in GDI+ NN 390px (실제 인쇄 경로)           zxing=OK · OpenCV=OK
+    192/100in GDI+ NN 389px (floor)              zxing=OK · OpenCV=OK
+    PIL NEAREST 390px                            zxing=OK · OpenCV=OK
+    LANCZOS 390px → 1비트 임계 128                   zxing=OK · OpenCV=OK
+    BICUBIC 390px → 1비트 임계 128                   zxing=OK · OpenCV=OK
+    includeQr 160/100in NN 325px (카드 하단 QR)      zxing=OK · OpenCV=OK
+    v2 크기 240/100in NN 487px (참고)                zxing=OK · OpenCV=OK
+    200/100in NN 406px                           zxing=OK · OpenCV=OK
 
-    blur 0.0: thr100=OK thr128=OK thr160=OK thr190=OK
-    blur 0.4: thr100=OK thr128=OK thr160=OK thr190=OK
-    blur 0.6: thr100=OK thr128=OK thr160=OK thr190=OK
-    blur 0.9: thr100=OK thr128=OK thr160=OK thr190=OK
-    blur 1.2: thr100=OK thr128=OK thr160=OK thr190=OK
-    → 통과 20/20
+[4] 감열 번짐×농도 시뮬 (192/100in 인쇄 비트맵 390px: GaussianBlur × 임계값)
+    blur 0.0: zxing[thr100=OK thr128=OK thr160=OK thr190=OK]  OpenCV[thr100=OK thr128=OK thr160=OK thr190=OK]
+    blur 0.4: zxing[thr100=OK thr128=OK thr160=OK thr190=OK]  OpenCV[thr100=OK thr128=OK thr160=OK thr190=OK]
+    blur 0.6: zxing[thr100=OK thr128=OK thr160=OK thr190=OK]  OpenCV[thr100=OK thr128=OK thr160=OK thr190=OK]
+    blur 0.9: zxing[thr100=OK thr128=OK thr160=OK thr190=OK]  OpenCV[thr100=OK thr128=OK thr160=OK thr190=OK]
+    blur 1.2: zxing[thr100=OK thr128=OK thr160=OK thr190=OK]  OpenCV[thr100=OK thr128=OK thr160=OK thr190=OK]
+    → zxing 20/20 · OpenCV 20/20
 
-[4] 기울임(±3~10°): -10°=OK · -6°=OK · -3°=OK · +3°=OK · +6°=OK · +10°=OK
+[5] 기울임 (±3° ~ ±12°) — 390px 1비트 비트맵
+    zxing : -12°=OK · -10°=OK · -6°=OK · -3°=OK · +3°=OK · +6°=OK · +10°=OK · +12°=OK
+    OpenCV: -12°=OK · -10°=OK · -6°=OK · -3°=OK · +3°=OK · +6°=OK · +10°=OK · +12°=OK
 
-[5] 최종 영수증 미리보기: /workspace/work/nogari-v3-1-qa/receipt-qr-sample-v31.png  (576, 983) 1
-    전체 영수증           zxingcpp: OK  -> HTTPS://RAONFACE-BOOP.GITHUB.IO/nogari-jukebox/guest.html
-    QR 영역 390×390    zxingcpp: OK  -> HTTPS://RAONFACE-BOOP.GITHUB.IO/nogari-jukebox/guest.html
-    QR+여백            zxingcpp: OK  -> HTTPS://RAONFACE-BOOP.GITHUB.IO/nogari-jukebox/guest.html
+[6] 거리 시뮬(인쇄 390px 를 더 작게 찍은 경우) — zxing / OpenCV
+    zxing : 300px=OK · 260px=OK · 220px=OK · 180px=OK · 150px=OK
+    OpenCV: 300px=OK · 260px=OK · 220px=OK · 180px=OK · 150px=OK
 
-[참고] OpenCV QRCodeDetector(기본): '' — doodle(손그림) 스타일의 굵고 불규칙한 획은 기본 검출기가 못 읽음(원본 2000px에서도 실패). zxingcpp·사이트 jsQR 은 통과.
+[7] 최종 영수증 미리보기: /workspace/work/nogari-v3-3-qa/receipt-qr-sample-v33.png  (576, 983) 1  (203dpi · 576px · 1비트)
+    전체 영수증 (576×983)       zxingcpp=OK · OpenCV=OK (검출 True)  -> https://raonface-boop.github.io/nogari-jukebox/guest.html
+    QR 영역 390×390          zxingcpp=OK · OpenCV=OK (검출 True)  -> https://raonface-boop.github.io/nogari-jukebox/guest.html
+    QR+여백 460×460          zxingcpp=OK · OpenCV=OK (검출 True)  -> https://raonface-boop.github.io/nogari-jukebox/guest.html
+
+[8] 참고 — v3.1 Doodle QR(교체 전) 과 같은 조건 비교
+    v3.1 Doodle QR 자산(390×390 1비트): zxing=OK · OpenCV 기본 검출기=FAIL
+    v3.1 Doodle QR 원본(2000×2000)   : zxing=OK · OpenCV 기본 검출기=FAIL
+    → v3.1 검증 로그: 'OpenCV 기본 QRCodeDetector 는 doodle 특유의 굵고 불규칙한 획을 못 읽음(원본에서도 실패)'. v3.3 은 두 검출기 모두 통과.
+
+※ 이 환경에는 Windows PowerShell·실제 감열 프린터가 없어 실제 인쇄 출력은 미검증. 미리보기는 Print-MusicQrReceipt 좌표를
+   같은 규칙(1/100in · 203dpi)으로 옮기고, QR 은 GDI+ NearestNeighbor 샘플링 식을 그대로 옮겨 그린 시뮬레이션임.

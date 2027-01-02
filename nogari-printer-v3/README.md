@@ -1,13 +1,20 @@
-# 🖨️ 서부시장 노가리집 영수증 프린터 v3.2 (QR 안내 영수증 v3.1 · 포토 영수증 v3.2 — 실제 로고 154px · `언제나 행복하세요~^^`)
+# 🖨️ 서부시장 노가리집 영수증 프린터 v3.3 (QR 안내 영수증 v3.1 레이아웃 + v3.3 기본 고인식 QR 192/100in · 포토 영수증 v3.2 — 실제 로고 154px · `언제나 행복하세요~^^`)
 
 포스 PC(`C:\nogari-printer\`)에서 도는 80mm 감열지 프린터 서버(`SEWOO SLK-TS100`)에
-**Doodle QR 노래신청 영수증(v3.1 — 실제 로고 · 아이콘 문구 · qr.arman.wtf Doodle QR)** 과 **손님 사진을 찍어 주는 포토 영수증 자동 인쇄**를 더한 v3.2입니다. (QR 안내 영수증은 v3.1 레이아웃 그대로이고, v3.2는 포토 영수증의 로고↔사진 여백과 하단 문구만 바뀌었습니다.)
+**기본 고인식 QR 노래신청 영수증(v3.1 레이아웃 — 실제 로고 · 아이콘 문구 · v3.3 기본 각진 QR 192/100in)** 과 **손님 사진을 찍어 주는 포토 영수증 자동 인쇄**를 더한 v3.3입니다. (v3.3은 QR 그림만 v3.1 Doodle QR → v2의 기본 각진 고인식 QR로 되돌렸고, v3.1 QR 레이아웃과 v3.2 포토 영수증은 그대로입니다.)
 
 - 기존 v1 영수증 카드 출력, v2 QR 옵션은 그대로 동작합니다.
 - 노래신청 QR 주소: `https://raonface-boop.github.io/nogari-jukebox/guest.html`
 - QR은 **오프라인 내장**(PNG Base64)이라 외부 API/인터넷이 막혀도 인쇄됩니다.
 - 포토 영수증은 Firebase Realtime Database `…/jukebox/photoQueue` 를 포스 PC가 4초마다 확인해 자동으로 찍습니다.
 
+
+### 🆕 v3.3 (2027-01-02) — QR 인식률 우선: 기본 각진 고인식 QR로 복귀 (80% 크기·레이아웃 유지)
+- **QR 그림 교체**: v3.1의 `qr.arman.wtf` 손그림 Doodle QR → **v2의 기본 각진 QR**(`downloads/nogari-printer-v2/nogari-jukebox-qr.png`, ECC H, 41×41 모듈 = version 6, 848×848, quiet zone 6모듈)로 복귀. 어두운 매장 조명·감열지에서 Doodle 낙서 획이 기본 카메라에 잘 안 잡히던 문제 때문입니다.
+- **값**: `nogari-printer.ps1` `$QR_BASE64`, `nogari-card.html` `QR_IMG_URL` 미리보기, `doodle-qr-80.png` 모두 **v2 QR 원본 PNG 바이트 그대로**(2,817B, base64 3,756자, sha256 `6c74cd9c…`)로 교체. 파일명 `doodle-qr-80.png` 는 `install-update.ps1` 호환 때문에 그대로 둡니다.
+- **레이아웃·크기 그대로**: 인쇄 크기는 **192/100in(≈48.8mm, v2 240/100in의 80%)**, `NearestNeighbor` 보간 그대로. v3.1 QR 안내 영수증 레이아웃(로고 · ♫/📷 문구 · QR · 안내 2줄 · 영업시간)과 v3.2 포토 영수증(`$lgH + 24`, `언제나 행복하세요~^^`)은 한 줄도 바뀌지 않았습니다.
+- **디코딩 검증**: 최종 영수증 미리보기(`work/nogari-v3-3-qa/receipt-qr-sample-v33.png`)에서 **zxingcpp·OpenCV `QRCodeDetector` 둘 다** `https://raonface-boop.github.io/nogari-jukebox/guest.html` 디코딩 통과(전체·QR 영역·여백 크롭 모두). v3.1 Doodle QR은 OpenCV 기본 검출기에서 실패했었습니다.
+- 바뀌는 파일: `nogari-printer.ps1` · `nogari-card.html` · `doodle-qr-80.png` · `doodle-qr-verify-log.txt` · `README.md` (`nogari-photo-printer.ps1` · `install-update.ps1` 변경 없음).
 
 ### 🆕 v3.2 (2027-01-02) — 포토 영수증 로고↔사진 여백 확대 · 하단 문구 `언제나 행복하세요~^^`
 - **상단 로고 ↔ 사진 여백 2배 확대**: `12/100in`(3.05mm, 203dpi 약 24px) → **`24/100in`(6.10mm, 203dpi 약 49px)**. 하단 `사진 ↔ 문구` 여백 20/100in(5.08mm)과 균형이 맞도록 로고 아래 여백만 넓혔습니다(`$y += [float]($lgH + 24)`).
@@ -52,13 +59,13 @@
 
 | 파일 | 역할 |
 |---|---|
-| `nogari-card.html` | 폰/PC 브라우저에서 여는 인쇄 페이지 (v3: Doodle QR 미리보기) |
-| `nogari-printer.ps1` | 프린터 서버 (포트 8080). `mode:"music_qr"` (**v3.1: 실제 로고 + 음표/사진기 아이콘 문구 + qr.arman.wtf Doodle QR 192/100in + 안내 2줄 + 영업시간**), `includeQr:true`, **`mode:"photo"` (포토 영수증 — v3.2: 상단 실제 노가리집 로고 1비트 PNG 154×91 Base64 내장 · 로고↔사진 여백 24/100in · 10.5pt Regular `언제나 행복하세요~^^`)** 처리. Doodle QR Base64 내장 |
+| `nogari-card.html` | 폰/PC 브라우저에서 여는 인쇄 페이지 (v3.3: 기본 고인식 QR 미리보기) |
+| `nogari-printer.ps1` | 프린터 서버 (포트 8080). `mode:"music_qr"` (**v3.1 레이아웃 + v3.3 기본 고인식 QR: 실제 로고 + 음표/사진기 아이콘 문구 + 기본 각진 QR 192/100in + 안내 2줄 + 영업시간**), `includeQr:true`, **`mode:"photo"` (포토 영수증 — v3.2: 상단 실제 노가리집 로고 1비트 PNG 154×91 Base64 내장 · 로고↔사진 여백 24/100in · 10.5pt Regular `언제나 행복하세요~^^`)** 처리. 기본 QR Base64 내장 |
 | `nogari-photo-printer.ps1` | **포토 영수증 자동 인쇄기 v3.1** — `jukebox/photoQueue` 를 4초마다 확인 → `pending` 사진을 8080 서버로 인쇄 요청 → 인쇄 후 **사진 데이터 즉시 삭제** + 상태 정리. 기동 즉시 연결·대기 건수 로그 출력, `curl.exe` 우선 + `WebClient` 대체, 1개짜리 배열 포함 3가지 큐 모양 처리 |
 | `run-nogari-printer.bat` | 프린터 서버 실행 (더블클릭). `install-update.ps1`이 `run.bat`이라는 이름으로도 하나 더 복사해 둠 |
 | `run-nogari-photo-printer.bat` | 포토 인쇄기 실행 (더블클릭) |
-| `doodle-qr-80.png` | **Doodle QR** 이미지 (v3.1: `qr.arman.wtf` 에서 뽑은 손그림 아이콘 Doodle QR, 캡션 없이 QR 영역만 390×390 1비트 흑백 `#000000`) — `nogari-printer.ps1` 내장 base64와 같은 파일 |
-| `doodle-qr-verify-log.txt` | v3.1 Doodle QR 디코딩 검증 로그 (zxingcpp: 원본·390px 1비트·번짐×임계값 20/20·기울임 ±10°·최종 영수증 미리보기) |
+| `doodle-qr-80.png` | **노래신청 QR** 이미지 (v3.3: v2의 기본 각진 고인식 QR, ECC H · 848×848 8비트 흑백, 2,817B — 파일명은 `install-update.ps1` 호환용으로 그대로) — `nogari-printer.ps1` 내장 base64와 같은 파일 |
+| `doodle-qr-verify-log.txt` | v3.3 기본 QR 디코딩 검증 로그 (zxingcpp + OpenCV: 원본 848px·인쇄 크기 변환 8종·번짐×임계값 20/20·기울임 ±12°·거리 축소·최종 영수증 미리보기) |
 | `install-update.ps1` | 포스 PC 업데이트 스크립트 (백업 → 복사/다운로드 → BOM 저장 → 서버 + 포토 인쇄기 재시작) |
 | `README.md` | 이 문서 |
 
@@ -85,7 +92,7 @@ curl.exe -fsSL -o "$env:TEMP\nogari-update-v3.ps1" "https://raw.githubuserconten
 5. 새 프린터 서버 + 포토 인쇄기를 각각 새 창에서 실행
 
 > 실행 후 창이 **2개** 뜹니다.
-> - **프린터 서버 창**: `서부시장 노가리집 영수증 프린터 서버 v3 (Doodle QR · 포토 영수증)` + `로고: OK / Doodle QR: OK / 포토 로고: OK` + 폰 접속 주소(예: `http://192.168.45.6:8080/`)
+> - **프린터 서버 창**: `서부시장 노가리집 영수증 프린터 서버 v3.3 (기본 고인식 QR · 포토 영수증)` + `로고: OK / 기본 QR: OK / 포토 로고: OK` + 폰 접속 주소(예: `http://192.168.45.6:8080/`)
 > - **포토 인쇄기 창**: `서부시장 노가리집 포토 영수증 인쇄기 v3.1` + `- Firebase 대기열: .../jukebox/photoQueue (4000ms 마다 확인)` + 바로 아래 `[HH:mm:ss] Firebase 연결 확인 중...` → `사진 출력 설정: photoSettings.enabled = true` → `대기열 정상 연결 (현재 0건 대기 중)` (또는 `대기 중인 사진 N건 발견`)
 >
 > 두 창이 모두 떠 있어야 QR 영수증과 포토 영수증이 나옵니다. (업데이트 전에 떠 있던 예전 창은 X로 닫아도 됩니다.
@@ -125,7 +132,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\nogari-printer-v3\instal
 
 ---
 
-## 🎵 노래신청 QR 영수증 (v3.1 — 확정 레이아웃)
+## 🎵 노래신청 QR 영수증 (v3.1 레이아웃 + v3.3 기본 고인식 QR — 확정)
 
 `http://<포스 PC IP>:8080/` → **🎵 노래신청 QR 영수증 출력** 버튼 (기존과 같은 버튼, 장 수 반복 출력 1~20장).
 
@@ -138,8 +145,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\nogari-printer-v3\instal
         ♫ 듣고 싶은 노래를 신청하세요!             ← 2) 음표 아이콘 + 12.5pt 굵게
            📷 사진을 출력하세요!                  ←    사진기 아이콘 + 12.5pt 굵게 (아이콘은 GDI+ 도형으로 직접 그림)
   ─────────────────────────────────────
-        ████ qr.arman.wtf Doodle QR ████        ← 3) 192/100in (≈48.8mm, v2의 80%) · 캡션 없는 QR 영역만
-        ████  (손그림 아이콘들)       ████
+        ████ 기본 고인식 QR (각진)  ████        ← 3) 192/100in (≈48.8mm, v2의 80%) · ECC H · 41×41 모듈
+        ████ (quiet zone 6모듈)      ████
     카메라로 QR을 찍고 제목만 검색하세요.          ← 4) 10.5pt 굵게
        사진은 파일첨부나 찍으시면 됩니다 ^^        ←    9.5pt 보통
   ─────────────────────────────────────
@@ -150,18 +157,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\nogari-printer-v3\instal
 - 아이콘은 이모지/특수문자가 아니라 **GDI+ 도형(타원·사각형·다각형)** 으로 직접 그립니다 — 감열지에서 `□` 로 깨질 일이 없습니다.
 - QR은 v2 대비 가로·세로 **80%** (v2 240/100in → **192/100in**). `영수증 하단에 노래신청 QR도 같이 찍기` 체크 옵션은 v2 200/100in → **160/100in (80%)** 이고, 이제 QR에 캡션이 박혀 있지 않아 위에 찍히는 `♪ 노래 신청` 글자만 보입니다.
 - QR 내용은 그대로 `https://raonface-boop.github.io/nogari-jukebox/guest.html`.
-- `nogari-card.html`(8080 페이지)의 QR 미리보기와 문구도 같은 새 Doodle QR로 바뀌었습니다.
+- `nogari-card.html`(8080 페이지)의 QR 미리보기와 문구도 같은 기본 고인식 QR로 바뀌었습니다 (v3.3 · v2의 80%).
 
-### Doodle QR (`doodle-qr-80.png`, v3.1 — qr.arman.wtf)
+### 기본 고인식 QR (`doodle-qr-80.png`, v3.3 — v2 QR 복귀)
 
-- **진짜 손그림 Doodle QR**: `https://qr.arman.wtf/` 접속 → link `https://raonface-boop.github.io/nogari-jukebox/guest.html` · style **Doodle** · ink **Black(#000000)** · says **`♥`** → PNG 저장(2000×2000). (says를 비워 두면 사이트가 `hi! visit raonface-boop.github.io` 를 QR 안에 그려 넣어서, 심장 1자로 최소화했습니다.)
-- 저장한 원본을 감열 인쇄 폭 **192/100in = 390px @203dpi** 에 맞춰 LANCZOS 축소 → 임계값 128로 **1비트 흑백**(390×390, 6.2KB, 검은 잉크 23.65%)으로 변환한 것이 `doodle-qr-80.png` 이고, 같은 바이트가 `nogari-printer.ps1` 의 `$QR_BASE64` 에 들어 있습니다.
-- **디코딩 검증**(`doodle-qr-verify-log.txt`, zxingcpp):
-  - 원본 2000px: 정확히 `https://raonface-boop.github.io/nogari-jukebox/guest.html` (사이트 자체 표시도 `It scans`)
-  - 인쇄용 390×390 1비트: **통과** · 폭 300~480px 변환 모두 통과
-  - 감열 시뮬레이션: 번짐 blur(0.0/0.4/0.6/0.9/1.2) × 임계값(100/128/160/190) **20/20 통과**, 기울임 ±3°/±6°/±10° **6/6 통과**
-  - 최종 영수증 미리보기(`work/nogari-v3-1-qa/receipt-qr-sample-v31.png`) **전체 크롭에서도 디코딩 통과**
-  - 참고: OpenCV 기본 `QRCodeDetector` 는 doodle 특유의 굵고 불규칙한 획을 못 읽습니다(원본에서도 실패). 스캔 검증은 zxing·폰 카메라 기준입니다.
+- **v2에서 실물 영수증 스캔이 됐던 기본 각진 QR을 그대로 되돌렸습니다**: `downloads/nogari-printer-v2/nogari-jukebox-qr.png` — ECC **H** · 41×41 모듈(version 6) · 848×848 8비트 흑백 · quiet zone 6모듈(96px) · 2,817B · sha256 `6c74cd9c9dc01df8819430c8889a948259888c6a510cb2af2e18117c8c538bbe`
+- **원본 바이트 그대로** 세 곳에 들어 있습니다 — `doodle-qr-80.png` · `nogari-printer.ps1` `$QR_BASE64`(base64 3,756자, v2의 `$QR_BASE64` 와 동일) · `nogari-card.html` `QR_IMG_URL`. 인쇄할 때만 **192/100in = 389.76px @203dpi(v2 240/100in의 80%)** 로 줄여 `NearestNeighbor` 로 샘플링합니다(모듈 폭 7.35px). 카드 하단 `includeQr` 옵션은 160/100in = 325px.
+- **디코딩 검증**(`doodle-qr-verify-log.txt`, **zxingcpp + OpenCV `QRCodeDetector` 둘 다**):
+  - 원본 848×848: 두 검출기 모두 `https://raonface-boop.github.io/nogari-jukebox/guest.html` (zxingcpp ECC level **H**)
+  - 인쇄 크기 변환 8종(192/100in GDI+ NN 390px·389px, PIL NEAREST, LANCZOS·BICUBIC 1비트, 160/100in 325px, v2 487px, 200/100in 406px): 두 검출기 모두 **8/8 통과**
+  - 감열 시뮬레이션(번짐 blur 0.0~1.2 × 임계값 100/128/160/190): zxing **20/20** · OpenCV **20/20**
+  - 기울임 ±3°/±6°/±10°/±12°: 두 검출기 모두 **8/8 통과** · 거리(축소) 300~150px: 두 검출기 모두 **5/5 통과**
+  - 최종 영수증 미리보기(`work/nogari-v3-3-qa/receipt-qr-sample-v33.png`) — **전체(576×983)·QR 영역(390×390)·여백 크롭(460×460) 모두 두 검출기 통과**
+  - 비교: v3.1 Doodle QR은 zxing만 통과하고 OpenCV 기본 검출기는 실패했습니다(원본 2000px에서도). v3.3은 둘 다 통과합니다.
 
 ---
 
@@ -206,7 +214,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\nogari-printer-v3\instal
 - **v6.3 변경**: 그 로고를 **v6.2의 80%(154×91, 792B)**로 한 번 더 축소해 `$PHOTO_LOGO_BASE64`에 다시 내장했습니다. 로고 출력 폭은 `$phLogo.Width / 203 × 100` = **75.86/100in**(203dpi 154px)로 v6.2(94.58/100in)의 80%이고, 출력 좌표 계산식·여백(20/100in)·하단 문구(10.5pt Regular)는 그대로입니다. 원본은 `assets/logo-full.png`(384×315)이며 빈 여백만 정리한 320×189 배치를 회색조로 거쳐 LANCZOS → 임계값 190으로 1비트 변환했습니다. 154px에서는 맨 아래 초소형 `서부시장 한식포차` 글씨 일부 획이 뭉개져 보일 수 있습니다(154px의 한계).
 - 로고 이미지를 못 읽은 경우에만 예전처럼 `노가리집` 글자로 대체 출력합니다(안전장치).
 - 사진은 `NearestNeighbor` 보간으로 점 대 점 출력해 디더 무늬가 뭉개지지 않습니다.
-- 시작 창에 `로고: OK / Doodle QR: OK / 포토 로고: OK`가 떠야 정상입니다.
+- 시작 창에 `로고: OK / 기본 QR: OK / 포토 로고: OK`가 떠야 정상입니다.
 
 ### 포토 인쇄기 v3.1 창에서 꼭 보여야 하는 것
 
@@ -262,25 +270,35 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\nogari-printer-v3\instal
 | 요청 | 예 | 결과 |
 |---|---|---|
 | 기존 텍스트 | 본문에 `서부시장 노가리집\n...` 그대로 | 영수증 카드 (v1과 동일, `매일 17:00 - 02:00`·로고 자동) |
-| 노래신청 QR | `{"mode":"music_qr","title":"서부시장 노가리집"}` | v3 Doodle QR 영수증 (위 문구) |
+| 노래신청 QR | `{"mode":"music_qr","title":"서부시장 노가리집"}` | v3.3 기본 고인식 QR 영수증 (위 문구) |
 | 마커 텍스트 | 본문에 `__MUSIC_QR__` 포함 | 노래신청 QR 영수증 |
-| 카드 + QR | `{"mode":"receipt","includeQr":true,"text":"서부시장 노가리집\n..."}` | 영수증 카드 하단에 Doodle QR(80%) 추가 |
+| 카드 + QR | `{"mode":"receipt","includeQr":true,"text":"서부시장 노가리집\n..."}` | 영수증 카드 하단에 기본 QR(80%, 160/100in) 추가 |
 | **포토 영수증** | `{"mode":"photo","imageBase64":"<PNG base64>"}` | 노가리집 로고(154px) + 로고↔사진 여백 24/100in + 3:4 사진 + `언제나 행복하세요~^^`(10.5pt Regular) |
 | 빈 본문/잘못된 JSON/사진 없음 | — | HTTP 400 + `ERROR: ...` |
 
 - `GET /` → `nogari-card.html` 서빙 (기존과 동일).
 - 성공 시 `OK`(200), 인쇄 실패 시 `ERROR: ...`(500). 포트 8080. 관리자 권한이면 `netsh http add urlacl` + 방화벽(`NogariPrinter8080`) 자동 등록.
-- 서버는 `nogari-card.html` 안 `data:image/png;base64,…` 중 **가장 긴 것**을 로고로 씁니다(로고 52,816자 > Doodle QR 36,772자 → 로고를 그대로 집음).
+- 서버는 `nogari-card.html` 안 `data:image/png;base64,…` 중 **가장 긴 것**을 로고로 씁니다(로고 52,816자 > 기본 QR 3,756자 → 로고를 그대로 집음).
 
 ### QR 다시 만들기 (필요할 때)
 
-`doodle-qr-80.png` 은 손그림 생성 스크립트(작업 폴더 `work/nogari-v6-build/make_doodle_qr.py`)로 만들었습니다.
-모양 파라미터를 바꾸면 반드시 `verify_doodle_qr.py` + `stress_doodle_qr.py` 로 **cv2·zxing 디코딩을 다시 통과**시켜야 합니다.
-QR 원본(정사각 표준 QR)이 필요하면 v2 README의 `cv2.QRCodeEncoder` 코드 그대로 만들면 됩니다.
+- v3.3 QR은 `downloads/nogari-printer-v2/nogari-jukebox-qr.png`(v2의 기본 QR)을 그대로 씁니다. v2 README의 `cv2.QRCodeEncoder` 코드로 URL `https://raonface-boop.github.io/nogari-jukebox/guest.html` · ECC H 를 다시 뽑을 수 있고, 그러면 `doodle-qr-80.png` · `$QR_BASE64` · `QR_IMG_URL` 세 곳을 같은 바이트로 함께 바꿔야 합니다.
+- 바꾼 뒤에는 `work/nogari-v3-3-qa/verify_qr_v33.py` 로 **zxingcpp + cv2 둘 다** 디코딩을 다시 통과시켜야 합니다.
+- (v3.1 Doodle QR은 `qr.arman.wtf` 에서 뽑은 손그림 생성본이었습니다 — 인식률이 떨어져 v3.3에서 기본 QR로 되돌렸고, 생성 스크립트는 `work/nogari-v6-build/make_doodle_qr.py` 계열입니다.)
 
 ---
 
 ## ✅ 검증 기록 (2027-01-02)
+
+### v3.3 (QR을 v2의 기본 각진 고인식 QR로 복귀 · 80% 크기·레이아웃 유지)
+
+- **미리보기**: `work/nogari-v3-3-qa/receipt-qr-sample-v33.png` (576×983, 203dpi 1비트) — v3.1과 같은 레이아웃에서 QR만 기본 각진 QR로 바뀐 모습. 렌더 스크립트: `work/nogari-v3-3-qa/make_receipt_sample_v33.py` (GDI+ NearestNeighbor 샘플링 식 그대로: 목적지 픽셀 중심 `(i+0.5)·848/389.76 → floor`).
+- **QR 값**: `doodle-qr-80.png` == `nogari-printer-v2/nogari-jukebox-qr.png`(2,817B, sha256 `6c74cd9c…`) == `$QR_BASE64` == `QR_IMG_URL`. base64 3,756자로 v2 `$QR_BASE64` 와 동일.
+- **디코딩(최종 미리보기, zxingcpp + OpenCV `QRCodeDetector`)**: 전체 `576×983` OK/OK · QR 영역 `390×390` OK/OK · QR+여백 `460×460` OK/OK → `https://raonface-boop.github.io/nogari-jukebox/guest.html`
+- **스트레스**: 인쇄 크기 변환 8종 8/8 · 번짐×임계값 zxing 20/20·OpenCV 20/20 · 기울임 ±12°까지 8/8 · 거리 축소 150px까지 5/5 (두 검출기 모두).
+- **정적 검사**: `nogari-printer.ps1`(651줄) · `nogari-photo-printer.ps1`(494줄) · `install-update.ps1`(120줄) UTF-8 BOM + CRLF, 괄호/따옴표/히어스트링 균형 **0 errors** (`work/nogari-v3-3-build/static_check.py`).
+- **바뀐 범위**: ps1은 `$QR_BASE64` 1줄과 주석·시작 배너 문구만, HTML은 `QR_IMG_URL`·alt·캡션만. `Print-MusicQrReceipt`(v3.1)·`Print-PhotoReceipt`(v3.2) 코드 로직은 무변경(diff 확인). `nogari-photo-printer.ps1`·`install-update.ps1` 무변경.
+- ⚠️ 이 환경에는 Windows PowerShell·감열 프린터가 없어 **실제 인쇄·실기기 스캔은 미검증**입니다. 포스 PC에서 업데이트(방법 A 한 줄) 후 폰 카메라로 한 번 찍어 확인해 주세요.
 
 ### v3.2 (포토 영수증 로고↔사진 여백 · 하단 문구 `~^^`)
 
@@ -297,7 +315,7 @@ QR 원본(정사각 표준 QR)이 필요하면 v2 README의 `cv2.QRCodeEncoder` 
 - **정적 검사**: `nogari-printer.ps1`(647줄)·`nogari-photo-printer.ps1`(495줄) UTF-8 BOM + CRLF, 괄호/따옴표/히어스트링 균형 검사 0 errors. 내장 `$QR_BASE64` == `doodle-qr-80.png`, `nogari-card.html` QR 미리보기 == 같은 QR 확인.
 - ⚠️ 이번 작업 환경에도 Windows PowerShell·실제 감열 프린터가 없어 **실제 인쇄·실행 테스트는 못 했습니다.** 포스 PC에서 업데이트 후 첫 테스트를 꼭 해 주세요(아래).
 
-- `doodle-qr-80.png` 디코딩: 위 「Doodle QR」 항목 참고 — 정밀 59/59 통과, 스트레스 zxing 858/858·cv2는 실제 인쇄 폭 구간 100%. 상세: `doodle-qr-verify-log.txt`
+- (v3.1 Doodle QR 때의 기록: 정밀 59/59·스트레스 zxing 858/858 — 단 OpenCV 기본 검출기는 실패. v3.3에서 기본 QR로 복귀하며 위「기본 고인식 QR」 항목으로 대체)
 - 감열 출력 시뮬레이션: 203dpi(8dots/mm)·인쇄 폭 48.8mm(≈390px) 환산에서 원본 URL 그대로 디코딩.
 - 렌더 샘플: `receipt-photo-sample.png`(포토), `receipt-qr-sample.png`(QR) — QR 영수증 샘플에서도 실제 디코딩 확인.
 - `nogari-printer.ps1` · `nogari-photo-printer.ps1` · `install-update.ps1`: UTF-8 BOM + CRLF, 괄호/따옴표/히어스트링 균형 검사 통과(v6.1·v6.3 재검사 0 errors).
@@ -308,7 +326,7 @@ QR 원본(정사각 표준 QR)이 필요하면 v2 README의 `cv2.QRCodeEncoder` 
 ### 포스 PC에서 첫 테스트 순서
 
 1. 업데이트 후 창 2개(프린터 서버 v3 / 포토 인쇄기 v3)가 떴는지 확인.
-2. 폰에서 `http://<포스 PC IP>:8080/` 열고 **🎵 노래신청 QR 영수증 출력** → 로고 + `♫ 듣고 싶은 노래를 신청하세요!` / `📷 사진을 출력하세요!` + qr.arman.wtf Doodle QR + `카메라로 QR을 찍고 제목만 검색하세요.` / `사진은 파일첨부나 찍으시면 됩니다 ^^` + `서부시장 노가리집 · 매일 17:00 - 02:00` 이 찍히는지, 실제 폰 카메라로 스캔되는지 확인.
+2. 폰에서 `http://<포스 PC IP>:8080/` 열고 **🎵 노래신청 QR 영수증 출력** → 로고 + `♫ 듣고 싶은 노래를 신청하세요!` / `📷 사진을 출력하세요!` + 기본 각진 고인식 QR(v3.3) + `카메라로 QR을 찍고 제목만 검색하세요.` / `사진은 파일첨부나 찍으시면 됩니다 ^^` + `서부시장 노가리집 · 매일 17:00 - 02:00` 이 찍히는지, 실제 폰 카메라로 스캔되는지 확인.
 3. 손님 페이지 `https://raonface-boop.github.io/nogari-jukebox/guest.html` 아래쪽 **📸 영수증 사진 출력**에서 사진 선택 → 3:4 프레임에서 끌어 이동·확대 → 미리보기 → **[영수증으로 출력하기]** → 포스 프린터에서 `노가리집 로고(154px) / (넓은 여백 24/100in) / 사진 / (20/100in) / 언제나 행복하세요~^^(10.5pt Regular)` 영수증이 나오는지 확인.
 4. Firebase 콘솔에서 `jukebox/photoQueue` 가 비었는지(사진 데이터가 남지 않았는지) 확인.
 5. 포스 프린터가 꺼져 있을 때 요청한 사진은 지워지지 않고, 프린터를 켜면 다음 확인(4초) 때 인쇄됩니다.
@@ -319,7 +337,7 @@ QR 원본(정사각 표준 QR)이 필요하면 v2 README의 `cv2.QRCodeEncoder` 
 
 - **`8080 포트를 열지 못했습니다`** → `run-nogari-printer.bat` 우클릭 → `관리자 권한으로 실행`, 또는 예전 파란 창을 X로 닫고 다시 실행.
 - **한글이 깨져 나옴** → `nogari-printer.ps1`·`nogari-photo-printer.ps1`이 UTF-8 BOM으로 저장됐는지 확인(install-update가 자동 처리).
-- **QR이 찍히지만 스캔이 안 됨** → 렌즈/감열지에 번짐이 없는지, 프린터 드라이버 농도(다크니스)가 너무 진하지 않은지 확인. 서버 창에 `Doodle QR: OK`가 떠 있는지 확인.
+- **QR이 찍히지만 스캔이 안 됨** → 렌즈/감열지에 번짐이 없는지, 프린터 드라이버 농도(다크니스)가 너무 진하지 않은지 확인. 서버 창에 `기본 QR: OK`가 떠 있는지, 창 제목이 `v3.3 (기본 고인식 QR · 포토 영수증)`인지 확인(예전 `Doodle QR` 창이면 v3.1 이하 구버전).
 - **노래신청 QR 영수증 문구가 예전(v2) 그대로 나옴** → v3 서버 창인지 확인(`…프린터 서버 v3`). 페이지는 Ctrl+F5, 서버 창은 닫고 `run.bat` 다시 실행.
 - **포토 인쇄기 창에 `[대기] 프린터 서버에 연결하지 못했습니다`** → `run.bat`(프린터 서버) 창이 꺼져 있음. 둘 다 켜 두세요. 사진은 지워지지 않고 기다립니다.
 - **포토 인쇄기 창이 `v3` 로 떠 있고 아무 로그도 없음** → v3.1 이전 버전입니다. 위 「방법 A」 한 줄(또는 방법 C)로 업데이트하세요. v3.1 은 시작하자마자 `Firebase 연결 확인 중...` → `대기열 정상 연결 ...` 이 찍힙니다.
