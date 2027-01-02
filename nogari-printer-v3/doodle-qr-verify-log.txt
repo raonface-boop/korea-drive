@@ -1,75 +1,37 @@
-=== Doodle QR 디코딩 검증 로그 (2027-01-02) ===
-대상: https://raonface-boop.github.io/nogari-jukebox/guest.html
-파일: downloads/nogari-printer-v3/doodle-qr-80.png (1176x1282, 1-bit, 흑 #000000 / 백 #ffffff)
-스타일: Doodle QR — 둥근 손도장 모듈 + 손그림 둥근 네모 파인더 + '노래 신청!' 캡션
-인쇄: 80mm 감열지에 폭 192/100in (48.8mm) = v2 240/100in(61mm)의 80%
+v3.1 Doodle QR(qr.arman.wtf) 디코딩 검증 — 2027-01-02
+========================================================================
+QR 내용(기대값): https://raonface-boop.github.io/nogari-jukebox/guest.html
+생성: https://qr.arman.wtf/ · style=doodle · ink=Black(#000000) · says=♥ (비워두면 사이트가 기본 문구를 QR 안에 씀 → 심장 1자로 최소화) · PNG 2000×2000
+사이트 자체 표시: 'It scans' / 'Opens https://raonface-boop.github.io/nogari-jukebox/guest.html'
 
---- 1) 정밀 케이스 검증 (verify_doodle_qr.py) ---
-file: ../../downloads/nogari-printer-v3/doodle-qr-80.png  size=1176x1282
-PASS 원본 PNG (전체 해상도)  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS QR 영역만 크롭  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 300px · 임계 100  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 300px · 임계 128  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 300px · 임계 160  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 300px · 임계 190  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 330px · 임계 100  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 330px · 임계 128  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 330px · 임계 160  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 330px · 임계 190  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 360px · 임계 100  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 360px · 임계 128  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 360px · 임계 160  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 360px · 임계 190  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 384px · 임계 100  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 384px · 임계 128  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 384px · 임계 160  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 384px · 임계 190  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 390px · 임계 100  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 390px · 임계 128  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 390px · 임계 160  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 390px · 임계 190  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 400px · 임계 100  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 400px · 임계 128  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 400px · 임계 160  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 400px · 임계 190  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 420px · 임계 100  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 420px · 임계 128  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 420px · 임계 160  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 420px · 임계 190  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 450px · 임계 100  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 450px · 임계 128  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 450px · 임계 160  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 450px · 임계 190  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 480px · 임계 100  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 480px · 임계 128  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 480px · 임계 160  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 480px · 임계 190  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 576px · 임계 100  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 576px · 임계 128  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 576px · 임계 160  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 출력 시뮬 576px · 임계 190  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=0.6 · 임계 110 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=0.6 · 임계 140 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=0.6 · 임계 170 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=0.6 · 임계 200 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=0.9 · 임계 110 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=0.9 · 임계 140 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=0.9 · 임계 170 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=0.9 · 임계 200 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=1.2 · 임계 110 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=1.2 · 임계 140 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=1.2 · 임계 170 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 번짐 blur=1.2 · 임계 200 @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 기울임 -10° @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 기울임 -6° @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 기울임 +6° @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 기울임 +10° @390px  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
-PASS 흰 바탕 + 약한 노이즈(화면 캡처 흉내)  cv2='https://raonface-boop.github.io/nogari-jukebox/guest.html' | zxing='https://raonface-boop.github.io/nogari-jukebox/guest.html'
+[1] 원본 소스: /workspace/work/nogari-v3-1-qa/doodle-qr-arman-source-2000.png  (2000, 2000) RGBA
+    zxingcpp: OK  -> HTTPS://RAONFACE-BOOP.GITHUB.IO/nogari-jukebox/guest.html
 
-총 59건 중 통과 59건
+[2] 인쇄용 1비트 QR 자산: /workspace/downloads/nogari-printer-v3/doodle-qr-80.png  (390, 390) 1  6179B (base64 8240자)
+    nogari-printer.ps1 내장 $QR_BASE64 == doodle-qr-80.png : True
+    zxingcpp: OK  -> HTTPS://RAONFACE-BOOP.GITHUB.IO/nogari-jukebox/guest.html
+    검은 잉크 비율: 23.65%
 
---- 2) 스트레스 검증 (stress_doodle_qr.py) ---
-파일: ../../downloads/nogari-printer-v3/doodle-qr-80.png  1176x1282px
-[크기·임계값] 총 816건 — cv2 808건 통과(99.0%) / zxing 816건 통과(100.0%)
-  cv2 실패: [(306, 80), (306, 88), (306, 96), (306, 104), (306, 112), (306, 120), (312, 88), (360, 96)]
-[기울임 ±20°] 총 42건 — cv2 42건 통과 / zxing 42건 통과
+[3] 감열 인쇄 해상도 변환별 zxingcpp (원본 2000px → LANCZOS → 1비트 임계 128)
+    W= 390px : gray=OK / 1bit=OK
+    W= 368px : gray=OK / 1bit=OK
+    W= 325px : gray=OK / 1bit=OK
+    W= 300px : gray=OK / 1bit=OK
+    W= 440px : gray=OK / 1bit=OK
+    W= 480px : gray=OK / 1bit=OK
+
+    blur 0.0: thr100=OK thr128=OK thr160=OK thr190=OK
+    blur 0.4: thr100=OK thr128=OK thr160=OK thr190=OK
+    blur 0.6: thr100=OK thr128=OK thr160=OK thr190=OK
+    blur 0.9: thr100=OK thr128=OK thr160=OK thr190=OK
+    blur 1.2: thr100=OK thr128=OK thr160=OK thr190=OK
+    → 통과 20/20
+
+[4] 기울임(±3~10°): -10°=OK · -6°=OK · -3°=OK · +3°=OK · +6°=OK · +10°=OK
+
+[5] 최종 영수증 미리보기: /workspace/work/nogari-v3-1-qa/receipt-qr-sample-v31.png  (576, 983) 1
+    전체 영수증           zxingcpp: OK  -> HTTPS://RAONFACE-BOOP.GITHUB.IO/nogari-jukebox/guest.html
+    QR 영역 390×390    zxingcpp: OK  -> HTTPS://RAONFACE-BOOP.GITHUB.IO/nogari-jukebox/guest.html
+    QR+여백            zxingcpp: OK  -> HTTPS://RAONFACE-BOOP.GITHUB.IO/nogari-jukebox/guest.html
+
+[참고] OpenCV QRCodeDetector(기본): '' — doodle(손그림) 스타일의 굵고 불규칙한 획은 기본 검출기가 못 읽음(원본 2000px에서도 실패). zxingcpp·사이트 jsQR 은 통과.
