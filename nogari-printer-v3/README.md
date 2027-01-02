@@ -10,7 +10,7 @@
 
 
 ### 🆕 v3.3 (2027-01-02) — QR 인식률 우선: 기본 각진 고인식 QR로 복귀 (80% 크기·레이아웃 유지)
-- **QR 그림 교체**: v3.1의 `qr.arman.wtf` 손그림 Doodle QR → **v2의 기본 각진 QR**(`downloads/nogari-printer-v2/nogari-jukebox-qr.png`, ECC H, 41×41 모듈 = version 6, 848×848, quiet zone 6모듈)로 복귀. 어두운 매장 조명·감열지에서 Doodle 낙서 획이 기본 카메라에 잘 안 잡히던 문제 때문입니다.
+- **인식률 우선 기본 QR로 복귀 (v3.3)** — QR 그림 교체: v3.1의 `qr.arman.wtf` 손그림 Doodle QR → **v2의 기본 각진 QR**(`downloads/nogari-printer-v2/nogari-jukebox-qr.png`, ECC H, 41×41 모듈 = version 6, 848×848, quiet zone 6모듈)로 복귀. 어두운 매장 조명·감열지에서 Doodle 낙서 획이 기본 카메라에 잘 안 잡히던 문제 때문입니다.
 - **값**: `nogari-printer.ps1` `$QR_BASE64`, `nogari-card.html` `QR_IMG_URL` 미리보기, `doodle-qr-80.png` 모두 **v2 QR 원본 PNG 바이트 그대로**(2,817B, base64 3,756자, sha256 `6c74cd9c…`)로 교체. 파일명 `doodle-qr-80.png` 는 `install-update.ps1` 호환 때문에 그대로 둡니다.
 - **레이아웃·크기 그대로**: 인쇄 크기는 **192/100in(≈48.8mm, v2 240/100in의 80%)**, `NearestNeighbor` 보간 그대로. v3.1 QR 안내 영수증 레이아웃(로고 · ♫/📷 문구 · QR · 안내 2줄 · 영업시간)과 v3.2 포토 영수증(`$lgH + 24`, `언제나 행복하세요~^^`)은 한 줄도 바뀌지 않았습니다.
 - **디코딩 검증**: 최종 영수증 미리보기(`work/nogari-v3-3-qa/receipt-qr-sample-v33.png`)에서 **zxingcpp·OpenCV `QRCodeDetector` 둘 다** `https://raonface-boop.github.io/nogari-jukebox/guest.html` 디코딩 통과(전체·QR 영역·여백 크롭 모두). v3.1 Doodle QR은 OpenCV 기본 검출기에서 실패했었습니다.
