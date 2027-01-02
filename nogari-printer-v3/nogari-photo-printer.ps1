@@ -23,7 +23,8 @@ $script:attempts = @{}     # 항목 id -> 인쇄 실패 횟수 (프로그램 메
 $script:lastOfflineLog = 0
 
 function Get-NowMs {
-    return [long](([DateTime]::UtcNow - [DateTime]"1970-01-01T00:00:00Z").TotalMilliseconds)
+    # .NET 버전과 무관하게 정확한 유닉스 타임(ms) = (UTC ticks - 1970-01-01 ticks) / 10000
+    return [long](([DateTime]::UtcNow.Ticks - 621355968000000000) / 10000)
 }
 
 function Invoke-FbGet {
@@ -109,11 +110,23 @@ while ($true) {
         $q = Invoke-FbGet -Path "/photoQueue.json"
         if ($null -ne $q) {
             $entries = @()
-            foreach ($prop in $q.PSObject.Properties) {
-                $it = $prop.Value
-                if ($null -eq $it) { continue }
-                if ([string]$it.status -eq "pending" -and -not [string]::IsNullOrEmpty([string]$it.imageBase64)) {
-                    $entries += [pscustomobject]@{ Key = [string]$prop.Name; Item = $it }
+            if ($q -is [System.Array]) {
+                # Firebase 가 배열(키 0,1,2…)로 돌려준 경우
+                for ($idx = 0; $idx -lt $q.Length; $idx++) {
+                    $it = $q[$idx]
+                    if ($null -eq $it) { continue }
+                    if (([string]$it.status -eq "pending") -and (-not [string]::IsNullOrEmpty([string]$it.imageBase64))) {
+                        $entries += [pscustomobject]@{ Key = [string]$idx; Item = $it }
+                    }
+                }
+            } else {
+                # 항목이 지워져 키가 듬성듬성한 객체 {"3":{…},"5":{…}} 로 돌려준 경우
+                foreach ($prop in $q.PSObject.Properties) {
+                    $it = $prop.Value
+                    if ($null -eq $it) { continue }
+                    if (([string]$it.status -eq "pending") -and (-not [string]::IsNullOrEmpty([string]$it.imageBase64))) {
+                        $entries += [pscustomobject]@{ Key = [string]$prop.Name; Item = $it }
+                    }
                 }
             }
             $entries = @($entries | Sort-Object { [double]$_.Item.at })
