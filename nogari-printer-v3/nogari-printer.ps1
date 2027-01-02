@@ -3,7 +3,8 @@
 #  - 노래신청 QR 영수증 출력 (mode = "music_qr") — v3.1: 상단 실제 로고 + 음표/사진기 아이콘 문구
 #    + qr.arman.wtf Doodle QR(192/100in, 캡션 없는 QR 영역만) + 안내 2줄 + 맨 아래 영업시간
 #  - 영수증 카드 하단에 QR 함께 찍기 (includeQr = true) — 같은 Doodle QR 80%
-#  - 추가: 포토 영수증 출력 (mode = "photo") — v6.3: 상단 실제 노가리집 로고(1비트 PNG, 154px = v6.2 192px의 80%) + 3:4 흑백 디더링 사진 + 하단 "언제나 행복하세요"(10.5pt Regular)
+#  - 추가: 포토 영수증 출력 (mode = "photo") — v6.3: 상단 실제 노가리집 로고(1비트 PNG, 154px = v6.2 192px의 80%) + 3:4 흑백 디더링 사진 + 하단 문구(10.5pt Regular)
+#          v3.2: 상단 로고 ↔ 사진 여백 12/100in → 24/100in(6.10mm, v6.2 하단 여백 20/100in과 균형) · 하단 문구 "언제나 행복하세요~^^"
 #          (포스 PC의 nogari-photo-printer.ps1이 Firebase 대기열의 사진을 받아 이 서버로 인쇄를 요청함)
 #  - 외부 API/인터넷 없이도 QR이 인쇄되도록 QR PNG를 Base64로 내장함
 $ErrorActionPreference = "Stop"
@@ -393,10 +394,11 @@ function Print-MusicQrReceipt {
 }
 
 
-# 포토 영수증 — 상단 실제 노가리집 로고(1비트 PNG) + 중앙 3:4 흑백 디더링 사진 + 하단 "언제나 행복하세요" (다른 글자 없음)
+# 포토 영수증 — 상단 실제 노가리집 로고(1비트 PNG) + 중앙 3:4 흑백 디더링 사진 + 하단 "언제나 행복하세요~^^" (다른 글자 없음)
 #  v6.1: 상단 글자("노가리집") 대신 내장 로고 PNG($PHOTO_LOGO_BASE64)를 203dpi 점 대 점(1:1)으로 찍는다.
 #  v6.2: 로고를 v6.1(320x189 = 157/100in)의 60%인 192x113(94/100in)으로 축소 · 사진-문구 여백 20/100in(5.08mm) · 하단 문구 10.5pt Regular
 #  v6.3: 로고를 v6.2(192x113 = 94/100in)의 80%인 154x91(75.86/100in)으로 추가 축소 · 사진-문구 여백 20/100in · 하단 문구 10.5pt Regular 는 v6.2 그대로
+#  v3.2: 로고 ↔ 사진 여백 12/100in(3.05mm) → 24/100in(6.10mm, 203dpi 약 49px)로 2배 확대 · 하단 문구 "언제나 행복하세요~^^" (10.5pt Regular 그대로)
 function Print-PhotoReceipt {
     param([string]$imageBase64)
 
@@ -443,7 +445,8 @@ function Print-PhotoReceipt {
             $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
             $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
             $g.DrawImage($phLogo, $lgX, $y, $lgW, $lgH)
-            $y += [float]($lgH + 12)
+            # v3.2: 로고 ↔ 사진 여백 12/100in(3.05mm) → 24/100in(6.10mm, 203dpi 약 49px) — 하단 사진-문구 여백 20/100in과 균형
+            $y += [float]($lgH + 24)
         } else {
             # 로고 이미지를 못 읽었을 때만 예전처럼 글자로 대신 찍는다
             $t = "노가리집"
@@ -469,8 +472,8 @@ function Print-PhotoReceipt {
         # v6.2: 사진과 하단 문구 사이 여백 — 10/100in(2.54mm)에서 20/100in(5.08mm, 203dpi 약 41px)로 넓힘
         $y += [float]($phH + 20)
 
-        # 3) 하단: 언제나 행복하세요 (v6.2: 10.5pt Regular — v6.1 15pt 굵게의 70%)
-        $t = "언제나 행복하세요"
+        # 3) 하단: 언제나 행복하세요~^^ (v6.2: 10.5pt Regular — v6.1 15pt 굵게의 70% · v3.2: 문구 뒤 ~^^ 추가)
+        $t = "언제나 행복하세요~^^"
         $ff = Get-FitFont -g $g -text $t -baseFont $fontFoot -maxWidth $w -minSize 8
         $fsz = $g.MeasureString($t, $ff, [int]$w, $fmt)
         $frect = [System.Drawing.RectangleF]::new($x, $y, $w, [float]($fsz.Height + 4))
