@@ -1,0 +1,235 @@
+# 🖨️ 서부시장 노가리집 영수증 프린터 v3 (Doodle QR · 포토 영수증)
+
+포스 PC(`C:\nogari-printer\`)에서 도는 80mm 감열지 프린터 서버(`SEWOO SLK-TS100`)에
+**Doodle QR 노래신청 영수증(80% 크기 · 새 문구)** 과 **손님 사진을 찍어 주는 포토 영수증 자동 인쇄**를 더한 v3입니다.
+
+- 기존 v1 영수증 카드 출력, v2 QR 옵션은 그대로 동작합니다.
+- 노래신청 QR 주소: `https://raonface-boop.github.io/nogari-jukebox/guest.html`
+- QR은 **오프라인 내장**(PNG Base64)이라 외부 API/인터넷이 막혀도 인쇄됩니다.
+- 포토 영수증은 Firebase Realtime Database `…/jukebox/photoQueue` 를 포스 PC가 4초마다 확인해 자동으로 찍습니다.
+
+---
+
+## 📁 파일 구성
+
+| 파일 | 역할 |
+|---|---|
+| `nogari-card.html` | 폰/PC 브라우저에서 여는 인쇄 페이지 (v3: Doodle QR 미리보기) |
+| `nogari-printer.ps1` | 프린터 서버 (포트 8080). `mode:"music_qr"` (v3 문구 + Doodle QR 80%), `includeQr:true`, **`mode:"photo"` (포토 영수증)** 처리. Doodle QR Base64 내장 |
+| `nogari-photo-printer.ps1` | **포토 영수증 자동 인쇄기** — `jukebox/photoQueue` 를 4초마다 확인 → `pending` 사진을 8080 서버로 인쇄 요청 → 인쇄 후 **사진 데이터 즉시 삭제** + 상태 정리 |
+| `run-nogari-printer.bat` | 프린터 서버 실행 (더블클릭). `install-update.ps1`이 `run.bat`이라는 이름으로도 하나 더 복사해 둠 |
+| `run-nogari-photo-printer.bat` | 포토 인쇄기 실행 (더블클릭) |
+| `doodle-qr-80.png` | 새 **Doodle QR** 이미지 (1176×1282, 1비트 흑백 `#000000`, QR 내용 + 아래 `노래 신청!` 캡션) — 보관·재사용용 |
+| `doodle-qr-verify-log.txt` | Doodle QR 실제 디코딩 검증 로그 (cv2 + zxing, 원본·감열 출력 시뮬) |
+| `install-update.ps1` | 포스 PC 업데이트 스크립트 (백업 → 복사/다운로드 → BOM 저장 → 서버 + 포토 인쇄기 재시작) |
+| `README.md` | 이 문서 |
+
+---
+
+## 🚀 포스 PC에 업데이트하기 (v2 → v3)
+
+### 방법 A — 관리자 PowerShell에 한 줄 붙여넣기 (권장, 제일 쉬움)
+
+포스 PC에서 **관리자 권한 PowerShell**을 열고 아래 한 줄을 그대로 복사·붙여넣고 엔터:
+
+```powershell
+curl.exe -fsSL -o "$env:TEMP\nogari-update-v3.ps1" "https://raw.githubusercontent.com/raonface-boop/korea-drive/main/nogari-printer-v3/install-update.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\nogari-update-v3.ps1"
+```
+
+> (`curl.exe`는 윈도우 10 1803 이상에 기본 내장. 실행 정책(ExecutionPolicy) 때문에 막히지 않도록 `-ExecutionPolicy Bypass`로 실행합니다.
+> 혹시 `curl.exe`가 없다면: `$t="$env:TEMP\nogari-update-v3.ps1"; iwr -UseBasicParsing "https://raw.githubusercontent.com/raonface-boop/korea-drive/main/nogari-printer-v3/install-update.ps1" -OutFile $t; powershell -NoProfile -ExecutionPolicy Bypass -File $t`)
+
+이 한 줄이 하는 일:
+1. `install-update.ps1`을 임시 폴더에 받아 실행
+2. 8080 포트를 쓰던 기존 프린터 서버(파란 PowerShell 창)와 v3 포토 인쇄기를 종료
+3. `C:\nogari-printer\backup-<날짜시각>\`에 기존 파일 백업
+4. 새 파일 6종 설치 (`nogari-card.html`, `nogari-printer.ps1`, `nogari-photo-printer.ps1`, `run-nogari-printer.bat`, `run-nogari-photo-printer.bat`, `doodle-qr-80.png`) (+ `run.bat` 갱신)
+5. 새 프린터 서버 + 포토 인쇄기를 각각 새 창에서 실행
+
+> 실행 후 창이 **2개** 뜹니다.
+> - **프린터 서버 창**: `서부시장 노가리집 영수증 프린터 서버 v3 (Doodle QR · 포토 영수증)` + `로고: OK / Doodle QR: OK` + 폰 접속 주소(예: `http://192.168.45.6:8080/`)
+> - **포토 인쇄기 창**: `서부시장 노가리집 포토 영수증 인쇄기 v3` + `- Firebase 대기열: .../jukebox/photoQueue (4000ms 마다 확인)`
+>
+> 두 창이 모두 떠 있어야 QR 영수증과 포토 영수증이 나옵니다. (업데이트 전에 떠 있던 예전 창은 X로 닫아도 됩니다.
+> 파일은 GitHub `raonface-boop/korea-drive` 저장소의 `nogari-printer-v3/` 폴더에도 올라가 있습니다.)
+
+### 방법 B — 파일을 이미 포스 PC에 받아 둔 경우
+
+이 폴더(`nogari-printer-v3`)를 통째로 포스 PC에 복사한 뒤, 관리자 PowerShell에서:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "C:\nogari-printer-v3\install-update.ps1"
+```
+
+(폴더 위치가 다르면 경로만 바꾸면 됩니다. 스크립트가 있는 폴더에 파일이 있으면 그 파일을 복사하고,
+없으면 GitHub에서 자동으로 다운로드합니다.)
+
+### 🔄 되돌리기
+
+`C:\nogari-printer\backup-<날짜시각>\` 폴더에 업데이트 직전 파일들이 그대로 있습니다.
+그 폴더의 파일을 `C:\nogari-printer\`에 다시 복사하고 `run.bat`을 실행하면 v2로 돌아갑니다.
+(포토 인쇄기가 따로 떠 있으면 그 창은 닫습니다.)
+
+### 매일 켤 때
+
+- 포스 PC를 켜면 `C:\nogari-printer\run.bat`(프린터 서버)과 `C:\nogari-printer\run-nogari-photo-printer.bat`(포토 인쇄기)을 **둘 다** 더블클릭합니다.
+- 창을 닫으면 서버도 멈춥니다. 시작프로그램 등록은 아직 하지 않았습니다(원하면 `shell:startup`에 두 bat의 바로가기를 넣으면 됩니다).
+
+---
+
+## 🎵 노래신청 QR 영수증 (v3 — 문구·QR 바뀜)
+
+`http://<포스 PC IP>:8080/` → **🎵 노래신청 QR 영수증 출력** 버튼 (기존과 같은 버튼, 장 수 반복 출력 1~20장).
+
+### 레이아웃 (80mm 감열지)
+
+```
+            서부시장 노가리집               ← 17pt 굵게
+       듣고 싶은 노래를 신청하세요          ← 12.5pt 굵게
+          영수증 사진을 출력하세요          ← 12.5pt 굵게
+  ────────────────────────────────
+        ██████  Doodle QR  ██████         ← v2의 80% 크기 (192/100in ≈ 48.8mm)
+        ██████  (아래 "노래 신청!") ██████
+  ────────────────────────────────
+    카메라로 QR을 찍고 제목만 검색하세요.    ← 10.5pt 굵게
+       사진은 파일 첨부하시면 됩니다        ← 10.5pt 굵게
+```
+
+- v2에 있던 노가리 로고·하단 `서부시장 노가리집 · 매일 17:00 - 02:00` 줄은 **빼고**, 위 문구만 찍습니다. (사용자 확정 문구 그대로)
+- QR은 v2 대비 가로·세로 **80%** (v2 240/100in → v3 **192/100in**). `영수증 하단에 노래신청 QR도 같이 찍기` 체크 옵션은 v2 200/100in → v3 **160/100in (80%)**.
+- QR 내용은 그대로 `https://raonface-boop.github.io/nogari-jukebox/guest.html`.
+
+### Doodle QR (`doodle-qr-80.png`)
+
+- **손그림(도들) 스타일**: 둥근 손도장 모듈 + 손그림 둥근 네모 파인더/정렬 패턴 + 아래 손글씨 느낌 `노래 신청!` + 밑줄 스퀴글.
+- **검정 잉크 `#000000` / 흰 바탕** 1비트 이미지 (회색 없음). ECC **H**, 여백 4모듈, QR 버전 6 (41×41 모듈).
+- 디코딩 검증(`doodle-qr-verify-log.txt`):
+  - 원본·크롭: **cv2 `QRCodeDetector` / zxing 둘 다** 정확히 `https://raonface-boop.github.io/nogari-jukebox/guest.html`
+  - 감열 출력 시뮬레이션(폭 300~576px, 임계값 100~190) · 번짐(blur 0.6/0.9/1.2) · 기울임(±6°, ±10°) · 노이즈: **정밀 케이스 59/59 통과**
+  - 스트레스(폭 300~600px × 임계값 80~200 = 816건 + 기울임 ±20° 42건): **zxing 858/858 (100%)**, cv2 850/858 — cv2 실패 8건은 모두 실제 인쇄 폭(≈390px)보다 작은 300~312px 축소 케이스(및 360px/임계96 1건); **실제 인쇄 폭 384~480px 구간은 cv2·zxing 모두 100%**.
+  - 렌더된 QR 영수증 샘플(`receipt-qr-sample.png`)에서도 정확히 디코딩 확인.
+
+---
+
+## 📸 포토 영수증 (자동 인쇄)
+
+### 전체 흐름
+
+```
+손님 폰 guest.html 아래쪽 「📸 영수증 사진 출력」
+   카메라 촬영 / 앨범 선택 → 3:4 중앙 크롭 → 자동 밝기·대비(감마) 보정 → 흑백 디더링(Floyd–Steinberg)
+   → [영수증으로 출력하기] → 384×512 1비트 PNG(payload) 를 Firebase jukebox/photoQueue 에 push
+        ↓ (Firebase Realtime Database — 기존 보안 규칙의 jukebox/ 하위 그대로 사용)
+포스 PC  nogari-photo-printer.ps1  (4초마다 확인)
+   status == "pending" → 프린터 서버(127.0.0.1:8080)에 {"mode":"photo","imageBase64":"..."} POST
+        ↓
+포스 PC  nogari-printer.ps1 → Print-PhotoReceipt → SEWOO SLK-TS100 출력
+        ↓ 인쇄 성공 직후
+   1) photoQueue/<항목>: status="printed", imageBase64=null  ← 사진 데이터 즉시 삭제(DB에 남지 않음)
+   2) jukebox.rev += 1                                   ← 플레이어·손님 화면이 곧바로 새 상태를 받음
+   3) photoQueue/<항목> 삭제
+```
+
+### 포토 영수증 레이아웃 (군더더기 0%)
+
+```
+              노가리집                  ← 26pt 굵게 (가운데)
+        ┌──────────────────────┐
+        │                      │
+        │   3:4 흑백 디더링 사진    │       ← 384×512 1비트, 203dpi에서 점 대 점(1:1) ≈ 48×64mm
+        │                      │
+        └──────────────────────┘
+         어디서든 행복하세요             ← 15pt 굵게 (가운데)
+```
+
+- 날짜·시간·번호·URL·안내 문구 **없음**. `노가리집` + 사진 + `어디서든 행복하세요` 세 요소만 찍습니다.
+- 사진은 `NearestNeighbor` 보간으로 점 대 점 출력해 디더 무늬가 뭉개지지 않습니다.
+
+### 무한 출력 방지 (손님 화면 + 관리자)
+
+| 장치 | 위치 | 내용 |
+|---|---|---|
+| 기기당 하루 5장 | 손님 브라우저 `localStorage` (`nogari_photo_device_v1`, 날짜별) | `남은 출력: N / 5장` 표시 · 다 쓰면 버튼 잠김 |
+| 매장 하루 총량 | Firebase `jukebox/photoSettings.dayCount` (기본 상한 **30장**/일) | 날짜(`day`)가 바뀌면 0부터 시작 · 상한에 닿으면 손님 화면에서 잠김 |
+| 관리자 ON/OFF | `player.html` → 「📸 영수증 사진 출력」 카드 | `사진 출력 ON/OFF` 스위치 · `오늘 N / 30장` · 하루 상한 10/20/30/50/100장 선택 · `인쇄 대기 N장` |
+| 중복 클릭·연타 방지 | 손님 화면 | 요청 직후 버튼 잠금 + **10초 쿨다운**, 대기열 최대 6장 |
+
+- 관리자가 OFF(`photoSettings.enabled = false`)면 손님 화면 버튼이 잠기고 `지금은 사진 출력을 잠시 쉬고 있어요.` 안내가 뜹니다. 포토 인쇄기도 이 경우 아무것도 하지 않고 기다립니다.
+- **어두운 사진 보정**: 손님 폰에서 디더링 전에 2%·98% 분위로 대비를 펴고, 평균 밝기로 감마를 정합니다(어두우면 밝게 끌어올림·너무 밝으면 살짝 눌러줌). 야간·어두운 매장 실내 사진이 새까맣게 뭉개지지 않게 하기 위함입니다.
+
+### Firebase 데이터 (변경 없음 · 기존 규칙 그대로)
+
+기존 `jukebox/` 하위 경로만 씁니다. **영구 보안 규칙은 다시 만질 필요 없습니다.**
+
+```jsonc
+// …/jukebox/photoSettings
+{ "enabled": true, "dailyLimit": 30, "day": "2027-01-02", "dayCount": 5 }
+
+// …/jukebox/photoQueue/<항목>  (인쇄 전)
+{ "id": "p_...", "imageBase64": "<384x512 1비트 PNG base64>", "by": "3번 테이블", "at": 1767..., "status": "pending" }
+// 인쇄 직후 → status:"printed", imageBase64:null → 곧바로 항목 삭제
+```
+
+- `photoQueue`·`photoSettings` 는 `jukebox` 아래에 있으므로 기존 규칙(`jukebox` 하위 허용)으로 읽고 쓸 수 있습니다.
+- 손님 화면·플레이어 모두 `photoSettings`·`photoQueue` 를 상태의 일부로 보존해 저장합니다(v6). 프린터가 항목을 지워도 두 화면이 최신 상태를 반영합니다.
+
+---
+
+## 🔧 서버 동작 (API — v3)
+
+`POST /` 본문은 **JSON**과 **기존 일반 텍스트** 둘 다 지원합니다.
+
+| 요청 | 예 | 결과 |
+|---|---|---|
+| 기존 텍스트 | 본문에 `서부시장 노가리집\n...` 그대로 | 영수증 카드 (v1과 동일, `매일 17:00 - 02:00`·로고 자동) |
+| 노래신청 QR | `{"mode":"music_qr","title":"서부시장 노가리집"}` | v3 Doodle QR 영수증 (위 문구) |
+| 마커 텍스트 | 본문에 `__MUSIC_QR__` 포함 | 노래신청 QR 영수증 |
+| 카드 + QR | `{"mode":"receipt","includeQr":true,"text":"서부시장 노가리집\n..."}` | 영수증 카드 하단에 Doodle QR(80%) 추가 |
+| **포토 영수증** | `{"mode":"photo","imageBase64":"<PNG base64>"}` | `노가리집` + 3:4 사진 + `어디서든 행복하세요` |
+| 빈 본문/잘못된 JSON/사진 없음 | — | HTTP 400 + `ERROR: ...` |
+
+- `GET /` → `nogari-card.html` 서빙 (기존과 동일).
+- 성공 시 `OK`(200), 인쇄 실패 시 `ERROR: ...`(500). 포트 8080. 관리자 권한이면 `netsh http add urlacl` + 방화벽(`NogariPrinter8080`) 자동 등록.
+- 서버는 `nogari-card.html` 안 `data:image/png;base64,…` 중 **가장 긴 것**을 로고로 씁니다(로고 52,816자 > Doodle QR 36,772자 → 로고를 그대로 집음).
+
+### QR 다시 만들기 (필요할 때)
+
+`doodle-qr-80.png` 은 손그림 생성 스크립트(작업 폴더 `work/nogari-v6-build/make_doodle_qr.py`)로 만들었습니다.
+모양 파라미터를 바꾸면 반드시 `verify_doodle_qr.py` + `stress_doodle_qr.py` 로 **cv2·zxing 디코딩을 다시 통과**시켜야 합니다.
+QR 원본(정사각 표준 QR)이 필요하면 v2 README의 `cv2.QRCodeEncoder` 코드 그대로 만들면 됩니다.
+
+---
+
+## ✅ 검증 기록 (2027-01-02)
+
+- `doodle-qr-80.png` 디코딩: 위 「Doodle QR」 항목 참고 — 정밀 59/59 통과, 스트레스 zxing 858/858·cv2는 실제 인쇄 폭 구간 100%. 상세: `doodle-qr-verify-log.txt`
+- 감열 출력 시뮬레이션: 203dpi(8dots/mm)·인쇄 폭 48.8mm(≈390px) 환산에서 원본 URL 그대로 디코딩.
+- 렌더 샘플: `receipt-photo-sample.png`(포토), `receipt-qr-sample.png`(QR) — QR 영수증 샘플에서도 실제 디코딩 확인.
+- `nogari-printer.ps1` · `nogari-photo-printer.ps1` · `install-update.ps1`: UTF-8 BOM + CRLF, 괄호/따옴표/히어스트링 균형 검사 통과.
+  ⚠️ 이번 작업 환경에는 PowerShell 실행기가 없어 **실제 윈도우에서의 실행·출력 테스트는 못 했습니다.** 포스 PC에서 첫 테스트(아래)를 꼭 해 주세요.
+- 손님 화면 흐름(Playwright·모바일 390×844): 제목 칸 숨김/링크 시 표시/자동 채움, 관리자 OFF·매장 한도·기기 한도 잠금 문구, 출력 요청·10초 쿨다운·중복 방지·1비트 PNG(384×512, 25,156B) 생성 — 24/24 통과.
+- 매장 화면: 사진 출력 ON/OFF·오늘 출력 수·하한 변경이 상태에 저장되고 사진 대기열이 보존됨 — 확인.
+
+### 포스 PC에서 첫 테스트 순서
+
+1. 업데이트 후 창 2개(프린터 서버 v3 / 포토 인쇄기 v3)가 떴는지 확인.
+2. 폰에서 `http://<포스 PC IP>:8080/` 열고 **🎵 노래신청 QR 영수증 출력** → 새 문구 + Doodle QR이 찍히는지, 실제 폰 카메라로 스캔되는지 확인.
+3. 손님 페이지 `https://raonface-boop.github.io/nogari-jukebox/guest.html` 아래쪽 **📸 영수증 사진 출력**에서 사진 선택 → 미리보기 → **[영수증으로 출력하기]** → 포스 프린터에서 `노가리집 / 사진 / 어디서든 행복하세요` 영수증이 나오는지 확인.
+4. Firebase 콘솔에서 `jukebox/photoQueue` 가 비었는지(사진 데이터가 남지 않았는지) 확인.
+5. 포스 프린터가 꺼져 있을 때 요청한 사진은 지워지지 않고, 프린터를 켜면 다음 확인(4초) 때 인쇄됩니다.
+
+---
+
+## 🩺 문제 해결
+
+- **`8080 포트를 열지 못했습니다`** → `run-nogari-printer.bat` 우클릭 → `관리자 권한으로 실행`, 또는 예전 파란 창을 X로 닫고 다시 실행.
+- **한글이 깨져 나옴** → `nogari-printer.ps1`·`nogari-photo-printer.ps1`이 UTF-8 BOM으로 저장됐는지 확인(install-update가 자동 처리).
+- **QR이 찍히지만 스캔이 안 됨** → 렌즈/감열지에 번짐이 없는지, 프린터 드라이버 농도(다크니스)가 너무 진하지 않은지 확인. 서버 창에 `Doodle QR: OK`가 떠 있는지 확인.
+- **노래신청 QR 영수증 문구가 예전(v2) 그대로 나옴** → v3 서버 창인지 확인(`…프린터 서버 v3`). 페이지는 Ctrl+F5, 서버 창은 닫고 `run.bat` 다시 실행.
+- **포토 인쇄기 창에 `[대기] 프린터 서버에 연결하지 못했습니다`** → `run.bat`(프린터 서버) 창이 꺼져 있음. 둘 다 켜 두세요. 사진은 지워지지 않고 기다립니다.
+- **사진이 인쇄되지 않음** →
+  - `player.html` 「📸 영수증 사진 출력」이 **켜짐**인지, `오늘 N / 30장`이 상한에 닿지 않았는지 확인.
+  - 손님 화면에 `지금은 사진 출력을 잠시 쉬고 있어요.` / `오늘 매장 사진 출력이 다 됐어요.` / `이 기기에서는 오늘 5장을 다 출력했어요.` 중 어느 안내가 떴는지 확인.
+  - 포토 인쇄기 창에 `포토 영수증 인쇄 시작` 로그가 찍히는지 확인.
+- **사진이 세로로 잘려 보임** → 3:4 **중앙 크롭**이라 원본이 가로로 길면 좌우가 잘립니다(정상 동작).
+- **버튼을 눌러도 아무 반응 없음** → 페이지 새로고침(Ctrl+F5)으로 새 HTML을 받고, 서버 창에 요청 로그가 찍히는지 확인.
